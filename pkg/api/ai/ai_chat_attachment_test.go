@@ -99,6 +99,16 @@ func TestUploadChatAttachment(t *testing.T) {
 		require.Zero(t, saver.calls)
 	})
 
+	t.Run("non-audio body labeled audio/wav is rejected", func(t *testing.T) {
+		saver := &fakeChatAttachmentSaver{}
+		rec := postChatAttachment(t, saver, "clip.wav", "audio/wav", []byte{0x00, 0x01, 0x02})
+
+		require.Equal(t, http.StatusBadRequest, rec.Code)
+		code, _ := errorCodeAndMessage(t, rec)
+		require.Equal(t, "E4001", code)
+		require.Zero(t, saver.calls)
+	})
+
 	t.Run("audio over 512KB is rejected", func(t *testing.T) {
 		saver := &fakeChatAttachmentSaver{}
 		rec := postChatAttachment(t, saver, "clip.wav", "audio/wav", oversizedWAV())

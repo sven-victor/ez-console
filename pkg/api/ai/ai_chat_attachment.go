@@ -89,7 +89,7 @@ func (c *AIChatController) UploadChatAttachment(ctx *gin.Context) {
 	filename := fileHeader.Filename
 	contentType := ""
 	payload := data
-	if mimeType, isAudio := sniffedChatAudioMIME(data, fileHeader.Header.Get("Content-Type")); isAudio {
+	if mimeType, isAudio := sniffedChatAudioMIME(data); isAudio {
 		validated, err := ai.ValidateChatAudio(data, mimeType)
 		if err != nil {
 			util.RespondWithError(ctx, util.NewErrorMessage("E4001", err.Error()))
@@ -117,10 +117,9 @@ func (c *AIChatController) UploadChatAttachment(ctx *gin.Context) {
 	util.RespondWithSuccess(ctx, http.StatusOK, saved)
 }
 
-// sniffedChatAudioMIME reports whether data is chat audio.
-// A recognized audio or audio-container signature wins. When sniffing is
-// inconclusive, a declared audio Content-Type is accepted.
-func sniffedChatAudioMIME(data []byte, headerMIME string) (string, bool) {
+// sniffedChatAudioMIME reports whether data has a chat audio signature.
+// Only WAV, MP3, MP4, and WebM signatures are accepted. A declared Content-Type is ignored.
+func sniffedChatAudioMIME(data []byte) (string, bool) {
 	switch http.DetectContentType(data) {
 	case "audio/wave", "audio/wav":
 		return "audio/wav", true
@@ -129,27 +128,6 @@ func sniffedChatAudioMIME(data []byte, headerMIME string) (string, bool) {
 	case "audio/mp4", "video/mp4":
 		return "audio/mp4", true
 	case "audio/webm", "video/webm":
-		return "audio/webm", true
-	case "application/octet-stream":
-		return canonicalChatAudioMIME(headerMIME)
-	default:
-		return "", false
-	}
-}
-
-func canonicalChatAudioMIME(headerMIME string) (string, bool) {
-	mediaType := strings.ToLower(strings.TrimSpace(headerMIME))
-	if i := strings.Index(mediaType, ";"); i >= 0 {
-		mediaType = strings.TrimSpace(mediaType[:i])
-	}
-	switch mediaType {
-	case "audio/wav", "audio/wave", "audio/x-wav":
-		return "audio/wav", true
-	case "audio/mpeg", "audio/mp3":
-		return "audio/mpeg", true
-	case "audio/mp4", "audio/m4a", "audio/x-m4a":
-		return "audio/mp4", true
-	case "audio/webm":
 		return "audio/webm", true
 	default:
 		return "", false
