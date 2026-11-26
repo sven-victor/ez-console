@@ -26,7 +26,6 @@ import {
   Bubble,
   BubbleListProps,
   Conversations,
-  Sender,
   XProvider,
   CodeHighlighter,
   Mermaid,
@@ -34,10 +33,10 @@ import {
 import { AbstractChatProvider, TransformMessage, useXChat, XRequest, XRequestOptions } from '@ant-design/x-sdk';
 import { useXConversations, type MessageInfo } from '@ant-design/x-sdk';
 import { type ComponentProps, XMarkdown, XMarkdownProps } from '@ant-design/x-markdown';
-import { LuAppWindow, LuPanelRight, LuPictureInPicture2, LuBookOpenText } from "react-icons/lu";
+import { LuAppWindow, LuPanelRight, LuPictureInPicture2 } from "react-icons/lu";
 
 import { useRequest } from 'ahooks';
-import { App, Button, Dropdown, Flex, Radio, Space, Spin, Tag, Tooltip } from 'antd';
+import { App, Button, Dropdown, Flex, Radio, Space, Spin, Tooltip } from 'antd';
 import { createStyles, useThemeMode } from 'antd-style';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -49,6 +48,9 @@ import { MessageStatus } from '@ant-design/x-sdk/es/x-chat';
 import type { BubbleItemType, Info } from '@ant-design/x/es/bubble/interface';
 import { HITLCard } from '@/components/HITLCard';
 import { ChatMessageActions, type DisplayToolCall } from '@/components/ChatMessageActions';
+import { ChatComposer, type ComposerSendPayload, type ComposerValue } from '@/components/chat-composer/ChatComposer';
+import { deriveContent } from '@/components/chat-composer/document';
+import { clearSentDraft, documentText, newId, parseSkillNodeId, setDomainChips } from '@/components/chat-composer/edit';
 import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 const useStyle = createStyles(({ token, css }) => {
@@ -1063,8 +1065,6 @@ export const AIChat: React.FC<AIChatProps> = ({
 
   const { message: messageApi } = App.useApp();
 
-  const [inputValue, setInputValue] = useState('');
-  const [skillsVisible, setSkillsVisible] = useState(false);
   const defaultSkillDomainsKey = defaultSkillDomains?.join('\0') ?? '';
   const normalizedDefaultDomains = useMemo(
     () => normalizeStringList(defaultSkillDomainsKey ? defaultSkillDomainsKey.split('\0') : []),
@@ -1086,41 +1086,64 @@ export const AIChat: React.FC<AIChatProps> = ({
       tools: hostClientTools,
     });
   }, [normalizedHostPrompts, hostClientTools, registerGlobalAI]);
-  const [selectedSkills, setSelectedSkills] = useState<SelectedSkillOption[]>(() =>
-    normalizedDefaultDomains.map((value) => ({ type: 'domain', value })),
-  );
+  const [composer, setComposer] = useState<ComposerValue>(() => ({
+    nodes: setDomainChips([{ type: 'text', id: newId(), text: '' }], normalizedDefaultDomains),
+    attachments: [],
+  }));
 
   useEffect(() => {
-    setSelectedSkills((current) => {
-      const skills = current.filter((item) => item.type === 'skill');
-      return [
-        ...normalizedDefaultDomains.map((value) => ({ type: 'domain' as const, value })),
-        ...skills,
-      ];
+    setComposer((current) => {
+      const nodes = setDomainChips(current.nodes, normalizedDefaultDomains);
+      if (nodes === current.nodes) return current;
+      return { ...current, nodes };
     });
   }, [normalizedDefaultDomains]);
+
+  const selectedSkills = useMemo<SelectedSkillOption[]>(() => {
+    const items: SelectedSkillOption[] = [];
+    for (const node of composer.nodes) {
+      if (node.type !== 'skill') continue;
+      const parsed = parseSkillNodeId(node.id);
+      if (parsed) items.push({ type: parsed.type, value: parsed.value });
+    }
+    return items;
+  }, [composer.nodes]);
 
   const { data: domainsData } = useRequest(() => api.system.listSkillDomains());
   const { data: skillsListData } = useRequest(() =>
     api.system.listSkills({ current: 1, page_size: 500 })
   );
 
-  const allSkills: { skillType: 'domain' | 'skill'; key: string; label: React.ReactNode }[] = useMemo(() => {
-    return [
-      ...((domainsData as unknown as string[]) ?? []).map((d) => {
-        return {
-          skillType: 'domain' as 'domain' | 'skill',
-          key: d,
-          label: <><Tag>{t('chat.skillDomain', { defaultValue: 'Skill domain' })}</Tag>{d}</>
-        };
-      }),
-      ...(skillsListData?.data ?? []).map((s) => ({
-        skillType: 'skill' as 'domain' | 'skill',
-        key: s.id,
-        label: <><Tag>{t('chat.skill', { defaultValue: 'Skill' })}</Tag>{s.name}</>,
-      })),
-    ]
-  }, [skillsListData, domainsData])
+  const composerSkills = useMemo(
+    () => (skillsListData?.data ?? []).map((skill) => ({ id: skill.id, name: skill.name })),
+    [skillsListData],
+  );
+  const composerDomains = useMemo(() => {
+    const names = new Set<string>();
+    for (const name of (domainsData as unknown as string[] | undefined) ?? []) {
+      if (name) names.add(name);
+    }
+    for (const name of normalizedDefaultDomains) names.add(name);
+    for (const item of selectedSkills) {
+      if (item.type === 'domain' && item.value) names.add(item.value);
+    }
+    return [...names];
+  }, [domainsData, normalizedDefaultDomains, selectedSkills]);
+
+  const activeModelId = useMemo(() => {
+    if (!activeConversationKey) return '';
+    return rawConversations?.find((session) => session.id === activeConversationKey)?.model_id ?? '';
+  }, [activeConversationKey, rawConversations]);
+  const { data: activeModel } = useRequest(
+    () => api.ai.getAiModel({ id: activeModelId }),
+    { ready: activeModelId !== '', refreshDeps: [activeModelId] },
+  );
+  const capabilities = activeModel && activeModel.id === activeModelId
+    ? {
+      image_in: activeModel.capabilities?.image_in === true,
+      audio_in: activeModel.capabilities?.audio_in === true,
+    }
+    : { image_in: false, audio_in: false };
 
   // Message buffer to be sent. domains is set when this turn overrides the selection.
   const [messageBuffer, setMessageBuffer] = useState<{ message: string; sessionId: string; domains?: string[] }>();
@@ -1839,10 +1862,11 @@ export const AIChat: React.FC<AIChatProps> = ({
     const options = normalizeCallAIOptions(rawOptions);
     const domains = options.domains !== undefined ? normalizeStringList(options.domains) : undefined;
     if (domains !== undefined) {
-      setSelectedSkills((current) => [
-        ...domains.map((value) => ({ type: 'domain' as const, value })),
-        ...current.filter((item) => item.type === 'skill'),
-      ]);
+      setComposer((current) => {
+        const nodes = setDomainChips(current.nodes, domains);
+        if (nodes === current.nodes) return current;
+        return { ...current, nodes };
+      });
     }
     if (options.newSession === false && activeConversationKey) {
       if (hitlSubmitting) {
@@ -1920,56 +1944,44 @@ export const AIChat: React.FC<AIChatProps> = ({
     </div>
   );
 
+  const composerRef = useRef(composer);
+  composerRef.current = composer;
+  const handleComposerSend = (payload: ComposerSendPayload) => {
+    const typed = documentText(composerRef.current.nodes).trim();
+    const content = deriveContent(composerRef.current.nodes, () => '', (id) => {
+      const parsed = parseSkillNodeId(id);
+      if (!parsed) return '';
+      for (const part of payload.parts) {
+        if (part.type === 'skill' && part.skill_type === parsed.type && part.id === parsed.value) {
+          return part.name;
+        }
+      }
+      if (parsed.type === 'domain') return parsed.value;
+      return skillsListData?.data?.find((skill) => skill.id === parsed.value)?.name ?? parsed.value;
+    }).trim();
+    // Skill names alone do not count as the message. Media with no typed text stays, file ids included.
+    if (!typed || !content) return;
+    onSubmit(content);
+    setComposer((current) => {
+      for (const attachment of current.attachments) {
+        if (attachment.previewUrl) URL.revokeObjectURL(attachment.previewUrl);
+      }
+      return { nodes: clearSentDraft(current.nodes), attachments: [] };
+    });
+  };
+
   const chatSender = (
     <>
       <Space direction="vertical" style={{ width: '100%', maxWidth: 700, margin: '0 auto' }}>
-        <Sender
-          footer={(actionNode) => {
-            return <Flex justify="space-between" align="center">
-              <Flex gap="small" align="center">
-                <Dropdown
-                  open={skillsVisible}
-                  onOpenChange={(nextOpen, info) => {
-                    if (info.source === 'trigger' || nextOpen) {
-                      setSkillsVisible(nextOpen);
-                    }
-                  }}
-                  menu={{
-                    selectedKeys: selectedSkills.map((s) => s.value),
-                    onClick: (info) => {
-                      const option = allSkills.find((s) => s.key === info.key);
-                      setSelectedSkills((ori) => {
-                        if (ori.some((s) => s.value === info.key)) {
-                          return ori.filter((s) => s.value !== info.key);
-                        } else {
-                          return [...ori, { type: option?.skillType || 'skill', value: info.key }];
-                        }
-                      });
-                    },
-                    items: allSkills.map((s) => ({
-                      label: s.label,
-                      key: s.key,
-                    })),
-                  }}
-                >
-                  <Sender.Switch value={false} icon={<LuBookOpenText />}>
-                    {t('chat.skill', { defaultValue: 'Skills' })}{' '}
-                    ({selectedSkills.length > 0 ? t('chat.skillsSelected', { defaultValue: '{{count}} selected', count: selectedSkills.length }) : t('chat.skillsOptional', { defaultValue: 'optional' })})
-                  </Sender.Switch>
-                </Dropdown>
-              </Flex>
-              <Flex align="center">
-                {actionNode}
-              </Flex>
-            </Flex>
-          }}
-          suffix={false}
-          value={inputValue}
-          onSubmit={async () => {
-            onSubmit(inputValue.trim());
-            setInputValue('');
-          }}
-          onChange={setInputValue}
+        <ChatComposer
+          className={classNames(styles.sender, 'chat-sender')}
+          capabilities={capabilities}
+          skills={composerSkills}
+          domains={composerDomains}
+          value={composer}
+          onChange={setComposer}
+          onSend={handleComposerSend}
+          loading={isRequesting || hitlSubmitting !== null}
           onCancel={() => {
             const flight = hitlResumeFlightRef.current;
             if (flight && !flight.streamRequested) {
@@ -1978,9 +1990,6 @@ export const AIChat: React.FC<AIChatProps> = ({
             }
             abort();
           }}
-          loading={isRequesting || hitlSubmitting !== null}
-          className={classNames(styles.sender, 'chat-sender')}
-          placeholder={t('chat.inputPlaceholder')}
         />
       </Space>
     </>

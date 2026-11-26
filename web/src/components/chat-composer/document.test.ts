@@ -21,6 +21,7 @@ import {
   deriveContent,
   insertAt,
   removeAttachment,
+  removeSkill,
   type ComposerNode,
 } from './document.ts';
 
@@ -32,6 +33,21 @@ test('removeAttachment merges text and drops the chip', () => {
   ] as const;
   const next = removeAttachment([...nodes], 'img');
   assert.deepEqual(next, [{ type: 'text', id: 'a', text: '看这张，按 billing 处理' }]);
+});
+
+test('removeSkill merges text and keeps the left text id', () => {
+  const nodes = [
+    { type: 'text', id: 'a', text: '按 ' },
+    { type: 'skill', id: 'domain:billing' },
+    { type: 'text', id: 'b', text: ' 处理' },
+  ] as const;
+  const next = removeSkill([...nodes], 'domain:billing');
+  assert.deepEqual(next, [{ type: 'text', id: 'a', text: '按  处理' }]);
+});
+
+test('removeSkill keeps the document when the skill is absent', () => {
+  const nodes: ComposerNode[] = [{ type: 'text', id: 'a', text: 'hi' }];
+  assert.equal(removeSkill(nodes, 'missing'), nodes);
 });
 
 test('deriveContent includes the skill name and adds nothing for an attachment', () => {

@@ -35,10 +35,18 @@ const maxImages = 4;
 const maxAudio = 1;
 
 export function removeAttachment(nodes: ComposerNode[], id: string): ComposerNode[] {
+  return removeNode(nodes, id, 'attachment');
+}
+
+export function removeSkill(nodes: ComposerNode[], id: string): ComposerNode[] {
+  return removeNode(nodes, id, 'skill');
+}
+
+function removeNode(nodes: ComposerNode[], id: string, type: 'attachment' | 'skill'): ComposerNode[] {
   let removed = false;
   const kept: ComposerNode[] = [];
   for (const node of nodes) {
-    if (node.type === 'attachment' && node.id === id) {
+    if (node.type === type && node.id === id) {
       removed = true;
       continue;
     }
@@ -96,7 +104,7 @@ export function canInsert(
   return count < cap;
 }
 
-function mergeAdjacentText(nodes: ComposerNode[]): ComposerNode[] {
+export function mergeAdjacentText(nodes: ComposerNode[]): ComposerNode[] {
   const merged: ComposerNode[] = [];
   for (const node of nodes) {
     const previous = merged[merged.length - 1];
