@@ -280,13 +280,13 @@ declare global {
     }
   
     interface ChatPart {
-      file_id: string;
-      id: string;
-      mime: string;
-      name: string;
+      file_id?: string;
+      id?: string;
+      mime?: string;
+      name?: string;
       /** skill or domain */
-      skill_type: string;
-      text: string;
+      skill_type?: string;
+      text?: string;
       type: string;
     }
   
@@ -2157,7 +2157,7 @@ declare global {
       /** decisions for pending approval and choice cards */
       hitl_decisions: HITLDecision[];
       /** ordered text, image, audio, and skill nodes */
-      parts: ChatPart[];
+      parts?: ChatPart[];
       /** optional: load these specific skills by id */
       skill_ids: string[];
     }

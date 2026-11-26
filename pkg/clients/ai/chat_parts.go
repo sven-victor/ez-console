@@ -27,12 +27,12 @@ const chatPartsMetadataKey = "parts"
 // Type is text, image, audio, or skill. Path is server-only and is never stored.
 type ChatPart struct {
 	Type      string `json:"type"`
-	Text      string `json:"text,omitempty"`
-	FileID    string `json:"file_id,omitempty"`
-	MIME      string `json:"mime,omitempty"`
-	Name      string `json:"name,omitempty"`
-	SkillType string `json:"skill_type,omitempty"` // skill or domain
-	ID        string `json:"id,omitempty"`
+	Text      string `json:"text,omitempty" validate:"optional"`
+	FileID    string `json:"file_id,omitempty" validate:"optional"`
+	MIME      string `json:"mime,omitempty" validate:"optional"`
+	Name      string `json:"name,omitempty" validate:"optional"`
+	SkillType string `json:"skill_type,omitempty" validate:"optional"` // skill or domain
+	ID        string `json:"id,omitempty" validate:"optional"`
 	Path      string `json:"-"`
 }
 

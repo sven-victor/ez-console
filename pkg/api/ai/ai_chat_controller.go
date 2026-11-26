@@ -99,7 +99,7 @@ func (l ClientToolDefinitionList) HasTool(name string) bool {
 // SendMessageRequest represents the request to send a message
 type SendMessageRequest struct {
 	Content                string                   `json:"content"`
-	Parts                  []ai.ChatPart            `json:"parts,omitempty"`          // ordered text, image, audio, and skill nodes
+	Parts                  []ai.ChatPart            `json:"parts,omitempty" validate:"optional"` // ordered text, image, audio, and skill nodes
 	Domains                []string                 `json:"domains"`                  // optional: load skills for these domains (plus core) as system context
 	SkillIDs               []string                 `json:"skill_ids"`                // optional: load these specific skills by id
 	EphemeralSystemPrompts []string                 `json:"ephemeral_system_prompts"` // page-level system prompts, memory-only (not persisted)
