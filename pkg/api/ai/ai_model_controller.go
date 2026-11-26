@@ -253,6 +253,12 @@ func (c *AIModelController) CreateAIModel(ctx *gin.Context) {
 		return
 	}
 
+	caps := ai.ProviderCapabilities(createdModel.Provider)
+	createdModel.Capabilities = model.AIModelCapabilities{
+		ImageIn: caps.ImageIn,
+		AudioIn: caps.AudioIn,
+	}
+
 	util.RespondWithSuccess(ctx, http.StatusCreated, createdModel)
 }
 
@@ -396,6 +402,12 @@ func (c *AIModelController) UpdateAIModel(ctx *gin.Context) {
 	if err != nil {
 		util.RespondWithError(ctx, util.NewError("E5001", err))
 		return
+	}
+
+	caps := ai.ProviderCapabilities(updatedModel.Provider)
+	updatedModel.Capabilities = model.AIModelCapabilities{
+		ImageIn: caps.ImageIn,
+		AudioIn: caps.AudioIn,
 	}
 
 	util.RespondWithSuccess(ctx, http.StatusOK, updatedModel)
