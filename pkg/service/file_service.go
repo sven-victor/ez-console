@@ -57,6 +57,7 @@ type fileService struct {
 type FileService interface {
 	UploadFile(ctx context.Context, filename, contentType string, accessType model.AccessType, fileType model.FileType, f io.Reader) (*model.File, error)
 	UploadFileWithOwner(ctx context.Context, ownerID, filename, contentType string, accessType model.AccessType, fileType model.FileType, f io.Reader) (*model.File, error)
+	SaveChatAttachment(ctx context.Context, ownerID, filename, contentType string, r io.Reader) (*model.File, error)
 	SignDownloadURL(fileKey string) (string, int64, error)
 	VerifyDownloadURL(fileKey string, signature string, expires int64) bool
 	GetFileInfo(c *gin.Context, fileKey string) (*model.File, error)
@@ -191,6 +192,12 @@ func (s *fileService) UploadFileWithOwner(ctx context.Context, ownerID, filename
 		return nil, fmt.Errorf("failed to create file: %v", err)
 	}
 	return &file, nil
+}
+
+// SaveChatAttachment stores a chat attachment owned by ownerID.
+// The file is saved with owner access and the chat file type.
+func (s *fileService) SaveChatAttachment(ctx context.Context, ownerID, filename, contentType string, r io.Reader) (*model.File, error) {
+	return s.UploadFileWithOwner(ctx, ownerID, filename, contentType, model.AccessTypeOwner, model.FileTypeChat, r)
 }
 
 func (s *fileService) SignDownloadURL(fileKey string) (string, int64, error) {

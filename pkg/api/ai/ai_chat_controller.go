@@ -56,6 +56,7 @@ func (c *AIChatController) RegisterRoutes(router *gin.RouterGroup) {
 		chat.DELETE("/sessions/:sessionId", c.DeleteChatSession)
 		chat.POST("/sessions/:sessionId", middleware.RequirePermission("ai:chat:create"), c.StreamChat)
 		chat.PUT("/sessions/:sessionId/title", middleware.RequirePermission("ai:chat:create"), c.GenerateChatSessionTitle)
+		chat.POST("/attachments", middleware.RequirePermission("ai:chat:create"), c.UploadChatAttachment)
 	}
 }
 
