@@ -550,9 +550,20 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 		options = append(options, ai.WithChatClientTools(clientOpenAITools))
 	}
 
-	// Ephemeral system prompts: merged into agent system prompt (not persisted).
-	if len(req.EphemeralSystemPrompts) > 0 {
-		options = append(options, ai.WithChatEphemeralSystemPrompts(req.EphemeralSystemPrompts))
+	// Page prompts and explicit SKILL.md bodies share one ephemeral slice.
+	// A second WithChatEphemeralSystemPrompts call would drop the first.
+	// The skill block is not persisted as a chat row.
+	ephemeral := append([]string(nil), req.EphemeralSystemPrompts...)
+	skillBlock, err := ai.PreloadExplicitSkills(ctx, skillLoader, req.SkillIDs)
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E5001", err))
+		return
+	}
+	if skillBlock != "" {
+		ephemeral = append(ephemeral, skillBlock)
+	}
+	if len(ephemeral) > 0 {
+		options = append(options, ai.WithChatEphemeralSystemPrompts(ephemeral))
 	}
 
 	// Create streaming chat completion
