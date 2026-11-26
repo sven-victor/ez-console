@@ -250,6 +250,16 @@ func (s *fileService) DownloadFile(c *gin.Context, path string, contentDispositi
 	return nil
 }
 
+// FileListTypeFilter returns the type predicate for a generic file list.
+// An empty fileType omits chat attachments. Any other fileType matches that type.
+// ok is false when no extra type predicate is needed.
+func FileListTypeFilter(fileType string) (clause string, arg string, ok bool) {
+	if fileType == "" {
+		return "(`type` IS NULL OR `type` <> ?)", string(model.FileTypeChat), true
+	}
+	return "`type` = ?", fileType, true
+}
+
 func (s *fileService) ListFiles(ctx context.Context, current int, pageSize int, fileType, accessType, search string) ([]model.File, int64, error) {
 	roles := middleware.GetRolesFromContext(ctx)
 	var hasPermission bool
@@ -275,8 +285,8 @@ func (s *fileService) ListFiles(ctx context.Context, current int, pageSize int, 
 	if !hasPermission {
 		query = query.Where("owner = ?", middleware.GetUserIDFromContext(ctx))
 	}
-	if fileType != "" {
-		query = query.Where("`type` = ?", fileType)
+	if clause, arg, ok := FileListTypeFilter(fileType); ok {
+		query = query.Where(clause, arg)
 	}
 	var files []model.File
 	var total int64
