@@ -16,6 +16,8 @@ package service
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -70,6 +72,31 @@ func TestChatMessagesFromModelAllKeepsImageOnly(t *testing.T) {
 	out := ChatMessagesFromModelAll(rows)
 	if len(out) != 1 || len(out[0].Parts) != 1 || out[0].Parts[0].Type != "image" || out[0].Parts[0].FileID != "file-1" {
 		t.Fatalf("%#v", out)
+	}
+}
+
+func TestApplyPendingPartsUpdateZeroRows(t *testing.T) {
+	parts := []ai.ChatPart{{Type: "image", FileID: "file-1", MIME: "image/jpeg", Name: "a.jpg"}}
+	store := &dbSessionStore{pendingParts: parts}
+	err := store.applyPendingPartsUpdate(0, nil)
+	if err == nil || err.Error() != "session append parts: no message row updated" {
+		t.Fatalf("zero rows: %v", err)
+	}
+	if len(store.pendingParts) != 1 || store.pendingParts[0].FileID != "file-1" {
+		t.Fatalf("pending parts: %#v", store.pendingParts)
+	}
+
+	writeErr := fmt.Errorf("db down")
+	err = store.applyPendingPartsUpdate(0, writeErr)
+	if !errors.Is(err, writeErr) || len(store.pendingParts) != 1 {
+		t.Fatalf("write error: err=%v parts=%#v", err, store.pendingParts)
+	}
+
+	if err := store.applyPendingPartsUpdate(1, nil); err != nil {
+		t.Fatal(err)
+	}
+	if store.pendingParts != nil {
+		t.Fatalf("pending parts kept: %#v", store.pendingParts)
 	}
 }
 

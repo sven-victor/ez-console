@@ -493,7 +493,7 @@ func (s *dbSessionStore) Append(ctx context.Context, id string, msgs ...message.
 }
 
 // writePendingParts stores pending parts on the user row whose resource_id equals msg.ID.
-// Tool-result rows are skipped. Parts are applied once.
+// Tool-result rows are skipped. Parts are cleared only after a row is updated.
 func (s *dbSessionStore) writePendingParts(ctx context.Context, sessionID string, msgs []message.Message) error {
 	if len(s.pendingParts) == 0 {
 		return nil
@@ -515,8 +515,18 @@ func (s *dbSessionStore) writePendingParts(ctx context.Context, sessionID string
 	if s.UserID != "" {
 		q = q.Where("user_id = ?", s.UserID)
 	}
-	if err := q.Updates(map[string]interface{}{"metadata": meta}).Error; err != nil {
-		return fmt.Errorf("session append parts: %w", err)
+	res := q.Updates(map[string]interface{}{"metadata": meta})
+	return s.applyPendingPartsUpdate(res.RowsAffected, res.Error)
+}
+
+// applyPendingPartsUpdate clears pendingParts only when the metadata update changed a row.
+// GORM returns a nil error when the WHERE matches nothing, so zero rows is a failed write.
+func (s *dbSessionStore) applyPendingPartsUpdate(rowsAffected int64, writeErr error) error {
+	if writeErr != nil {
+		return fmt.Errorf("session append parts: %w", writeErr)
+	}
+	if rowsAffected == 0 {
+		return fmt.Errorf("session append parts: no message row updated")
 	}
 	s.pendingParts = nil
 	return nil
