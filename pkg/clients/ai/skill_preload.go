@@ -21,19 +21,37 @@ import (
 )
 
 // PreloadExplicitSkills loads SKILL.md for each explicitly selected skill id and
-// returns one system-prompt block. The block is not a chat row. LoadContent marks
-// each skill loaded so its tools are visible on the first ListTools call.
+// returns one system-prompt block. The block is not a chat row. Every body is
+// read before any skill is marked loaded. LoadContent runs only after every read
+// succeeds, so a failed preload does not activate earlier ids, and marks each
+// skill loaded so its tools are visible on the first ListTools call.
 // An empty id list returns an empty string and does not mark any skill loaded.
 func PreloadExplicitSkills(ctx context.Context, loader *SkillLoader, skillIDs []string) (string, error) {
 	if len(skillIDs) == 0 {
 		return "", nil
 	}
-	var b strings.Builder
-	for _, id := range skillIDs {
-		body, err := loader.LoadContent(ctx, id, "SKILL.md")
+	if loader == nil {
+		return "", fmt.Errorf("skill loader is not configured")
+	}
+	if loader.loadContent == nil {
+		return "", fmt.Errorf("skill content loader is not configured")
+	}
+	bodies := make([]string, len(skillIDs))
+	for i, id := range skillIDs {
+		body, err := loader.loadContent(ctx, id, "SKILL.md")
 		if err != nil {
 			return "", err
 		}
+		bodies[i] = body
+	}
+	for _, id := range skillIDs {
+		if _, err := loader.LoadContent(ctx, id, "SKILL.md"); err != nil {
+			return "", err
+		}
+	}
+	var b strings.Builder
+	for i, id := range skillIDs {
+		body := bodies[i]
 		if b.Len() > 0 {
 			b.WriteByte('\n')
 		}

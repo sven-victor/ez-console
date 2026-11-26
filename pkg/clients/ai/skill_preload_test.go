@@ -16,6 +16,7 @@ package ai
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 
@@ -67,5 +68,38 @@ func TestPreloadExplicitSkills(t *testing.T) {
 	}
 	if len(emptyLoader.loadedSkillIDSet()) != 0 {
 		t.Fatalf("empty id list marked skills loaded: %v", emptyLoader.loadedSkillIDSet())
+	}
+
+	const secondID = "skill-shipping"
+	readErr := errors.New("missing skill file")
+	var onLoaded []string
+	partialLoader := NewSkillLoader([]*model.Skill{
+		{Base: model.Base{ResourceID: skillID}, Name: "billing"},
+		{Base: model.Base{ResourceID: secondID}, Name: "shipping"},
+	}, nil, func(ctx context.Context, id, path string) (string, error) {
+		if path != "SKILL.md" {
+			t.Fatalf("LoadContent path = %q, want SKILL.md", path)
+		}
+		switch id {
+		case skillID:
+			return "# Billing\n", nil
+		case secondID:
+			return "", readErr
+		default:
+			t.Fatalf("LoadContent skillID = %q", id)
+			return "", nil
+		}
+	})
+	partialLoader.OnContentLoaded = func(ctx context.Context, id string) {
+		onLoaded = append(onLoaded, id)
+	}
+	if _, err := PreloadExplicitSkills(context.Background(), partialLoader, []string{skillID, secondID}); err == nil {
+		t.Fatal("expected error when a later explicit skill fails to load")
+	}
+	if _, ok := partialLoader.loadedSkillIDSet()[skillID]; ok {
+		t.Fatalf("skill %s was marked loaded after a failed preload", skillID)
+	}
+	if len(onLoaded) != 0 {
+		t.Fatalf("OnContentLoaded was called: %v", onLoaded)
 	}
 }
