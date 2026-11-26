@@ -419,6 +419,38 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 		return
 	}
 
+	// Reject unsupported media and resolve owner chat files before PrepareTurn
+	// writes a row or the stream is opened. Capabilities come from the provider
+	// name, not from a constructed client.
+	parts := req.Parts
+	if len(parts) > 0 {
+		var aiModel *model.AIModel
+		if session.ModelID == "" {
+			aiModel, err = c.service.GetDefaultAIModel(ctx, organizationID)
+		} else {
+			aiModel, err = c.service.GetAIModel(ctx, organizationID, session.ModelID)
+		}
+		if err != nil {
+			util.RespondWithError(ctx, util.NewError("E5001", err))
+			return
+		}
+		if err := ai.MediaAllowed(ai.ProviderCapabilities(aiModel.Provider), parts); err != nil {
+			util.RespondWithError(ctx, util.NewError("E4001", err))
+			return
+		}
+		parts, err = service.ResolveChatFiles(ctx, userIDStr, parts, func(fileID string) (model.File, error) {
+			file, lookupErr := c.service.GetFileInfo(ctx, fileID)
+			if lookupErr != nil {
+				return model.File{}, lookupErr
+			}
+			return *file, nil
+		})
+		if err != nil {
+			util.RespondWithError(ctx, util.NewError("E4001", err))
+			return
+		}
+	}
+
 	// History is loaded by SessionStore. PrepareTurn builds this turn and
 	// updates hitl_cards status in memory, including orphan repair.
 	// Approvals persist decided cards before the tool runs. If that save
@@ -434,7 +466,7 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 	}
 	chatMessages, updated, err := service.PrepareTurn(ctx, existingMessages, service.ChatTurnInput{
 		Content:           content,
-		Parts:             req.Parts,
+		Parts:             parts,
 		ClientToolResults: chatTurnClientToolResults(req.ClientToolResults),
 		HITLDecisions:     req.HITLDecisions,
 	}, func(ctx context.Context, name, arguments string) (string, error) {
@@ -476,6 +508,9 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 	}
 
 	sessionStore := c.service.GetSessionStore(ctx, organizationID, userIDStr)
+	if len(parts) > 0 {
+		sessionStore = c.service.StoreWithParts(ctx, organizationID, userIDStr, parts)
+	}
 
 	options := []ai.WithChatOptions{
 		ai.WithChatSession(sessionID, sessionStore),
