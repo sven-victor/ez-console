@@ -45,6 +45,7 @@ type ClientToolResult struct {
 // ChatTurnInput is the new user turn to merge with session history.
 type ChatTurnInput struct {
 	Content           string
+	Parts             []ai.ChatPart
 	ClientToolResults []ClientToolResult
 	HITLDecisions     []ai.HITLDecision
 }
@@ -78,7 +79,7 @@ func PrepareTurn(ctx context.Context, existing []model.AIChatMessage, in ChatTur
 		return nil, nil, err
 	}
 	if len(in.HITLDecisions) == 0 && len(in.ClientToolResults) == 0 {
-		return abandonOrphans(existing, updated, pending, in.Content), updated, nil
+		return abandonOrphans(existing, updated, pending, in.Content, in.Parts), updated, nil
 	}
 
 	var incoming []ai.ChatMessage
@@ -116,13 +117,7 @@ func PrepareTurn(ctx context.Context, existing []model.AIChatMessage, in ChatTur
 			ToolCallID: result.ToolCallID,
 		})
 	}
-	if in.Content != "" {
-		incoming = append(incoming, ai.ChatMessage{
-			Role:    model.AIChatMessageRoleUser,
-			Content: in.Content,
-		})
-	}
-	return incoming, updated, nil
+	return appendUserMessage(incoming, in.Content, in.Parts), updated, nil
 }
 
 func cloneTurnMessages(existing []model.AIChatMessage) []model.AIChatMessage {
@@ -253,7 +248,7 @@ func toolCallFromExisting(existing []model.AIChatMessage, id string) (string, st
 	return "", ""
 }
 
-func abandonOrphans(existing, updated []model.AIChatMessage, pending []pendingHITLCard, content string) []ai.ChatMessage {
+func abandonOrphans(existing, updated []model.AIChatMessage, pending []pendingHITLCard, content string, parts []ai.ChatPart) []ai.ChatMessage {
 	abandoned := make(map[string]struct{}, len(pending))
 	for _, p := range pending {
 		abandoned[p.card.ToolCallID] = struct{}{}
@@ -271,13 +266,18 @@ func abandonOrphans(existing, updated []model.AIChatMessage, pending []pendingHI
 			ToolCallID: tc.ID,
 		})
 	}
-	if content != "" {
-		incoming = append(incoming, ai.ChatMessage{
-			Role:    model.AIChatMessageRoleUser,
-			Content: content,
-		})
+	return appendUserMessage(incoming, content, parts)
+}
+
+func appendUserMessage(incoming []ai.ChatMessage, content string, parts []ai.ChatPart) []ai.ChatMessage {
+	if content == "" && len(parts) == 0 {
+		return incoming
 	}
-	return incoming
+	return append(incoming, ai.ChatMessage{
+		Role:    model.AIChatMessageRoleUser,
+		Content: content,
+		Parts:   parts,
+	})
 }
 
 func setCardStatus(messages []model.AIChatMessage, p pendingHITLCard, status ai.HITLCardStatus, optionID string) {

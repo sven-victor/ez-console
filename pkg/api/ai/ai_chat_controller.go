@@ -99,6 +99,7 @@ func (l ClientToolDefinitionList) HasTool(name string) bool {
 // SendMessageRequest represents the request to send a message
 type SendMessageRequest struct {
 	Content                string                   `json:"content"`
+	Parts                  []ai.ChatPart            `json:"parts,omitempty"`
 	Domains                []string                 `json:"domains"`                  // optional: load skills for these domains (plus core) as system context
 	SkillIDs               []string                 `json:"skill_ids"`                // optional: load these specific skills by id
 	EphemeralSystemPrompts []string                 `json:"ephemeral_system_prompts"` // page-level system prompts, memory-only (not persisted)
@@ -108,6 +109,17 @@ type SendMessageRequest struct {
 }
 
 var clientToolNameRegex = regexp.MustCompile(`^ui_[a-zA-Z0-9_]+$`)
+
+// partsAllowEmptyContent reports whether parts include image or audio.
+// Those parts are a valid message body when DeriveContent is empty.
+func partsAllowEmptyContent(parts []ai.ChatPart) bool {
+	for _, p := range parts {
+		if p.Type == "image" || p.Type == "audio" {
+			return true
+		}
+	}
+	return false
+}
 
 // GenerateChatSessionTitleRequest represents the request to generate or update a chat session title
 type GenerateChatSessionTitleRequest struct {
@@ -350,9 +362,14 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 		return
 	}
 
-	// Validate: content, client_tool_results, or hitl_decisions must be provided
-	contentTrimmed := strings.TrimSpace(req.Content)
-	if contentTrimmed == "" && len(req.ClientToolResults) == 0 && len(req.HITLDecisions) == 0 {
+	// When parts is non-empty, ignore client content and derive the plain-text projection.
+	// Image or audio parts are a valid body even when that projection is empty.
+	contentForTurn := req.Content
+	if len(req.Parts) > 0 {
+		contentForTurn = ai.DeriveContent(req.Parts)
+	}
+	contentTrimmed := strings.TrimSpace(contentForTurn)
+	if contentTrimmed == "" && !partsAllowEmptyContent(req.Parts) && len(req.ClientToolResults) == 0 && len(req.HITLDecisions) == 0 {
 		util.RespondWithError(ctx, util.NewErrorMessage("E4001", "Either content, client_tool_results, or hitl_decisions must be provided"))
 		return
 	}
@@ -413,10 +430,11 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 	}
 	content := ""
 	if contentTrimmed != "" {
-		content = req.Content
+		content = contentForTurn
 	}
 	chatMessages, updated, err := service.PrepareTurn(ctx, existingMessages, service.ChatTurnInput{
 		Content:           content,
+		Parts:             req.Parts,
 		ClientToolResults: chatTurnClientToolResults(req.ClientToolResults),
 		HITLDecisions:     req.HITLDecisions,
 	}, func(ctx context.Context, name, arguments string) (string, error) {

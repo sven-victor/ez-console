@@ -581,6 +581,17 @@ func TestPrepareTurnDecidesJSONScanCards(t *testing.T) {
 	}
 }
 
+func TestPrepareTurnKeepsImageOnlyParts(t *testing.T) {
+	in := ChatTurnInput{Parts: []ai.ChatPart{{Type: "image", FileID: "f1", MIME: "image/jpeg", Name: "a.jpg"}}}
+	incoming, _, err := PrepareTurn(context.Background(), nil, in, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(incoming) != 1 || incoming[0].Content != "" || len(incoming[0].Parts) != 1 {
+		t.Fatalf("%#v", incoming)
+	}
+}
+
 func approvalPendingMessages(id, args string) []model.AIChatMessage {
 	return []model.AIChatMessage{{
 		Role: model.AIChatMessageRoleAssistant,
