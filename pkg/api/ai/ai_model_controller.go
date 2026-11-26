@@ -128,6 +128,11 @@ func (c *AIModelController) ListAIModels(ctx *gin.Context) {
 	}
 
 	for i := range models {
+		caps := ai.ProviderCapabilities(models[i].Provider)
+		models[i].Capabilities = model.AIModelCapabilities{
+			ImageIn: caps.ImageIn,
+			AudioIn: caps.AudioIn,
+		}
 		factory, exists := ai.GetFactory(models[i].Provider)
 		if !exists {
 			if models[i].Config != nil {
@@ -281,6 +286,12 @@ func (c *AIModelController) GetAIModel(ctx *gin.Context) {
 	if err != nil {
 		util.RespondWithError(ctx, util.NewError("E5001", err))
 		return
+	}
+
+	caps := ai.ProviderCapabilities(aiModel.Provider)
+	aiModel.Capabilities = model.AIModelCapabilities{
+		ImageIn: caps.ImageIn,
+		AudioIn: caps.AudioIn,
 	}
 
 	util.RespondWithSuccess(ctx, http.StatusOK, aiModel)

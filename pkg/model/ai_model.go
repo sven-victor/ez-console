@@ -63,23 +63,30 @@ func (c *AIModelConfig) Scan(value interface{}) error {
 	return json.Unmarshal(bytes, c)
 }
 
+// AIModelCapabilities reports provider media input support for an AI model.
+type AIModelCapabilities struct {
+	ImageIn bool `json:"image_in"`
+	AudioIn bool `json:"audio_in"`
+}
+
 // AIModel represents an AI model configuration
 type AIModel struct {
 	Base
-	OrganizationID      string          `gorm:"size:36;not null" json:"organization_id"`                                        // Organization ID
-	Name                string          `gorm:"size:100;not null" json:"name" binding:"required"`                               // Model name
-	Description         string          `gorm:"size:500" json:"description"`                                                    // Model description
-	Provider            AIModelProvider `gorm:"size:50;not null" json:"provider" binding:"required"`                            // Provider (openai, anthropic, gemini, etc.)
-	Config              AIModelConfig   `gorm:"type:text" json:"config" encrypt:"json" binding:"required" swaggertype:"object"` // Configuration (includes api_key, model_id, base_url, etc.)
-	Status              AIModelStatus   `gorm:"size:20;not null;default:'enabled'" json:"status"`                               // Status
-	SystemPrompt        string          `gorm:"type:text" json:"system_prompt"`                                                 // System prompt prepended to every conversation (optional)
-	AutoCacheBreakpoint bool            `gorm:"not null;default:true" json:"auto_cache_breakpoint"`                             // Insert a prompt-cache breakpoint after the system prompt. Ignored when the model does not support it.
-	MaxChatTokens       int             `gorm:"not null;default:0" json:"max_chat_tokens"`                                      // Context window for auto-summarization; 0 uses config fallback only
-	MaxChatIterations   int             `gorm:"not null;default:0" json:"max_chat_iterations"`                                  // Max tool-call iterations; 0 uses client default
-	IsDefault           bool            `gorm:"not null;default:false" json:"is_default"`                                       // Whether this is the default model
-	CreatedBy           string          `gorm:"size:36;not null" json:"created_by"`                                             // Creator user ID
-	UpdatedBy           string          `gorm:"size:36" json:"updated_by"`                                                      // Last updater user ID
-	Purposes            []string        `gorm:"-" json:"purposes"`                                                              // Purpose keys assigned to this model
+	OrganizationID      string              `gorm:"size:36;not null" json:"organization_id"`                                        // Organization ID
+	Name                string              `gorm:"size:100;not null" json:"name" binding:"required"`                               // Model name
+	Description         string              `gorm:"size:500" json:"description"`                                                    // Model description
+	Provider            AIModelProvider     `gorm:"size:50;not null" json:"provider" binding:"required"`                            // Provider (openai, anthropic, gemini, etc.)
+	Config              AIModelConfig       `gorm:"type:text" json:"config" encrypt:"json" binding:"required" swaggertype:"object"` // Configuration (includes api_key, model_id, base_url, etc.)
+	Status              AIModelStatus       `gorm:"size:20;not null;default:'enabled'" json:"status"`                               // Status
+	SystemPrompt        string              `gorm:"type:text" json:"system_prompt"`                                                 // System prompt prepended to every conversation (optional)
+	AutoCacheBreakpoint bool                `gorm:"not null;default:true" json:"auto_cache_breakpoint"`                             // Insert a prompt-cache breakpoint after the system prompt. Ignored when the model does not support it.
+	MaxChatTokens       int                 `gorm:"not null;default:0" json:"max_chat_tokens"`                                      // Context window for auto-summarization; 0 uses config fallback only
+	MaxChatIterations   int                 `gorm:"not null;default:0" json:"max_chat_iterations"`                                  // Max tool-call iterations; 0 uses client default
+	IsDefault           bool                `gorm:"not null;default:false" json:"is_default"`                                       // Whether this is the default model
+	CreatedBy           string              `gorm:"size:36;not null" json:"created_by"`                                             // Creator user ID
+	UpdatedBy           string              `gorm:"size:36" json:"updated_by"`                                                      // Last updater user ID
+	Purposes            []string            `gorm:"-" json:"purposes"`                                                              // Purpose keys assigned to this model
+	Capabilities        AIModelCapabilities `gorm:"-" json:"capabilities"`                                                          // Provider image and audio input support
 }
 
 // TableName returns the table name for AIModel
