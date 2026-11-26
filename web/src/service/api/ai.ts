@@ -2,6 +2,45 @@
 /* eslint-disable */
 import { request } from "@/service/client";
 
+/** Upload chat attachment Normalize and store one chat image or audio file for the current user. The request body is limited to 8MB. POST /api/ai/chat/attachments */
+export async function uploadChatAttachment(
+  body: {},
+  file?: File,
+  options?: { [key: string]: any }
+) {
+  const formData = new FormData();
+
+  if (file) {
+    formData.append("file", file);
+  }
+
+  Object.keys(body).forEach((ele) => {
+    const item = (body as any)[ele];
+
+    if (item !== undefined && item !== null) {
+      if (typeof item === "object" && !(item instanceof File)) {
+        if (item instanceof Array) {
+          item.forEach((f) => formData.append(ele, f || ""));
+        } else {
+          formData.append(
+            ele,
+            new Blob([JSON.stringify(item)], { type: "application/json" })
+          );
+        }
+      } else {
+        formData.append(ele, item);
+      }
+    }
+  });
+
+  return request<API.ResponseModelFile>("/api/ai/chat/attachments", {
+    method: "POST",
+    data: formData,
+    requestType: "form",
+    ...(options || {}),
+  });
+}
+
 /** List chat sessions List chat sessions for the current user with pagination GET /api/ai/chat/sessions */
 export async function listChatSessions(
   params: API.listChatSessionsParams,

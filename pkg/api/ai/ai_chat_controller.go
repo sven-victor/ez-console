@@ -99,7 +99,7 @@ func (l ClientToolDefinitionList) HasTool(name string) bool {
 // SendMessageRequest represents the request to send a message
 type SendMessageRequest struct {
 	Content                string                   `json:"content"`
-	Parts                  []ai.ChatPart            `json:"parts,omitempty"`
+	Parts                  []ai.ChatPart            `json:"parts,omitempty"`          // ordered text, image, audio, and skill nodes
 	Domains                []string                 `json:"domains"`                  // optional: load skills for these domains (plus core) as system context
 	SkillIDs               []string                 `json:"skill_ids"`                // optional: load these specific skills by id
 	EphemeralSystemPrompts []string                 `json:"ephemeral_system_prompts"` // page-level system prompts, memory-only (not persisted)
@@ -331,7 +331,7 @@ func (c *AIChatController) DeleteChatSession(ctx *gin.Context) {
 // StreamChat handles streaming chat responses with SSE
 //
 //	@Summary		Stream chat
-//	@Description	Stream chat responses using Server-Sent Events. Accepts content, client_tool_results, or hitl_decisions. Interactive mode emits hitl_pending and ends the stream.
+//	@Description	Stream chat responses using Server-Sent Events. Accepts content, parts, client_tool_results, or hitl_decisions. Interactive mode emits hitl_pending and ends the stream.
 //	@ID             streamChat
 //	@Tags			AI/Chat
 //	@Accept			json

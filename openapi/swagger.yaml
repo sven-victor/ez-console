@@ -1,4 +1,30 @@
 definitions:
+  ai.ChatPart:
+    properties:
+      file_id:
+        type: string
+      id:
+        type: string
+      mime:
+        type: string
+      name:
+        type: string
+      skill_type:
+        description: skill or domain
+        type: string
+      text:
+        type: string
+      type:
+        type: string
+    required:
+    - file_id
+    - id
+    - mime
+    - name
+    - skill_type
+    - text
+    - type
+    type: object
   ai.ChatStreamEvent:
     properties:
       client_tool_calls:
@@ -318,6 +344,11 @@ definitions:
         items:
           $ref: '#/definitions/ai.HITLDecision'
         type: array
+      parts:
+        description: ordered text, image, audio, and skill nodes
+        items:
+          $ref: '#/definitions/ai.ChatPart'
+        type: array
       skill_ids:
         description: 'optional: load these specific skills by id'
         items:
@@ -330,6 +361,7 @@ definitions:
     - domains
     - ephemeral_system_prompts
     - hitl_decisions
+    - parts
     - skill_ids
     type: object
   aiapi.SetAIModelPurposeRequest:
@@ -1180,6 +1212,10 @@ definitions:
         description: Insert a prompt-cache breakpoint after the system prompt. Ignored
           when the model does not support it.
         type: boolean
+      capabilities:
+        allOf:
+        - $ref: '#/definitions/model.AIModelCapabilities'
+        description: Provider image and audio input support
       config:
         description: Configuration (includes api_key, model_id, base_url, etc.)
         type: object
@@ -1232,6 +1268,7 @@ definitions:
         type: string
     required:
     - auto_cache_breakpoint
+    - capabilities
     - config
     - created_at
     - created_by
@@ -1248,6 +1285,16 @@ definitions:
     - system_prompt
     - updated_at
     - updated_by
+    type: object
+  model.AIModelCapabilities:
+    properties:
+      audio_in:
+        type: boolean
+      image_in:
+        type: boolean
+    required:
+    - audio_in
+    - image_in
     type: object
   model.AIModelProvider:
     enum:
@@ -1439,10 +1486,12 @@ definitions:
     enum:
     - image
     - export
+    - chat
     type: string
     x-enum-varnames:
     - FileTypeImage
     - FileTypeExport
+    - FileTypeChat
   model.InboxMessage:
     properties:
       created_at:
@@ -3845,8 +3894,6 @@ definitions:
     - 1000
     - 1000000
     - 1000000000
-    - 60000000000
-    - 3600000000000
     type: integer
     x-enum-varnames:
     - minDuration
@@ -3869,8 +3916,6 @@ definitions:
     - Microsecond
     - Millisecond
     - Second
-    - Minute
-    - Hour
   toolset.ToolSetType:
     enum:
     - utils
@@ -4783,6 +4828,22 @@ definitions:
     - err
     - trace_id
     type: object
+  util.Response-model_File:
+    properties:
+      code:
+        type: string
+      data:
+        $ref: '#/definitions/model.File'
+      err:
+        type: string
+      trace_id:
+        type: string
+    required:
+    - code
+    - data
+    - err
+    - trace_id
+    type: object
   util.Response-model_InboxMessage:
     properties:
       code:
@@ -5352,6 +5413,37 @@ info:
   title: EZ Console API
   version: v1.19.5
 paths:
+  /api/ai/chat/attachments:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Normalize and store one chat image or audio file for the current
+        user. The request body is limited to 8MB.
+      operationId: uploadChatAttachment
+      parameters:
+      - description: Image or audio file
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/util.Response-model_File'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/util.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/util.ErrorResponse'
+      summary: Upload chat attachment
+      tags:
+      - AI/Chat
   /api/ai/chat/sessions:
     get:
       consumes:
@@ -5478,7 +5570,7 @@ paths:
       consumes:
       - application/json
       description: Stream chat responses using Server-Sent Events. Accepts content,
-        client_tool_results, or hitl_decisions. Interactive mode emits hitl_pending
+        parts, client_tool_results, or hitl_decisions. Interactive mode emits hitl_pending
         and ends the stream.
       operationId: streamChat
       parameters:

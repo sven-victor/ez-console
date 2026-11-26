@@ -94,6 +94,8 @@ export interface AIFunctionCall {
 export interface AIModel {
   /** Insert a prompt-cache breakpoint after the system prompt. Ignored when the model does not support it. */
   auto_cache_breakpoint: boolean;
+  /** Provider image and audio input support */
+  capabilities: AIModelCapabilities;
   /** Configuration (includes api_key, model_id, base_url, etc.) */
   config: Record<string, any>;
   created_at: string;
@@ -123,6 +125,11 @@ export interface AIModel {
   updated_at: string;
   /** Last updater user ID */
   updated_by: string;
+}
+
+export interface AIModelCapabilities {
+  audio_in: boolean;
+  image_in: boolean;
 }
 
 export type AIModelProvider = "openai" | "anthropic" | "gemini";
@@ -268,6 +275,17 @@ export interface Chart {
   title: string;
   value: number;
   width: number;
+}
+
+export interface ChatPart {
+  file_id: string;
+  id: string;
+  mime: string;
+  name: string;
+  /** skill or domain */
+  skill_type: string;
+  text: string;
+  type: string;
 }
 
 export interface ChatStreamEvent {
@@ -566,7 +584,7 @@ export interface File {
   updated_at: string;
 }
 
-export type FileType = "image" | "export";
+export type FileType = "image" | "export" | "chat";
 
 export interface FunctionCall {
   /** call function with arguments in JSON format */
@@ -1680,6 +1698,13 @@ export interface ResponseModelAIModel {
   trace_id: string;
 }
 
+export interface ResponseModelFile {
+  code: string;
+  data: File;
+  err: string;
+  trace_id: string;
+}
+
 export interface ResponseModelInboxMessage {
   code: string;
   data: InboxMessage;
@@ -2129,6 +2154,8 @@ export interface SendMessageRequest {
   ephemeral_system_prompts: string[];
   /** decisions for pending approval and choice cards */
   hitl_decisions: HITLDecision[];
+  /** ordered text, image, audio, and skill nodes */
+  parts: ChatPart[];
   /** optional: load these specific skills by id */
   skill_ids: string[];
 }
