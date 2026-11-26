@@ -73,6 +73,7 @@ func TestPreloadExplicitSkills(t *testing.T) {
 	const secondID = "skill-shipping"
 	readErr := errors.New("missing skill file")
 	var onLoaded []string
+	reads := map[string]int{}
 	partialLoader := NewSkillLoader([]*model.Skill{
 		{Base: model.Base{ResourceID: skillID}, Name: "billing"},
 		{Base: model.Base{ResourceID: secondID}, Name: "shipping"},
@@ -80,10 +81,14 @@ func TestPreloadExplicitSkills(t *testing.T) {
 		if path != "SKILL.md" {
 			t.Fatalf("LoadContent path = %q, want SKILL.md", path)
 		}
+		reads[id]++
 		switch id {
 		case skillID:
 			return "# Billing\n", nil
 		case secondID:
+			if reads[id] == 1 {
+				return "# Shipping\n", nil
+			}
 			return "", readErr
 		default:
 			t.Fatalf("LoadContent skillID = %q", id)
@@ -101,5 +106,8 @@ func TestPreloadExplicitSkills(t *testing.T) {
 	}
 	if len(onLoaded) != 0 {
 		t.Fatalf("OnContentLoaded was called: %v", onLoaded)
+	}
+	if partialLoader.OnContentLoaded == nil {
+		t.Fatal("OnContentLoaded was left nil after a failed preload")
 	}
 }

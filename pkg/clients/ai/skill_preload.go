@@ -22,9 +22,10 @@ import (
 
 // PreloadExplicitSkills loads SKILL.md for each explicitly selected skill id and
 // returns one system-prompt block. The block is not a chat row. Every body is
-// read before any skill is marked loaded. LoadContent runs only after every read
-// succeeds, so a failed preload does not activate earlier ids, and marks each
-// skill loaded so its tools are visible on the first ListTools call.
+// read before any skill is marked loaded. LoadContent then marks each skill
+// loaded so its tools are visible on the first ListTools call. The activation
+// callback stays disabled until every LoadContent succeeds; a later failure
+// restores the previous loaded set and does not run the callback.
 // An empty id list returns an empty string and does not mark any skill loaded.
 func PreloadExplicitSkills(ctx context.Context, loader *SkillLoader, skillIDs []string) (string, error) {
 	if len(skillIDs) == 0 {
@@ -44,9 +45,45 @@ func PreloadExplicitSkills(ctx context.Context, loader *SkillLoader, skillIDs []
 		}
 		bodies[i] = body
 	}
+
+	loader.mu.Lock()
+	snapshot := append([]string(nil), loader.loadedSkills...)
+	onLoaded := loader.OnContentLoaded
+	loader.OnContentLoaded = nil
+	loader.mu.Unlock()
+
+	var loadErr error
+	defer func() {
+		loader.mu.Lock()
+		if loadErr != nil {
+			loader.loadedSkills = append([]string(nil), snapshot...)
+		}
+		loader.OnContentLoaded = onLoaded
+		loader.mu.Unlock()
+	}()
+
 	for _, id := range skillIDs {
 		if _, err := loader.LoadContent(ctx, id, "SKILL.md"); err != nil {
+			loadErr = err
 			return "", err
+		}
+	}
+
+	loader.mu.Lock()
+	loader.OnContentLoaded = onLoaded
+	loader.mu.Unlock()
+
+	if onLoaded != nil {
+		already := make(map[string]struct{}, len(snapshot))
+		for _, id := range snapshot {
+			already[id] = struct{}{}
+		}
+		for _, id := range skillIDs {
+			if _, ok := already[id]; ok {
+				continue
+			}
+			already[id] = struct{}{}
+			onLoaded(ctx, id)
 		}
 	}
 	var b strings.Builder
