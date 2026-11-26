@@ -56,6 +56,37 @@ func TestChatMessagesToAgentRoundTripToolBatch(t *testing.T) {
 	}
 }
 
+func TestChatMessagesFromModelAllKeepsImageOnly(t *testing.T) {
+	rows := []model.AIChatMessage{{
+		Role:    model.AIChatMessageRoleUser,
+		Content: "",
+		Metadata: ai.MetadataWithParts(nil, []ai.ChatPart{{
+			Type:   "image",
+			FileID: "file-1",
+			MIME:   "image/jpeg",
+			Name:   "a.jpg",
+		}}),
+	}}
+	out := ChatMessagesFromModelAll(rows)
+	if len(out) != 1 || len(out[0].Parts) != 1 || out[0].Parts[0].Type != "image" || out[0].Parts[0].FileID != "file-1" {
+		t.Fatalf("%#v", out)
+	}
+}
+
+func TestMergePartsOnReplace(t *testing.T) {
+	existing := ai.MetadataWithParts(nil, []ai.ChatPart{{
+		Type:   "image",
+		FileID: "file-1",
+		MIME:   "image/jpeg",
+		Name:   "a.jpg",
+	}})
+	got := mergeReplacementMetadata(existing, nil)
+	parts := ai.PartsFromMetadata(got)
+	if len(parts) != 1 || parts[0].Type != "image" || parts[0].FileID != "file-1" {
+		t.Fatalf("%#v", parts)
+	}
+}
+
 func TestChatMessagesFromModelAllKeepsUnpaired(t *testing.T) {
 	rows := []model.AIChatMessage{
 		{Role: model.AIChatMessageRoleAssistant, ToolCalls: model.AIToolCalls{

@@ -42,14 +42,39 @@ func ChatMessagesToAgent(msgs []ChatMessage) []message.Message {
 			// System prompts are handled via agent.WithSystem; skip here.
 			i++
 		case model.AIChatMessageRolePrompt:
-			out = append(out, message.NewUserText(m.Content))
+			out = append(out, chatUserToAgent(m))
 			i++
 		default:
-			out = append(out, message.NewUserText(m.Content))
+			out = append(out, chatUserToAgent(m))
 			i++
 		}
 	}
 	return out
+}
+
+// chatUserToAgent emits text, image, and audio parts in order.
+// Skill parts are skipped. An empty parts list stays plain text.
+func chatUserToAgent(m ChatMessage) message.Message {
+	if len(m.Parts) == 0 {
+		return message.NewUserText(m.Content)
+	}
+	parts := make([]message.Part, 0, len(m.Parts))
+	for _, p := range m.Parts {
+		switch p.Type {
+		case "text":
+			parts = append(parts, message.Text{Text: p.Text})
+		case "image":
+			parts = append(parts, message.Image{Blob: mediaBlob(p)})
+		case "audio":
+			parts = append(parts, message.Audio{Blob: mediaBlob(p)})
+		}
+	}
+	return message.NewUserParts(parts...)
+}
+
+// mediaBlob copies the storage path and MIME. Bytes stay empty.
+func mediaBlob(p ChatPart) message.Blob {
+	return message.Blob{MIME: p.MIME, Path: p.Path}
 }
 
 func collectToolResults(msgs []ChatMessage, start int) ([]message.ToolResult, int) {
