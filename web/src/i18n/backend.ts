@@ -36,6 +36,31 @@ interface LoadGate {
   resolve: (usable: boolean) => void;
 }
 
+type OverlayCall =
+  | {
+      kind: 'bundle';
+      resources: Record<string, unknown>;
+      deep?: boolean;
+      overwrite?: boolean;
+      options?: { silent?: boolean; skipCopy?: boolean };
+    }
+  | {
+      kind: 'resource';
+      key: string;
+      value: string;
+      options?: { keySeparator?: string; silent?: boolean };
+    }
+  | {
+      kind: 'resources';
+      resources: Record<string, unknown>;
+    };
+
+interface ResourceApi {
+  addResource: i18n['addResource'];
+  addResources: i18n['addResources'];
+  addResourceBundle: i18n['addResourceBundle'];
+}
+
 interface ResourceGroup {
   namespaces: readonly string[];
   loader: I18nResourceLoader;
@@ -94,6 +119,68 @@ export function createI18nResourceBackend(options: I18nResourceBackendOptions) {
   let batchScheduled = false;
   let bound: i18n | undefined;
   let requestedLanguage: string | undefined;
+  const overlays = new Map<string, OverlayCall[]>();
+  let writingFramework = false;
+  let resourceApi: ResourceApi | undefined;
+
+  function queueOverlay(lng: string, ns: string, call: OverlayCall): boolean {
+    if (writingFramework) return false;
+    if (lng.includes('.')) return false;
+    if (!groups.has(`${lng}|${ns}`)) return false;
+    if (isUsable(bound?.getResourceBundle(lng, ns))) return false;
+    const key = `${lng}|${ns}`;
+    const queued = overlays.get(key);
+    if (queued) queued.push(call);
+    else overlays.set(key, [call]);
+    return true;
+  }
+
+  function flushOverlays(language: string, namespaces: readonly string[]) {
+    const api = resourceApi;
+    if (!api) return;
+    for (const name of namespaces) {
+      const key = `${language}|${name}`;
+      const queued = overlays.get(key);
+      if (!queued || queued.length === 0) continue;
+      overlays.delete(key);
+      for (const call of queued) {
+        if (call.kind === 'bundle') {
+          api.addResourceBundle(language, name, call.resources, call.deep, call.overwrite, call.options);
+        } else if (call.kind === 'resource') {
+          api.addResource(language, name, call.key, call.value, call.options);
+        } else {
+          api.addResources(language, name, call.resources);
+        }
+      }
+    }
+  }
+
+  function installResourceOverlay(instance: i18n) {
+    const api: ResourceApi = {
+      addResource: instance.addResource.bind(instance),
+      addResources: instance.addResources.bind(instance),
+      addResourceBundle: instance.addResourceBundle.bind(instance),
+    };
+    resourceApi = api;
+    instance.addResource = (lng, ns, key, value, options) => {
+      if (queueOverlay(lng, ns, { kind: 'resource', key, value, options })) return instance;
+      return api.addResource(lng, ns, key, value, options);
+    };
+    instance.addResources = (lng, ns, resources) => {
+      if (queueOverlay(lng, ns, { kind: 'resources', resources: resources as Record<string, unknown> })) return instance;
+      return api.addResources(lng, ns, resources);
+    };
+    instance.addResourceBundle = (lng, ns, resources, deep, overwrite, options) => {
+      if (queueOverlay(lng, ns, {
+        kind: 'bundle',
+        resources: resources as Record<string, unknown>,
+        deep,
+        overwrite,
+        options,
+      })) return instance;
+      return api.addResourceBundle(lng, ns, resources, deep, overwrite, options);
+    };
+  }
 
   function warnMissing(language: string, namespace: string) {
     if (process.env.NODE_ENV === 'production') return;
@@ -131,11 +218,16 @@ export function createI18nResourceBackend(options: I18nResourceBackendOptions) {
 
   function installSiblings(language: string, namespace: string, group: ResourceGroup, parts: Record<string, I18nResource>) {
     if (!bound) return;
-    for (const name of group.namespaces) {
-      if (name === namespace) continue;
-      const extra = parts[name];
-      if (!isUsable(extra) || isUsable(bound.getResourceBundle(language, name))) continue;
-      bound.addResourceBundle(language, name, extra, true, true);
+    writingFramework = true;
+    try {
+      for (const name of group.namespaces) {
+        if (name === namespace) continue;
+        const extra = parts[name];
+        if (!isUsable(extra) || isUsable(bound.getResourceBundle(language, name))) continue;
+        bound.addResourceBundle(language, name, extra, true, true);
+      }
+    } finally {
+      writingFramework = false;
     }
   }
 
@@ -151,12 +243,14 @@ export function createI18nResourceBackend(options: I18nResourceBackendOptions) {
         installSiblings(language, namespace, group, parts);
         const slice = parts[namespace];
         done(null, isUsable(slice) ? slice : null);
+        flushOverlays(language, group.namespaces);
       },
       (error: unknown) => {
         const err = error instanceof Error ? error : new Error(String(error));
         console.error(`[i18n] Failed to load "${language}" namespace "${namespace}".`, err);
         // Pass an object so i18next clears the failed state (requires maxRetries: 0)
         // and a later language change can try this bundle again. The object is not stored.
+        // Leave queued host overlays in place so hasResourceBundle stays false.
         done(err, {});
       },
     );
@@ -231,6 +325,14 @@ export function createI18nResourceBackend(options: I18nResourceBackendOptions) {
     instance.on('languageChanging', (lng) => {
       if (lng) requestedLanguage = lng;
     });
+    const originalInit = instance.init.bind(instance);
+    instance.init = ((...args: Parameters<i18n['init']>) => {
+      const pending = originalInit(...args);
+      // init() assigns addResource* synchronously, then defers load() with setTimeout
+      // when initAsync is true. Wrap the methods before returning to the caller.
+      installResourceOverlay(instance);
+      return pending;
+    }) as i18n['init'];
   }
 
   return { backend, register, bind };

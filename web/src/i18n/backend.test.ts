@@ -221,3 +221,197 @@ test('loads a namespace registered after the first empty lookup', async () => {
   await i18n.loadNamespaces('settings');
   assert.equal(i18n.t('title', { ns: 'settings' }), '设置');
 });
+
+function startLazy(options: {
+  lng?: string;
+  ns?: string[];
+  loaders?: Array<[string, I18nNamespace, I18nResourceLoader]>;
+  resources?: Resource;
+}) {
+  const { backend, register, bind } = createI18nResourceBackend({ fallbackLng });
+  const instance = createInstance();
+  bind(instance);
+  for (const [lng, ns, loader] of options.loaders ?? []) {
+    register(lng, ns, loader);
+  }
+  // initAsync stays at i18next's default (true). The host adds bundles before
+  // the deferred load() runs; tests have to reproduce that order.
+  const pending = instance.use(backend).init({
+    lng: options.lng ?? 'zh-CN',
+    ns: options.ns ?? ['common'],
+    defaultNS: 'common',
+    fallbackLng,
+    load: 'currentOnly',
+    partialBundledLanguages: true,
+    maxRetries: 0,
+    interpolation: { escapeValue: false },
+    resources: options.resources,
+  });
+  return { i18n: instance, register, pending };
+}
+
+test('loads the lazy bundle when addResourceBundle runs before init resolves', async () => {
+  let loads = 0;
+  const { i18n, pending } = startLazy({
+    loaders: [
+      ['zh-CN', 'common', () => {
+        loads += 1;
+        return Promise.resolve({
+          default: { buttons: { save: '保存', extra: '框架' } },
+        });
+      }],
+    ],
+  });
+
+  i18n.addResourceBundle('zh-CN', 'common', { buttons: { extra: '业务', close: '关闭' } }, true);
+  await pending;
+
+  assert.equal(loads, 1);
+  assert.equal(i18n.t('buttons.save'), '保存');
+  assert.equal(i18n.t('buttons.extra'), '框架');
+  assert.equal(i18n.t('buttons.close'), '关闭');
+});
+
+test('applies addResource and addResources after the lazy bundle loads', async () => {
+  let loads = 0;
+  const { i18n, pending } = startLazy({
+    loaders: [
+      ['zh-CN', 'common', () => {
+        loads += 1;
+        return Promise.resolve({ default: { save: '保存' } });
+      }],
+    ],
+  });
+
+  i18n.addResource('zh-CN', 'common', 'onlyResource', '资源');
+  i18n.addResources('zh-CN', 'common', { onlyResources: '资源集' });
+  await pending;
+
+  assert.equal(loads, 1);
+  assert.equal(i18n.t('save'), '保存');
+  assert.equal(i18n.t('onlyResource'), '资源');
+  assert.equal(i18n.t('onlyResources'), '资源集');
+});
+
+test('applies a grouped overlay after the shared loader runs', async () => {
+  let loads = 0;
+  const { i18n, pending } = startLazy({
+    ns: ['common'],
+    loaders: [
+      ['zh-CN', ['common', 'inbox'], () => {
+        loads += 1;
+        return Promise.resolve({
+          default: {
+            common: { save: '保存' },
+            inbox: { title: '站内信', extra: '框架' },
+          },
+        });
+      }],
+    ],
+  });
+
+  i18n.addResourceBundle('zh-CN', 'inbox', { extra: '业务', onlyHost: '仅宿主' }, true);
+  await pending;
+
+  assert.equal(loads, 1);
+  assert.equal(i18n.t('save'), '保存');
+  assert.equal(i18n.t('title', { ns: 'inbox' }), '站内信');
+  assert.equal(i18n.t('extra', { ns: 'inbox' }), '框架');
+  assert.equal(i18n.t('onlyHost', { ns: 'inbox' }), '仅宿主');
+});
+
+test('keeps a queued overlay until the failing loader succeeds', async () => {
+  let attempts = 0;
+  let fail = true;
+  const { i18n, pending } = startLazy({
+    loaders: [
+      ['zh-CN', 'common', () => {
+        attempts += 1;
+        if (fail) return Promise.reject(new Error('network'));
+        return Promise.resolve({ default: { save: '保存' } });
+      }],
+      ['en-US', 'common', bundle({ save: 'Save' })],
+    ],
+  });
+
+  i18n.addResourceBundle('zh-CN', 'common', { onlyHost: '仅宿主' }, true);
+  await pending;
+
+  assert.equal(attempts, 2);
+  assert.equal(i18n.t('save'), 'Save');
+  assert.equal(i18n.t('onlyHost', { defaultValue: 'missing' }), 'missing');
+
+  fail = false;
+  await i18n.changeLanguage('en-US');
+  await i18n.changeLanguage('zh-CN');
+
+  assert.equal(attempts, 3);
+  assert.equal(i18n.t('save'), '保存');
+  assert.equal(i18n.t('onlyHost'), '仅宿主');
+});
+
+test('stores addResourceBundle immediately when no loader is registered', async () => {
+  const { i18n } = await setup({
+    lng: 'zh-CN',
+    loaders: [['zh-CN', 'common', bundle({ save: '保存' })]],
+  });
+
+  i18n.addResourceBundle('zh-CN', 'monitoring', { title: '监控' }, true);
+
+  assert.equal(i18n.t('title', { ns: 'monitoring' }), '监控');
+});
+
+test('deep-merges addResourceBundle after the lazy bundle is loaded', async () => {
+  const { i18n } = await setup({
+    lng: 'zh-CN',
+    loaders: [['zh-CN', 'common', bundle({ save: '保存', extra: '框架' })]],
+  });
+
+  i18n.addResourceBundle('zh-CN', 'common', { extra: '业务', onlyHost: '仅宿主' }, true);
+
+  assert.equal(i18n.t('save'), '保存');
+  assert.equal(i18n.t('extra'), '框架');
+  assert.equal(i18n.t('onlyHost'), '仅宿主');
+});
+
+test('keeps an inline bundle when addResourceBundle extends it', async () => {
+  let loads = 0;
+  const { i18n } = await setup({
+    lng: 'zh-CN',
+    ns: ['settings'],
+    resources: {
+      'zh-CN': { settings: { title: '内联', extra: '内联' } },
+    },
+    loaders: [
+      ['zh-CN', 'settings', () => {
+        loads += 1;
+        return Promise.resolve({ default: { title: '文件' } });
+      }],
+    ],
+  });
+
+  i18n.addResourceBundle('zh-CN', 'settings', { onlyHost: '仅宿主' }, true);
+
+  assert.equal(loads, 0);
+  assert.equal(i18n.t('title', { ns: 'settings' }), '内联');
+  assert.equal(i18n.t('extra', { ns: 'settings' }), '内联');
+  assert.equal(i18n.t('onlyHost', { ns: 'settings' }), '仅宿主');
+});
+
+test('does not replace a bundle added before its loader was registered', async () => {
+  const { i18n, register } = await setup({
+    lng: 'zh-CN',
+    ns: ['settings'],
+  });
+
+  i18n.addResourceBundle('zh-CN', 'settings', { title: '已有' }, true);
+  let loads = 0;
+  register('zh-CN', 'settings', () => {
+    loads += 1;
+    return Promise.resolve({ default: { title: '文件' } });
+  });
+  await i18n.loadNamespaces('settings');
+
+  assert.equal(loads, 0);
+  assert.equal(i18n.t('title', { ns: 'settings' }), '已有');
+});
