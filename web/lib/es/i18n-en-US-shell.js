@@ -141,7 +141,7 @@ const e = {
     confirm: "Confirm",
     cancel: "Cancel"
   }
-}, a = {
+}, t = {
   loading: "Loading...",
   success: "Operation successful",
   error: "Operation failed",
@@ -208,6 +208,10 @@ const e = {
     rateLimit: "Rate limit exceeded",
     quotaExceeded: "Quota exceeded"
   },
+  ai: {
+    openAssistant: "Open AI Assistant",
+    fetchConversationsFailed: "Failed to fetch conversations: {{errmsg}}"
+  },
   language: {
     default: "Default language",
     "en-US": "English",
@@ -218,7 +222,7 @@ const e = {
     "fr-FR": "French",
     "zh-CN": "Chinese"
   }
-}, t = {
+}, a = {
   title: "Inbox",
   bell: "Notifications",
   empty: "No messages",
@@ -316,7 +320,7 @@ const e = {
     password_expiry_notification_task: "Scan users hourly and send password expiry reminders once per password cycle",
     inbox_cleanup_task: "Delete expired in-app messages and enforce the per-user cap"
   }
-}, o = { translation: e, common: a, inbox: t, task: s };
+}, o = { translation: e, common: t, inbox: a, task: s };
 export {
   o as default
 };

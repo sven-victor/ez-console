@@ -292,7 +292,7 @@ interface AIProviderProps {
 export const AIProvider: React.FC<AIProviderProps> = ({ children }) => {
   const { message } = App.useApp();
 
-  const { t } = useTranslation('ai');
+  const { t } = useTranslation('common');
   const [layout, setLayout] = useState<'classic' | 'sidebar' | 'float-sidebar'>('sidebar');
   const [visible, setVisible] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -432,7 +432,7 @@ export const AIProvider: React.FC<AIProviderProps> = ({ children }) => {
   }, {
     ready: visible,
     onError: (error) => {
-      message.error(t('chat.fetchConversationsFailed', { defaultValue: 'Failed to fetch conversations: {{errmsg}}', errmsg: error.message ?? error }));
+      message.error(t('ai.fetchConversationsFailed', { defaultValue: 'Failed to fetch conversations: {{errmsg}}', errmsg: error.message ?? error }));
     },
   });
 

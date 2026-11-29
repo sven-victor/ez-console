@@ -206,6 +206,10 @@ const e = {
     rateLimit: "تم تجاوز حد المعدل",
     quotaExceeded: "تم تجاوز الحصة"
   },
+  ai: {
+    openAssistant: "فتح مساعد الذكاء الاصطناعي",
+    fetchConversationsFailed: "فشل في جلب المحادثات: {{errmsg}}"
+  },
   language: {
     default: "اللغة الأساسية",
     "en-US": "اللغة الإنجليزية",

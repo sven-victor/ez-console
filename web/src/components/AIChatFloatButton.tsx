@@ -269,7 +269,7 @@ export interface AIChatFloatButtonProps {
 export const AIChatFloatButton: React.FC<AIChatFloatButtonProps> = ({ icon }) => {
   const { styles } = useStyle();
   const { setVisible, visible } = useAI();
-  const { t } = useTranslation('ai');
+  const { t } = useTranslation('common');
   const storedRef = useRef<StoredPos>(
     typeof window === 'undefined' ? { rx: 1, ry: 1, edge: null } : loadStored()
   );
@@ -376,14 +376,14 @@ export const AIChatFloatButton: React.FC<AIChatFloatButtonProps> = ({ icon }) =>
 
   return createPortal(
     <Tooltip
-      title={t('chat.openAssistant', { defaultValue: 'Open AI Assistant' })}
+      title={t('ai.openAssistant', { defaultValue: 'Open AI Assistant' })}
       placement="left"
       mouseEnterDelay={0.4}
       open={dragging ? false : undefined}
     >
       <button
         type="button"
-        aria-label={t('chat.openAssistant', { defaultValue: 'Open AI Assistant' })}
+        aria-label={t('ai.openAssistant', { defaultValue: 'Open AI Assistant' })}
         className={classNames(
           'ai-chat-float-button',
           styles.root,

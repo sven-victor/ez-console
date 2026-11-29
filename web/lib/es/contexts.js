@@ -395,7 +395,7 @@ function te(n, t) {
   return Array.from(e.values());
 }
 const Oe = () => F(ae), qe = ({ children: n }) => {
-  const { message: t } = re.useApp(), { t: e } = ne("ai"), [r, u] = I("sidebar"), [i, d] = I(!1), [p, l] = I(!1), [a, s] = I(void 0), [y, k] = I(), [f, c] = I(null), A = x(0), v = x(null), m = x([]), [b, P] = I(null), [w, _] = I([]), S = x([]), h = C((o) => {
+  const { message: t } = re.useApp(), { t: e } = ne("common"), [r, u] = I("sidebar"), [i, d] = I(!1), [p, l] = I(!1), [a, s] = I(void 0), [y, k] = I(), [f, c] = I(null), A = x(0), v = x(null), m = x([]), [b, P] = I(null), [w, _] = I([]), S = x([]), h = C((o) => {
     v.current = o, P(o);
   }, []), g = C((o) => {
     m.current = o, _(o);
@@ -456,7 +456,7 @@ const Oe = () => F(ae), qe = ({ children: n }) => {
   const { loading: me, runAsync: pe, data: fe } = Y(async () => (await z.ai.listChatSessions({ current: 1, page_size: 20 })).data, {
     ready: i,
     onError: (o) => {
-      t.error(e("chat.fetchConversationsFailed", { defaultValue: "Failed to fetch conversations: {{errmsg}}", errmsg: o.message ?? o }));
+      t.error(e("ai.fetchConversationsFailed", { defaultValue: "Failed to fetch conversations: {{errmsg}}", errmsg: o.message ?? o }));
     }
   });
   return /* @__PURE__ */ W.jsx(

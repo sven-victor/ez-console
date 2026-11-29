@@ -80,6 +80,10 @@ export default {
     rateLimit: 'Ratenlimit überschritten',
     quotaExceeded: 'Kontingent überschritten',
   },
+  ai: {
+    openAssistant: 'KI-Assistent öffnen',
+    fetchConversationsFailed: 'Unterhaltungen konnten nicht abgerufen werden: {{errmsg}}',
+  },
   language: {
     default: 'Standardsprache',
     'en-US': 'Englisch',

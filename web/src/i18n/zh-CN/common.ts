@@ -87,6 +87,10 @@ export default {
     rateLimit: '请求过于频繁',
     quotaExceeded: '已超出配额',
   },
+  ai: {
+    openAssistant: '打开智能助手',
+    fetchConversationsFailed: '获取对话列表失败：{{errmsg}}',
+  },
   language: {
     default: '默认语言',
     'en-US': '英语',

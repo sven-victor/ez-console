@@ -687,7 +687,7 @@ const dn = ({
   /* @__PURE__ */ e.jsx("rect", { x: "4", y: "34", width: "7", height: "10", rx: "3.5", fill: "rgba(255,255,255,0.9)" }),
   /* @__PURE__ */ e.jsx("rect", { x: "53", y: "34", width: "7", height: "10", rx: "3.5", fill: "rgba(255,255,255,0.9)" })
 ] }), es = ({ icon: t }) => {
-  const { styles: n } = on(), { setVisible: a, visible: s } = et(), { t: r } = C("ai"), i = le(
+  const { styles: n } = on(), { setVisible: a, visible: s } = et(), { t: r } = C("common"), i = le(
     typeof window > "u" ? { rx: 1, ry: 1, edge: null } : ln()
   ), [o, l] = y(
     () => typeof window > "u" ? { x: 0, y: 0, edge: null } : Ae(i.current)
@@ -737,7 +737,7 @@ const dn = ({
     /* @__PURE__ */ e.jsx(
       G,
       {
-        title: r("chat.openAssistant", { defaultValue: "Open AI Assistant" }),
+        title: r("ai.openAssistant", { defaultValue: "Open AI Assistant" }),
         placement: "left",
         mouseEnterDelay: 0.4,
         open: u ? !1 : void 0,
@@ -745,7 +745,7 @@ const dn = ({
           "button",
           {
             type: "button",
-            "aria-label": r("chat.openAssistant", { defaultValue: "Open AI Assistant" }),
+            "aria-label": r("ai.openAssistant", { defaultValue: "Open AI Assistant" }),
             className: P(
               "ai-chat-float-button",
               n.root,

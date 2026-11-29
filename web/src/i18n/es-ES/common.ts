@@ -80,6 +80,10 @@ export default {
     rateLimit: 'Se superó el límite de tasa',
     quotaExceeded: 'Se superó la cuota',
   },
+  ai: {
+    openAssistant: 'Abrir asistente de IA',
+    fetchConversationsFailed: 'No se pudieron obtener las conversaciones: {{errmsg}}',
+  },
   language: {
     default: 'Idioma por defecto',
     'en-US': 'Inglés',

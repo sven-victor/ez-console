@@ -81,6 +81,10 @@ export default {
     rateLimit: 'Rate limit exceeded',
     quotaExceeded: 'Quota exceeded',
   },
+  ai: {
+    openAssistant: 'Open AI Assistant',
+    fetchConversationsFailed: 'Failed to fetch conversations: {{errmsg}}',
+  },
   language: {
     default: 'Default language',
     'en-US': 'English',

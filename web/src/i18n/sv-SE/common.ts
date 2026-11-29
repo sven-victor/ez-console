@@ -80,6 +80,10 @@ export default {
     rateLimit: 'Hastighetsgränsen överskreds',
     quotaExceeded: 'Kvoten överskreds',
   },
+  ai: {
+    openAssistant: 'Öppna AI-assistent',
+    fetchConversationsFailed: 'Det gick inte att hämta konversationer: {{errmsg}}',
+  },
   language: {
     default: 'Standardspråk',
     'en-US': 'Engelska',

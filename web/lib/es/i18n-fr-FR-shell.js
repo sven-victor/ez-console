@@ -206,6 +206,10 @@ const e = {
     rateLimit: "Limite de débit dépassée",
     quotaExceeded: "Quota dépassé"
   },
+  ai: {
+    openAssistant: "Ouvrir l'assistant IA",
+    fetchConversationsFailed: "Échec de la récupération des conversations : {{errmsg}}"
+  },
   language: {
     default: "Langue par défaut",
     "en-US": "Anglais",
