@@ -2067,6 +2067,11 @@ export declare type I18nNamespace = string | readonly string[];
 
 declare type I18nResource = Record<string, unknown>;
 
+export declare type I18nResourceBundleOptions = {
+    silent?: boolean;
+    skipCopy?: boolean;
+};
+
 /**
  * One literal `import()` of a language file, or of a module whose default export
  * maps several namespaces (`{ common, inbox }`).
@@ -2898,10 +2903,19 @@ export declare interface RegisteredClientTool {
  * registerI18nResource('en-US', 'settings', () => import('./en-US/settings'))
  * registerI18nResource('en-US', ['settings', 'audit'], () => import('./en-US/shell'))
  *
- * `addResource` / `addResourceBundle` still apply immediately and take priority over a loader
- * for the same language and namespace.
+ * A second register for an already-registered language and namespace is an overlay:
+ * after the primary loader succeeds, the overlay loader runs and is applied with
+ * `addResourceBundle` using `deep` (default true), `overwrite` (default false),
+ * and `options`. Use that to extend framework namespaces such as `common`.
+ *
+ * `addResource`, `addResources`, and `addResourceBundle` also extend a lazy bundle.
+ * Calls made before that language and namespace have loaded are applied, in order,
+ * after the loader succeeds. They do not skip the loader. A bundle passed through
+ * `init({ resources })` is already in the store and still suppresses the loader.
+ * A call made before a loader is registered is stored immediately and is not
+ * replaced by a later loader.
  */
-export declare function registerI18nResource(lng: string, ns: I18nNamespace, loader: I18nResourceLoader): void;
+export declare function registerI18nResource(lng: string, ns: I18nNamespace, loader: I18nResourceLoader, deep?: boolean, overwrite?: boolean, options?: I18nResourceBundleOptions): void | Promise<void>;
 
 export declare interface removeUserFromOrganizationParams {
     /** Organization ID */

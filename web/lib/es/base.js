@@ -1,239 +1,345 @@
-import D from "i18next";
-import { initReactI18next as T } from "react-i18next";
-import F from "i18next-browser-languagedetector";
-import { r as R } from "./client.js";
-import { load as k } from "js-yaml";
-const nt = (t, e = "YYYY-MM-DDTHH:mm:ssZ") => {
-  const r = t instanceof Date ? t : new Date(t), i = r.getFullYear(), l = String(r.getMonth() + 1).padStart(2, "0"), p = String(r.getDate()).padStart(2, "0"), n = String(r.getHours()).padStart(2, "0"), c = String(r.getMinutes()).padStart(2, "0"), y = String(r.getSeconds()).padStart(2, "0");
-  return e.replace("YYYY", String(i)).replace("MM", l).replace("DD", p).replace("HH", n).replace("mm", c).replace("ss", y);
-}, ot = (t, e) => {
-  if (typeof t != "string")
+import C from "i18next";
+import { initReactI18next as ee } from "react-i18next";
+import te from "i18next-browser-languagedetector";
+import { r as B } from "./client.js";
+import { load as re } from "js-yaml";
+const Se = (e, t = "YYYY-MM-DDTHH:mm:ssZ") => {
+  const i = e instanceof Date ? e : new Date(e), l = i.getFullYear(), m = String(i.getMonth() + 1).padStart(2, "0"), y = String(i.getDate()).padStart(2, "0"), o = String(i.getHours()).padStart(2, "0"), p = String(i.getMinutes()).padStart(2, "0"), h = String(i.getSeconds()).padStart(2, "0");
+  return t.replace("YYYY", String(l)).replace("MM", m).replace("DD", y).replace("HH", o).replace("mm", p).replace("ss", h);
+}, we = (e, t) => {
+  if (typeof e != "string")
     throw new Error("Color must be a string.");
-  const r = t.trim().toLowerCase();
-  if (r.startsWith("#")) {
-    let c = r.slice(1);
-    if (c.length === 3 && (c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2]), c.length !== 6)
+  const i = e.trim().toLowerCase();
+  if (i.startsWith("#")) {
+    let p = i.slice(1);
+    if (p.length === 3 && (p = p[0] + p[0] + p[1] + p[1] + p[2] + p[2]), p.length !== 6)
       throw new Error("Invalid HEX color format. Expected #RRGGBB or #RGB.");
-    const y = parseInt(c.slice(0, 2), 16), g = parseInt(c.slice(2, 4), 16), b = parseInt(c.slice(4, 6), 16);
-    if (isNaN(y) || isNaN(g) || isNaN(b))
+    const h = parseInt(p.slice(0, 2), 16), g = parseInt(p.slice(2, 4), 16), S = parseInt(p.slice(4, 6), 16);
+    if (isNaN(h) || isNaN(g) || isNaN(S))
       throw new Error("Invalid characters in HEX color value.");
-    return `rgba(${y}, ${g}, ${b}, ${e})`;
+    return `rgba(${h}, ${g}, ${S}, ${t})`;
   }
-  const i = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/, l = r.match(i);
-  if (l) {
-    const c = parseInt(l[1], 10), y = parseInt(l[2], 10), g = parseInt(l[3], 10);
-    if (c < 0 || c > 255 || y < 0 || y > 255 || g < 0 || g > 255)
+  const l = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/, m = i.match(l);
+  if (m) {
+    const p = parseInt(m[1], 10), h = parseInt(m[2], 10), g = parseInt(m[3], 10);
+    if (p < 0 || p > 255 || h < 0 || h > 255 || g < 0 || g > 255)
       throw new Error("Invalid RGB color value. Each component must be between 0 and 255.");
-    return `rgba(${c}, ${y}, ${g}, ${e})`;
+    return `rgba(${p}, ${h}, ${g}, ${t})`;
   }
-  const p = /^rgba\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*([0-9.]+)\s*\)$/, n = r.match(p);
-  if (n) {
-    const c = parseInt(n[1], 10), y = parseInt(n[2], 10), g = parseInt(n[3], 10);
-    if (c < 0 || c > 255 || y < 0 || y > 255 || g < 0 || g > 255)
+  const y = /^rgba\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*([0-9.]+)\s*\)$/, o = i.match(y);
+  if (o) {
+    const p = parseInt(o[1], 10), h = parseInt(o[2], 10), g = parseInt(o[3], 10);
+    if (p < 0 || p > 255 || h < 0 || h > 255 || g < 0 || g > 255)
       throw new Error("Invalid RGBA color value. RGB components must be between 0 and 255.");
-    return `rgba(${c}, ${y}, ${g}, ${e})`;
+    return `rgba(${p}, ${h}, ${g}, ${t})`;
   }
   throw new Error(
     "Unsupported color format. Please use HEX (#RRGGBB, #RGB), RGB (rgb(r,g,b)), or RGBA (rgba(r,g,b,a))."
   );
-}, st = (t) => {
-  if (!t)
+}, $e = (e) => {
+  if (!e)
     return "";
-  const [e, r] = t.split("@");
-  return e.length <= 2 ? e[0] + "*".repeat(e.length - 1) + "@" + r : e[0] + "*".repeat(e.length - 2) + e[e.length - 1] + "@" + r;
-}, it = (t) => t ? "/".endsWith("/") ? t.startsWith("/") ? "/" + t.substring(1) : "/" + t : t.startsWith("/") ? "/" + t : "//" + t : "/", at = (t) => {
-  const e = ["of", "the", "and", "in", "on", "at", "to", "for"];
-  return t.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase().split(/\s+/).map((r, i) => i !== 0 && e.includes(r) ? r : r.charAt(0).toUpperCase() + r.slice(1)).join(" ");
-}, ct = (t, e, r) => {
-  if (t === void 0 && e === void 0) return !0;
-  if (t === void 0 || e === void 0 || t.length !== e.length) return !1;
-  const i = new Array(e.length).fill(!1);
-  for (const l of t) {
-    let p = !1;
-    for (let n = 0; n < e.length; n++)
-      if (!i[n] && r(l, e[n])) {
-        i[n] = !0, p = !0;
+  const [t, i] = e.split("@");
+  return t.length <= 2 ? t[0] + "*".repeat(t.length - 1) + "@" + i : t[0] + "*".repeat(t.length - 2) + t[t.length - 1] + "@" + i;
+}, Ae = (e) => e ? "/".endsWith("/") ? e.startsWith("/") ? "/" + e.substring(1) : "/" + e : e.startsWith("/") ? "/" + e : "//" + e : "/", Ie = (e) => {
+  const t = ["of", "the", "and", "in", "on", "at", "to", "for"];
+  return e.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase().split(/\s+/).map((i, l) => l !== 0 && t.includes(i) ? i : i.charAt(0).toUpperCase() + i.slice(1)).join(" ");
+}, Ne = (e, t, i) => {
+  if (e === void 0 && t === void 0) return !0;
+  if (e === void 0 || t === void 0 || e.length !== t.length) return !1;
+  const l = new Array(t.length).fill(!1);
+  for (const m of e) {
+    let y = !1;
+    for (let o = 0; o < t.length; o++)
+      if (!l[o] && i(m, t[o])) {
+        l[o] = !0, y = !0;
         break;
       }
-    if (!p) return !1;
+    if (!y) return !1;
   }
   return !0;
 };
-function lt(t) {
+function ve(e) {
   try {
-    return { parsed: JSON.parse(t), isJSON: !0 };
+    return { parsed: JSON.parse(e), isJSON: !0 };
   } catch {
     return { parsed: null, isJSON: !1 };
   }
 }
-const M = 2;
-function z(t) {
-  if (!t || typeof t != "object" || Array.isArray(t)) return null;
-  const e = t, r = e.default;
-  return r && typeof r == "object" && !Array.isArray(r) ? r : "default" in e && Object.keys(e).every((i) => i === "default" || i === "__esModule") ? null : e;
+const ne = 2;
+function oe(e) {
+  if (!e || typeof e != "object" || Array.isArray(e)) return null;
+  const t = e, i = t.default;
+  return i && typeof i == "object" && !Array.isArray(i) ? i : "default" in t && Object.keys(t).every((l) => l === "default" || l === "__esModule") ? null : t;
 }
-function E(t) {
-  return !!t && typeof t == "object" && !Array.isArray(t) && Object.keys(t).length > 0;
+function R(e) {
+  return !!e && typeof e == "object" && !Array.isArray(e) && Object.keys(e).length > 0;
 }
-function B(t, e) {
-  if (t.length === 1) return { [t[0]]: e };
-  const r = {};
-  for (const i of t) {
-    const l = e[i];
-    l && typeof l == "object" && !Array.isArray(l) && (r[i] = l);
+function se(e, t) {
+  if (e.length === 1) return { [e[0]]: t };
+  const i = {};
+  for (const l of e) {
+    const m = t[l];
+    m && typeof m == "object" && !Array.isArray(m) && (i[l] = m);
   }
-  return r;
+  return i;
 }
-function _() {
-  let t = () => {
+function ie() {
+  let e = () => {
   };
-  return { promise: new Promise((r) => {
-    t = r;
-  }), resolve: t };
+  return { promise: new Promise((i) => {
+    e = i;
+  }), resolve: e };
 }
-function Y(t) {
-  const { fallbackLng: e } = t, r = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Set(), l = /* @__PURE__ */ new Map();
-  let p = !1, n, c;
-  function y(o, s) {
-    if (process.env.NODE_ENV === "production") return;
-    const f = `${o}|${s}`;
-    i.has(f) || (i.add(f), console.warn(`[i18n] No resource registered for "${o}" namespace "${s}".`));
+function ae(e) {
+  const { fallbackLng: t } = e, i = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Set(), m = /* @__PURE__ */ new Map();
+  let y = !1, o, p;
+  const h = /* @__PURE__ */ new Map(), g = /* @__PURE__ */ new Map();
+  let S = !1, N;
+  function I(r, n, s) {
+    if (S || r.includes(".") || !i.has(`${r}|${n}`) || R(o == null ? void 0 : o.getResourceBundle(r, n))) return !1;
+    const c = `${r}|${n}`, a = h.get(c);
+    return a ? a.push(s) : h.set(c, [s]), !0;
   }
-  function g(o) {
-    if (o.pending) return o.pending;
-    const s = (async () => {
-      let f;
-      for (let m = 0; m < M; m += 1)
-        try {
-          const u = z(await o.loader());
-          if (!u) throw new Error("Invalid i18n resource");
-          const d = B(o.namespaces, u);
-          if (o.namespaces.length > 1 && Object.keys(d).length === 0)
-            throw new Error("Invalid i18n resource");
-          return d;
-        } catch (u) {
-          f = u;
+  function z(r, n) {
+    const s = N;
+    if (s)
+      for (const c of n) {
+        const a = `${r}|${c}`, u = h.get(a);
+        if (!(!u || u.length === 0)) {
+          h.delete(a);
+          for (const f of u)
+            f.kind === "bundle" ? s.addResourceBundle(r, c, f.resources, f.deep, f.overwrite, f.options) : f.kind === "resource" ? s.addResource(r, c, f.key, f.value, f.options) : s.addResources(r, c, f.resources);
         }
-      throw f instanceof Error ? f : new Error(String(f));
-    })();
-    return o.pending = s, s.catch(() => {
-      o.pending === s && (o.pending = void 0);
-    }), s;
-  }
-  function b(o, s, f, m) {
-    if (n)
-      for (const u of f.namespaces) {
-        if (u === s) continue;
-        const d = m[u];
-        !E(d) || E(n.getResourceBundle(o, u)) || n.addResourceBundle(o, u, d, !0, !0);
       }
   }
-  function $(o, s, f) {
-    const m = r.get(`${o}|${s}`);
-    if (!m) {
-      y(o, s), f(null, null);
+  function _(r) {
+    const n = {
+      addResource: r.addResource.bind(r),
+      addResources: r.addResources.bind(r),
+      addResourceBundle: r.addResourceBundle.bind(r)
+    };
+    N = n, r.addResource = (s, c, a, u, f) => I(s, c, { kind: "resource", key: a, value: u, options: f }) ? r : n.addResource(s, c, a, u, f), r.addResources = (s, c, a) => I(s, c, { kind: "resources", resources: a }) ? r : n.addResources(s, c, a), r.addResourceBundle = (s, c, a, u, f, b) => I(s, c, {
+      kind: "bundle",
+      resources: a,
+      deep: u,
+      overwrite: f,
+      options: b
+    }) ? r : n.addResourceBundle(s, c, a, u, f, b);
+  }
+  function Y(r, n) {
+    if (process.env.NODE_ENV === "production") return;
+    const s = `${r}|${n}`;
+    l.has(s) || (l.add(s), console.warn(`[i18n] No resource registered for "${r}" namespace "${n}".`));
+  }
+  function k(r, n) {
+    return (async () => {
+      let s;
+      for (let c = 0; c < ne; c += 1)
+        try {
+          const a = oe(await r());
+          if (!a) throw new Error("Invalid i18n resource");
+          const u = se(n, a);
+          if (n.length > 1 && Object.keys(u).length === 0)
+            throw new Error("Invalid i18n resource");
+          return u;
+        } catch (a) {
+          s = a;
+        }
+      throw s instanceof Error ? s : new Error(String(s));
+    })();
+  }
+  function P(r) {
+    if (r.pending) return r.pending;
+    const n = k(r.loader, r.namespaces);
+    return r.pending = n, n.catch(() => {
+      r.pending === n && (r.pending = void 0);
+    }), n;
+  }
+  function q(r) {
+    if (r.pending) return r.pending;
+    const n = k(r.loader, r.namespaces);
+    return r.pending = n, n.catch(() => {
+      r.pending === n && (r.pending = void 0);
+    }), n;
+  }
+  async function L(r, n) {
+    const s = N;
+    if (!s || !o) return;
+    const c = /* @__PURE__ */ new Set();
+    for (const a of n) {
+      const u = g.get(`${r}|${a}`);
+      if (u) {
+        for (const f of u)
+          if (!c.has(f)) {
+            c.add(f);
+            try {
+              const b = await q(f);
+              for (const w of f.namespaces) {
+                const $ = b[w];
+                R($) && s.addResourceBundle(r, w, $, f.deep, f.overwrite, f.options);
+              }
+            } catch (b) {
+              const w = b instanceof Error ? b : new Error(String(b));
+              console.error(`[i18n] Failed to apply overlay for "${r}" namespace "${a}".`, w);
+            }
+          }
+      }
+    }
+  }
+  function W(r, n, s, c) {
+    if (o) {
+      S = !0;
+      try {
+        for (const a of s.namespaces) {
+          if (a === n) continue;
+          const u = c[a];
+          !R(u) || R(o.getResourceBundle(r, a)) || o.addResourceBundle(r, a, u, !0, !0);
+        }
+      } finally {
+        S = !1;
+      }
+    }
+  }
+  function D(r, n, s) {
+    const c = i.get(`${r}|${n}`);
+    if (!c) {
+      Y(r, n), s(null, null);
       return;
     }
-    g(m).then(
-      (u) => {
-        b(o, s, m, u);
-        const d = u[s];
-        f(null, E(d) ? d : null);
+    P(c).then(
+      async (a) => {
+        W(r, n, c, a);
+        const u = a[n], f = N;
+        if (f && o && R(u) && !R(o.getResourceBundle(r, n))) {
+          S = !0;
+          try {
+            f.addResourceBundle(r, n, u, !0, !0);
+          } finally {
+            S = !1;
+          }
+        }
+        await L(r, c.namespaces), z(r, c.namespaces);
+        const b = o == null ? void 0 : o.getResourceBundle(r, n);
+        s(null, R(b) ? b : R(u) ? u : null);
       },
-      (u) => {
-        const d = u instanceof Error ? u : new Error(String(u));
-        console.error(`[i18n] Failed to load "${o}" namespace "${s}".`, d), f(d, {});
+      (a) => {
+        const u = a instanceof Error ? a : new Error(String(a));
+        console.error(`[i18n] Failed to load "${r}" namespace "${n}".`, u), s(u, {});
       }
     );
   }
-  function w() {
-    p || (p = !0, queueMicrotask(() => {
-      l.clear(), p = !1;
+  function H() {
+    y || (y = !0, queueMicrotask(() => {
+      m.clear(), y = !1;
     }));
   }
-  function U(o, s, f, m) {
-    o.resolve(!s && E(f)), m(s, f);
+  function V(r, n, s, c) {
+    r.resolve(!n && R(s)), c(n, s);
   }
-  const j = {
+  const J = {
     type: "backend",
     init() {
     },
-    read(o, s, f) {
-      if (w(), o === e) {
-        const u = l.get(s);
-        if (u) {
-          u.promise.then((A) => {
-            A ? f(null, null) : $(o, s, f);
+    read(r, n, s) {
+      if (H(), r === t) {
+        const a = m.get(n);
+        if (a) {
+          a.promise.then((f) => {
+            f ? s(null, null) : D(r, n, s);
           });
           return;
         }
-        const d = c || (n == null ? void 0 : n.language);
-        if (d && d !== e && E(n == null ? void 0 : n.getResourceBundle(d, s))) {
-          f(null, null);
+        const u = p || (o == null ? void 0 : o.language);
+        if (u && u !== t && R(o == null ? void 0 : o.getResourceBundle(u, n))) {
+          s(null, null);
           return;
         }
       }
-      const m = _();
-      o !== e && l.set(s, m), $(o, s, (u, d) => U(m, u, d, f));
+      const c = ie();
+      r !== t && m.set(n, c), D(r, n, (a, u) => V(c, a, u, s));
     }
   };
-  function C(o, s, f) {
-    const m = typeof s == "string" ? [s] : [...s];
-    if (m.length === 0) return;
-    const u = { namespaces: m, loader: f };
-    for (const S of m) {
-      const x = `${o}|${S}`;
-      r.has(x) && process.env.NODE_ENV !== "production" && console.warn(`[i18n] Replacing resource loader for "${o}" namespace "${S}".`), r.set(x, u);
+  function X(r, n, s, c, a, u) {
+    const f = typeof n == "string" ? [n] : [...n];
+    if (f.length === 0) return;
+    const b = f.filter((E) => i.has(`${r}|${E}`)), w = f.filter((E) => !i.has(`${r}|${E}`));
+    let $;
+    if (b.length > 0) {
+      const E = {
+        namespaces: b,
+        loader: s,
+        deep: c ?? !0,
+        overwrite: a ?? !1,
+        options: u
+      };
+      for (const v of b) {
+        const x = `${r}|${v}`, j = g.get(x);
+        j ? j.push(E) : g.set(x, [E]);
+      }
+      if (o != null && o.isInitialized && o.language === r) {
+        const v = b.filter((x) => R(o == null ? void 0 : o.getResourceBundle(r, x)));
+        v.length > 0 && ($ = L(r, v));
+      }
     }
-    if (!(n != null && n.isInitialized) || n.language !== o) return;
-    const d = n.options.ns, A = typeof d == "string" ? [d] : d ?? [], N = m.filter((S) => A.includes(S) ? !E(n == null ? void 0 : n.getResourceBundle(o, S)) : !1);
-    N.length !== 0 && n.reloadResources([o], N);
+    if (w.length === 0) return $;
+    const K = { namespaces: w, loader: s };
+    for (const E of w)
+      i.set(`${r}|${E}`, K);
+    if (!(o != null && o.isInitialized) || o.language !== r) return $;
+    const O = o.options.ns, Q = typeof O == "string" ? [O] : O ?? [], U = w.filter((E) => Q.includes(E) ? !R(o == null ? void 0 : o.getResourceBundle(r, E)) : !1);
+    return U.length === 0 || o.reloadResources([r], U), $;
   }
-  function G(o) {
-    n = o, o.on("languageChanging", (s) => {
-      s && (c = s);
+  function Z(r) {
+    o = r, r.on("languageChanging", (s) => {
+      s && (p = s);
+    });
+    const n = r.init.bind(r);
+    r.init = ((...s) => {
+      const c = n(...s);
+      return _(r), c;
     });
   }
-  return { backend: j, register: C, bind: G };
+  return { backend: J, register: X, bind: Z };
 }
-const L = "en-US", { backend: P, register: a, bind: H } = Y({ fallbackLng: L });
-H(D);
-const h = ["translation", "common", "inbox", "task"];
-a("zh-CN", h, () => import("./i18n-zh-CN-shell.js"));
-a("en-US", h, () => import("./i18n-en-US-shell.js"));
-a("de-DE", h, () => import("./i18n-de-DE-shell.js"));
-a("es-ES", h, () => import("./i18n-es-ES-shell.js"));
-a("fr-FR", h, () => import("./i18n-fr-FR-shell.js"));
-a("ar-AE", h, () => import("./i18n-ar-AE-shell.js"));
-a("sv-SE", h, () => import("./i18n-sv-SE-shell.js"));
-a("zh-CN", "authorization", () => import("./i18n-zh-CN-authorization.js"));
-a("en-US", "authorization", () => import("./i18n-en-US-authorization.js"));
-a("de-DE", "authorization", () => import("./i18n-de-DE-authorization.js"));
-a("es-ES", "authorization", () => import("./i18n-es-ES-authorization.js"));
-a("fr-FR", "authorization", () => import("./i18n-fr-FR-authorization.js"));
-a("ar-AE", "authorization", () => import("./i18n-ar-AE-authorization.js"));
-a("sv-SE", "authorization", () => import("./i18n-sv-SE-authorization.js"));
-a("zh-CN", "system", () => import("./i18n-zh-CN-system.js"));
-a("en-US", "system", () => import("./i18n-en-US-system.js"));
-a("de-DE", "system", () => import("./i18n-de-DE-system.js"));
-a("es-ES", "system", () => import("./i18n-es-ES-system.js"));
-a("fr-FR", "system", () => import("./i18n-fr-FR-system.js"));
-a("ar-AE", "system", () => import("./i18n-ar-AE-system.js"));
-a("sv-SE", "system", () => import("./i18n-sv-SE-system.js"));
-a("zh-CN", "ai", () => import("./i18n-zh-CN-ai.js"));
-a("en-US", "ai", () => import("./i18n-en-US-ai.js"));
-a("de-DE", "ai", () => import("./i18n-de-DE-ai.js"));
-a("es-ES", "ai", () => import("./i18n-es-ES-ai.js"));
-a("fr-FR", "ai", () => import("./i18n-fr-FR-ai.js"));
-a("ar-AE", "ai", () => import("./i18n-ar-AE-ai.js"));
-a("sv-SE", "ai", () => import("./i18n-sv-SE-ai.js"));
-function ft(t, e, r) {
-  a(t, e, r);
+const G = "en-US", { backend: ce, register: d, bind: ue } = ae({ fallbackLng: G });
+ue(C);
+const A = ["translation", "common", "inbox", "task"];
+d("zh-CN", A, () => import("./i18n-zh-CN-shell.js"));
+d("en-US", A, () => import("./i18n-en-US-shell.js"));
+d("de-DE", A, () => import("./i18n-de-DE-shell.js"));
+d("es-ES", A, () => import("./i18n-es-ES-shell.js"));
+d("fr-FR", A, () => import("./i18n-fr-FR-shell.js"));
+d("ar-AE", A, () => import("./i18n-ar-AE-shell.js"));
+d("sv-SE", A, () => import("./i18n-sv-SE-shell.js"));
+d("zh-CN", "authorization", () => import("./i18n-zh-CN-authorization.js"));
+d("en-US", "authorization", () => import("./i18n-en-US-authorization.js"));
+d("de-DE", "authorization", () => import("./i18n-de-DE-authorization.js"));
+d("es-ES", "authorization", () => import("./i18n-es-ES-authorization.js"));
+d("fr-FR", "authorization", () => import("./i18n-fr-FR-authorization.js"));
+d("ar-AE", "authorization", () => import("./i18n-ar-AE-authorization.js"));
+d("sv-SE", "authorization", () => import("./i18n-sv-SE-authorization.js"));
+d("zh-CN", "system", () => import("./i18n-zh-CN-system.js"));
+d("en-US", "system", () => import("./i18n-en-US-system.js"));
+d("de-DE", "system", () => import("./i18n-de-DE-system.js"));
+d("es-ES", "system", () => import("./i18n-es-ES-system.js"));
+d("fr-FR", "system", () => import("./i18n-fr-FR-system.js"));
+d("ar-AE", "system", () => import("./i18n-ar-AE-system.js"));
+d("sv-SE", "system", () => import("./i18n-sv-SE-system.js"));
+d("zh-CN", "ai", () => import("./i18n-zh-CN-ai.js"));
+d("en-US", "ai", () => import("./i18n-en-US-ai.js"));
+d("de-DE", "ai", () => import("./i18n-de-DE-ai.js"));
+d("es-ES", "ai", () => import("./i18n-es-ES-ai.js"));
+d("fr-FR", "ai", () => import("./i18n-fr-FR-ai.js"));
+d("ar-AE", "ai", () => import("./i18n-ar-AE-ai.js"));
+d("sv-SE", "ai", () => import("./i18n-sv-SE-ai.js"));
+function xe(e, t, i, l, m, y) {
+  return d(e, t, i, l, m, y);
 }
-D.use(F).use(T).use(P).init({
+C.use(te).use(ee).use(ce).init({
   ns: ["translation", "common"],
   defaultNS: "translation",
-  fallbackLng: L,
+  fallbackLng: G,
   // Do not also request the language subtag (`zh` for `zh-CN`).
   load: "currentOnly",
   partialBundledLanguages: !0,
@@ -249,147 +355,147 @@ D.use(F).use(T).use(P).init({
     useSuspense: !0
   }
 });
-async function V(t, e) {
-  return R("/api/files", {
+async function fe(e, t) {
+  return B("/api/files", {
     method: "GET",
     params: {
-      ...t
+      ...e
     },
-    ...e || {}
-  });
-}
-async function W(t, e, r) {
-  const i = new FormData();
-  return e && i.append("file", e), Object.keys(t).forEach((l) => {
-    const p = t[l];
-    p != null && (typeof p == "object" && !(p instanceof File) ? p instanceof Array ? p.forEach((n) => i.append(l, n || "")) : i.append(
-      l,
-      new Blob([JSON.stringify(p)], { type: "application/json" })
-    ) : i.append(l, p));
-  }), R("/api/files", {
-    method: "POST",
-    data: i,
-    requestType: "form",
-    ...r || {}
-  });
-}
-async function q(t, e) {
-  const { fileKey: r, ...i } = t;
-  return R(`/api/files/${r}`, {
-    method: "GET",
-    params: { ...i },
-    ...e || {}
-  });
-}
-async function J(t) {
-  return R("/api/statistics", {
-    method: "GET",
     ...t || {}
   });
 }
-const ut = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+async function le(e, t, i) {
+  const l = new FormData();
+  return t && l.append("file", t), Object.keys(e).forEach((m) => {
+    const y = e[m];
+    y != null && (typeof y == "object" && !(y instanceof File) ? y instanceof Array ? y.forEach((o) => l.append(m, o || "")) : l.append(
+      m,
+      new Blob([JSON.stringify(y)], { type: "application/json" })
+    ) : l.append(m, y));
+  }), B("/api/files", {
+    method: "POST",
+    data: l,
+    requestType: "form",
+    ...i || {}
+  });
+}
+async function de(e, t) {
+  const { fileKey: i, ...l } = e;
+  return B(`/api/files/${i}`, {
+    method: "GET",
+    params: { ...l },
+    ...t || {}
+  });
+}
+async function pe(e) {
+  return B("/api/statistics", {
+    method: "GET",
+    ...e || {}
+  });
+}
+const Be = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  downloadFile: q,
-  getStatistics: J,
-  listFiles: V,
-  uploadFile: W
+  downloadFile: de,
+  getStatistics: pe,
+  listFiles: fe,
+  uploadFile: le
 }, Symbol.toStringTag, { value: "Module" }));
-function v(t) {
-  const e = t.payload;
-  return e && typeof e == "object" && !Array.isArray(e) ? e : {};
+function M(e) {
+  const t = e.payload;
+  return t && typeof t == "object" && !Array.isArray(t) ? t : {};
 }
-function pt(t, e) {
-  return t(`types.${e.type}`, { defaultValue: e.type, ...v(e) });
+function Oe(e, t) {
+  return e(`types.${t.type}`, { defaultValue: t.type, ...M(t) });
 }
-function dt(t, e) {
-  return t(`typeDescriptions.${e.type}`, { defaultValue: "", ...v(e) });
+function ke(e, t) {
+  return e(`typeDescriptions.${t.type}`, { defaultValue: "", ...M(t) });
 }
-function mt(t) {
-  return !t.read_at;
+function Le(e) {
+  return !e.read_at;
 }
-const yt = {
+const De = {
   DEFAULT_CURRENT: 1,
   DEFAULT_PAGE_SIZE: 10
 };
-function X(t) {
+function me(e) {
   try {
-    const e = k(t);
-    return e && typeof e == "object" && !Array.isArray(e) ? e : {};
-  } catch (e) {
-    return console.error(e), {};
+    const t = re(e);
+    return t && typeof t == "object" && !Array.isArray(t) ? t : {};
+  } catch (t) {
+    return console.error(t), {};
   }
 }
-function O(t) {
-  if (t == null) return "";
-  if (typeof t == "string") return t;
-  if (typeof t == "number" || typeof t == "boolean" || typeof t == "bigint")
-    return String(t);
-  if (t instanceof Date)
-    return t.toISOString();
-  if (Array.isArray(t))
-    return t.map((e) => O(e)).join(", ");
-  if (typeof t == "object")
+function T(e) {
+  if (e == null) return "";
+  if (typeof e == "string") return e;
+  if (typeof e == "number" || typeof e == "boolean" || typeof e == "bigint")
+    return String(e);
+  if (e instanceof Date)
+    return e.toISOString();
+  if (Array.isArray(e))
+    return e.map((t) => T(t)).join(", ");
+  if (typeof e == "object")
     try {
-      return JSON.stringify(t);
+      return JSON.stringify(e);
     } catch {
       return "";
     }
-  return String(t);
+  return String(e);
 }
-function I(t) {
-  return O(t).replace(/\|/g, "\\|").replace(/\n/g, " ");
+function F(e) {
+  return T(e).replace(/\|/g, "\\|").replace(/\n/g, " ");
 }
-function gt(t) {
-  if (typeof t != "string" || !t.trim()) return t;
-  const e = t.trimStart();
-  if (!e.startsWith("---")) return t;
-  const r = e.slice(3), i = r.indexOf(`
+function Ue(e) {
+  if (typeof e != "string" || !e.trim()) return e;
+  const t = e.trimStart();
+  if (!t.startsWith("---")) return e;
+  const i = t.slice(3), l = i.indexOf(`
 ---`);
-  if (i === -1) return t;
-  const l = r.slice(0, i).trim(), p = r.slice(i + 4).trimStart(), n = X(l), c = Object.keys(n);
-  if (c.length === 0) return t;
-  const y = "| Field | Value |", g = "| --- | --- |", b = c.map((w) => "| " + I(w) + " | " + I(n[w]) + " |").join(`
+  if (l === -1) return e;
+  const m = i.slice(0, l).trim(), y = i.slice(l + 4).trimStart(), o = me(m), p = Object.keys(o);
+  if (p.length === 0) return e;
+  const h = "| Field | Value |", g = "| --- | --- |", S = p.map((I) => "| " + F(I) + " | " + F(o[I]) + " |").join(`
 `);
-  return y + `
+  return h + `
 ` + g + `
-` + b + `
+` + S + `
 
-` + p;
+` + y;
 }
-function Z(t) {
-  const e = document.createElement("textarea");
-  e.value = t, e.setAttribute("readonly", ""), e.style.position = "fixed", e.style.top = "0", e.style.left = "0", e.style.width = "1px", e.style.height = "1px", e.style.opacity = "0", document.body.appendChild(e), e.focus(), e.select(), e.setSelectionRange(0, t.length);
+function ye(e) {
+  const t = document.createElement("textarea");
+  t.value = e, t.setAttribute("readonly", ""), t.style.position = "fixed", t.style.top = "0", t.style.left = "0", t.style.width = "1px", t.style.height = "1px", t.style.opacity = "0", document.body.appendChild(t), t.focus(), t.select(), t.setSelectionRange(0, e.length);
   try {
     return document.execCommand("copy");
   } finally {
-    document.body.removeChild(e);
+    document.body.removeChild(t);
   }
 }
-async function ht(t) {
-  var e;
-  if (window.isSecureContext && ((e = navigator.clipboard) != null && e.writeText))
+async function je(e) {
+  var t;
+  if (window.isSecureContext && ((t = navigator.clipboard) != null && t.writeText))
     try {
-      await navigator.clipboard.writeText(t);
+      await navigator.clipboard.writeText(e);
       return;
     } catch {
     }
-  if (!Z(t))
+  if (!ye(e))
     throw new Error("Failed to copy text");
 }
 export {
-  yt as P,
-  mt as a,
-  dt as b,
-  pt as c,
-  ht as d,
-  ut as e,
-  nt as f,
-  it as g,
-  ot as h,
-  ct as i,
-  gt as j,
-  lt as k,
-  st as m,
-  ft as r,
-  at as t
+  De as P,
+  Le as a,
+  ke as b,
+  Oe as c,
+  je as d,
+  Be as e,
+  Se as f,
+  Ae as g,
+  we as h,
+  Ne as i,
+  Ue as j,
+  ve as k,
+  $e as m,
+  xe as r,
+  Ie as t
 };
