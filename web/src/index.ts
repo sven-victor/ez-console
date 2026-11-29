@@ -21,7 +21,13 @@ export {
 } from '@/App'
 
 export { useTranslation } from 'react-i18next';
-export { default as i18n, registerI18nResource, type I18nNamespace, type I18nResourceLoader } from '@/i18n'
+export {
+  default as i18n,
+  registerI18nResource,
+  type I18nNamespace,
+  type I18nResourceBundleOptions,
+  type I18nResourceLoader,
+} from '@/i18n'
 export { withSuspense, type IRoute, type IRouteGroup, type IRouteItem } from '@/routes'
 
 export { default as Loading } from '@/components/Loading';

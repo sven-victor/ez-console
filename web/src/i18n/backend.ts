@@ -26,6 +26,8 @@ export type I18nResourceLoader = () => Promise<I18nResource | { default: I18nRes
 
 export type I18nNamespace = string | readonly string[];
 
+export type I18nResourceBundleOptions = { silent?: boolean; skipCopy?: boolean };
+
 export interface I18nResourceBackendOptions {
   /** Language used when the requested bundle is missing or fails to load. */
   fallbackLng: string;
@@ -64,6 +66,15 @@ interface ResourceApi {
 interface ResourceGroup {
   namespaces: readonly string[];
   loader: I18nResourceLoader;
+  pending?: Promise<Record<string, I18nResource>>;
+}
+
+interface LoaderOverlay {
+  namespaces: readonly string[];
+  loader: I18nResourceLoader;
+  deep: boolean;
+  overwrite: boolean;
+  options?: I18nResourceBundleOptions;
   pending?: Promise<Record<string, I18nResource>>;
 }
 
@@ -120,6 +131,7 @@ export function createI18nResourceBackend(options: I18nResourceBackendOptions) {
   let bound: i18n | undefined;
   let requestedLanguage: string | undefined;
   const overlays = new Map<string, OverlayCall[]>();
+  const loaderOverlays = new Map<string, LoaderOverlay[]>();
   let writingFramework = false;
   let resourceApi: ResourceApi | undefined;
 
@@ -190,16 +202,18 @@ export function createI18nResourceBackend(options: I18nResourceBackendOptions) {
     console.warn(`[i18n] No resource registered for "${language}" namespace "${namespace}".`);
   }
 
-  function loadGroup(group: ResourceGroup): Promise<Record<string, I18nResource>> {
-    if (group.pending) return group.pending;
-    const pending = (async () => {
+  function loadWithRetries(
+    loader: I18nResourceLoader,
+    namespaces: readonly string[],
+  ): Promise<Record<string, I18nResource>> {
+    return (async () => {
       let lastError: unknown;
       for (let attempt = 0; attempt < RETRIES; attempt += 1) {
         try {
-          const data = unwrap(await group.loader());
+          const data = unwrap(await loader());
           if (!data) throw new Error('Invalid i18n resource');
-          const parts = splitResources(group.namespaces, data);
-          if (group.namespaces.length > 1 && Object.keys(parts).length === 0) {
+          const parts = splitResources(namespaces, data);
+          if (namespaces.length > 1 && Object.keys(parts).length === 0) {
             throw new Error('Invalid i18n resource');
           }
           return parts;
@@ -209,11 +223,51 @@ export function createI18nResourceBackend(options: I18nResourceBackendOptions) {
       }
       throw lastError instanceof Error ? lastError : new Error(String(lastError));
     })();
+  }
+
+  function loadGroup(group: ResourceGroup): Promise<Record<string, I18nResource>> {
+    if (group.pending) return group.pending;
+    const pending = loadWithRetries(group.loader, group.namespaces);
     group.pending = pending;
     pending.catch(() => {
       if (group.pending === pending) group.pending = undefined;
     });
     return pending;
+  }
+
+  function loadOverlay(overlay: LoaderOverlay): Promise<Record<string, I18nResource>> {
+    if (overlay.pending) return overlay.pending;
+    const pending = loadWithRetries(overlay.loader, overlay.namespaces);
+    overlay.pending = pending;
+    pending.catch(() => {
+      if (overlay.pending === pending) overlay.pending = undefined;
+    });
+    return pending;
+  }
+
+  async function applyLoaderOverlays(language: string, namespaces: readonly string[]) {
+    const api = resourceApi;
+    if (!api || !bound) return;
+    const seen = new Set<LoaderOverlay>();
+    for (const name of namespaces) {
+      const list = loaderOverlays.get(`${language}|${name}`);
+      if (!list) continue;
+      for (const overlay of list) {
+        if (seen.has(overlay)) continue;
+        seen.add(overlay);
+        try {
+          const parts = await loadOverlay(overlay);
+          for (const nsName of overlay.namespaces) {
+            const slice = parts[nsName];
+            if (!isUsable(slice)) continue;
+            api.addResourceBundle(language, nsName, slice, overlay.deep, overlay.overwrite, overlay.options);
+          }
+        } catch (error: unknown) {
+          const err = error instanceof Error ? error : new Error(String(error));
+          console.error(`[i18n] Failed to apply overlay for "${language}" namespace "${name}".`, err);
+        }
+      }
+    }
   }
 
   function installSiblings(language: string, namespace: string, group: ResourceGroup, parts: Record<string, I18nResource>) {
@@ -239,11 +293,24 @@ export function createI18nResourceBackend(options: I18nResourceBackendOptions) {
       return;
     }
     void loadGroup(group).then(
-      (parts) => {
+      async (parts) => {
         installSiblings(language, namespace, group, parts);
         const slice = parts[namespace];
-        done(null, isUsable(slice) ? slice : null);
+        const api = resourceApi;
+        // Install the primary slice before overlays so deep merge sees framework keys.
+        // Must finish overlays before done() so init does not resolve too early.
+        if (api && bound && isUsable(slice) && !isUsable(bound.getResourceBundle(language, namespace))) {
+          writingFramework = true;
+          try {
+            api.addResourceBundle(language, namespace, slice, true, true);
+          } finally {
+            writingFramework = false;
+          }
+        }
+        await applyLoaderOverlays(language, group.namespaces);
         flushOverlays(language, group.namespaces);
+        const final = bound?.getResourceBundle(language, namespace);
+        done(null, isUsable(final) ? final : (isUsable(slice) ? slice : null));
       },
       (error: unknown) => {
         const err = error instanceof Error ? error : new Error(String(error));
@@ -298,26 +365,59 @@ export function createI18nResourceBackend(options: I18nResourceBackendOptions) {
     },
   };
 
-  function register(lng: string, ns: I18nNamespace, loader: I18nResourceLoader) {
+  function register(
+    lng: string,
+    ns: I18nNamespace,
+    loader: I18nResourceLoader,
+    deep?: boolean,
+    overwrite?: boolean,
+    options?: I18nResourceBundleOptions,
+  ): void | Promise<void> {
     const namespaces = typeof ns === 'string' ? [ns] : [...ns];
     if (namespaces.length === 0) return;
-    const group: ResourceGroup = { namespaces, loader };
-    for (const name of namespaces) {
-      const key = `${lng}|${name}`;
-      if (groups.has(key) && process.env.NODE_ENV !== 'production') {
-        console.warn(`[i18n] Replacing resource loader for "${lng}" namespace "${name}".`);
+
+    const existing = namespaces.filter((name) => groups.has(`${lng}|${name}`));
+    const fresh = namespaces.filter((name) => !groups.has(`${lng}|${name}`));
+
+    let applying: Promise<void> | undefined;
+    if (existing.length > 0) {
+      const overlay: LoaderOverlay = {
+        namespaces: existing,
+        loader,
+        deep: deep ?? true,
+        overwrite: overwrite ?? false,
+        options,
+      };
+      for (const name of existing) {
+        const key = `${lng}|${name}`;
+        const list = loaderOverlays.get(key);
+        if (list) list.push(overlay);
+        else loaderOverlays.set(key, [overlay]);
       }
-      groups.set(key, group);
+      if (bound?.isInitialized && bound.language === lng) {
+        const ready = existing.filter((name) => isUsable(bound?.getResourceBundle(lng, name)));
+        if (ready.length > 0) {
+          applying = applyLoaderOverlays(lng, ready);
+        }
+      }
     }
-    if (!bound?.isInitialized || bound.language !== lng) return;
+
+    if (fresh.length === 0) return applying;
+
+    const group: ResourceGroup = { namespaces: fresh, loader };
+    for (const name of fresh) {
+      groups.set(`${lng}|${name}`, group);
+    }
+    if (!bound?.isInitialized || bound.language !== lng) return applying;
     const configured = bound.options.ns;
     const configuredList = typeof configured === 'string' ? [configured] : configured ?? [];
-    const reload = namespaces.filter((name) => {
+    const reload = fresh.filter((name) => {
       if (!configuredList.includes(name)) return false;
       return !isUsable(bound?.getResourceBundle(lng, name));
     });
-    if (reload.length === 0) return;
+    if (reload.length === 0) return applying;
     void bound.reloadResources([lng], reload);
+    return applying;
   }
 
   function bind(instance: i18n) {

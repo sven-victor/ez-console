@@ -17,9 +17,23 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createInstance, type Resource, type i18n } from 'i18next';
-import { createI18nResourceBackend, type I18nNamespace, type I18nResourceLoader } from './backend.ts';
+import {
+  createI18nResourceBackend,
+  type I18nNamespace,
+  type I18nResourceBundleOptions,
+  type I18nResourceLoader,
+} from './backend.ts';
 
 const fallbackLng = 'en-US';
+
+type RegisterFn = (
+  lng: string,
+  ns: I18nNamespace,
+  loader: I18nResourceLoader,
+  deep?: boolean,
+  overwrite?: boolean,
+  options?: I18nResourceBundleOptions,
+) => void | Promise<void>;
 
 function bundle(value: Record<string, string>): I18nResourceLoader {
   return () => Promise.resolve({ default: value });
@@ -30,7 +44,7 @@ async function setup(options: {
   ns?: string[];
   loaders?: Array<[string, I18nNamespace, I18nResourceLoader]>;
   resources?: Resource;
-}): Promise<{ i18n: i18n; register: (lng: string, ns: I18nNamespace, loader: I18nResourceLoader) => void }> {
+}): Promise<{ i18n: i18n; register: RegisterFn }> {
   const { backend, register, bind } = createI18nResourceBackend({ fallbackLng });
   const instance = createInstance();
   bind(instance);
@@ -414,4 +428,120 @@ test('does not replace a bundle added before its loader was registered', async (
 
   assert.equal(loads, 0);
   assert.equal(i18n.t('title', { ns: 'settings' }), '已有');
+});
+
+test('merges a second register into the primary lazy bundle by default', async () => {
+  let primaryLoads = 0;
+  let overlayLoads = 0;
+  const { backend, register, bind } = createI18nResourceBackend({ fallbackLng });
+  const instance = createInstance();
+  bind(instance);
+  register('zh-CN', 'common', () => {
+    primaryLoads += 1;
+    return Promise.resolve({ default: { save: '保存', extra: '框架' } });
+  });
+  register('zh-CN', 'common', () => {
+    overlayLoads += 1;
+    return Promise.resolve({ default: { extra: '业务', onlyHost: '仅宿主' } });
+  }, true);
+
+  await instance.use(backend).init({
+    lng: 'zh-CN',
+    ns: ['common'],
+    defaultNS: 'common',
+    fallbackLng,
+    load: 'currentOnly',
+    partialBundledLanguages: true,
+    maxRetries: 0,
+    initAsync: false,
+    interpolation: { escapeValue: false },
+  });
+
+  assert.equal(primaryLoads, 1);
+  assert.equal(overlayLoads, 1);
+  assert.equal(instance.t('save'), '保存');
+  assert.equal(instance.t('extra'), '框架');
+  assert.equal(instance.t('onlyHost'), '仅宿主');
+});
+
+test('overwrites conflicting keys when register passes overwrite true', async () => {
+  const { backend, register, bind } = createI18nResourceBackend({ fallbackLng });
+  const instance = createInstance();
+  bind(instance);
+  register('zh-CN', 'common', bundle({ save: '保存', extra: '框架' }));
+  register('zh-CN', 'common', bundle({ extra: '业务', onlyHost: '仅宿主' }), true, true);
+
+  await instance.use(backend).init({
+    lng: 'zh-CN',
+    ns: ['common'],
+    defaultNS: 'common',
+    fallbackLng,
+    load: 'currentOnly',
+    partialBundledLanguages: true,
+    maxRetries: 0,
+    initAsync: false,
+    interpolation: { escapeValue: false },
+  });
+
+  assert.equal(instance.t('save'), '保存');
+  assert.equal(instance.t('extra'), '业务');
+  assert.equal(instance.t('onlyHost'), '仅宿主');
+});
+
+test('merges a grouped register overlay after the shared primary loader', async () => {
+  let primaryLoads = 0;
+  let overlayLoads = 0;
+  const { backend, register, bind } = createI18nResourceBackend({ fallbackLng });
+  const instance = createInstance();
+  bind(instance);
+  register('zh-CN', ['common', 'inbox'], () => {
+    primaryLoads += 1;
+    return Promise.resolve({
+      default: {
+        common: { save: '保存' },
+        inbox: { title: '站内信', extra: '框架' },
+      },
+    });
+  });
+  register('zh-CN', 'inbox', () => {
+    overlayLoads += 1;
+    return Promise.resolve({ default: { extra: '业务', onlyHost: '仅宿主' } });
+  }, true);
+
+  await instance.use(backend).init({
+    lng: 'zh-CN',
+    ns: ['common'],
+    defaultNS: 'common',
+    fallbackLng,
+    load: 'currentOnly',
+    partialBundledLanguages: true,
+    maxRetries: 0,
+    initAsync: false,
+    interpolation: { escapeValue: false },
+  });
+
+  assert.equal(primaryLoads, 1);
+  assert.equal(overlayLoads, 1);
+  assert.equal(instance.t('save'), '保存');
+  assert.equal(instance.t('title', { ns: 'inbox' }), '站内信');
+  assert.equal(instance.t('extra', { ns: 'inbox' }), '框架');
+  assert.equal(instance.t('onlyHost', { ns: 'inbox' }), '仅宿主');
+});
+
+test('applies a register overlay immediately when the bundle is already loaded', async () => {
+  const { i18n, register } = await setup({
+    lng: 'zh-CN',
+    loaders: [['zh-CN', 'common', bundle({ save: '保存', extra: '框架' })]],
+  });
+
+  let overlayLoads = 0;
+  await register('zh-CN', 'common', () => {
+    overlayLoads += 1;
+    return Promise.resolve({ default: { extra: '业务', onlyHost: '仅宿主' } });
+  }, true);
+
+  assert.equal(overlayLoads, 1);
+  assert.equal(i18n.t('save'), '保存');
+  assert.equal(i18n.t('extra'), '框架');
+  assert.equal(i18n.t('onlyHost'), '仅宿主');
 });

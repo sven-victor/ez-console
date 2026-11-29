@@ -848,24 +848,29 @@ const MyComponent: React.FC = () => {
 
 ## Internationalization
 
-### Adding Translations
+See [Internationalization](./11-i18n.md) for the full guide. Summary:
 
-The exported `i18n` is the standard [i18next](https://www.i18next.com/) instance. Use `addResource` for a single key and `addResourceBundle` for bulk additions.
+- Host-only namespaces: `registerI18nResource(lng, ns, () => import(...))`.
+- Framework namespaces (`translation`, `common`, …): second `registerI18nResource(lng, ns, loader, true)` and/or `i18n.addResourceBundle(..., true)` to deep-merge; `overwrite: true` replaces conflicting keys.
+
+### Adding Translations
 
 ```typescript
 // In App.tsx (top-level, before component render)
-import { i18n } from 'ez-console';
+import { i18n, registerI18nResource } from 'ez-console';
 
-// Add single translation
-i18n.addResource('en', 'translation', 'product.name', 'Product Name');
-i18n.addResource('zh-CN', 'translation', 'product.name', '产品名称');
+// Extend a framework namespace (deep merge; keep framework keys)
+i18n.addResource('en-US', 'translation', 'product.name', 'Product Name');
+i18n.addResource('fr-FR', 'translation', 'product.name', 'Nom du produit');
 
-// Add multiple translations at once
-i18n.addResourceBundle('en', 'translation', {
-  'product.name': 'Product Name',
+i18n.addResourceBundle('en-US', 'translation', {
   'product.price': 'Price',
   'product.stock': 'Stock',
-}, true, true);
+}, true);
+
+// Register a host-only lazy namespace
+registerI18nResource('en-US', 'product', () => import('./i18n/en-US/product'));
+registerI18nResource('fr-FR', 'product', () => import('./i18n/fr-FR/product'));
 ```
 
 ### Using Translations
@@ -879,8 +884,8 @@ const MyComponent: React.FC = () => {
   return (
     <div>
       <h1>{t('product.name')}</h1>
-      <Button onClick={() => i18n.changeLanguage('zh-CN')}>
-        Switch to Chinese
+      <Button onClick={() => i18n.changeLanguage('fr-FR')}>
+        Switch to French
       </Button>
     </div>
   );
