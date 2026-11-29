@@ -69,8 +69,12 @@ register('sv-SE', 'ai', () => import('./sv-SE/ai'));
  * registerI18nResource('en-US', 'settings', () => import('./en-US/settings'))
  * registerI18nResource('en-US', ['settings', 'audit'], () => import('./en-US/shell'))
  *
- * `addResource` / `addResourceBundle` still apply immediately and take priority over a loader
- * for the same language and namespace.
+ * `addResource`, `addResources`, and `addResourceBundle` extend a lazy bundle.
+ * Calls made before that language and namespace have loaded are applied, in order,
+ * after the loader succeeds, with the same deep, overwrite, and options arguments.
+ * They do not skip the loader. A bundle passed through `init({ resources })` is
+ * already in the store and still suppresses the loader. A call made before a
+ * loader is registered is stored immediately and is not replaced by a later loader.
  */
 export function registerI18nResource(lng: string, ns: I18nNamespace, loader: I18nResourceLoader) {
   register(lng, ns, loader);
