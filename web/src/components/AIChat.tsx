@@ -50,7 +50,10 @@ import { HITLCard } from '@/components/HITLCard';
 import { ChatMessageActions, type DisplayToolCall } from '@/components/ChatMessageActions';
 import { ChatComposer, type ComposerSendPayload, type ComposerValue } from '@/components/chat-composer/ChatComposer';
 import { deriveContent } from '@/components/chat-composer/document';
-import { clearSentDraft, documentText, newId, parseSkillNodeId, setDomainChips } from '@/components/chat-composer/edit';
+import { ChatPartBody } from '@/components/chat-composer/ChatPartBody';
+import { EzFileImage } from '@/components/chat-composer/EzFileImage';
+import { partsFromMetadata, userBubbleHasParts } from '@/components/chat-composer/chatParts';
+import { clearSentDraft, documentText, newId, parseSkillNodeId, setDomainChips, type ChatPart } from '@/components/chat-composer/edit';
 import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 const useStyle = createStyles(({ token, css }) => {
@@ -257,6 +260,7 @@ interface ClientToolPendingCall {
 }
 
 interface ChatStreamMessage extends Pick<API.ChatStreamEvent, 'content' | 'role'> {
+  parts?: ChatPart[];
   error?: string;
   pendingClientToolCalls?: ClientToolPendingCall[];
   hitlCards?: API.HITLCard[];
@@ -795,7 +799,7 @@ interface ContentInfo extends Info {
 
 export interface AIChatProps {
   bubble?: {
-    contentRender?: (content: string, info: ContentInfo, onSendMessage: (val: string) => void) => React.ReactNode;
+    contentRender?: (content: string, info: ContentInfo, onSendMessage: (val: string) => void, message?: ChatStreamMessage) => React.ReactNode;
     footerRender?: ((message: MessageInfo<ChatStreamMessage>, info: Info, onSendMessage: (val: string) => void) => React.ReactNode);
     components?: {
       [tagName: string]: React.ComponentType<ComponentProps & { onSendMessage: (val: string) => void }> | keyof JSX.IntrinsicElements;
@@ -850,9 +854,10 @@ const ChatList: React.FC<ChatListProps> = ({
   const [hitlLocalSelections, setHitlLocalSelections] = useState<Record<string, string>>({});
 
   const components: XMarkdownProps['components'] = useMemo(() => {
-    if (!bubble.components) return { code: Code, };
+    const base: XMarkdownProps['components'] = { code: Code, img: EzFileImage };
+    if (!bubble.components) return base;
 
-    const result: XMarkdownProps['components'] = {};
+    const result: XMarkdownProps['components'] = { ...base };
 
     for (const key in bubble.components) {
       const Comp = bubble.components[key];
@@ -876,7 +881,10 @@ const ChatList: React.FC<ChatListProps> = ({
   }, [onSendMessage, bubble.components]);
 
   const {
-    contentRender = (content: string, info: ContentInfo) => {
+    contentRender = (content: string, info: ContentInfo, _onSendMessage: (val: string) => void, message?: ChatStreamMessage) => {
+      if (info.role === 'user' && userBubbleHasParts(message?.parts)) {
+        return <ChatPartBody parts={message!.parts!} components={components} />;
+      }
       if (!content) {
         return null;
       }
@@ -916,7 +924,8 @@ const ChatList: React.FC<ChatListProps> = ({
             footer: { width: '100%' },
           },
         } : {}),
-        contentRender: (content: string, info: Info) => contentRender(content, { ...info, role: i.message.role as 'user' | 'assistant' }, onSendMessage),
+        contentRender: (content: string, info: Info) =>
+          contentRender(content, { ...info, role: i.message.role as 'user' | 'assistant' }, onSendMessage, i.message),
         footer: (_: string, info: Info) => {
           const extra = footerRender?.(i, info, onSendMessage);
           const tools = showToolCalls && i.message.role === 'assistant' ? (i.message.toolCalls ?? []) : [];
@@ -971,8 +980,12 @@ const ChatList: React.FC<ChatListProps> = ({
             </Flex>
           );
         },
-      } as BubbleItemType & Pick<ChatStreamMessage, 'hitlCards' | 'toolCalls'>);
-    }).filter((i) => i.content || pendingHITLCards(i.hitlCards).length || (showToolCalls && (i.toolCalls?.length ?? 0) > 0));
+      } as BubbleItemType & Pick<ChatStreamMessage, 'hitlCards' | 'toolCalls' | 'parts'>);
+    }).filter((i) =>
+      i.content
+      || userBubbleHasParts(i.parts)
+      || pendingHITLCards(i.hitlCards).length
+      || (showToolCalls && (i.toolCalls?.length ?? 0) > 0));
   }, [messages, contentRender, footerRender, onSendMessage, hitlSubmitting, onHITLSelect, hitlLocalSelections, showToolCalls]);
 
   return (
@@ -1758,14 +1771,18 @@ export const AIChat: React.FC<AIChatProps> = ({
               flushAssistant();
               buffer = { id: '', message: { content: '', role: 'assistant' }, status: 'success' };
             }
-            chatMessages.push({
-              id: item.id,
-              message: {
-                content: item.content,
-                role: item.role,
-              },
-              status: (item.status === 'completed') ? 'success' : 'error',
-            });
+            {
+              const parts = partsFromMetadata(item.metadata);
+              chatMessages.push({
+                id: item.id,
+                message: {
+                  content: item.content,
+                  role: item.role,
+                  ...(parts ? { parts } : {}),
+                },
+                status: (item.status === 'completed') ? 'success' : 'error',
+              });
+            }
             break;
         }
       }
