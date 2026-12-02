@@ -63,11 +63,7 @@ func newOpenAIClientFromConfig(config map[string]interface{}) (*openai.Provider,
 
 	// Caps() is the source of truth for media support. OpenAI Chat Completions
 	// only accepts input_audio on audio-capable model ids; keep Caps in sync.
-	caps := openai.New().Caps()
-	if !openaiModelIDSupportsAudio(modelID) {
-		caps.AudioIn = false
-	}
-	openaiOptions = append(openaiOptions, openai.WithCaps(caps))
+	openaiOptions = append(openaiOptions, openai.WithCaps(openaiCapsForModelID(modelID)))
 
 	return openai.New(openaiOptions...), nil
 }

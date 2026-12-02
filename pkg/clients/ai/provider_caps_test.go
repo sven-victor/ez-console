@@ -73,6 +73,16 @@ func TestCapsFromConfigUsesProviderCaps(t *testing.T) {
 		t.Fatalf("CapsFromConfig gpt-4o: %+v", got)
 	}
 
+	// API responses clear api_key before CapsFromConfig; caps must still resolve.
+	noKey := CapsFromConfig(ctx, "org", model.AIModelProviderOpenAI, model.AIModelConfig{
+		"api_key":  "",
+		"model_id": "deepseek-v4-flash",
+		"base_url": "https://api.deepseek.com",
+	})
+	if !noKey.ImageIn || noKey.AudioIn || !noKey.DocumentIn {
+		t.Fatalf("CapsFromConfig without api_key: %+v", noKey)
+	}
+
 	unknown := CapsFromConfig(ctx, "org", model.AIModelProvider("unknown"), nil)
 	if unknown.ImageIn || unknown.AudioIn {
 		t.Fatalf("unknown provider: %+v", unknown)

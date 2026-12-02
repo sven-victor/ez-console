@@ -19,25 +19,55 @@ import (
 	"fmt"
 
 	aimodel "github.com/sven-victor/ez-agent/model"
+	"github.com/sven-victor/ez-agent/model/anthropic"
+	"github.com/sven-victor/ez-agent/model/gemini"
+	"github.com/sven-victor/ez-agent/model/openai"
 	"github.com/sven-victor/ez-console/pkg/model"
 )
 
-// CapsFromConfig creates the configured provider client and returns Caps().
-// Unknown providers or client construction errors yield empty capabilities.
+// CapsFromConfig returns provider Caps for the configured model without needing
+// a usable API key. GetAIModelForAPI clears api_key before the response is built,
+// so Caps must not depend on CreateClient succeeding.
 func CapsFromConfig(ctx context.Context, organizationID string, provider model.AIModelProvider, config model.AIModelConfig) aimodel.Capabilities {
-	factory, ok := GetFactory(provider)
-	if !ok {
-		return aimodel.Capabilities{}
-	}
-	var cfg map[string]interface{}
+	_ = ctx
+	_ = organizationID
+	modelID := ""
 	if config != nil {
-		cfg = config
+		if id, ok := config["model_id"].(string); ok {
+			modelID = id
+		}
 	}
-	client, err := factory.CreateClient(ctx, organizationID, cfg)
-	if err != nil {
-		return aimodel.Capabilities{}
+	switch provider {
+	case model.AIModelProviderOpenAI:
+		return openaiCapsForModelID(modelID)
+	case model.AIModelProviderAnthropic:
+		return anthropic.New().Caps()
+	case model.AIModelProviderGemini:
+		return gemini.New().Caps()
+	default:
+		// Other registered factories: try CreateClient when config can build a client.
+		factory, ok := GetFactory(provider)
+		if !ok {
+			return aimodel.Capabilities{}
+		}
+		var cfg map[string]interface{}
+		if config != nil {
+			cfg = config
+		}
+		client, err := factory.CreateClient(ctx, organizationID, cfg)
+		if err != nil {
+			return aimodel.Capabilities{}
+		}
+		return client.Caps()
 	}
-	return client.Caps()
+}
+
+func openaiCapsForModelID(modelID string) aimodel.Capabilities {
+	caps := openai.New().Caps()
+	if !openaiModelIDSupportsAudio(modelID) {
+		caps.AudioIn = false
+	}
+	return caps
 }
 
 // MediaCapabilities maps provider Caps to the API capabilities payload.
