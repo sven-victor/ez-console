@@ -104,6 +104,15 @@ func filePartToAgent(p ChatPart, caps aimodel.Capabilities) message.Part {
 	if len(p.Bytes) == 0 || len(p.Bytes) > MaxChatFileBytes {
 		return message.Text{Text: MediaUnavailableText("file")}
 	}
+	// Text/code (and other non-PDF) files always inject as UTF-8 text.
+	// OpenAI-compatible Document adapters treat non-PDF blobs as images and
+	// reject .log/.txt/.py uploads with "unsupported image".
+	if !isPDFMIME(p.MIME) {
+		if !utf8.Valid(p.Bytes) {
+			return message.Text{Text: MediaUnavailableText("file")}
+		}
+		return message.Text{Text: FilePartAsText(p.Name, p.Bytes)}
+	}
 	if caps.DocumentIn {
 		if blob, ok := mediaBlobWithin(p, MaxChatFileBytes); ok {
 			return message.Document{Blob: blob}
@@ -114,6 +123,11 @@ func filePartToAgent(p ChatPart, caps aimodel.Capabilities) message.Part {
 		return message.Text{Text: MediaUnavailableText("file")}
 	}
 	return message.Text{Text: FilePartAsText(p.Name, p.Bytes)}
+}
+
+func isPDFMIME(mime string) bool {
+	mime = strings.ToLower(strings.TrimSpace(strings.Split(mime, ";")[0]))
+	return mime == "application/pdf"
 }
 
 // mediaBlob wraps the part bytes. ok is false when there are no bytes or they exceed the media cap.

@@ -112,24 +112,34 @@ func TestChatMessagesToAgentFileDocumentOrTextFallback(t *testing.T) {
 	body := []byte("print('hi')\n")
 	part := ChatPart{Type: "file", MIME: "text/x-python", Name: "hi.py", Bytes: body}
 
-	asDoc := ChatMessagesToAgentWithCaps([]ChatMessage{{
+	// Text/code files inject as text even when DocumentIn is set.
+	withDocCap := ChatMessagesToAgentWithCaps([]ChatMessage{{
 		Role:  model.AIChatMessageRoleUser,
 		Parts: []ChatPart{part},
 	}}, aimodel.Capabilities{DocumentIn: true})
-	if len(asDoc) != 1 || len(asDoc[0].Parts) != 1 {
-		t.Fatalf("%#v", asDoc)
-	}
-	doc, ok := asDoc[0].Parts[0].(message.Document)
-	if !ok || string(doc.Blob.Bytes) != string(body) || doc.Blob.Filename != "hi.py" {
-		t.Fatalf("document = %#v", asDoc[0].Parts[0])
+	text, ok := withDocCap[0].Parts[0].(message.Text)
+	if !ok || !strings.Contains(text.Text, `name="hi.py"`) || !strings.Contains(text.Text, "print('hi')") {
+		t.Fatalf("text inject = %#v", withDocCap[0].Parts[0])
 	}
 
-	asText := ChatMessagesToAgentWithCaps([]ChatMessage{{
+	logPart := ChatPart{Type: "file", MIME: "text/plain", Name: "hs_err.log", Bytes: []byte("FATAL\n")}
+	logMsgs := ChatMessagesToAgentWithCaps([]ChatMessage{{
 		Role:  model.AIChatMessageRoleUser,
-		Parts: []ChatPart{part},
-	}}, aimodel.Capabilities{})
-	text, ok := asText[0].Parts[0].(message.Text)
-	if !ok || !strings.Contains(text.Text, `name="hi.py"`) || !strings.Contains(text.Text, "print('hi')") {
-		t.Fatalf("text fallback = %#v", asText[0].Parts[0])
+		Parts: []ChatPart{logPart},
+	}}, aimodel.Capabilities{DocumentIn: true, ImageIn: true})
+	logText, ok := logMsgs[0].Parts[0].(message.Text)
+	if !ok || !strings.Contains(logText.Text, "FATAL") {
+		t.Fatalf("log inject = %#v", logMsgs[0].Parts[0])
+	}
+
+	pdfBytes := []byte("%PDF-1.4")
+	pdfPart := ChatPart{Type: "file", MIME: "application/pdf", Name: "a.pdf", Bytes: pdfBytes}
+	asDoc := ChatMessagesToAgentWithCaps([]ChatMessage{{
+		Role:  model.AIChatMessageRoleUser,
+		Parts: []ChatPart{pdfPart},
+	}}, aimodel.Capabilities{DocumentIn: true})
+	doc, ok := asDoc[0].Parts[0].(message.Document)
+	if !ok || string(doc.Blob.Bytes) != string(pdfBytes) {
+		t.Fatalf("pdf document = %#v", asDoc[0].Parts[0])
 	}
 }
