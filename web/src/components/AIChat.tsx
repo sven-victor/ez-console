@@ -1197,10 +1197,28 @@ export const AIChat: React.FC<AIChatProps> = ({
     return [...names];
   }, [domainsData, normalizedDefaultDomains, selectedSkills]);
 
+  // Newly created sessions are prepended locally but are not in rawConversations until
+  // the next list fetch. Keep model ids from create responses so capabilities stay correct.
+  const [modelIdBySession, setModelIdBySession] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (!rawConversations?.length) return;
+    setModelIdBySession((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const session of rawConversations) {
+        if (!session.id || !session.model_id || next[session.id] === session.model_id) continue;
+        next[session.id] = session.model_id;
+        changed = true;
+      }
+      return changed ? next : prev;
+    });
+  }, [rawConversations]);
   const activeModelId = useMemo(() => {
     if (!activeConversationKey) return '';
-    return rawConversations?.find((session) => session.id === activeConversationKey)?.model_id ?? '';
-  }, [activeConversationKey, rawConversations]);
+    return modelIdBySession[activeConversationKey]
+      ?? rawConversations?.find((session) => session.id === activeConversationKey)?.model_id
+      ?? '';
+  }, [activeConversationKey, modelIdBySession, rawConversations]);
   const { data: activeModel } = useRequest(
     () => api.ai.getAiModel({ id: activeModelId }),
     { ready: activeModelId !== '', refreshDeps: [activeModelId] },
@@ -1918,6 +1936,13 @@ export const AIChat: React.FC<AIChatProps> = ({
       }
     },
     onSuccess: ({ session, message, domains, skill_ids, parts }) => {
+      if (session.id && session.model_id) {
+        setModelIdBySession((prev) => (
+          prev[session.id] === session.model_id
+            ? prev
+            : { ...prev, [session.id]: session.model_id }
+        ));
+      }
       addConversation(convertConversation(session), 'prepend');
       setActiveConversationKey(session.id);
       const pending = composerPendingRef.current;
