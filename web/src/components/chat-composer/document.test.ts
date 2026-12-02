@@ -76,11 +76,11 @@ test('canInsert rejects a fifth image', () => {
     { type: 'attachment', id: 'i3' },
     { type: 'attachment', id: 'i4' },
   ];
-  const kinds = new Map<string, 'image' | 'audio'>([
-    ['i1', 'image'],
-    ['i2', 'image'],
-    ['i3', 'image'],
-    ['i4', 'image'],
+  const kinds = new Map([
+    ['i1', 'image' as const],
+    ['i2', 'image' as const],
+    ['i3', 'image' as const],
+    ['i4', 'image' as const],
   ]);
   assert.equal(canInsert(nodes, 'image', kinds), false);
 });
@@ -91,17 +91,17 @@ test('canInsert allows the fourth image', () => {
     { type: 'attachment', id: 'i2' },
     { type: 'attachment', id: 'i3' },
   ];
-  const kinds = new Map<string, 'image' | 'audio'>([
-    ['i1', 'image'],
-    ['i2', 'image'],
-    ['i3', 'image'],
+  const kinds = new Map([
+    ['i1', 'image' as const],
+    ['i2', 'image' as const],
+    ['i3', 'image' as const],
   ]);
   assert.equal(canInsert(nodes, 'image', kinds), true);
 });
 
 test('canInsert rejects a second audio attachment', () => {
   const nodes: ComposerNode[] = [{ type: 'attachment', id: 'a1' }];
-  const kinds = new Map<string, 'image' | 'audio'>([['a1', 'audio']]);
+  const kinds = new Map([['a1', 'audio' as const]]);
   assert.equal(canInsert(nodes, 'audio', kinds), false);
 });
 

@@ -110,11 +110,11 @@ type SendMessageRequest struct {
 
 var clientToolNameRegex = regexp.MustCompile(`^ui_[a-zA-Z0-9_]+$`)
 
-// partsAllowEmptyContent reports whether parts include image or audio.
+// partsAllowEmptyContent reports whether parts include image, audio, or file.
 // Those parts are a valid message body when DeriveContent is empty.
 func partsAllowEmptyContent(parts []ai.ChatPart) bool {
 	for _, p := range parts {
-		if p.Type == "image" || p.Type == "audio" {
+		if p.Type == "image" || p.Type == "audio" || p.Type == "file" {
 			return true
 		}
 	}

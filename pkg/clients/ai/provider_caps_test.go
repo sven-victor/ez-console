@@ -96,8 +96,14 @@ func TestMediaAllowedRejectsAnthropicAudio(t *testing.T) {
 }
 
 func TestMediaCapabilities(t *testing.T) {
-	got := MediaCapabilities(aimodel.Capabilities{ImageIn: true, AudioIn: false, Tools: true})
-	if !got.ImageIn || got.AudioIn {
+	got := MediaCapabilities(aimodel.Capabilities{ImageIn: true, AudioIn: false, DocumentIn: true, Tools: true})
+	if !got.ImageIn || got.AudioIn || !got.DocumentIn {
 		t.Fatalf("%+v", got)
+	}
+}
+
+func TestMediaAllowedAllowsFileWithoutDocumentIn(t *testing.T) {
+	if err := MediaAllowed(aimodel.Capabilities{TextIn: true}, []ChatPart{{Type: "file"}}); err != nil {
+		t.Fatalf("file parts must not be rejected by MediaAllowed: %v", err)
 	}
 }

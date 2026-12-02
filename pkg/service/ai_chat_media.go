@@ -72,6 +72,8 @@ func mimeFamilyMatches(partType, mime string) bool {
 		return strings.HasPrefix(mime, "image/")
 	case "audio":
 		return strings.HasPrefix(mime, "audio/")
+	case "file":
+		return ai.IsChatTextMIME(mime)
 	default:
 		return false
 	}
@@ -117,7 +119,7 @@ func ResolveChatFiles(ctx context.Context, ownerID string, parts []ai.ChatPart, 
 	if len(parts) == 0 {
 		return parts, nil
 	}
-	images, audio := 0, 0
+	images, audio, files := 0, 0, 0
 	for _, part := range parts {
 		switch part.Type {
 		case "text":
@@ -128,14 +130,17 @@ func ResolveChatFiles(ctx context.Context, ownerID string, parts []ai.ChatPart, 
 			if strings.TrimSpace(part.ID) == "" {
 				return nil, fmt.Errorf("skill part requires an id")
 			}
-		case "image", "audio":
+		case "image", "audio", "file":
 			if strings.TrimSpace(part.FileID) == "" {
 				return nil, fmt.Errorf("%s part requires a file_id", part.Type)
 			}
-			if part.Type == "image" {
+			switch part.Type {
+			case "image":
 				images++
-			} else {
+			case "audio":
 				audio++
+			case "file":
+				files++
 			}
 		default:
 			return nil, fmt.Errorf("unsupported chat part type %q", part.Type)
@@ -146,6 +151,9 @@ func ResolveChatFiles(ctx context.Context, ownerID string, parts []ai.ChatPart, 
 	}
 	if audio > ai.MaxChatAudio {
 		return nil, fmt.Errorf("a message can include at most %d audio file", ai.MaxChatAudio)
+	}
+	if files > ai.MaxChatFiles {
+		return nil, fmt.Errorf("a message can include at most %d text files", ai.MaxChatFiles)
 	}
 
 	resolved := make([]ai.ChatPart, len(parts))
@@ -164,6 +172,14 @@ func ResolveChatFiles(ctx context.Context, ownerID string, parts []ai.ChatPart, 
 			file, data, err := loadChatMedia(ownerID, part.Type, part.FileID, lookup, read)
 			if err != nil {
 				return nil, err
+			}
+			if part.Type == "file" {
+				if len(data) > ai.MaxChatFileBytes {
+					return nil, fmt.Errorf("text files must be %dKB or smaller", ai.MaxChatFileBytes/1024)
+				}
+				if _, err := ai.ValidateChatTextFile(file.Name, data); err != nil {
+					return nil, err
+				}
 			}
 			resolved[i] = ai.ChatPart{
 				Type:   part.Type,
@@ -190,11 +206,15 @@ func HydrateChatMedia(ownerID string, msgs []ai.ChatMessage, lookup ChatFileLook
 		parts := make([]ai.ChatPart, len(msgs[i].Parts))
 		copy(parts, msgs[i].Parts)
 		for j, part := range parts {
-			if part.Type != "image" && part.Type != "audio" {
+			if part.Type != "image" && part.Type != "audio" && part.Type != "file" {
 				continue
 			}
 			file, data, err := loadChatMedia(ownerID, part.Type, part.FileID, lookup, read)
 			if err != nil {
+				parts[j] = ai.ChatPart{Type: "text", Text: ai.MediaUnavailableText(part.Type)}
+				continue
+			}
+			if part.Type == "file" && (len(data) > ai.MaxChatFileBytes || !ai.IsChatTextMIME(file.MimiType)) {
 				parts[j] = ai.ChatPart{Type: "text", Text: ai.MediaUnavailableText(part.Type)}
 				continue
 			}

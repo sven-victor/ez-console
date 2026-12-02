@@ -1227,8 +1227,9 @@ export const AIChat: React.FC<AIChatProps> = ({
     ? {
       image_in: activeModel.capabilities?.image_in === true,
       audio_in: activeModel.capabilities?.audio_in === true,
+      document_in: activeModel.capabilities?.document_in === true,
     }
-    : { image_in: false, audio_in: false };
+    : { image_in: false, audio_in: false, document_in: false };
 
   // Message buffer to be sent. domains is set when this turn overrides the selection.
   const [messageBuffer, setMessageBuffer] = useState<{
@@ -1970,7 +1971,7 @@ export const AIChat: React.FC<AIChatProps> = ({
       return;
     }
     const parts = options?.parts;
-    const hasMedia = parts?.some((part) => part.type === 'image' || part.type === 'audio');
+    const hasMedia = parts?.some((part) => part.type === 'image' || part.type === 'audio' || part.type === 'file');
     if (!content && !hasMedia && (!parts || parts.length === 0)) {
       return;
     }
@@ -2168,7 +2169,7 @@ export const AIChat: React.FC<AIChatProps> = ({
       if (parsed.type === 'domain') return parsed.value;
       return skillsListData?.data?.find((skill) => skill.id === parsed.value)?.name ?? parsed.value;
     }).trim();
-    const hasMedia = payload.parts.some((part) => part.type === 'image' || part.type === 'audio');
+    const hasMedia = payload.parts.some((part) => part.type === 'image' || part.type === 'audio' || part.type === 'file');
     if (!content && !hasMedia) {
       return;
     }

@@ -28,12 +28,16 @@ const (
 	MaxChatImages = 4
 	// MaxChatAudio is the most audio parts one user message may carry.
 	MaxChatAudio = 1
+	// MaxChatFiles is the most text/code file parts one user message may carry.
+	MaxChatFiles = 4
+	// MaxChatFileBytes is the largest text/code file accepted for chat parts.
+	MaxChatFileBytes = 256 * 1024
 	// MaxChatMediaBytes is the largest media payload sent to a provider per part.
 	MaxChatMediaBytes = chatMediaMaxBytes
 )
 
 // ChatPart is one ordered node of a user message.
-// Type is text, image, audio, or skill. Bytes is server-only: it carries the
+// Type is text, image, audio, file, or skill. Bytes is server-only: it carries the
 // media payload read from upload storage and is never stored or serialized.
 type ChatPart struct {
 	Type      string `json:"type"`
@@ -112,6 +116,8 @@ func MediaUnavailableText(partType string) string {
 	switch partType {
 	case "audio":
 		return "[audio unavailable]"
+	case "file":
+		return "[file unavailable]"
 	default:
 		return "[image unavailable]"
 	}

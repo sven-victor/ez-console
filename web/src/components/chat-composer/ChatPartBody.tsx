@@ -347,6 +347,12 @@ export const ChatPartBody: React.FC<ChatPartBodyProps> = ({ parts, components })
                 pauseLabel={pauseLabel}
               />
             );
+          case 'file':
+            return (
+              <span key={key} className={styles.chip} title={part.name}>
+                {part.name}
+              </span>
+            );
           case 'skill':
             return (
               <span key={key} className={styles.chip}>

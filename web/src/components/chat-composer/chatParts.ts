@@ -50,6 +50,15 @@ function normalizePart(raw: unknown): ChatPart | null {
             name: part.name ?? 'audio',
           }
         : null;
+    case 'file':
+      return typeof part.file_id === 'string' && part.file_id
+        ? {
+            type: 'file',
+            file_id: part.file_id,
+            mime: part.mime ?? '',
+            name: part.name ?? 'file',
+          }
+        : null;
     case 'skill':
       return typeof part.id === 'string' && part.id && typeof part.name === 'string'
         ? {

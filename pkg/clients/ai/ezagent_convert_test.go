@@ -16,9 +16,11 @@ package ai
 
 import (
 	"bytes"
+	"strings"
 	"testing"
 
 	"github.com/sven-victor/ez-agent/message"
+	aimodel "github.com/sven-victor/ez-agent/model"
 	"github.com/sven-victor/ez-console/pkg/model"
 )
 
@@ -103,5 +105,31 @@ func TestChatMessagesToAgentSkillNamesReachModelAndContent(t *testing.T) {
 	back := AgentMessagesToChat(msgs)
 	if len(back) != 1 || back[0].Content != "Runbook check Ops" {
 		t.Fatalf("content = %#v", back)
+	}
+}
+
+func TestChatMessagesToAgentFileDocumentOrTextFallback(t *testing.T) {
+	body := []byte("print('hi')\n")
+	part := ChatPart{Type: "file", MIME: "text/x-python", Name: "hi.py", Bytes: body}
+
+	asDoc := ChatMessagesToAgentWithCaps([]ChatMessage{{
+		Role:  model.AIChatMessageRoleUser,
+		Parts: []ChatPart{part},
+	}}, aimodel.Capabilities{DocumentIn: true})
+	if len(asDoc) != 1 || len(asDoc[0].Parts) != 1 {
+		t.Fatalf("%#v", asDoc)
+	}
+	doc, ok := asDoc[0].Parts[0].(message.Document)
+	if !ok || string(doc.Blob.Bytes) != string(body) || doc.Blob.Filename != "hi.py" {
+		t.Fatalf("document = %#v", asDoc[0].Parts[0])
+	}
+
+	asText := ChatMessagesToAgentWithCaps([]ChatMessage{{
+		Role:  model.AIChatMessageRoleUser,
+		Parts: []ChatPart{part},
+	}}, aimodel.Capabilities{})
+	text, ok := asText[0].Parts[0].(message.Text)
+	if !ok || !strings.Contains(text.Text, `name="hi.py"`) || !strings.Contains(text.Text, "print('hi')") {
+		t.Fatalf("text fallback = %#v", asText[0].Parts[0])
 	}
 }

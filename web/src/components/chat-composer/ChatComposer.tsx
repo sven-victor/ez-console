@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import api from '@/service/api';
 import type { Attachment, ComposerNode } from './document';
 import {
+  attachmentKindForMime,
   audioMimeTypes,
   buildSendPayload,
   canSendDocument,
@@ -42,6 +43,7 @@ import {
   resolveAttachmentMime,
   skillNodeId,
   takeFiles,
+  textFileAccept,
   type ChatPart,
   type ComposerCapabilities,
   type ComposerSendPayload,
@@ -84,7 +86,7 @@ type MenuEntry = {
   /** Plain text used for @-query filtering. */
   label: string;
   display: React.ReactNode;
-  run: 'image' | 'audio' | 'screenshot' | 'skill';
+  run: 'image' | 'audio' | 'file' | 'screenshot' | 'skill';
   skillType?: 'skill' | 'domain';
   skillValue?: string;
 };
@@ -115,42 +117,6 @@ const useStyle = createStyles(({ token, css }) => ({
   drag: css`
     border-color: ${token.colorPrimary};
     background: ${token.colorPrimaryBg};
-  `,
-  attachList: css`
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-width: 280px;
-    max-height: 240px;
-    overflow: auto;
-  `,
-  card: css`
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    max-width: 260px;
-    padding: 4px;
-    border-radius: 8px;
-    background: ${token.colorFillQuaternary};
-    &[data-status='error'] {
-      background: ${token.colorErrorBg};
-    }
-  `,
-  thumb: css`
-    width: 40px;
-    height: 40px;
-    object-fit: cover;
-    border-radius: 6px;
-    display: block;
-    flex: none;
-  `,
-  cardName: css`
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    max-width: 140px;
-    flex: 1;
-    min-width: 0;
   `,
   editorWrap: css`
     position: relative;
@@ -187,10 +153,33 @@ const useStyle = createStyles(({ token, css }) => ({
     line-height: 18px;
     box-sizing: border-box;
     user-select: none;
+    &[data-kind='audio'],
+    &[data-kind='image'] {
+      cursor: pointer;
+    }
     &[data-status='error'] {
       background: ${token.colorErrorBg};
       color: ${token.colorError};
     }
+  `,
+  previewMask: css`
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.72);
+    cursor: zoom-out;
+  `,
+  previewImage: css`
+    max-width: min(96vw, 1280px);
+    max-height: 92vh;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: ${token.boxShadowSecondary};
+    cursor: default;
   `,
   chipLabel: css`
     display: inline-block;
@@ -471,13 +460,21 @@ function reasonText(reason: RejectReason, translate: (key: string, options: { de
       return translate('chat.imageCountRejected', { defaultValue: 'A message can include at most 4 images.' });
     case 'audio-count':
       return translate('chat.audioCountRejected', { defaultValue: 'A message can include at most 1 audio file.' });
+    case 'file-type':
+      return translate('chat.textFileTypeRejected', {
+        defaultValue: 'Only text and code files such as TXT, Markdown, JSON, YAML, CSV, and source files can be added.',
+      });
+    case 'file-size':
+      return translate('chat.textFileSizeRejected', { defaultValue: 'Text files must be 256KB or smaller.' });
+    case 'file-count':
+      return translate('chat.textFileCountRejected', { defaultValue: 'A message can include at most 4 text files.' });
     case 'image-disabled':
       return translate('chat.imageDisabled', { defaultValue: 'This model does not accept images.' });
     case 'audio-disabled':
       return translate('chat.audioDisabled', { defaultValue: 'This model does not accept audio.' });
     default:
       return translate('chat.fileTypeRejected', {
-        defaultValue: 'This file type is not supported. Use a PNG, JPEG, WebP, or GIF image, or a WAV, MP3, MP4, or WebM audio file.',
+        defaultValue: 'This file type is not supported. Use a PNG, JPEG, WebP, or GIF image, a WAV, MP3, MP4, or WebM audio file, or a text/code file.',
       });
   }
 }
@@ -499,6 +496,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const menuRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const audioInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const micRef = useRef<HTMLButtonElement>(null);
   const valueRef = useRef(value);
   const paintedKey = useRef('');
@@ -507,6 +505,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const dragDepth = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playingIdRef = useRef<string | null>(null);
+  const audioClickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sendingRef = useRef(false);
   const aliveRef = useRef(true);
   const voicePanelOpenedRef = useRef(false);
@@ -516,6 +515,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const [dragOver, setDragOver] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const [imagePreview, setImagePreview] = useState<{ src: string; name: string } | null>(null);
   const [sending, setSending] = useState(false);
   const [skillsOpen, setSkillsOpen] = useState(false);
   const [crop, setCrop] = useState<CropState | null>(null);
@@ -556,7 +556,6 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const placeholder = t('chat.inputPlaceholder');
   const showPlaceholder = !value.nodes.some((node) => node.type !== 'text') && !documentText(value.nodes).trim();
   const sendEnabled = canSendDocument(value.nodes, value.attachments) && !sending;
-  const attachmentNodes = value.nodes.filter((node) => node.type === 'attachment');
   const speechOk = speechRecognitionSupported();
   const showMic = !composerHasText(value.nodes) && (capabilities.audio_in || speechOk) && !loading && !sending;
 
@@ -580,6 +579,10 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
     if (capabilities.image_in) {
       const label = t('chat.screenshot', { defaultValue: 'Screenshot' });
       entries.push({ key: 'screenshot', label, display: label, run: 'screenshot' });
+    }
+    {
+      const label = t('chat.uploadTextFile', { defaultValue: 'Insert text file' });
+      entries.push({ key: 'upload-file', label, display: label, run: 'file' });
     }
     const skillTag = t('chat.skill', { defaultValue: 'Skill' });
     const domainTag = t('chat.skillDomain', { defaultValue: 'Skill domain' });
@@ -622,6 +625,15 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   useEffect(() => {
     playingIdRef.current = playingId;
   }, [playingId]);
+
+  useEffect(() => {
+    if (!imagePreview) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setImagePreview(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [imagePreview]);
 
   useLayoutEffect(() => {
     const root = editorRef.current;
@@ -685,6 +697,27 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
     audioRef.current?.pause();
     playingIdRef.current = null;
     setPlayingId(null);
+  };
+
+  const stopAndResetAudio = (id: string) => {
+    const attachment = valueRef.current.attachments.find((item) => item.id === id);
+    if (!attachment || attachment.kind !== 'audio') return;
+    if (audioClickTimer.current) {
+      clearTimeout(audioClickTimer.current);
+      audioClickTimer.current = null;
+    }
+    if (audioRef.current && playingIdRef.current === id) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+    playingIdRef.current = null;
+    setPlayingId(null);
+  };
+
+  const openImagePreview = (id: string) => {
+    const attachment = valueRef.current.attachments.find((item) => item.id === id);
+    if (!attachment || attachment.kind !== 'image' || !attachment.previewUrl) return;
+    setImagePreview({ src: attachment.previewUrl, name: attachment.name });
   };
 
   const revoke = (attachment: Attachment | undefined) => {
@@ -767,14 +800,14 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
     }
     const created = decision.accepted.map((file) => {
       const mime = resolveAttachmentMime(file);
-      const kind = (audioMimeTypes as readonly string[]).includes(mime) ? 'audio' as const : 'image' as const;
+      const kind = attachmentKindForMime(mime) ?? 'file';
       const attachment: Attachment = {
         id: newId(),
         kind,
-        name: file.name || (kind === 'image' ? 'image' : 'audio'),
+        name: file.name || (kind === 'image' ? 'image' : kind === 'audio' ? 'audio' : 'file'),
         mime,
         file: file.type === mime ? file : new File([file], file.name, { type: mime }),
-        previewUrl: URL.createObjectURL(file),
+        previewUrl: kind === 'file' ? undefined : URL.createObjectURL(file),
         status: 'ready',
       };
       return attachment;
@@ -814,9 +847,13 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
     setMenu(null);
   };
 
-  const openPicker = (kind: 'image' | 'audio', mention: Mention | null) => {
+  const openPicker = (kind: 'image' | 'audio' | 'file', mention: Mention | null) => {
     pendingMention.current = mention;
-    const input = kind === 'image' ? imageInputRef.current : audioInputRef.current;
+    const input = kind === 'image'
+      ? imageInputRef.current
+      : kind === 'audio'
+        ? audioInputRef.current
+        : fileInputRef.current;
     if (!input) return;
     input.value = '';
     input.click();
@@ -1125,7 +1162,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
 
   const runMenu = (entry: MenuEntry) => {
     const mention = menu?.mention ?? null;
-    if (entry.run === 'image' || entry.run === 'audio') {
+    if (entry.run === 'image' || entry.run === 'audio' || entry.run === 'file') {
       openPicker(entry.run, mention);
       return;
     }
@@ -1148,13 +1185,41 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
 
   const onChipClick = (event: React.MouseEvent<HTMLDivElement>) => {
     const action = (event.target as HTMLElement).closest?.('[data-action]') as HTMLElement | null;
-    if (!action) return;
-    const id = action.closest('[data-node-id]')?.getAttribute('data-node-id');
-    if (!id) return;
-    const name = action.dataset.action;
-    if (name === 'remove') removeById(id);
-    else if (name === 'play') togglePlay(id);
-    else if (name === 'retry') retry(id);
+    if (action) {
+      const id = action.closest('[data-node-id]')?.getAttribute('data-node-id');
+      if (!id) return;
+      const name = action.dataset.action;
+      if (name === 'remove') removeById(id);
+      else if (name === 'retry') retry(id);
+      return;
+    }
+    const chip = (event.target as HTMLElement).closest?.('[data-node-type="attachment"]') as HTMLElement | null;
+    if (!chip) return;
+    const id = chip.getAttribute('data-node-id');
+    const kind = chip.getAttribute('data-kind');
+    if (!id || kind !== 'audio') return;
+    if (audioClickTimer.current) clearTimeout(audioClickTimer.current);
+    audioClickTimer.current = setTimeout(() => {
+      audioClickTimer.current = null;
+      togglePlay(id);
+    }, 220);
+  };
+
+  const onChipDoubleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    const chip = (event.target as HTMLElement).closest?.('[data-node-type="attachment"]') as HTMLElement | null;
+    if (!chip) return;
+    if ((event.target as HTMLElement).closest?.('[data-action]')) return;
+    const id = chip.getAttribute('data-node-id');
+    const kind = chip.getAttribute('data-kind');
+    if (!id || !kind) return;
+    event.preventDefault();
+    if (kind === 'audio') {
+      stopAndResetAudio(id);
+      return;
+    }
+    if (kind === 'image') {
+      openImagePreview(id);
+    }
   };
 
   const skillCount = value.nodes.filter((node) => node.type === 'skill').length;
@@ -1223,6 +1288,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             if ((event.target as HTMLElement).closest?.('[data-action]')) event.preventDefault();
           }}
           onClick={onChipClick}
+          onDoubleClick={onChipDoubleClick}
         />
         {menu ? (
           <div ref={menuRef} className={styles.menu} role="listbox">
@@ -1246,79 +1312,28 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         ) : null}
       </div>
       <Flex justify="space-between" align="center" gap="small">
-        <Flex align="center" gap={0}>
-          <Dropdown
-            open={skillsOpen}
-            onOpenChange={(nextOpen, info) => {
-              if (info.source === 'trigger' || nextOpen) setSkillsOpen(nextOpen);
-            }}
-            menu={{
-              selectedKeys: value.nodes.filter((node) => node.type === 'skill').map((node) => node.id),
-              onClick: (info) => {
-                const parsed = parseSkillNodeId(String(info.key));
-                if (!parsed) return;
-                toggleCatalog(parsed.type, parsed.value);
-              },
-              items: skillItems,
-            }}
-          >
-            <Button type="text" icon={<LuBookOpenText />}>
-              {t('chat.skill', { defaultValue: 'Skills' })}{' '}
-              ({skillCount > 0
-                ? t('chat.skillsSelected', { defaultValue: '{{count}} selected', count: skillCount })
-                : t('chat.skillsOptional', { defaultValue: 'optional' })})
-            </Button>
-          </Dropdown>
-          {attachmentNodes.length > 0 ? (
-            <Popover
-              trigger={['hover']}
-              placement="topLeft"
-              mouseEnterDelay={0.15}
-              content={(
-                <div className={styles.attachList} data-testid="attachment-strip">
-                  {attachmentNodes.map((node) => {
-                    const attachment = value.attachments.find((item) => item.id === node.id);
-                    if (!attachment) return null;
-                    const playing = playingId === attachment.id;
-                    return (
-                      <div key={attachment.id} className={styles.card} data-node-id={attachment.id} data-status={attachment.status}>
-                        {attachment.kind === 'image' && attachment.previewUrl ? (
-                          <img className={styles.thumb} src={attachment.previewUrl} alt={attachment.name} draggable={false} />
-                        ) : null}
-                        <span className={styles.cardName}>{attachment.name}</span>
-                        {attachment.kind === 'audio' ? (
-                          <button type="button" className={styles.chipButton} aria-label={playing ? labels.pause : labels.play} onClick={() => togglePlay(attachment.id)}>
-                            {playing ? labels.pause : labels.play}
-                          </button>
-                        ) : null}
-                        {attachment.status === 'error' ? (
-                          <button type="button" className={styles.chipButton} onClick={() => retry(attachment.id)}>
-                            {labels.retry}
-                          </button>
-                        ) : null}
-                        <button
-                          type="button"
-                          className={styles.chipButton}
-                          aria-label={labels.remove}
-                          onClick={() => removeById(attachment.id)}
-                        >
-                          ×
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            >
-              <Button type="text">
-                {t('chat.attachmentsCount', {
-                  defaultValue: 'Attachments ({{count}})',
-                  count: attachmentNodes.length,
-                })}
-              </Button>
-            </Popover>
-          ) : null}
-        </Flex>
+        <Dropdown
+          open={skillsOpen}
+          onOpenChange={(nextOpen, info) => {
+            if (info.source === 'trigger' || nextOpen) setSkillsOpen(nextOpen);
+          }}
+          menu={{
+            selectedKeys: value.nodes.filter((node) => node.type === 'skill').map((node) => node.id),
+            onClick: (info) => {
+              const parsed = parseSkillNodeId(String(info.key));
+              if (!parsed) return;
+              toggleCatalog(parsed.type, parsed.value);
+            },
+            items: skillItems,
+          }}
+        >
+          <Button type="text" icon={<LuBookOpenText />}>
+            {t('chat.skill', { defaultValue: 'Skills' })}{' '}
+            ({skillCount > 0
+              ? t('chat.skillsSelected', { defaultValue: '{{count}} selected', count: skillCount })
+              : t('chat.skillsOptional', { defaultValue: 'optional' })})
+          </Button>
+        </Dropdown>
         <Flex align="center" gap="small">
           {showMic ? (
             <Popover
@@ -1413,6 +1428,40 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           insertFiles(files, mention);
         }}
       />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={textFileAccept}
+        multiple
+        hidden
+        onChange={(event) => {
+          const files = Array.from(event.target.files ?? []);
+          event.target.value = '';
+          const mention = pendingMention.current;
+          pendingMention.current = null;
+          if (files.length === 0) return;
+          insertFiles(files, mention);
+        }}
+      />
+      {imagePreview ? (
+        <div
+          className={styles.previewMask}
+          role="dialog"
+          aria-modal="true"
+          aria-label={imagePreview.name}
+          onClick={() => setImagePreview(null)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') setImagePreview(null);
+          }}
+        >
+          <img
+            className={styles.previewImage}
+            src={imagePreview.src}
+            alt={imagePreview.name}
+            onClick={(event) => event.stopPropagation()}
+          />
+        </div>
+      ) : null}
       <Modal
         open={crop !== null}
         title={t('chat.screenshotCrop', { defaultValue: 'Crop screenshot' })}
@@ -1470,6 +1519,7 @@ function paintEditor(
     } else {
       const attachment = value.attachments.find((item) => item.id === node.id);
       chip.dataset.status = attachment?.status ?? 'ready';
+      chip.dataset.kind = attachment?.kind ?? '';
       if (attachment?.error) chip.title = attachment.error;
       if (attachment?.kind === 'image' && attachment.previewUrl) {
         const image = document.createElement('img');

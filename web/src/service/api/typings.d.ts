@@ -132,6 +132,7 @@ declare global {
     interface AIModelCapabilities {
       audio_in: boolean;
       image_in: boolean;
+      document_in: boolean;
     }
   
     type AIModelProvider = "openai" | "anthropic" | "gemini";

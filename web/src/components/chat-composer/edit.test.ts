@@ -28,6 +28,7 @@ import {
   insertText,
   maxAudioBytes,
   maxImageUploadBytes,
+  maxTextFileBytes,
   mentionFrom,
   parseSkillNodeId,
   rejectionFor,
@@ -172,6 +173,9 @@ test('takeFiles enforces mime, the audio cap, counts, and capabilities', () => {
   assert.equal(resolveAttachmentMime(file('a.webm', 'audio/webm;codecs=opus')), 'audio/webm');
   assert.equal(rejectionFor(file('a.webm', 'video/webm', 32), nodes, kinds, both), null);
   assert.equal(rejectionFor(file('a.webm', '', 32), nodes, kinds, both), null);
+  assert.equal(rejectionFor(file('notes.md', 'text/markdown', 32), nodes, kinds, both), null);
+  assert.equal(rejectionFor(file('notes.md', '', 32), nodes, kinds, both), null);
+  assert.equal(rejectionFor(file('big.md', 'text/markdown', maxTextFileBytes + 1), nodes, kinds, both), 'file-size');
 
   const images = [0, 1, 2, 3, 4].map((index) => file(`${index}.png`, 'image/png'));
   const taken = takeFiles(images, nodes, kinds, both);

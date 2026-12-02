@@ -43,12 +43,14 @@ func CapsFromConfig(ctx context.Context, organizationID string, provider model.A
 // MediaCapabilities maps provider Caps to the API capabilities payload.
 func MediaCapabilities(caps aimodel.Capabilities) model.AIModelCapabilities {
 	return model.AIModelCapabilities{
-		ImageIn: caps.ImageIn,
-		AudioIn: caps.AudioIn,
+		ImageIn:    caps.ImageIn,
+		AudioIn:    caps.AudioIn,
+		DocumentIn: caps.DocumentIn,
 	}
 }
 
 // MediaAllowed reports whether every image or audio part is allowed by caps.
+// File parts are not rejected here: without DocumentIn they fall back to text inject.
 func MediaAllowed(caps aimodel.Capabilities, parts []ChatPart) error {
 	for _, part := range parts {
 		switch part.Type {

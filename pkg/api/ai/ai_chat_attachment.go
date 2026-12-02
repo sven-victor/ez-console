@@ -38,15 +38,15 @@ type chatAttachmentSaver interface {
 
 var _ chatAttachmentSaver = (*service.Service)(nil)
 
-// UploadChatAttachment uploads one chat image or audio attachment.
+// UploadChatAttachment uploads one chat image, audio, or text/code attachment.
 //
 //	@Summary		Upload chat attachment
-//	@Description	Normalize and store one chat image or audio file for the current user. The request body is limited to 8MB.
+//	@Description	Normalize and store one chat image, audio, or text/code file for the current user. The request body is limited to 8MB.
 //	@ID				uploadChatAttachment
 //	@Tags			AI/Chat
 //	@Accept			multipart/form-data
 //	@Produce		json
-//	@Param			file	formData	file	true	"Image or audio file"
+//	@Param			file	formData	file	true	"Image, audio, or text/code file"
 //	@Success		200		{object}	util.Response[model.File]
 //	@Failure		400		{object}	util.ErrorResponse
 //	@Failure		401		{object}	util.ErrorResponse
@@ -96,6 +96,11 @@ func (c *AIChatController) UploadChatAttachment(ctx *gin.Context) {
 			return
 		}
 		contentType = validated
+	} else if textMIME, err := ai.ValidateChatTextFile(filename, data); err == nil {
+		contentType = textMIME
+	} else if _, textExtOK := ai.ChatTextFileMIME(filename); textExtOK {
+		util.RespondWithError(ctx, util.NewErrorMessage("E4001", err.Error()))
+		return
 	} else {
 		normalized, mimeType, _, err := ai.NormalizeChatImage(data)
 		if err != nil {

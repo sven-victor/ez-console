@@ -21,12 +21,34 @@ import {
   removeAttachment,
   removeSkill,
   type Attachment,
+  type AttachmentKind,
   type ComposerNode,
 } from './document.ts';
 
 export const imageMimeTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const;
 export const audioMimeTypes = ['audio/wav', 'audio/mpeg', 'audio/mp4', 'audio/webm'] as const;
+export const textFileMimeTypes = [
+  'text/plain',
+  'text/markdown',
+  'text/csv',
+  'text/html',
+  'text/css',
+  'text/javascript',
+  'text/x-python',
+  'text/x-go',
+  'text/x-java-source',
+  'text/x-sh',
+  'text/x-yaml',
+  'text/yaml',
+  'text/xml',
+  'application/json',
+  'application/javascript',
+  'application/xml',
+  'application/x-yaml',
+  'application/toml',
+] as const;
 export const maxAudioBytes = 512 * 1024;
+export const maxTextFileBytes = 256 * 1024;
 // The upload route reads at most 8MB of body. Stay below it so multipart overhead fits.
 // Design deviation: the browser does not downscale images; the server normalizes them after upload.
 export const maxImageUploadBytes = 8 * 1024 * 1024 - 64 * 1024;
@@ -42,16 +64,20 @@ export type RejectReason =
   | 'image-size'
   | 'image-count'
   | 'audio-count'
+  | 'file-type'
+  | 'file-size'
+  | 'file-count'
   | 'image-disabled'
   | 'audio-disabled'
   | 'unsupported';
 
-export type ComposerCapabilities = { image_in: boolean; audio_in: boolean };
+export type ComposerCapabilities = { image_in: boolean; audio_in: boolean; document_in?: boolean };
 
 export type ChatPart =
   | { type: 'text'; text: string }
   | { type: 'image'; file_id: string; mime: string; name: string }
   | { type: 'audio'; file_id: string; mime: string; name: string }
+  | { type: 'file'; file_id: string; mime: string; name: string }
   | { type: 'skill'; skill_type: 'skill' | 'domain'; id: string; name: string };
 
 export type ComposerSendPayload = {
@@ -103,7 +129,7 @@ export function canSendDocument(nodes: ComposerNode[], attachments: Attachment[]
   return attachments.length > 0;
 }
 
-export function kindsOf(attachments: readonly Attachment[]): Map<string, 'image' | 'audio'> {
+export function kindsOf(attachments: readonly Attachment[]): Map<string, AttachmentKind> {
   return new Map(attachments.map((item) => [item.id, item.kind]));
 }
 
@@ -299,6 +325,10 @@ function allowedAudio(type: string): boolean {
   return (audioMimeTypes as readonly string[]).includes(type);
 }
 
+function allowedTextFile(type: string): boolean {
+  return (textFileMimeTypes as readonly string[]).includes(type);
+}
+
 const audioExtMime: Record<string, (typeof audioMimeTypes)[number]> = {
   '.wav': 'audio/wav',
   '.mp3': 'audio/mpeg',
@@ -315,26 +345,63 @@ const imageExtMime: Record<string, (typeof imageMimeTypes)[number]> = {
   '.gif': 'image/gif',
 };
 
+const textExtMime: Record<string, string> = {
+  '.txt': 'text/plain',
+  '.log': 'text/plain',
+  '.md': 'text/markdown',
+  '.markdown': 'text/markdown',
+  '.csv': 'text/csv',
+  '.html': 'text/html',
+  '.htm': 'text/html',
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.cjs': 'text/javascript',
+  '.ts': 'text/plain',
+  '.tsx': 'text/plain',
+  '.jsx': 'text/javascript',
+  '.json': 'application/json',
+  '.yaml': 'text/yaml',
+  '.yml': 'text/yaml',
+  '.ini': 'text/plain',
+  '.toml': 'application/toml',
+  '.xml': 'application/xml',
+  '.py': 'text/x-python',
+  '.go': 'text/x-go',
+  '.java': 'text/x-java-source',
+  '.sh': 'text/x-sh',
+  '.bash': 'text/x-sh',
+};
+
+export const textFileAccept = Object.keys(textExtMime).join(',');
+
 /** Normalize browser MIME quirks (empty type, video/webm, codecs params) for chat attachments. */
 export function resolveAttachmentMime(file: { name?: string; type?: string }): string {
   let type = (file.type ?? '').split(';', 1)[0]?.trim().toLowerCase() ?? '';
   if (type === 'video/webm' || type === 'audio/webm') type = 'audio/webm';
   if (type === 'video/mp4' || type === 'audio/mp4') type = 'audio/mp4';
   if (type === 'audio/wave') type = 'audio/wav';
-  if (allowedImage(type) || allowedAudio(type)) return type;
+  if (allowedImage(type) || allowedAudio(type) || allowedTextFile(type)) return type;
   if (type.startsWith('image/') || type.startsWith('audio/')) return type;
 
   const name = (file.name ?? '').toLowerCase();
   const dot = name.lastIndexOf('.');
   if (dot < 0) return type;
   const ext = name.slice(dot);
-  return audioExtMime[ext] ?? imageExtMime[ext] ?? type;
+  return audioExtMime[ext] ?? imageExtMime[ext] ?? textExtMime[ext] ?? type;
+}
+
+export function attachmentKindForMime(type: string): AttachmentKind | null {
+  if (allowedImage(type) || type.startsWith('image/')) return 'image';
+  if (allowedAudio(type) || type.startsWith('audio/')) return 'audio';
+  if (allowedTextFile(type) || Object.values(textExtMime).includes(type)) return 'file';
+  return null;
 }
 
 export function rejectionFor(
   file: File,
   nodes: ComposerNode[],
-  kinds: ReadonlyMap<string, 'image' | 'audio'>,
+  kinds: ReadonlyMap<string, AttachmentKind>,
   capabilities: ComposerCapabilities,
 ): RejectReason | null {
   const type = resolveAttachmentMime(file);
@@ -352,13 +419,19 @@ export function rejectionFor(
     if (!canInsert(nodes, 'audio', kinds)) return 'audio-count';
     return null;
   }
+  if (allowedTextFile(type) || Object.values(textExtMime).includes(type)) {
+    if (!allowedTextFile(type) && !Object.values(textExtMime).includes(type)) return 'file-type';
+    if (file.size > maxTextFileBytes) return 'file-size';
+    if (!canInsert(nodes, 'file', kinds)) return 'file-count';
+    return null;
+  }
   return 'unsupported';
 }
 
 export function takeFiles(
   files: readonly File[],
   nodes: ComposerNode[],
-  kinds: ReadonlyMap<string, 'image' | 'audio'>,
+  kinds: ReadonlyMap<string, AttachmentKind>,
   capabilities: ComposerCapabilities,
 ): { accepted: File[]; reasons: RejectReason[] } {
   let working = nodes;
@@ -371,7 +444,8 @@ export function takeFiles(
       if (!reasons.includes(reason)) reasons.push(reason);
       return;
     }
-    const kind = allowedImage(resolveAttachmentMime(file)) ? 'image' : 'audio';
+    const mime = resolveAttachmentMime(file);
+    const kind = attachmentKindForMime(mime) ?? 'file';
     const id = `pending-${index}`;
     working = [...working, { type: 'attachment', id }];
     workingKinds.set(id, kind);

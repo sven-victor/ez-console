@@ -19,9 +19,11 @@ export type ComposerNode =
   | { type: 'attachment'; id: string }
   | { type: 'skill'; id: string };
 
+export type AttachmentKind = 'image' | 'audio' | 'file';
+
 export type Attachment = {
   id: string;
-  kind: 'image' | 'audio';
+  kind: AttachmentKind;
   name: string;
   mime: string;
   file?: File;
@@ -33,6 +35,7 @@ export type Attachment = {
 
 const maxImages = 4;
 const maxAudio = 1;
+const maxFiles = 4;
 
 export function removeAttachment(nodes: ComposerNode[], id: string): ComposerNode[] {
   return removeNode(nodes, id, 'attachment');
@@ -63,7 +66,7 @@ export function deriveContent(
   attachmentName: (id: string) => string,
   skillName: (id: string) => string,
 ): string {
-  // Image and audio add no text. The name callback is part of the signature
+  // Image, audio, and file add no text. The name callback is part of the signature
   // and is not applied, matching DeriveContent in pkg/clients/ai/chat_parts.go.
   void attachmentName;
   let content = '';
@@ -91,8 +94,8 @@ export function insertAt(
 
 export function canInsert(
   nodes: ComposerNode[],
-  kind: 'image' | 'audio',
-  kinds: ReadonlyMap<string, 'image' | 'audio'>,
+  kind: AttachmentKind,
+  kinds: ReadonlyMap<string, AttachmentKind>,
 ): boolean {
   let count = 0;
   for (const node of nodes) {
@@ -100,7 +103,7 @@ export function canInsert(
       count += 1;
     }
   }
-  const cap = kind === 'image' ? maxImages : maxAudio;
+  const cap = kind === 'image' ? maxImages : kind === 'audio' ? maxAudio : maxFiles;
   return count < cap;
 }
 

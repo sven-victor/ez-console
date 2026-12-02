@@ -130,6 +130,7 @@ export interface AIModel {
 export interface AIModelCapabilities {
   audio_in: boolean;
   image_in: boolean;
+  document_in: boolean;
 }
 
 export type AIModelProvider = "openai" | "anthropic" | "gemini";

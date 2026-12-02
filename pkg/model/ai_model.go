@@ -65,8 +65,9 @@ func (c *AIModelConfig) Scan(value interface{}) error {
 
 // AIModelCapabilities reports provider media input support for an AI model.
 type AIModelCapabilities struct {
-	ImageIn bool `json:"image_in"`
-	AudioIn bool `json:"audio_in"`
+	ImageIn    bool `json:"image_in"`
+	AudioIn    bool `json:"audio_in"`
+	DocumentIn bool `json:"document_in"`
 }
 
 // AIModel represents an AI model configuration

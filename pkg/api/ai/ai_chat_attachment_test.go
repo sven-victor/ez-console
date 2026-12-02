@@ -120,6 +120,31 @@ func TestUploadChatAttachment(t *testing.T) {
 		require.Zero(t, saver.calls)
 	})
 
+	t.Run("markdown text file is stored", func(t *testing.T) {
+		saver := &fakeChatAttachmentSaver{}
+		rec := postChatAttachment(t, saver, "notes.md", "text/markdown", []byte("# hello\n"))
+
+		require.Equal(t, http.StatusOK, rec.Code)
+		require.Equal(t, 1, saver.calls)
+		require.Equal(t, "notes.md", saver.filename)
+		require.Equal(t, "text/markdown", saver.contentType)
+		require.Equal(t, []byte("# hello\n"), saver.body)
+	})
+
+	t.Run("oversized text file is rejected", func(t *testing.T) {
+		saver := &fakeChatAttachmentSaver{}
+		body := make([]byte, 256*1024+1)
+		for i := range body {
+			body[i] = 'a'
+		}
+		rec := postChatAttachment(t, saver, "notes.md", "text/markdown", body)
+
+		require.Equal(t, http.StatusBadRequest, rec.Code)
+		code, _ := errorCodeAndMessage(t, rec)
+		require.Equal(t, "E4001", code)
+		require.Zero(t, saver.calls)
+	})
+
 	t.Run("route requires chat create", func(t *testing.T) {
 		router := gin.New()
 		(&AIChatController{service: &service.Service{FileService: &fakeChatAttachmentSaver{}}}).RegisterRoutes(router.Group("/api/ai"))
