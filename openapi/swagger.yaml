@@ -453,6 +453,17 @@ definitions:
     - new_password
     - old_password
     type: object
+  authorizationapi.ConfirmCurrentUserEmailRequest:
+    properties:
+      code:
+        type: string
+      email:
+        type: string
+      token:
+        type: string
+    required:
+    - email
+    type: object
   authorizationapi.CreateRoleRequest:
     properties:
       ai_tool_permissions:
@@ -631,6 +642,20 @@ definitions:
     required:
     - tools
     - toolset_id
+    type: object
+  authorizationapi.SendCurrentUserEmailCodeRequest:
+    properties:
+      email:
+        type: string
+    required:
+    - email
+    type: object
+  authorizationapi.SendCurrentUserEmailCodeResponse:
+    properties:
+      token:
+        type: string
+    required:
+    - token
     type: object
   authorizationapi.SendDisableMFACodeResponse:
     properties:
@@ -1208,7 +1233,7 @@ definitions:
       capabilities:
         allOf:
         - $ref: '#/definitions/model.AIModelCapabilities'
-        description: Provider image and audio input support
+        description: From aimodel.Provider.Caps() for the configured client
       config:
         description: Configuration (includes api_key, model_id, base_url, etc.)
         type: object
@@ -1283,10 +1308,13 @@ definitions:
     properties:
       audio_in:
         type: boolean
+      document_in:
+        type: boolean
       image_in:
         type: boolean
     required:
     - audio_in
+    - document_in
     - image_in
     type: object
   model.AIModelProvider:
@@ -2049,6 +2077,10 @@ definitions:
         items:
           type: string
         type: array
+      email_change_code_template:
+        type: string
+      email_change_notice_template:
+        type: string
       enabled:
         type: boolean
       encryption:
@@ -2081,6 +2113,8 @@ definitions:
     required:
     - activation_template
     - admin_emails
+    - email_change_code_template
+    - email_change_notice_template
     - enabled
     - encryption
     - from_address
@@ -2104,6 +2138,10 @@ definitions:
         items:
           type: string
         type: array
+      email_change_code_template:
+        type: string
+      email_change_notice_template:
+        type: string
       enabled:
         type: boolean
       encryption:
@@ -2138,6 +2176,8 @@ definitions:
     required:
     - activation_template
     - admin_emails
+    - email_change_code_template
+    - email_change_notice_template
     - enabled
     - encryption
     - from_address
@@ -2722,6 +2762,8 @@ definitions:
         type: boolean
       email:
         type: string
+      email_change_requires_verification:
+        type: boolean
       full_name:
         type: string
       id:
@@ -3043,6 +3085,8 @@ definitions:
         type: boolean
       email:
         type: string
+      email_change_requires_verification:
+        type: boolean
       full_name:
         type: string
       id:
@@ -3891,24 +3935,8 @@ definitions:
     - 1000000000
     - 60000000000
     - 3600000000000
-    - -9223372036854775808
-    - 9223372036854775807
-    - 1
-    - 1000
-    - 1000000
-    - 1000000000
-    - 60000000000
-    - 3600000000000
     type: integer
     x-enum-varnames:
-    - minDuration
-    - maxDuration
-    - Nanosecond
-    - Microsecond
-    - Millisecond
-    - Second
-    - Minute
-    - Hour
     - minDuration
     - maxDuration
     - Nanosecond
@@ -4765,6 +4793,22 @@ definitions:
     - err
     - trace_id
     type: object
+  util.Response-authorizationapi_SendCurrentUserEmailCodeResponse:
+    properties:
+      code:
+        type: string
+      data:
+        $ref: '#/definitions/authorizationapi.SendCurrentUserEmailCodeResponse'
+      err:
+        type: string
+      trace_id:
+        type: string
+    required:
+    - code
+    - data
+    - err
+    - trace_id
+    type: object
   util.Response-authorizationapi_SendDisableMFACodeResponse:
     properties:
       code:
@@ -5434,11 +5478,11 @@ paths:
     post:
       consumes:
       - multipart/form-data
-      description: Normalize and store one chat image or audio file for the current
-        user. The request body is limited to 8MB.
+      description: Normalize and store one chat image, audio, or text/code file for
+        the current user. The request body is limited to 8MB.
       operationId: uploadChatAttachment
       parameters:
-      - description: Image or audio file
+      - description: Image, audio, or text/code file
         in: formData
         name: file
         required: true
@@ -6299,6 +6343,68 @@ paths:
       summary: Get current user's audit logs
       tags:
       - Authorization/Users
+  /api/authorization/profile/email:
+    post:
+      consumes:
+      - application/json
+      description: Change current user email
+      operationId: confirmCurrentUserEmailChange
+      parameters:
+      - description: Confirm email change request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/authorizationapi.ConfirmCurrentUserEmailRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/util.Response-model_User'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/util.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/util.ErrorResponse'
+      summary: Change current user email
+      tags:
+      - Authorization/Profile
+  /api/authorization/profile/email/code:
+    post:
+      consumes:
+      - application/json
+      description: Send email change verification code
+      operationId: sendCurrentUserEmailCode
+      parameters:
+      - description: Send email change code request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/authorizationapi.SendCurrentUserEmailCodeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/util.Response-authorizationapi_SendCurrentUserEmailCodeResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/util.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/util.ErrorResponse'
+      summary: Send email change verification code
+      tags:
+      - Authorization/Profile
   /api/authorization/profile/mfa/disable:
     post:
       consumes:

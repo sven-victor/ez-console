@@ -94,7 +94,7 @@ export interface AIFunctionCall {
 export interface AIModel {
   /** Insert a prompt-cache breakpoint after the system prompt. Ignored when the model does not support it. */
   auto_cache_breakpoint: boolean;
-  /** Provider image and audio input support */
+  /** From aimodel.Provider.Caps() for the configured client */
   capabilities: AIModelCapabilities;
   /** Configuration (includes api_key, model_id, base_url, etc.) */
   config: Record<string, any>;
@@ -129,8 +129,8 @@ export interface AIModel {
 
 export interface AIModelCapabilities {
   audio_in: boolean;
-  image_in: boolean;
   document_in: boolean;
+  image_in: boolean;
 }
 
 export type AIModelProvider = "openai" | "anthropic" | "gemini";
@@ -334,6 +334,12 @@ export interface CloneSkillRequest {
 }
 
 export type Condition = true;
+
+export interface ConfirmCurrentUserEmailRequest {
+  code?: string;
+  email: string;
+  token?: string;
+}
 
 export interface CreateAIModelRequest {
   /** Insert a prompt-cache breakpoint after the system prompt. Ignored when the model does not support it. Omitted means true. */
@@ -1182,6 +1188,7 @@ export interface OrganizationUser {
   created_at: string;
   disable_change_password: boolean;
   email: string;
+  email_change_requires_verification?: boolean;
   full_name: string;
   id: string;
   last_login: string;
@@ -1664,6 +1671,13 @@ export interface ResponseAuthorizationapiResetUserPasswordResponse {
   trace_id: string;
 }
 
+export interface ResponseAuthorizationapiSendCurrentUserEmailCodeResponse {
+  code: string;
+  data: SendCurrentUserEmailCodeResponse;
+  err: string;
+  trace_id: string;
+}
+
 export interface ResponseAuthorizationapiSendDisableMFACodeResponse {
   code: string;
   data: SendDisableMFACodeResponse;
@@ -2139,6 +2153,14 @@ export interface SecuritySettings {
   user_inactive_days: number;
 }
 
+export interface SendCurrentUserEmailCodeRequest {
+  email: string;
+}
+
+export interface SendCurrentUserEmailCodeResponse {
+  token: string;
+}
+
 export interface SendDisableMFACodeResponse {
   token: string;
 }
@@ -2326,6 +2348,8 @@ export interface SkillTreeNode {
 export interface SMTPSettings {
   activation_template: string;
   admin_emails: string[];
+  email_change_code_template: string;
+  email_change_notice_template: string;
   enabled: boolean;
   /** None, SSL/TLS, STARTTLS */
   encryption: string;
@@ -2346,6 +2370,8 @@ export interface SMTPSettings {
 export interface SMTPTestRequest {
   activation_template: string;
   admin_emails: string[];
+  email_change_code_template: string;
+  email_change_notice_template: string;
   enabled: boolean;
   /** None, SSL/TLS, STARTTLS */
   encryption: string;
@@ -2838,6 +2864,7 @@ export interface User {
   created_at: string;
   disable_change_password: boolean;
   email: string;
+  email_change_requires_verification?: boolean;
   full_name: string;
   id: string;
   last_login: string;

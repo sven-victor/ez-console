@@ -521,6 +521,8 @@ export default {
       userLockedTemplate: 'Mall för låst användare',
       mfaCodeTemplate: 'Mall för MFA-kod',
       mfaDisabledTemplate: 'Mall för avisering om inaktiverad MFA',
+      emailChangeCodeTemplate: 'Mall för kod vid e-poständring',
+      emailChangeNoticeTemplate: 'Mall för avisering vid e-poständring',
       activationTemplate: 'E-postmall för kontoaktivering',
       activationTemplateTooltip: 'E-post som skickas till nya användare utan lösenord. Tillgängliga variabler: {{.ActivationURL}} (aktiveringslänk), {{.FullName}} (fullständigt namn), {{.Username}}.',
       passwordExpiryTemplate: 'Mall för lösenordsutgångspåminnelse',

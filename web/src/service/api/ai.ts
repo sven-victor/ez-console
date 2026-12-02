@@ -2,7 +2,7 @@
 /* eslint-disable */
 import { request } from "@/service/client";
 
-/** Upload chat attachment Normalize and store one chat image or audio file for the current user. The request body is limited to 8MB. POST /api/ai/chat/attachments */
+/** Upload chat attachment Normalize and store one chat image, audio, or text/code file for the current user. The request body is limited to 8MB. POST /api/ai/chat/attachments */
 export async function uploadChatAttachment(
   body: {},
   file?: File,

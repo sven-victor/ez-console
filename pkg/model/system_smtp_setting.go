@@ -36,6 +36,9 @@ const (
 	SettingSMTPLoginFailureLockTemplate SettingKey = "smtp_login_failure_lock_template" // Login failure lock template
 	SettingSMTPInactiveLockTemplate     SettingKey = "smtp_inactive_lock_template"      // Inactive account lock template
 	SettingSMTPMFADisabledTemplate      SettingKey = "smtp_mfa_disabled_template"       // MFA disabled notification template
+
+	SettingSMTPEmailChangeCodeTemplate   SettingKey = "smtp_email_change_code_template"
+	SettingSMTPEmailChangeNoticeTemplate SettingKey = "smtp_email_change_notice_template"
 )
 
 var SMTPSettingKeys = []SettingKey{
@@ -55,6 +58,8 @@ var SMTPSettingKeys = []SettingKey{
 	SettingSMTPLoginFailureLockTemplate,
 	SettingSMTPInactiveLockTemplate,
 	SettingSMTPMFADisabledTemplate,
+	SettingSMTPEmailChangeCodeTemplate,
+	SettingSMTPEmailChangeNoticeTemplate,
 }
 
 // SettingFieldType defines typed setting field values for dynamic frontend rendering.
@@ -163,6 +168,18 @@ func init() {
 		DefaultValue: "<p>Hello {{.FullName}},</p><p>Multi-factor authentication (MFA) has been disabled on your account. If you did not perform this action, please contact your administrator immediately.</p>",
 		LabelKey:     "settings.smtp.mfaDisabledTemplate",
 	}, nil)
+	RegisterSMTPSettingField(SettingFieldDefinition{
+		Key:          "email_change_code_template",
+		ValueType:    SettingFieldTypeRichText,
+		DefaultValue: "<p>Hello {{.FullName}},</p><p>Your email change verification code is: <strong>{{.Code}}</strong></p><p>It expires in 10 minutes. If you did not request this change, you can ignore this message.</p>",
+		LabelKey:     "settings.smtp.emailChangeCodeTemplate",
+	}, nil)
+	RegisterSMTPSettingField(SettingFieldDefinition{
+		Key:          "email_change_notice_template",
+		ValueType:    SettingFieldTypeRichText,
+		DefaultValue: "<p>Hello {{.FullName}},</p><p>The email address on your account was changed from <strong>{{.OldEmail}}</strong> to <strong>{{.NewEmail}}</strong>. If you did not make this change, contact your administrator immediately.</p>",
+		LabelKey:     "settings.smtp.emailChangeNoticeTemplate",
+	}, nil)
 }
 
 // SMTPSettings defines the structure for SMTP settings.
@@ -186,6 +203,9 @@ type SMTPSettings struct {
 	LoginFailureLockTemplate string `json:"login_failure_lock_template,omitempty"`
 	InactiveLockTemplate     string `json:"inactive_lock_template,omitempty"`
 	MFADisabledTemplate      string `json:"mfa_disabled_template,omitempty"`
+
+	EmailChangeCodeTemplate   string `json:"email_change_code_template,omitempty"`
+	EmailChangeNoticeTemplate string `json:"email_change_notice_template,omitempty"`
 }
 
 // SMTPTestRequest defines the request structure for testing SMTP connection.

@@ -55,9 +55,26 @@ type EphemeralTokenService interface {
 	// purposes when purpose is empty).  Intended to be called from a
 	// leader-only cleanup job.
 	DeleteExpired(ctx context.Context, purpose model.EphemeralTokenPurpose) error
+
+	// Latest returns the newest unexpired token for purpose and subject.
+	// Returns gorm.ErrRecordNotFound when none exists.
+	Latest(ctx context.Context, purpose model.EphemeralTokenPurpose, subject string) (*model.EphemeralToken, error)
+
+	// Replace deletes unexpired and expired tokens for purpose and subject, then stores a new one.
+	// Subject must be non-empty. Other purposes and empty subjects are left alone.
+	Replace(ctx context.Context, purpose model.EphemeralTokenPurpose, subject, token, payload string, ttl time.Duration) error
 }
 
-type ephemeralTokenService struct{}
+type ephemeralTokenService struct {
+	session func(context.Context) *gorm.DB
+}
+
+func (s *ephemeralTokenService) db(ctx context.Context) *gorm.DB {
+	if s != nil && s.session != nil {
+		return s.session(ctx)
+	}
+	return db.Session(ctx)
+}
 
 var globalEphemeralTokenService EphemeralTokenService = &ephemeralTokenService{}
 
@@ -81,7 +98,7 @@ func (s *ephemeralTokenService) Create(ctx context.Context, purpose model.Epheme
 		Payload:   encPayload,
 		ExpiresAt: time.Now().UTC().Add(ttl),
 	}
-	return db.Session(ctx).
+	return s.db(ctx).
 		Clauses(clause.OnConflict{DoNothing: true}).
 		Create(&row).Error
 }
@@ -94,7 +111,7 @@ func (s *ephemeralTokenService) Create(ctx context.Context, purpose model.Epheme
 // In both cases RowsAffected == 1 (or one returned row) is the sole winner.
 func (s *ephemeralTokenService) ConsumeAndGetPayload(ctx context.Context, token string) (string, error) {
 	hash := hashToken(token)
-	dbConn := db.Session(ctx)
+	dbConn := s.db(ctx)
 
 	switch dbConn.Dialector.Name() {
 	case "postgres":
@@ -160,10 +177,45 @@ func decryptPayload(encPayload string) (string, error) {
 }
 
 func (s *ephemeralTokenService) DeleteExpired(ctx context.Context, purpose model.EphemeralTokenPurpose) error {
-	q := db.Session(ctx).Unscoped().
-		Where("expires_at < ?", dbdialect.Now(db.Session(ctx)))
+	dbConn := s.db(ctx)
+	q := dbConn.Unscoped().
+		Where("expires_at < ?", dbdialect.Now(dbConn))
 	if purpose != "" {
 		q = q.Where("purpose = ?", purpose)
 	}
 	return q.Delete(&model.EphemeralToken{}).Error
+}
+
+func (s *ephemeralTokenService) Latest(ctx context.Context, purpose model.EphemeralTokenPurpose, subject string) (*model.EphemeralToken, error) {
+	var row model.EphemeralToken
+	err := s.db(ctx).
+		Where("purpose = ? AND subject = ? AND expires_at > ?", purpose, subject, time.Now().UTC()).
+		Order("created_at DESC").
+		First(&row).Error
+	if err != nil {
+		return nil, err
+	}
+	return &row, nil
+}
+
+func (s *ephemeralTokenService) Replace(ctx context.Context, purpose model.EphemeralTokenPurpose, subject, token, payload string, ttl time.Duration) error {
+	if subject == "" {
+		return errors.New("ephemeral token subject is required")
+	}
+	encKey := os.Getenv(safe.SecretEnvName)
+	row := model.EphemeralToken{
+		Purpose:   purpose,
+		Subject:   subject,
+		TokenHash: hashToken(token),
+		Payload:   safe.NewEncryptedString(payload, encKey).String(),
+		ExpiresAt: time.Now().UTC().Add(ttl),
+	}
+	return s.db(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Unscoped().
+			Where("purpose = ? AND subject = ? AND subject <> ''", purpose, subject).
+			Delete(&model.EphemeralToken{}).Error; err != nil {
+			return err
+		}
+		return tx.Create(&row).Error
+	})
 }

@@ -112,6 +112,39 @@ export async function getCurrentUserLogs(
   );
 }
 
+/** Change current user email Change current user email POST /api/authorization/profile/email */
+export async function confirmCurrentUserEmailChange(
+  body: API.ConfirmCurrentUserEmailRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.ResponseModelUser>("/api/authorization/profile/email", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    data: body,
+    ...(options || {}),
+  });
+}
+
+/** Send email change verification code Send email change verification code POST /api/authorization/profile/email/code */
+export async function sendCurrentUserEmailCode(
+  body: API.SendCurrentUserEmailCodeRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.ResponseAuthorizationapiSendCurrentUserEmailCodeResponse>(
+    "/api/authorization/profile/email/code",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
 /** Disable MFA Disable MFA for the current user. Requires step-up authentication: password (local or LDAP), TOTP code, or a one-time email verification code (with the token from the send-code endpoint). Blocked when global MFA enforcement is enabled. Failed verification attempts count toward the login failure lockout policy. POST /api/authorization/profile/mfa/disable */
 export async function disableMfa(
   body: API.DisableMFARequest,

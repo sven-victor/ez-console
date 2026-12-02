@@ -114,17 +114,25 @@ function applyDefaultInterceptors(http: HttpClient) {
         return Promise.reject(error);
       }
 
-      if (error.response?.status === 401 && window.location.pathname !== getURL('/login')) {
+      const contentType = error.response?.headers['content-type'];
+      const errorResponse =
+        contentType && isString(contentType) && contentType.includes('application/json')
+          ? (error.response?.data as { err?: string; error?: string; code?: string } | undefined)
+          : undefined;
+      const skipLogoutForLockedAccount = errorResponse?.code === 'E4013';
+
+      if (
+        error.response?.status === 401 &&
+        !skipLogoutForLockedAccount &&
+        window.location.pathname !== getURL('/login')
+      ) {
         localStorage.removeItem('token');
         delete http.defaults.headers.common['Authorization'];
         window.location.href = getURL('/login?redirect=' + encodeURIComponent(window.location.href));
       }
 
       let errorMessage = new ApiError(error.response?.status.toString() || '500', error.message);
-      const contentType = error.response?.headers['content-type'];
-      if (contentType && isString(contentType) && contentType.includes('application/json')) {
-        const errorResponse = error.response?.data as { err?: string; error?: string; code?: string };
-        if (errorResponse) {
+      if (errorResponse) {
           if (errorResponse.err) {
             let msg = errorResponse.err || 'Unknown error';
             if (errorResponse.code === 'E4291') {
@@ -136,7 +144,6 @@ function applyDefaultInterceptors(http: HttpClient) {
           } else if (errorResponse.error) {
             errorMessage = new ApiError(errorResponse.code || '500', errorResponse.error || 'Unknown error');
           }
-        }
       }
       return Promise.reject(errorMessage);
     }

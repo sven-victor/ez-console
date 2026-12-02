@@ -578,6 +578,8 @@ export default {
       userLockedTemplate: 'User Locked Template',
       mfaCodeTemplate: 'MFA Code Template',
       mfaDisabledTemplate: 'MFA Disabled Notification Template',
+      emailChangeCodeTemplate: 'Email Change Code Template',
+      emailChangeNoticeTemplate: 'Email Change Notice Template',
       activationTemplate: 'Account Activation Template',
       activationTemplateTooltip: 'Email sent to new users when no password is set. Available variables: {{.ActivationURL}} (activation link), {{.FullName}} (user\'s full name), {{.Username}}.',
       passwordExpiryTemplate: 'Password Expiry Reminder Template',

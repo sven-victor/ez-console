@@ -521,6 +521,8 @@ export default {
       userLockedTemplate: 'Modèle d\'utilisateur verrouillé',
       mfaCodeTemplate: 'Modèle de code AMF',
       mfaDisabledTemplate: 'Modèle de notification de désactivation de l\'AMF',
+      emailChangeCodeTemplate: "Modèle de code de changement d'e-mail",
+      emailChangeNoticeTemplate: "Modèle de notification de changement d'e-mail",
       activationTemplate: 'Modèle d\'e-mail d\'activation de compte',
       activationTemplateTooltip: 'E-mail envoyé aux nouveaux utilisateurs sans mot de passe. Variables disponibles : {{.ActivationURL}} (lien d\'activation), {{.FullName}} (nom complet), {{.Username}}.',
       passwordExpiryTemplate: 'Modele de rappel d\'expiration du mot de passe',

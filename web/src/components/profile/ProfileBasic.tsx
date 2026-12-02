@@ -19,6 +19,7 @@ import { App, Form, Input, Button } from 'antd';
 import { useTranslation } from 'react-i18next';
 import api from '@/service/api';
 import { AvatarUpload } from '../Avatar';
+import ChangeEmailModal from './ChangeEmailModal';
 
 interface ProfileBasicProps {
   user?: API.User | null;
@@ -32,6 +33,7 @@ const ProfileBasic: React.FC<ProfileBasicProps> = ({ user, onSuccess }) => {
   const { t: tCommon } = useTranslation('common');
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
 
   React.useEffect(() => {
     if (user) {
@@ -91,15 +93,22 @@ const ProfileBasic: React.FC<ProfileBasicProps> = ({ user, onSuccess }) => {
           <Input disabled />
         </Form.Item>
 
-        <Form.Item
-          name="email"
-          label={t('user.email')}
-          rules={[
-            { required: true, message: t('validation.emailRequired') },
-            { type: 'email', message: t('validation.emailInvalid') }
-          ]}
-        >
-          <Input />
+        <Form.Item label={t('user.email')}>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <Form.Item
+              name="email"
+              noStyle
+              rules={[
+                { required: true, message: t('validation.emailRequired') },
+                { type: 'email', message: t('validation.emailInvalid') },
+              ]}
+            >
+              <Input disabled style={{ flex: 1 }} />
+            </Form.Item>
+            {user?.source !== 'ldap' && (
+              <Button onClick={() => setEmailOpen(true)}>{t('profile.changeEmail')}</Button>
+            )}
+          </div>
         </Form.Item>
 
         <Form.Item
@@ -123,6 +132,12 @@ const ProfileBasic: React.FC<ProfileBasicProps> = ({ user, onSuccess }) => {
           </Button>
         </Form.Item>
       </Form>
+      <ChangeEmailModal
+        open={emailOpen}
+        user={user}
+        onClose={() => setEmailOpen(false)}
+        onSuccess={onSuccess}
+      />
     </div>
   );
 };

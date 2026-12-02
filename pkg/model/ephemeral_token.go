@@ -25,6 +25,7 @@ const (
 	EphemeralTokenMFAActivation  EphemeralTokenPurpose = "mfa_activation"
 	EphemeralTokenMFADisable     EphemeralTokenPurpose = "mfa_disable"
 	EphemeralTokenUserActivation EphemeralTokenPurpose = "user_activation"
+	EphemeralTokenEmailChange    EphemeralTokenPurpose = "email_change"
 )
 
 // EphemeralToken stores short-lived, one-time-use tokens in the database so
@@ -34,7 +35,8 @@ const (
 // stored encrypted using the application encrypt-key.
 type EphemeralToken struct {
 	Base
-	Purpose   EphemeralTokenPurpose `gorm:"column:purpose;index;size:32;not null"`
+	Purpose   EphemeralTokenPurpose `gorm:"column:purpose;size:32;not null;index;index:idx_ephemeral_token_purpose_subject,priority:1"`
+	Subject   string                `gorm:"column:subject;size:36;index:idx_ephemeral_token_purpose_subject,priority:2" json:"-"`
 	TokenHash string                `gorm:"column:token_hash;uniqueIndex;size:64;not null"`
 	Payload   string                `gorm:"column:payload;type:text" encrypt:"inline"`
 	ExpiresAt time.Time             `gorm:"column:expires_at;index;not null"`

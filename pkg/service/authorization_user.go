@@ -68,6 +68,9 @@ type UserService interface {
 	GetUserByID(ctx context.Context, id string, opts ...WithGetUserByIDOptions) (*model.User, error)
 	ListUsers(ctx context.Context, keywords, status string, current, pageSize int) ([]model.User, int64, error)
 	PatchUser(ctx context.Context, id string, req UpdateUserRequest) (*model.User, error)
+	SendEmailChangeCode(ctx context.Context, userID, email string) (string, error)
+	ConfirmEmailChange(ctx context.Context, userID, email, token, code string) (*model.User, error)
+	UpdateOwnProfile(ctx context.Context, userID string, req UpdateUserRequest) (*model.User, error)
 	DeleteUser(ctx context.Context, id string) error
 	ChangePassword(ctx context.Context, id string, req ChangePasswordRequest) error
 	ResetPassword(ctx context.Context, userID string, newPassword string) (sendEmail bool, err error)
@@ -1018,7 +1021,7 @@ func (s *userService) GetUserByID(ctx context.Context, id string, opts ...WithGe
 	for _, opt := range opts {
 		opt(&option)
 	}
-	query := db.Session(ctx).Model(&model.User{}).Where("resource_id = ?", id)
+	query := sessionDB(ctx).Model(&model.User{}).Where("resource_id = ?", id)
 	if option.WithSoftDeleted {
 		query = query.Unscoped()
 	}
@@ -1172,7 +1175,7 @@ func (s *userService) PatchUser(ctx context.Context, id string, req UpdateUserRe
 	if req.Email != "" {
 		// Check if email already exists
 		var existingUser model.User
-		result := db.Session(ctx).Where("email = ? AND resource_id != ?", req.Email, user.ResourceID).First(&existingUser)
+		result := sessionDB(ctx).Where("email = ? AND resource_id != ?", req.Email, user.ResourceID).First(&existingUser)
 		if result.Error == nil {
 			return nil, fmt.Errorf("email %s already exists", req.Email)
 		} else if !errors.Is(result.Error, gorm.ErrRecordNotFound) {
@@ -1233,7 +1236,7 @@ func (s *userService) PatchUser(ctx context.Context, id string, req UpdateUserRe
 		user.LDAPDN = req.LDAPDN
 		selectFields = append(selectFields, "LDAPDN")
 	}
-	err = db.Session(ctx).Transaction(func(tx *gorm.DB) error {
+	err = sessionDB(ctx).Transaction(func(tx *gorm.DB) error {
 		if len(selectFields) > 0 {
 			if err := tx.Where("resource_id = ?", user.ResourceID).Select(selectFields).Save(&user).Error; err != nil {
 				return fmt.Errorf("update user failed: %w", err)

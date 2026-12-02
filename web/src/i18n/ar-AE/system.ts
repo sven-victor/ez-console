@@ -520,6 +520,8 @@ export default {
       userLockedTemplate: 'قالب المستخدم المقفل',
       mfaCodeTemplate: 'قالب رمز MFA',
       mfaDisabledTemplate: 'قالب إشعار تعطيل MFA',
+      emailChangeCodeTemplate: 'قالب رمز تغيير البريد',
+      emailChangeNoticeTemplate: 'قالب إشعار تغيير البريد',
       activationTemplate: 'قالب بريد تفعيل الحساب',
       activationTemplateTooltip: 'البريد المرسل للمستخدمين الجدد عند عدم تعيين كلمة مرور. المتغيرات المتاحة: {{.ActivationURL}} (رابط التفعيل)، {{.FullName}} (الاسم الكامل)، {{.Username}}.',
       passwordExpiryTemplate: 'قالب تذكير انتهاء صلاحية كلمة المرور',

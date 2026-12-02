@@ -23,10 +23,10 @@ import (
 	"fmt"
 	"html/template"
 	"net/smtp"
-	"sync"
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/go-kit/log/level"
 	"github.com/sven-victor/ez-console/pkg/config"
@@ -108,6 +108,31 @@ func NewEmailService(settingService SettingService) EmailService {
 	return emailServiceInstance
 }
 
+func smtpTemplateBody(settings *model.SMTPSettings, key model.SettingKey) (string, error) {
+	switch key {
+	case model.SettingSMTPMFACodeTemplate:
+		return settings.MFACodeTemplate, nil
+	case model.SettingSMTPResetPasswordTemplate:
+		return settings.ResetPasswordTemplate, nil
+	case model.SettingSMTPActivationTemplate:
+		return settings.ActivationTemplate, nil
+	case model.SettingSMTPPasswordExpiryTemplate:
+		return settings.PasswordExpiryTemplate, nil
+	case model.SettingSMTPLoginFailureLockTemplate:
+		return settings.LoginFailureLockTemplate, nil
+	case model.SettingSMTPInactiveLockTemplate:
+		return settings.InactiveLockTemplate, nil
+	case model.SettingSMTPMFADisabledTemplate:
+		return settings.MFADisabledTemplate, nil
+	case model.SettingSMTPEmailChangeCodeTemplate:
+		return settings.EmailChangeCodeTemplate, nil
+	case model.SettingSMTPEmailChangeNoticeTemplate:
+		return settings.EmailChangeNoticeTemplate, nil
+	default:
+		return "", errors.New("invalid template")
+	}
+}
+
 func (s *emailService) SendEmailFromTemplate(ctx context.Context, to []string, subject string, bodyTemplate model.SettingKey, data map[string]any) error {
 	smtpSettings, err := s.GetSMTPSettings(ctx)
 	if err != nil {
@@ -116,45 +141,13 @@ func (s *emailService) SendEmailFromTemplate(ctx context.Context, to []string, s
 	if !smtpSettings.Enabled {
 		return errors.New("SMTP is not enabled")
 	}
-	var tmpl *template.Template
-	switch bodyTemplate {
-	case model.SettingSMTPMFACodeTemplate:
-		tmpl, err = template.New("email").Parse(smtpSettings.MFACodeTemplate)
-		if err != nil {
-			return err
-		}
-	case model.SettingSMTPResetPasswordTemplate:
-		tmpl, err = template.New("email").Parse(smtpSettings.ResetPasswordTemplate)
-		if err != nil {
-			return err
-		}
-	case model.SettingSMTPActivationTemplate:
-		tmpl, err = template.New("email").Parse(smtpSettings.ActivationTemplate)
-		if err != nil {
-			return err
-		}
-	case model.SettingSMTPPasswordExpiryTemplate:
-		tmpl, err = template.New("email").Parse(smtpSettings.PasswordExpiryTemplate)
-		if err != nil {
-			return err
-		}
-	case model.SettingSMTPLoginFailureLockTemplate:
-		tmpl, err = template.New("email").Parse(smtpSettings.LoginFailureLockTemplate)
-		if err != nil {
-			return err
-		}
-	case model.SettingSMTPInactiveLockTemplate:
-		tmpl, err = template.New("email").Parse(smtpSettings.InactiveLockTemplate)
-		if err != nil {
-			return err
-		}
-	case model.SettingSMTPMFADisabledTemplate:
-		tmpl, err = template.New("email").Parse(smtpSettings.MFADisabledTemplate)
-		if err != nil {
-			return err
-		}
-	default:
-		return errors.New("invalid template")
+	body, err := smtpTemplateBody(smtpSettings, bodyTemplate)
+	if err != nil {
+		return err
+	}
+	tmpl, err := template.New("email").Parse(body)
+	if err != nil {
+		return err
 	}
 
 	var buf bytes.Buffer

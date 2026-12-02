@@ -521,6 +521,8 @@ export default {
       userLockedTemplate: 'Vorlage für gesperrte Benutzer',
       mfaCodeTemplate: 'MFA-Code-Vorlage',
       mfaDisabledTemplate: 'Vorlage für MFA-Deaktivierungsbenachrichtigung',
+      emailChangeCodeTemplate: 'Vorlage für den E-Mail-Änderungscode',
+      emailChangeNoticeTemplate: 'Vorlage für die E-Mail-Änderungsbenachrichtigung',
       activationTemplate: 'Kontoaktivierungs-E-Mail-Vorlage',
       activationTemplateTooltip: 'E-Mail, die an neue Benutzer gesendet wird, wenn kein Passwort gesetzt ist. Verfügbare Variablen: {{.ActivationURL}} (Aktivierungslink), {{.FullName}} (vollständiger Name), {{.Username}}.',
       passwordExpiryTemplate: 'Vorlage für Passwortablauf-Erinnerung',

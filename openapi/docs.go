@@ -17,7 +17,7 @@ const docTemplate = `{
     "paths": {
         "/api/ai/chat/attachments": {
             "post": {
-                "description": "Normalize and store one chat image or audio file for the current user. The request body is limited to 8MB.",
+                "description": "Normalize and store one chat image, audio, or text/code file for the current user. The request body is limited to 8MB.",
                 "consumes": [
                     "multipart/form-data"
                 ],
@@ -32,7 +32,7 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "file",
-                        "description": "Image or audio file",
+                        "description": "Image, audio, or text/code file",
                         "name": "file",
                         "in": "formData",
                         "required": true
@@ -1290,6 +1290,100 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/util.PaginationResponse-model_AuditLog"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/util.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/authorization/profile/email": {
+            "post": {
+                "description": "Change current user email",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Authorization/Profile"
+                ],
+                "summary": "Change current user email",
+                "operationId": "confirmCurrentUserEmailChange",
+                "parameters": [
+                    {
+                        "description": "Confirm email change request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/authorizationapi.ConfirmCurrentUserEmailRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/util.Response-model_User"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/util.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/util.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/authorization/profile/email/code": {
+            "post": {
+                "description": "Send email change verification code",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Authorization/Profile"
+                ],
+                "summary": "Send email change verification code",
+                "operationId": "sendCurrentUserEmailCode",
+                "parameters": [
+                    {
+                        "description": "Send email change code request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/authorizationapi.SendCurrentUserEmailCodeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/util.Response-authorizationapi_SendCurrentUserEmailCodeResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/util.ErrorResponse"
                         }
                     },
                     "500": {
@@ -8452,6 +8546,23 @@ const docTemplate = `{
                 }
             }
         },
+        "authorizationapi.ConfirmCurrentUserEmailRequest": {
+            "type": "object",
+            "required": [
+                "email"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "token": {
+                    "type": "string"
+                }
+            }
+        },
         "authorizationapi.CreateRoleRequest": {
             "type": "object",
             "required": [
@@ -8704,6 +8815,28 @@ const docTemplate = `{
                     }
                 },
                 "toolset_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "authorizationapi.SendCurrentUserEmailCodeRequest": {
+            "type": "object",
+            "required": [
+                "email"
+            ],
+            "properties": {
+                "email": {
+                    "type": "string"
+                }
+            }
+        },
+        "authorizationapi.SendCurrentUserEmailCodeResponse": {
+            "type": "object",
+            "required": [
+                "token"
+            ],
+            "properties": {
+                "token": {
                     "type": "string"
                 }
             }
@@ -9534,7 +9667,7 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "capabilities": {
-                    "description": "Provider image and audio input support",
+                    "description": "From aimodel.Provider.Caps() for the configured client",
                     "allOf": [
                         {
                             "$ref": "#/definitions/model.AIModelCapabilities"
@@ -9619,10 +9752,14 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "audio_in",
+                "document_in",
                 "image_in"
             ],
             "properties": {
                 "audio_in": {
+                    "type": "boolean"
+                },
+                "document_in": {
                     "type": "boolean"
                 },
                 "image_in": {
@@ -10654,6 +10791,8 @@ const docTemplate = `{
             "required": [
                 "activation_template",
                 "admin_emails",
+                "email_change_code_template",
+                "email_change_notice_template",
                 "enabled",
                 "encryption",
                 "from_address",
@@ -10678,6 +10817,12 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "email_change_code_template": {
+                    "type": "string"
+                },
+                "email_change_notice_template": {
+                    "type": "string"
                 },
                 "enabled": {
                     "type": "boolean"
@@ -10729,6 +10874,8 @@ const docTemplate = `{
             "required": [
                 "activation_template",
                 "admin_emails",
+                "email_change_code_template",
+                "email_change_notice_template",
                 "enabled",
                 "encryption",
                 "from_address",
@@ -10755,6 +10902,12 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "email_change_code_template": {
+                    "type": "string"
+                },
+                "email_change_notice_template": {
+                    "type": "string"
                 },
                 "enabled": {
                     "type": "boolean"
@@ -11602,6 +11755,9 @@ const docTemplate = `{
                 "email": {
                     "type": "string"
                 },
+                "email_change_requires_verification": {
+                    "type": "boolean"
+                },
                 "full_name": {
                     "type": "string"
                 },
@@ -12057,6 +12213,9 @@ const docTemplate = `{
                 },
                 "email": {
                     "type": "string"
+                },
+                "email_change_requires_verification": {
+                    "type": "boolean"
                 },
                 "full_name": {
                     "type": "string"
@@ -13227,25 +13386,9 @@ const docTemplate = `{
                 1000000,
                 1000000000,
                 60000000000,
-                3600000000000,
-                -9223372036854775808,
-                9223372036854775807,
-                1,
-                1000,
-                1000000,
-                1000000000,
-                60000000000,
                 3600000000000
             ],
             "x-enum-varnames": [
-                "minDuration",
-                "maxDuration",
-                "Nanosecond",
-                "Microsecond",
-                "Millisecond",
-                "Second",
-                "Minute",
-                "Hour",
                 "minDuration",
                 "maxDuration",
                 "Nanosecond",
@@ -14455,6 +14598,29 @@ const docTemplate = `{
                 },
                 "data": {
                     "$ref": "#/definitions/authorizationapi.ResetUserPasswordResponse"
+                },
+                "err": {
+                    "type": "string"
+                },
+                "trace_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "util.Response-authorizationapi_SendCurrentUserEmailCodeResponse": {
+            "type": "object",
+            "required": [
+                "code",
+                "data",
+                "err",
+                "trace_id"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "data": {
+                    "$ref": "#/definitions/authorizationapi.SendCurrentUserEmailCodeResponse"
                 },
                 "err": {
                     "type": "string"

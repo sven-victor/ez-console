@@ -93,6 +93,9 @@ func (s *emailService) UpdateSMTPSettings(ctx context.Context, settings *model.S
 		string(model.SettingSMTPLoginFailureLockTemplate): settings.LoginFailureLockTemplate,
 		string(model.SettingSMTPInactiveLockTemplate):     settings.InactiveLockTemplate,
 		string(model.SettingSMTPMFADisabledTemplate):      settings.MFADisabledTemplate,
+
+		string(model.SettingSMTPEmailChangeCodeTemplate):   settings.EmailChangeCodeTemplate,
+		string(model.SettingSMTPEmailChangeNoticeTemplate): settings.EmailChangeNoticeTemplate,
 	}
 	if settings.Password != nil {
 		settingsToUpdate[string(model.SettingSMTPPassword)] = settings.Password.String()
@@ -121,10 +124,12 @@ func (s *emailService) InitDefaultSMTPSettings(ctx context.Context) error {
 		model.SettingSMTPMFACodeTemplate:       {"<p>Your MFA verification code is: <strong>{{.Code}}</strong></p>", "Enable MFA template"},
 		model.SettingSMTPActivationTemplate:    {"<p>Hello {{.FullName}},</p><p>Your account has been created. Please click the link below to activate your account and set your password:</p><p><a href=\"{{.ActivationURL}}\">Activate Account</a></p><p>This link will expire in 48 hours.</p>", "Account activation email template"},
 
-		model.SettingSMTPPasswordExpiryTemplate:   {"<p>Hello {{.FullName}},</p><p>Your password will expire in <strong>{{.DaysLeft}}</strong> days. Please update your password as soon as possible.</p>", "Password expiry warning template"},
-		model.SettingSMTPLoginFailureLockTemplate: {"<p>Hello {{.FullName}},</p><p>Your account has been locked due to too many failed login attempts.</p>", "Login failure lock template"},
-		model.SettingSMTPInactiveLockTemplate:     {"<p>Hello {{.FullName}},</p><p>Your account has been locked due to inactivity.</p>", "Inactive account lock template"},
-		model.SettingSMTPMFADisabledTemplate:      {"<p>Hello {{.FullName}},</p><p>Multi-factor authentication (MFA) has been disabled on your account. If you did not perform this action, please contact your administrator immediately.</p>", "MFA disabled notification template"},
+		model.SettingSMTPPasswordExpiryTemplate:    {"<p>Hello {{.FullName}},</p><p>Your password will expire in <strong>{{.DaysLeft}}</strong> days. Please update your password as soon as possible.</p>", "Password expiry warning template"},
+		model.SettingSMTPLoginFailureLockTemplate:  {"<p>Hello {{.FullName}},</p><p>Your account has been locked due to too many failed login attempts.</p>", "Login failure lock template"},
+		model.SettingSMTPInactiveLockTemplate:      {"<p>Hello {{.FullName}},</p><p>Your account has been locked due to inactivity.</p>", "Inactive account lock template"},
+		model.SettingSMTPMFADisabledTemplate:       {"<p>Hello {{.FullName}},</p><p>Multi-factor authentication (MFA) has been disabled on your account. If you did not perform this action, please contact your administrator immediately.</p>", "MFA disabled notification template"},
+		model.SettingSMTPEmailChangeCodeTemplate:   {"<p>Hello {{.FullName}},</p><p>Your email change verification code is: <strong>{{.Code}}</strong></p><p>It expires in 10 minutes. If you did not request this change, you can ignore this message.</p>", "Email change verification code template"},
+		model.SettingSMTPEmailChangeNoticeTemplate: {"<p>Hello {{.FullName}},</p><p>The email address on your account was changed from <strong>{{.OldEmail}}</strong> to <strong>{{.NewEmail}}</strong>. If you did not make this change, contact your administrator immediately.</p>", "Email change notice template"},
 	}
 	// Check if each setting already exists, if not, create it
 	for key, setting := range defaultSettings {

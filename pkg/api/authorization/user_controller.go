@@ -43,6 +43,18 @@ func NewUserController(service *service.Service) *UserController {
 	return &UserController{service: service}
 }
 
+func respondEmailChangeError(ctx *gin.Context, fallbackCode, fallbackMessage string, err error) {
+	var serviceErr util.ErrorResponse
+	if errors.As(err, &serviceErr) {
+		switch serviceErr.Code {
+		case "E4001", "E4013", "E5001":
+			util.RespondWithError(ctx, err)
+			return
+		}
+	}
+	util.RespondWithError(ctx, util.NewErrorMessage(fallbackCode, fallbackMessage, err))
+}
+
 // RegisterRoutes registers user-related routes
 func (c *UserController) RegisterRoutes(router *gin.RouterGroup) {
 	users := router.Group("/users")
@@ -74,6 +86,8 @@ func (c *UserController) RegisterRoutes(router *gin.RouterGroup) {
 		profile.PUT("", c.UpdateCurrentUser)
 		profile.PUT("/password", c.ChangePassword)
 		profile.GET("/audit-logs", c.GetCurrentUserLogs)
+		profile.POST("/email/code", c.SendCurrentUserEmailCode)
+		profile.POST("/email", c.ConfirmCurrentUserEmail)
 	}
 
 	// Auth routes (no JWT required)
@@ -563,6 +577,9 @@ func (c *UserController) GetCurrentUser(ctx *gin.Context) {
 		allowChangePassword, _ := c.service.GetBoolSetting(ctx, model.SettingLDAPAllowManageUserPassword, false)
 		user.DisableChangePassword = !allowChangePassword
 	}
+	if settings, err := c.service.GetSMTPSettings(ctx); err == nil && settings.Enabled {
+		user.EmailChangeRequiresVerification = true
+	}
 
 	util.RespondWithSuccess(ctx, http.StatusOK, user)
 }
@@ -616,7 +633,7 @@ func (c *UserController) UpdateCurrentUser(ctx *gin.Context) {
 			// action info cannot be derived from "permission_code" and must be set here.
 			auditLog.Action = "authorization:user:update_profile"
 			auditLog.ActionName = "Update Profile"
-			newUser, err := c.service.PatchUser(ctx, user.ResourceID,
+			newUser, err := c.service.UpdateOwnProfile(ctx, user.ResourceID,
 				service.UpdateUserRequest{
 					Email:    req.Email,
 					FullName: req.FullName,
@@ -643,7 +660,116 @@ func (c *UserController) UpdateCurrentUser(ctx *gin.Context) {
 	)
 
 	if err != nil {
-		util.RespondWithError(ctx, util.NewErrorMessage("E5010", "Failed to update current user", err))
+		respondEmailChangeError(ctx, "E5010", "Failed to update current user", err)
+	}
+}
+
+type SendCurrentUserEmailCodeRequest struct {
+	Email string `json:"email" binding:"required,email"`
+}
+
+type SendCurrentUserEmailCodeResponse struct {
+	Token string `json:"token"`
+}
+
+// SendCurrentUserEmailCode sends an email change verification code to the current user
+//
+//	@Summary		Send email change verification code
+//	@Description	Send email change verification code
+//	@ID             sendCurrentUserEmailCode
+//	@Tags			Authorization/Profile
+//	@Accept			json
+//	@Produce		json
+//	@Param			request	body		SendCurrentUserEmailCodeRequest	true	"Send email change code request"
+//	@Success		200		{object}	util.Response[SendCurrentUserEmailCodeResponse]
+//	@Failure		400		{object}	util.ErrorResponse
+//	@Failure		500		{object}	util.ErrorResponse
+//	@Router			/api/authorization/profile/email/code [post]
+func (c *UserController) SendCurrentUserEmailCode(ctx *gin.Context) {
+	userInterface, _ := ctx.Get("user")
+	user, ok := userInterface.(model.User)
+	if !ok {
+		util.RespondWithError(ctx, util.NewErrorMessage("E4012", "failed to get user info"))
+		return
+	}
+
+	var req SendCurrentUserEmailCodeRequest
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		util.RespondWithError(ctx, util.NewErrorMessage("E4002", "Invalid request body", err))
+		return
+	}
+
+	token, err := c.service.SendEmailChangeCode(ctx, user.ResourceID, req.Email)
+	if err != nil {
+		respondEmailChangeError(ctx, "E5001", "Failed to send verification email", err)
+		return
+	}
+
+	util.RespondWithSuccess(ctx, http.StatusOK, SendCurrentUserEmailCodeResponse{Token: token})
+}
+
+type ConfirmCurrentUserEmailRequest struct {
+	Email string `json:"email" binding:"required,email"`
+	Token string `json:"token" validate:"optional"`
+	Code  string `json:"code" validate:"optional"`
+}
+
+// ConfirmCurrentUserEmail changes the current user's email address
+//
+//	@Summary		Change current user email
+//	@Description	Change current user email
+//	@ID             confirmCurrentUserEmailChange
+//	@Tags			Authorization/Profile
+//	@Accept			json
+//	@Produce		json
+//	@Param			request	body		ConfirmCurrentUserEmailRequest	true	"Confirm email change request"
+//	@Success		200		{object}	util.Response[model.User]
+//	@Failure		400		{object}	util.ErrorResponse
+//	@Failure		500		{object}	util.ErrorResponse
+//	@Router			/api/authorization/profile/email [post]
+func (c *UserController) ConfirmCurrentUserEmail(ctx *gin.Context) {
+	userInterface, _ := ctx.Get("user")
+	user, ok := userInterface.(model.User)
+	if !ok {
+		util.RespondWithError(ctx, util.NewErrorMessage("E4012", "failed to get user info"))
+		return
+	}
+
+	var req ConfirmCurrentUserEmailRequest
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		util.RespondWithError(ctx, util.NewErrorMessage("E4002", "Invalid request body", err))
+		return
+	}
+
+	user.Roles = w.Map(user.Roles, func(role model.Role) model.Role {
+		role.Permissions = nil
+		return role
+	})
+
+	err := c.service.AuditLogService.StartAudit(
+		ctx,
+		user.ResourceID,
+		func(auditLog *model.AuditLog) error {
+			auditLog.Action = "authorization:user:change_email"
+			auditLog.ActionName = "Change Email"
+			newUser, err := c.service.ConfirmEmailChange(ctx, user.ResourceID, req.Email, req.Token, req.Code)
+			if err != nil {
+				return err
+			}
+			auditLog.Details.NewData = *newUser
+			util.RespondWithSuccess(ctx, http.StatusOK, newUser)
+			return nil
+		},
+		service.WithBeforeFilters(func(auditLog *model.AuditLog) {
+			auditLog.Action = "authorization:user:change_email"
+			auditLog.ActionName = "Change Email"
+			auditLog.Details.OldData = user
+			auditLog.Details.Request = gin.H{"email": req.Email}
+		}),
+	)
+
+	if err != nil {
+		respondEmailChangeError(ctx, "E5010", "Failed to change email", err)
 	}
 }
 

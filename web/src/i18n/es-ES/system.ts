@@ -521,6 +521,8 @@ export default {
       userLockedTemplate: 'Plantilla de usuario bloqueado',
       mfaCodeTemplate: 'Plantilla de código MFA',
       mfaDisabledTemplate: 'Plantilla de notificación de MFA deshabilitado',
+      emailChangeCodeTemplate: 'Plantilla del código de cambio de correo',
+      emailChangeNoticeTemplate: 'Plantilla del aviso de cambio de correo',
       activationTemplate: 'Plantilla de correo de activación de cuenta',
       activationTemplateTooltip: 'Correo enviado a nuevos usuarios cuando no se establece contraseña. Variables disponibles: {{.ActivationURL}} (enlace de activación), {{.FullName}} (nombre completo), {{.Username}}.',
       passwordExpiryTemplate: 'Plantilla de aviso de caducidad de contraseña',

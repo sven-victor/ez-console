@@ -65,7 +65,8 @@ type User struct {
 	Source            UserSource     `gorm:"size:20;not null;default:'local'" json:"source,omitempty"`
 	Organizations     []Organization `gorm:"many2many:user_organizations;" json:"organizations,omitempty"`
 
-	DisableChangePassword bool `gorm:"-" json:"disable_change_password"`
+	DisableChangePassword           bool `gorm:"-" json:"disable_change_password"`
+	EmailChangeRequiresVerification bool `gorm:"-" json:"email_change_requires_verification,omitempty" validate:"optional"`
 }
 
 // SetPassword sets the user's password, automatically generating a salt and encrypting it

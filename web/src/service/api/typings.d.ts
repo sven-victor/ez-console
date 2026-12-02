@@ -96,7 +96,7 @@ declare global {
     interface AIModel {
       /** Insert a prompt-cache breakpoint after the system prompt. Ignored when the model does not support it. */
       auto_cache_breakpoint: boolean;
-      /** Provider image and audio input support */
+      /** From aimodel.Provider.Caps() for the configured client */
       capabilities: AIModelCapabilities;
       /** Configuration (includes api_key, model_id, base_url, etc.) */
       config: Record<string, any>;
@@ -131,8 +131,8 @@ declare global {
   
     interface AIModelCapabilities {
       audio_in: boolean;
-      image_in: boolean;
       document_in: boolean;
+      image_in: boolean;
     }
   
     type AIModelProvider = "openai" | "anthropic" | "gemini";
@@ -336,6 +336,12 @@ declare global {
     }
   
     type Condition = true;
+  
+    interface ConfirmCurrentUserEmailRequest {
+      code?: string;
+      email: string;
+      token?: string;
+    }
   
     interface CreateAIModelRequest {
       /** Insert a prompt-cache breakpoint after the system prompt. Ignored when the model does not support it. Omitted means true. */
@@ -1184,6 +1190,7 @@ declare global {
       created_at: string;
       disable_change_password: boolean;
       email: string;
+      email_change_requires_verification?: boolean;
       full_name: string;
       id: string;
       last_login: string;
@@ -1666,6 +1673,13 @@ declare global {
       trace_id: string;
     }
   
+    interface ResponseAuthorizationapiSendCurrentUserEmailCodeResponse {
+      code: string;
+      data: SendCurrentUserEmailCodeResponse;
+      err: string;
+      trace_id: string;
+    }
+  
     interface ResponseAuthorizationapiSendDisableMFACodeResponse {
       code: string;
       data: SendDisableMFACodeResponse;
@@ -2141,6 +2155,14 @@ declare global {
       user_inactive_days: number;
     }
   
+    interface SendCurrentUserEmailCodeRequest {
+      email: string;
+    }
+  
+    interface SendCurrentUserEmailCodeResponse {
+      token: string;
+    }
+  
     interface SendDisableMFACodeResponse {
       token: string;
     }
@@ -2328,6 +2350,8 @@ declare global {
     interface SMTPSettings {
       activation_template: string;
       admin_emails: string[];
+      email_change_code_template: string;
+      email_change_notice_template: string;
       enabled: boolean;
       /** None, SSL/TLS, STARTTLS */
       encryption: string;
@@ -2348,6 +2372,8 @@ declare global {
     interface SMTPTestRequest {
       activation_template: string;
       admin_emails: string[];
+      email_change_code_template: string;
+      email_change_notice_template: string;
       enabled: boolean;
       /** None, SSL/TLS, STARTTLS */
       encryption: string;
@@ -2840,6 +2866,7 @@ declare global {
       created_at: string;
       disable_change_password: boolean;
       email: string;
+      email_change_requires_verification?: boolean;
       full_name: string;
       id: string;
       last_login: string;
