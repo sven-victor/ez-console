@@ -172,28 +172,38 @@ const useStyle = createStyles(({ token, css }) => ({
   `,
   text: css`
     white-space: pre-wrap;
+    vertical-align: middle;
   `,
   chip: css`
     display: inline-flex;
     align-items: center;
     gap: 4px;
     margin: 0 2px;
-    padding: 0 6px;
+    padding: 1px 6px;
+    min-height: 22px;
     border-radius: 999px;
     background: ${token.colorFillSecondary};
-    vertical-align: baseline;
+    vertical-align: middle;
+    line-height: 18px;
+    box-sizing: border-box;
     user-select: none;
     &[data-status='error'] {
       background: ${token.colorErrorBg};
       color: ${token.colorError};
     }
   `,
+  chipLabel: css`
+    display: inline-block;
+    line-height: 18px;
+    font-size: 13px;
+  `,
   inlineThumb: css`
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
     object-fit: cover;
-    border-radius: 4px;
+    border-radius: 3px;
     display: block;
+    flex: none;
   `,
   chipButton: css`
     border: 0;
@@ -201,7 +211,8 @@ const useStyle = createStyles(({ token, css }) => ({
     padding: 0 2px;
     cursor: pointer;
     color: inherit;
-    line-height: 1;
+    line-height: 18px;
+    font-size: 13px;
   `,
   menu: css`
     position: absolute;
@@ -610,15 +621,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
 
   useEffect(() => {
     playingIdRef.current = playingId;
-    const root = editorRef.current;
-    if (!root) return;
-    root.querySelectorAll<HTMLButtonElement>('[data-action="play"]').forEach((button) => {
-      const id = button.closest('[data-node-id]')?.getAttribute('data-node-id');
-      const playing = id === playingId;
-      button.textContent = playing ? labels.pause : labels.play;
-      button.setAttribute('aria-label', playing ? labels.pause : labels.play);
-    });
-  }, [labels.pause, labels.play, playingId]);
+  }, [playingId]);
 
   useLayoutEffect(() => {
     const root = editorRef.current;
@@ -633,7 +636,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
     const focused = root === document.activeElement || root.contains(document.activeElement);
     const caret = pendingCaret.current ?? (focused ? readCaret(root) : null);
     pendingCaret.current = null;
-    paintEditor(root, valueRef.current, skillNameRef.current, styles, playingIdRef.current, labels);
+    paintEditor(root, valueRef.current, skillNameRef.current, styles, labels);
     paintedKey.current = paintKey;
     if (caret) restoreCaret(root, caret);
   }, [labels, paintKey, styles]);
@@ -1443,7 +1446,6 @@ function paintEditor(
   value: ComposerValue,
   skillName: (id: string) => string,
   styles: ReturnType<typeof useStyle>['styles'],
-  playingId: string | null,
   labels: { remove: string; play: string; pause: string; retry: string },
 ) {
   root.replaceChildren();
@@ -1463,7 +1465,7 @@ function paintEditor(
     chip.dataset.nodeId = node.id;
     chip.dataset.nodeType = node.type;
     if (node.type === 'skill') {
-      chip.append(document.createTextNode(skillName(node.id)));
+      chip.append(chipLabel(skillName(node.id), styles.chipLabel));
       chip.append(chipButton('remove', '×', labels.remove, styles.chipButton));
     } else {
       const attachment = value.attachments.find((item) => item.id === node.id);
@@ -1477,11 +1479,7 @@ function paintEditor(
         image.draggable = false;
         chip.append(image);
       }
-      chip.append(document.createTextNode(attachment?.name ?? ''));
-      if (attachment?.kind === 'audio') {
-        const playing = playingId === attachment.id;
-        chip.append(chipButton('play', playing ? labels.pause : labels.play, playing ? labels.pause : labels.play, styles.chipButton));
-      }
+      chip.append(chipLabel(attachment?.name ?? '', styles.chipLabel));
       if (attachment?.status === 'error') {
         chip.append(chipButton('retry', labels.retry, labels.retry, styles.chipButton));
       }
@@ -1489,6 +1487,13 @@ function paintEditor(
     }
     root.appendChild(chip);
   }
+}
+
+function chipLabel(text: string, className: string): HTMLSpanElement {
+  const label = document.createElement('span');
+  label.className = className;
+  label.textContent = text;
+  return label;
 }
 
 function chipButton(action: string, text: string, aria: string, className: string): HTMLButtonElement {
