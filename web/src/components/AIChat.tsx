@@ -799,6 +799,7 @@ interface ContentInfo extends Info {
 
 export interface AIChatProps {
   bubble?: {
+    /** Optional fourth `message` arg supplies `parts` for multimodal user bubbles when forwarded from Bubble.List. */
     contentRender?: (content: string, info: ContentInfo, onSendMessage: (val: string) => void, message?: ChatStreamMessage) => React.ReactNode;
     footerRender?: ((message: MessageInfo<ChatStreamMessage>, info: Info, onSendMessage: (val: string) => void) => React.ReactNode);
     components?: {

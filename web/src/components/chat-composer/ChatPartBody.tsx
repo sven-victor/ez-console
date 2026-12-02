@@ -18,8 +18,7 @@ import { XMarkdown, type XMarkdownProps } from '@ant-design/x-markdown';
 import { createStyles } from 'antd-style';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AuthenticatedFileImage } from './EzFileImage';
-import { fetchPrivateFileBlob } from './chatFile';
+import { EZ_FILE_PREFIX, fetchPrivateFileBlob } from './chatFile';
 import type { ChatPart } from './edit';
 
 const useStyle = createStyles(({ token, css }) => ({
@@ -42,13 +41,6 @@ const useStyle = createStyles(({ token, css }) => ({
     padding: 4px;
     border-radius: 8px;
     background: ${token.colorFillQuaternary};
-  `,
-  thumb: css`
-    width: 120px;
-    max-height: 160px;
-    object-fit: cover;
-    border-radius: 6px;
-    display: block;
   `,
   cardName: css`
     overflow: hidden;
@@ -166,12 +158,14 @@ export const ChatPartBody: React.FC<ChatPartBodyProps> = ({ parts, components })
                 />
               </div>
             );
-          case 'image':
+          case 'image': {
+            const markdown = `![${part.name}](${EZ_FILE_PREFIX}${part.file_id})`;
             return (
-              <div key={key} className={styles.mediaRow}>
-                <AuthenticatedFileImage fileId={part.file_id} alt={part.name} className={styles.thumb} />
+              <div key={key} className={styles.text}>
+                <XMarkdown paragraphTag="div" content={markdown} components={components} />
               </div>
             );
+          }
           case 'audio':
             return (
               <BubbleAudioPart
