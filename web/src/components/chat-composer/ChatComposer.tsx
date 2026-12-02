@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
-import { ArrowUpOutlined, PauseOutlined } from '@ant-design/icons';
-import { Alert, Button, Dropdown, Flex, Modal, Tag } from 'antd';
+import { ArrowUpOutlined, AudioOutlined, PauseOutlined } from '@ant-design/icons';
+import { Alert, Button, Dropdown, Flex, Modal, Popover, Tag } from 'antd';
 import { createStyles } from 'antd-style';
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { LuBookOpenText } from 'react-icons/lu';
 import { useTranslation } from 'react-i18next';
 import api from '@/service/api';
@@ -36,6 +36,7 @@ import {
   mentionFrom,
   newId,
   parseSkillNodeId,
+  rejectionFor,
   removeChip,
   replaceRange,
   skillNodeId,
@@ -48,6 +49,13 @@ import {
   type TextCaret,
 } from './edit';
 import { captureFrame, cropCanvas } from './useScreenshot';
+import { useVoiceCapture, type VoiceTake } from './useVoiceCapture';
+import {
+  composerHasText,
+  speechRecognitionSupported,
+  voicePanelActions,
+  type VoicePanelAction,
+} from './voiceCapture';
 
 export type { ChatPart, ComposerSendPayload };
 
@@ -223,6 +231,15 @@ const useStyle = createStyles(({ token, css }) => ({
   empty: css`
     padding: 6px 8px;
     color: ${token.colorTextSecondary};
+  `,
+  micRecording: css`
+    color: ${token.colorError} !important;
+  `,
+  voicePanel: css`
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 140px;
   `,
   frame: css`
     position: relative;
@@ -458,12 +475,13 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   onCancel,
   className,
 }) => {
-  const { t } = useTranslation('ai');
+  const { t, i18n } = useTranslation('ai');
   const { styles } = useStyle();
   const editorRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const audioInputRef = useRef<HTMLInputElement>(null);
+  const micRef = useRef<HTMLButtonElement>(null);
   const valueRef = useRef(value);
   const paintedKey = useRef('');
   const pendingCaret = useRef<TextCaret | null>(null);
@@ -473,6 +491,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const playingIdRef = useRef<string | null>(null);
   const sendingRef = useRef(false);
   const aliveRef = useRef(true);
+  const voicePanelOpenedRef = useRef(false);
   valueRef.current = value;
 
   const [menu, setMenu] = useState<OpenMenu | null>(null);
@@ -482,6 +501,11 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const [sending, setSending] = useState(false);
   const [skillsOpen, setSkillsOpen] = useState(false);
   const [crop, setCrop] = useState<CropState | null>(null);
+  const [voicePanel, setVoicePanel] = useState<{
+    actions: VoicePanelAction[];
+    transcript: string;
+    audioFile: File | null;
+  } | null>(null);
 
   const skillName = (id: string) => {
     const parsed = parseSkillNodeId(id);
@@ -501,12 +525,22 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
     missingFile: t('chat.attachmentMissing', { defaultValue: 'The attachment file is missing.' }),
     screenshotFailed: t('chat.screenshotFailed', { defaultValue: 'Could not capture the screen.' }),
     cropFailed: t('chat.screenshotCropFailed', { defaultValue: 'Could not crop the screenshot.' }),
+    holdToTalk: t('chat.holdToTalk', { defaultValue: 'Hold to talk' }),
+    voiceTranscribe: t('chat.voiceTranscribe', { defaultValue: 'Transcribe' }),
+    voiceSend: t('chat.voiceSend', { defaultValue: 'Send voice' }),
+    voiceCancel: t('chat.voiceCancel', { defaultValue: 'Cancel' }),
+    voicePermissionDenied: t('chat.voicePermissionDenied', { defaultValue: 'Microphone permission denied.' }),
+    voiceRecordFailed: t('chat.voiceRecordFailed', { defaultValue: 'Could not record audio.' }),
+    voiceEmpty: t('chat.voiceEmpty', { defaultValue: 'No speech detected.' }),
+    voiceAudioBlocked: t('chat.voiceAudioBlocked', { defaultValue: 'Cannot add another audio clip to this message.' }),
   }), [t]);
 
   const placeholder = t('chat.inputPlaceholder');
   const showPlaceholder = !value.nodes.some((node) => node.type !== 'text') && !documentText(value.nodes).trim();
   const sendEnabled = canSendDocument(value.nodes, value.attachments) && !sending;
   const attachmentNodes = value.nodes.filter((node) => node.type === 'attachment');
+  const speechOk = speechRecognitionSupported();
+  const showMic = !composerHasText(value.nodes) && (capabilities.audio_in || speechOk) && !loading && !sending;
 
   const labelMark = `${labels.remove}|${labels.play}|${labels.pause}|${labels.retry}`;
   const paintKey = composerKey(
@@ -817,11 +851,64 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
     setCrop(null);
   };
 
-  const send = async () => {
-    if (loading || sendingRef.current) return;
+  const openVoiceTake = useCallback((take: VoiceTake) => {
+    if (!aliveRef.current || voicePanelOpenedRef.current) return;
+    if (take.error === 'permission') {
+      voicePanelOpenedRef.current = true;
+      setNotice(labels.voicePermissionDenied);
+      setVoicePanel(null);
+      return;
+    }
+    if (take.error === 'record') {
+      voicePanelOpenedRef.current = true;
+      setNotice(labels.voiceRecordFailed);
+      setVoicePanel(null);
+      return;
+    }
     const current = valueRef.current;
+    const canAcceptAudio = !!take.audioFile
+      && !rejectionFor(take.audioFile, current.nodes, kindsOf(current.attachments), capabilities);
+    const actions = voicePanelActions({
+      speechSupported: speechOk,
+      audioIn: capabilities.audio_in,
+      transcript: take.transcript,
+      audioFile: take.audioFile,
+      canAcceptAudio,
+    });
+    if (actions.length === 0) {
+      voicePanelOpenedRef.current = true;
+      if (take.audioFile && capabilities.audio_in && !canAcceptAudio) {
+        setNotice(labels.voiceAudioBlocked);
+      } else {
+        setNotice(labels.voiceEmpty);
+      }
+      setVoicePanel(null);
+      return;
+    }
+    voicePanelOpenedRef.current = true;
+    setNotice(null);
+    setVoicePanel({ actions, transcript: take.transcript, audioFile: take.audioFile });
+  }, [
+    capabilities,
+    labels.voiceAudioBlocked,
+    labels.voiceEmpty,
+    labels.voicePermissionDenied,
+    labels.voiceRecordFailed,
+    speechOk,
+  ]);
+
+  const voice = useVoiceCapture({
+    audioIn: capabilities.audio_in,
+    lang: i18n.language || 'en-US',
+    onAutoStop: openVoiceTake,
+  });
+
+  const send = async (override?: ComposerValue) => {
+    if (loading || sendingRef.current) return;
+    const current = override ?? valueRef.current;
     if (!canSendDocument(current.nodes, current.attachments)) return;
     setMenu(null);
+    setVoicePanel(null);
     const pending = current.attachments.filter((item) => !item.fileId);
     let draft = current;
     const apply = (id: string, patch: Partial<Attachment>) => {
@@ -857,7 +944,83 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
       if (aliveRef.current) setSending(false);
     }
     if (!aliveRef.current) return;
+    valueRef.current = draft;
     onSend(buildSendPayload(draft.nodes, draft.attachments, skillNameRef.current));
+  };
+
+  const closeVoicePanel = () => {
+    voicePanelOpenedRef.current = false;
+    setVoicePanel(null);
+    voice.cancel();
+  };
+
+  const applyVoiceTranscribe = () => {
+    if (!voicePanel?.transcript.trim()) {
+      closeVoicePanel();
+      return;
+    }
+    const root = editorRef.current;
+    const written = insertText(valueRef.current.nodes, root ? readCaret(root) : null, voicePanel.transcript.trim());
+    publish({ ...valueRef.current, nodes: written.nodes }, written.caret);
+    closeVoicePanel();
+  };
+
+  const applyVoiceSend = async () => {
+    const file = voicePanel?.audioFile;
+    if (!file) {
+      closeVoicePanel();
+      return;
+    }
+    const current = valueRef.current;
+    const decision = takeFiles([file], current.nodes, kindsOf(current.attachments), capabilities);
+    if (decision.accepted.length === 0) {
+      explain(decision.reasons);
+      closeVoicePanel();
+      return;
+    }
+    const accepted = decision.accepted[0]!;
+    const attachment: Attachment = {
+      id: newId(),
+      kind: 'audio',
+      name: accepted.name || 'voice',
+      mime: accepted.type,
+      file: accepted,
+      previewUrl: URL.createObjectURL(accepted),
+      status: 'ready',
+    };
+    const inserted = insertPieces(current.nodes, null, [{ type: 'attachment', id: attachment.id }]);
+    const next: ComposerValue = {
+      nodes: inserted.nodes,
+      attachments: [...current.attachments, attachment],
+    };
+    valueRef.current = next;
+    pendingCaret.current = inserted.caret;
+    onChange(next);
+    voicePanelOpenedRef.current = false;
+    setVoicePanel(null);
+    await send(next);
+  };
+
+  const onMicPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0 || loading || sending || voice.recording) return;
+    event.preventDefault();
+    voicePanelOpenedRef.current = false;
+    setVoicePanel(null);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    void voice.start();
+  };
+
+  const onMicPointerUp = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    if (voicePanelOpenedRef.current) return;
+    void (async () => {
+      const take = await voice.stop();
+      if (voicePanelOpenedRef.current) return;
+      openVoiceTake(take);
+    })();
   };
 
   const onEditorInput = () => {
@@ -889,6 +1052,11 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const inEditor = editorRef.current?.contains(event.target as Node) === true;
     if (!inEditor) return;
+    if (event.key === 'Escape' && voicePanel) {
+      event.preventDefault();
+      closeVoicePanel();
+      return;
+    }
     if (event.key === 'Escape' && menu) {
       event.preventDefault();
       setMenu(null);
@@ -1124,25 +1292,70 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               : t('chat.skillsOptional', { defaultValue: 'optional' })})
           </Button>
         </Dropdown>
-        {loading ? (
-          <Button
-            type="primary"
-            shape="circle"
-            aria-label={t('chat.stopGenerating', { defaultValue: 'Stop' })}
-            icon={<PauseOutlined />}
-            onClick={onCancel}
-          />
-        ) : (
-          <Button
-            type="primary"
-            shape="circle"
-            aria-label={t('chat.sendMessage', { defaultValue: 'Send' })}
-            icon={<ArrowUpOutlined />}
-            disabled={!sendEnabled}
-            loading={sending}
-            onClick={() => { void send(); }}
-          />
-        )}
+        <Flex align="center" gap="small">
+          {showMic ? (
+            <Popover
+              open={!!voicePanel}
+              onOpenChange={(open) => {
+                if (!open) closeVoicePanel();
+              }}
+              trigger={[]}
+              placement="topRight"
+              content={
+                voicePanel ? (
+                  <div className={styles.voicePanel}>
+                    {voicePanel.actions.includes('transcribe') ? (
+                      <Button type="text" block onClick={applyVoiceTranscribe}>
+                        {labels.voiceTranscribe}
+                      </Button>
+                    ) : null}
+                    {voicePanel.actions.includes('send-voice') ? (
+                      <Button type="text" block onClick={() => { void applyVoiceSend(); }}>
+                        {labels.voiceSend}
+                      </Button>
+                    ) : null}
+                    <Button type="text" block onClick={closeVoicePanel}>
+                      {labels.voiceCancel}
+                    </Button>
+                  </div>
+                ) : null
+              }
+            >
+              <Button
+                ref={micRef}
+                type="text"
+                shape="circle"
+                aria-label={labels.holdToTalk}
+                icon={<AudioOutlined />}
+                className={voice.recording ? styles.micRecording : undefined}
+                disabled={sending}
+                onPointerDown={onMicPointerDown}
+                onPointerUp={onMicPointerUp}
+                onPointerCancel={onMicPointerUp}
+                onContextMenu={(event) => event.preventDefault()}
+              />
+            </Popover>
+          ) : null}
+          {loading ? (
+            <Button
+              type="primary"
+              shape="circle"
+              aria-label={t('chat.stopGenerating', { defaultValue: 'Stop' })}
+              icon={<PauseOutlined />}
+              onClick={onCancel}
+            />
+          ) : (
+            <Button
+              type="primary"
+              shape="circle"
+              aria-label={t('chat.sendMessage', { defaultValue: 'Send' })}
+              icon={<ArrowUpOutlined />}
+              disabled={!sendEnabled}
+              loading={sending}
+              onClick={() => { void send(); }}
+            />
+          )}
+        </Flex>
       </Flex>
       <input
         ref={imageInputRef}
