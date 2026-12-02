@@ -203,6 +203,7 @@ export default {
     skillsOptional: 'valfritt',
     skillsSelected: '{{count}} valda',
     skillDomain: 'Färdighetsdomän',
+    attachmentsCount: 'Bilagor ({{count}})',
     uploadImage: 'Ladda upp bild',
     uploadAudio: 'Ladda upp ljud',
     screenshot: 'Skärmbild',

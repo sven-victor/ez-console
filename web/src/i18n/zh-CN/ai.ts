@@ -226,6 +226,7 @@ export default {
     skillsOptional: '可选',
     skillsSelected: '已选 {{count}} 个',
     skillDomain: '技能域',
+    attachmentsCount: '附件（{{count}}）',
     uploadImage: '上传图片',
     uploadAudio: '上传音频',
     screenshot: '截图',

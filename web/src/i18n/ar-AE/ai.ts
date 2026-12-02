@@ -203,6 +203,7 @@ export default {
     skillsOptional: 'اختياري',
     skillsSelected: '{{count}} محدد',
     skillDomain: 'مجال المهارة',
+    attachmentsCount: 'المرفقات ({{count}})',
     uploadImage: 'رفع صورة',
     uploadAudio: 'رفع صوت',
     screenshot: 'لقطة شاشة',

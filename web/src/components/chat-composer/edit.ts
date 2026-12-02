@@ -299,13 +299,45 @@ function allowedAudio(type: string): boolean {
   return (audioMimeTypes as readonly string[]).includes(type);
 }
 
+const audioExtMime: Record<string, (typeof audioMimeTypes)[number]> = {
+  '.wav': 'audio/wav',
+  '.mp3': 'audio/mpeg',
+  '.mp4': 'audio/mp4',
+  '.m4a': 'audio/mp4',
+  '.webm': 'audio/webm',
+};
+
+const imageExtMime: Record<string, (typeof imageMimeTypes)[number]> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+};
+
+/** Normalize browser MIME quirks (empty type, video/webm, codecs params) for chat attachments. */
+export function resolveAttachmentMime(file: { name?: string; type?: string }): string {
+  let type = (file.type ?? '').split(';', 1)[0]?.trim().toLowerCase() ?? '';
+  if (type === 'video/webm' || type === 'audio/webm') type = 'audio/webm';
+  if (type === 'video/mp4' || type === 'audio/mp4') type = 'audio/mp4';
+  if (type === 'audio/wave') type = 'audio/wav';
+  if (allowedImage(type) || allowedAudio(type)) return type;
+  if (type.startsWith('image/') || type.startsWith('audio/')) return type;
+
+  const name = (file.name ?? '').toLowerCase();
+  const dot = name.lastIndexOf('.');
+  if (dot < 0) return type;
+  const ext = name.slice(dot);
+  return audioExtMime[ext] ?? imageExtMime[ext] ?? type;
+}
+
 export function rejectionFor(
   file: File,
   nodes: ComposerNode[],
   kinds: ReadonlyMap<string, 'image' | 'audio'>,
   capabilities: ComposerCapabilities,
 ): RejectReason | null {
-  const type = file.type;
+  const type = resolveAttachmentMime(file);
   if (allowedImage(type) || type.startsWith('image/')) {
     if (!capabilities.image_in) return 'image-disabled';
     if (!allowedImage(type)) return 'image-type';
@@ -339,7 +371,7 @@ export function takeFiles(
       if (!reasons.includes(reason)) reasons.push(reason);
       return;
     }
-    const kind = allowedImage(file.type) ? 'image' : 'audio';
+    const kind = allowedImage(resolveAttachmentMime(file)) ? 'image' : 'audio';
     const id = `pending-${index}`;
     working = [...working, { type: 'attachment', id }];
     workingKinds.set(id, kind);

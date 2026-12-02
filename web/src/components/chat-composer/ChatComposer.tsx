@@ -39,6 +39,7 @@ import {
   rejectionFor,
   removeChip,
   replaceRange,
+  resolveAttachmentMime,
   skillNodeId,
   takeFiles,
   type ChatPart,
@@ -115,16 +116,19 @@ const useStyle = createStyles(({ token, css }) => ({
     border-color: ${token.colorPrimary};
     background: ${token.colorPrimaryBg};
   `,
-  strip: css`
+  attachList: css`
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: 8px;
+    max-width: 280px;
+    max-height: 240px;
+    overflow: auto;
   `,
   card: css`
     display: flex;
     align-items: center;
     gap: 6px;
-    max-width: 220px;
+    max-width: 260px;
     padding: 4px;
     border-radius: 8px;
     background: ${token.colorFillQuaternary};
@@ -133,17 +137,20 @@ const useStyle = createStyles(({ token, css }) => ({
     }
   `,
   thumb: css`
-    width: 56px;
-    height: 56px;
+    width: 40px;
+    height: 40px;
     object-fit: cover;
     border-radius: 6px;
     display: block;
+    flex: none;
   `,
   cardName: css`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    max-width: 120px;
+    max-width: 140px;
+    flex: 1;
+    min-width: 0;
   `,
   editorWrap: css`
     position: relative;
@@ -756,13 +763,14 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
       return;
     }
     const created = decision.accepted.map((file) => {
-      const kind = (audioMimeTypes as readonly string[]).includes(file.type) ? 'audio' as const : 'image' as const;
+      const mime = resolveAttachmentMime(file);
+      const kind = (audioMimeTypes as readonly string[]).includes(mime) ? 'audio' as const : 'image' as const;
       const attachment: Attachment = {
         id: newId(),
         kind,
         name: file.name || (kind === 'image' ? 'image' : 'audio'),
-        mime: file.type,
-        file,
+        mime,
+        file: file.type === mime ? file : new File([file], file.name, { type: mime }),
         previewUrl: URL.createObjectURL(file),
         status: 'ready',
       };
@@ -1197,41 +1205,6 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           onClose={() => setNotice(null)}
         />
       ) : null}
-      {attachmentNodes.length > 0 ? (
-        <div className={styles.strip} data-testid="attachment-strip">
-          {attachmentNodes.map((node) => {
-            const attachment = value.attachments.find((item) => item.id === node.id);
-            if (!attachment) return null;
-            const playing = playingId === attachment.id;
-            return (
-              <div key={attachment.id} className={styles.card} data-node-id={attachment.id} data-status={attachment.status}>
-                {attachment.kind === 'image' && attachment.previewUrl ? (
-                  <img className={styles.thumb} src={attachment.previewUrl} alt={attachment.name} draggable={false} />
-                ) : null}
-                <span className={styles.cardName}>{attachment.name}</span>
-                {attachment.kind === 'audio' ? (
-                  <button type="button" className={styles.chipButton} aria-label={playing ? labels.pause : labels.play} onClick={() => togglePlay(attachment.id)}>
-                    {playing ? labels.pause : labels.play}
-                  </button>
-                ) : null}
-                {attachment.status === 'error' ? (
-                  <button type="button" className={styles.chipButton} onClick={() => retry(attachment.id)}>
-                    {labels.retry}
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  className={styles.chipButton}
-                  aria-label={labels.remove}
-                  onClick={() => removeById(attachment.id)}
-                >
-                  ×
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      ) : null}
       <div className={styles.editorWrap}>
         {showPlaceholder ? <div className={styles.placeholder}>{placeholder}</div> : null}
         <div
@@ -1270,28 +1243,79 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         ) : null}
       </div>
       <Flex justify="space-between" align="center" gap="small">
-        <Dropdown
-          open={skillsOpen}
-          onOpenChange={(nextOpen, info) => {
-            if (info.source === 'trigger' || nextOpen) setSkillsOpen(nextOpen);
-          }}
-          menu={{
-            selectedKeys: value.nodes.filter((node) => node.type === 'skill').map((node) => node.id),
-            onClick: (info) => {
-              const parsed = parseSkillNodeId(String(info.key));
-              if (!parsed) return;
-              toggleCatalog(parsed.type, parsed.value);
-            },
-            items: skillItems,
-          }}
-        >
-          <Button type="text" icon={<LuBookOpenText />}>
-            {t('chat.skill', { defaultValue: 'Skills' })}{' '}
-            ({skillCount > 0
-              ? t('chat.skillsSelected', { defaultValue: '{{count}} selected', count: skillCount })
-              : t('chat.skillsOptional', { defaultValue: 'optional' })})
-          </Button>
-        </Dropdown>
+        <Flex align="center" gap={0}>
+          <Dropdown
+            open={skillsOpen}
+            onOpenChange={(nextOpen, info) => {
+              if (info.source === 'trigger' || nextOpen) setSkillsOpen(nextOpen);
+            }}
+            menu={{
+              selectedKeys: value.nodes.filter((node) => node.type === 'skill').map((node) => node.id),
+              onClick: (info) => {
+                const parsed = parseSkillNodeId(String(info.key));
+                if (!parsed) return;
+                toggleCatalog(parsed.type, parsed.value);
+              },
+              items: skillItems,
+            }}
+          >
+            <Button type="text" icon={<LuBookOpenText />}>
+              {t('chat.skill', { defaultValue: 'Skills' })}{' '}
+              ({skillCount > 0
+                ? t('chat.skillsSelected', { defaultValue: '{{count}} selected', count: skillCount })
+                : t('chat.skillsOptional', { defaultValue: 'optional' })})
+            </Button>
+          </Dropdown>
+          {attachmentNodes.length > 0 ? (
+            <Popover
+              trigger={['hover']}
+              placement="topLeft"
+              mouseEnterDelay={0.15}
+              content={(
+                <div className={styles.attachList} data-testid="attachment-strip">
+                  {attachmentNodes.map((node) => {
+                    const attachment = value.attachments.find((item) => item.id === node.id);
+                    if (!attachment) return null;
+                    const playing = playingId === attachment.id;
+                    return (
+                      <div key={attachment.id} className={styles.card} data-node-id={attachment.id} data-status={attachment.status}>
+                        {attachment.kind === 'image' && attachment.previewUrl ? (
+                          <img className={styles.thumb} src={attachment.previewUrl} alt={attachment.name} draggable={false} />
+                        ) : null}
+                        <span className={styles.cardName}>{attachment.name}</span>
+                        {attachment.kind === 'audio' ? (
+                          <button type="button" className={styles.chipButton} aria-label={playing ? labels.pause : labels.play} onClick={() => togglePlay(attachment.id)}>
+                            {playing ? labels.pause : labels.play}
+                          </button>
+                        ) : null}
+                        {attachment.status === 'error' ? (
+                          <button type="button" className={styles.chipButton} onClick={() => retry(attachment.id)}>
+                            {labels.retry}
+                          </button>
+                        ) : null}
+                        <button
+                          type="button"
+                          className={styles.chipButton}
+                          aria-label={labels.remove}
+                          onClick={() => removeById(attachment.id)}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            >
+              <Button type="text">
+                {t('chat.attachmentsCount', {
+                  defaultValue: 'Attachments ({{count}})',
+                  count: attachmentNodes.length,
+                })}
+              </Button>
+            </Popover>
+          ) : null}
+        </Flex>
         <Flex align="center" gap="small">
           {showMic ? (
             <Popover
@@ -1375,7 +1399,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
       <input
         ref={audioInputRef}
         type="file"
-        accept={audioMimeTypes.join(',')}
+        accept={[...audioMimeTypes, 'video/webm', '.webm', '.wav', '.mp3', '.mp4', '.m4a'].join(',')}
         hidden
         onChange={(event) => {
           const files = Array.from(event.target.files ?? []);

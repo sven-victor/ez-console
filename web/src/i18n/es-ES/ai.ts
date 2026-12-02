@@ -203,6 +203,7 @@ export default {
     skillsOptional: 'opcional',
     skillsSelected: '{{count}} seleccionado(s)',
     skillDomain: 'Dominio de habilidad',
+    attachmentsCount: 'Adjuntos ({{count}})',
     uploadImage: 'Subir imagen',
     uploadAudio: 'Subir audio',
     screenshot: 'Captura de pantalla',

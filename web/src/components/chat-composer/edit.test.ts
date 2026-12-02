@@ -33,6 +33,7 @@ import {
   rejectionFor,
   removeChip,
   replaceRange,
+  resolveAttachmentMime,
   setDomainChips,
   skillNodeId,
   takeFiles,
@@ -166,6 +167,11 @@ test('takeFiles enforces mime, the audio cap, counts, and capabilities', () => {
   assert.equal(rejectionFor(file('edge.png', 'image/png', maxImageUploadBytes), nodes, kinds, both), null);
   assert.equal(rejectionFor(png, nodes, kinds, neither), 'image-disabled');
   assert.equal(rejectionFor(wav, nodes, kinds, { image_in: true, audio_in: false }), 'audio-disabled');
+  assert.equal(resolveAttachmentMime(file('a.webm', 'video/webm')), 'audio/webm');
+  assert.equal(resolveAttachmentMime(file('a.webm', '')), 'audio/webm');
+  assert.equal(resolveAttachmentMime(file('a.webm', 'audio/webm;codecs=opus')), 'audio/webm');
+  assert.equal(rejectionFor(file('a.webm', 'video/webm', 32), nodes, kinds, both), null);
+  assert.equal(rejectionFor(file('a.webm', '', 32), nodes, kinds, both), null);
 
   const images = [0, 1, 2, 3, 4].map((index) => file(`${index}.png`, 'image/png'));
   const taken = takeFiles(images, nodes, kinds, both);
