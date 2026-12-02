@@ -128,7 +128,16 @@ const e = {
     password: "Passwort ändern",
     mfa: "Zwei-Faktor-Authentifizierung",
     sessions: "Sitzungsverwaltung",
-    auditLogs: "Prüfprotokolle"
+    auditLogs: "Prüfprotokolle",
+    changeEmail: "E-Mail ändern",
+    changeEmailTitle: "E-Mail ändern",
+    newEmail: "Neue E-Mail",
+    sendCode: "Bestätigungscode senden",
+    verificationCode: "Bestätigungscode",
+    confirmChange: "Bestätigen",
+    codeSent: "Bestätigungscode gesendet",
+    emailChanged: "E-Mail-Adresse aktualisiert",
+    back: "Zurück"
   },
   mfa: {
     title: "Zwei-Faktor-Authentifizierung",

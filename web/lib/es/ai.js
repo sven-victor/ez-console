@@ -1,6 +1,21 @@
-import { r as t } from "./client.js";
-async function i(a, e) {
-  return t(
+import { r as n } from "./client.js";
+async function p(a, e, s) {
+  const t = new FormData();
+  return e && t.append("file", e), Object.keys(a).forEach((o) => {
+    const i = a[o];
+    i != null && (typeof i == "object" && !(i instanceof File) ? i instanceof Array ? i.forEach((r) => t.append(o, r || "")) : t.append(
+      o,
+      new Blob([JSON.stringify(i)], { type: "application/json" })
+    ) : t.append(o, i));
+  }), n("/api/ai/chat/attachments", {
+    method: "POST",
+    data: t,
+    requestType: "form",
+    ...s || {}
+  });
+}
+async function c(a, e) {
+  return n(
     "/api/ai/chat/sessions",
     {
       method: "GET",
@@ -15,8 +30,8 @@ async function i(a, e) {
     }
   );
 }
-async function r(a, e) {
-  return t("/api/ai/chat/sessions", {
+async function d(a, e) {
+  return n("/api/ai/chat/sessions", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -25,32 +40,32 @@ async function r(a, e) {
     ...e || {}
   });
 }
-async function p(a, e) {
-  const { sessionId: s, ...n } = a;
-  return t(
+async function m(a, e) {
+  const { sessionId: s, ...t } = a;
+  return n(
     `/api/ai/chat/sessions/${s}`,
     {
       method: "GET",
-      params: { ...n },
+      params: { ...t },
       ...e || {}
     }
   );
 }
-async function c(a, e) {
-  const { sessionId: s, ...n } = a;
-  return t(
+async function u(a, e) {
+  const { sessionId: s, ...t } = a;
+  return n(
     `/api/ai/chat/sessions/${s}`,
     {
       method: "DELETE",
-      params: { ...n },
+      params: { ...t },
       ...e || {}
     }
   );
 }
-async function d(a, e, s) {
-  const { sessionId: n, ...o } = a;
-  return t(
-    `/api/ai/chat/sessions/${n}/title`,
+async function l(a, e, s) {
+  const { sessionId: t, ...o } = a;
+  return n(
+    `/api/ai/chat/sessions/${t}/title`,
     {
       method: "PUT",
       headers: {
@@ -62,8 +77,8 @@ async function d(a, e, s) {
     }
   );
 }
-async function m(a) {
-  return t(
+async function y(a) {
+  return n(
     "/api/ai/model-purposes",
     {
       method: "GET",
@@ -71,10 +86,10 @@ async function m(a) {
     }
   );
 }
-async function u(a, e, s) {
-  const { purpose: n, ...o } = a;
-  return t(
-    `/api/ai/model-purposes/${n}`,
+async function h(a, e, s) {
+  const { purpose: t, ...o } = a;
+  return n(
+    `/api/ai/model-purposes/${t}`,
     {
       method: "PUT",
       headers: {
@@ -86,8 +101,8 @@ async function u(a, e, s) {
     }
   );
 }
-async function l(a, e) {
-  return t("/api/ai/models", {
+async function f(a, e) {
+  return n("/api/ai/models", {
     method: "GET",
     params: {
       // current has a default value: 1
@@ -99,8 +114,8 @@ async function l(a, e) {
     ...e || {}
   });
 }
-async function y(a, e) {
-  return t("/api/ai/models", {
+async function T(a, e) {
+  return n("/api/ai/models", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -109,17 +124,17 @@ async function y(a, e) {
     ...e || {}
   });
 }
-async function h(a, e) {
-  const { id: s, ...n } = a;
-  return t(`/api/ai/models/${s}`, {
+async function P(a, e) {
+  const { id: s, ...t } = a;
+  return n(`/api/ai/models/${s}`, {
     method: "GET",
-    params: { ...n },
+    params: { ...t },
     ...e || {}
   });
 }
-async function T(a, e, s) {
-  const { id: n, ...o } = a;
-  return t(`/api/ai/models/${n}`, {
+async function E(a, e, s) {
+  const { id: t, ...o } = a;
+  return n(`/api/ai/models/${t}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json"
@@ -129,35 +144,35 @@ async function T(a, e, s) {
     ...s || {}
   });
 }
-async function f(a, e) {
-  const { id: s, ...n } = a;
-  return t(`/api/ai/models/${s}`, {
+async function A(a, e) {
+  const { id: s, ...t } = a;
+  return n(`/api/ai/models/${s}`, {
     method: "DELETE",
-    params: { ...n },
+    params: { ...t },
     ...e || {}
   });
 }
-async function P(a, e) {
-  const { id: s, ...n } = a;
-  return t(
+async function S(a, e) {
+  const { id: s, ...t } = a;
+  return n(
     `/api/ai/models/${s}/set-default`,
     {
       method: "POST",
-      params: { ...n },
+      params: { ...t },
       ...e || {}
     }
   );
 }
-async function E(a, e) {
-  const { id: s, ...n } = a;
-  return t(`/api/ai/models/${s}/test`, {
+async function g(a, e) {
+  const { id: s, ...t } = a;
+  return n(`/api/ai/models/${s}/test`, {
     method: "POST",
-    params: { ...n },
+    params: { ...t },
     ...e || {}
   });
 }
-async function g(a, e) {
-  return t("/api/ai/models/test", {
+async function C(a, e) {
+  return n("/api/ai/models/test", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -166,8 +181,8 @@ async function g(a, e) {
     ...e || {}
   });
 }
-async function A(a) {
-  return t(
+async function j(a) {
+  return n(
     "/api/ai/models/types",
     {
       method: "GET",
@@ -175,8 +190,8 @@ async function A(a) {
     }
   );
 }
-async function C(a, e) {
-  return t("/api/ai/trace/events", {
+async function q(a, e) {
+  return n("/api/ai/trace/events", {
     method: "GET",
     params: {
       ...a
@@ -184,8 +199,8 @@ async function C(a, e) {
     ...e || {}
   });
 }
-async function S(a, e) {
-  return t("/api/ai/trace/events/download", {
+async function O(a, e) {
+  return n("/api/ai/trace/events/download", {
     method: "GET",
     params: {
       ...a
@@ -193,14 +208,14 @@ async function S(a, e) {
     ...e || {}
   });
 }
-async function q(a) {
-  return t("/api/ai/trace/status", {
+async function M(a) {
+  return n("/api/ai/trace/status", {
     method: "GET",
     ...a || {}
   });
 }
-async function M(a, e) {
-  return t("/api/ai/trace/toggle", {
+async function $(a, e) {
+  return n("/api/ai/trace/toggle", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -209,9 +224,9 @@ async function M(a, e) {
     ...e || {}
   });
 }
-async function j(a, e, s) {
-  const { sessionId: n, ...o } = a;
-  return t(`/api/ai/chat/sessions/${n}`, {
+async function G(a, e, s) {
+  const { sessionId: t, ...o } = a;
+  return n(`/api/ai/chat/sessions/${t}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -221,30 +236,31 @@ async function j(a, e, s) {
     ...s || {}
   });
 }
-const G = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const D = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  createAiModel: y,
-  createChatSession: r,
-  deleteAiModel: f,
-  deleteChatSession: c,
-  downloadAiTraceEvents: S,
-  generateChatSessionTitle: d,
-  getAiModel: h,
-  getAiTraceEvents: C,
-  getAiTraceStatus: q,
-  getAiTypeDefinitions: A,
-  getChatSession: p,
-  listAiModelPurposes: m,
-  listAiModels: l,
-  listChatSessions: i,
-  setAiModelPurpose: u,
-  setDefaultAiModel: P,
-  streamChat: j,
-  testAiModel: E,
-  testAiModelConfig: g,
-  toggleAiTrace: M,
-  updateAiModel: T
+  createAiModel: T,
+  createChatSession: d,
+  deleteAiModel: A,
+  deleteChatSession: u,
+  downloadAiTraceEvents: O,
+  generateChatSessionTitle: l,
+  getAiModel: P,
+  getAiTraceEvents: q,
+  getAiTraceStatus: M,
+  getAiTypeDefinitions: j,
+  getChatSession: m,
+  listAiModelPurposes: y,
+  listAiModels: f,
+  listChatSessions: c,
+  setAiModelPurpose: h,
+  setDefaultAiModel: S,
+  streamChat: G,
+  testAiModel: g,
+  testAiModelConfig: C,
+  toggleAiTrace: $,
+  updateAiModel: E,
+  uploadChatAttachment: p
 }, Symbol.toStringTag, { value: "Module" }));
 export {
-  G as a
+  D as a
 };

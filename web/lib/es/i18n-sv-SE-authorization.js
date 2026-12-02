@@ -128,7 +128,16 @@ const e = {
     password: "Ändra lösenord",
     mfa: "Tvåfaktorsautentisering",
     sessions: "Sessionshantering",
-    auditLogs: "Granskningsloggar"
+    auditLogs: "Granskningsloggar",
+    changeEmail: "Ändra e-post",
+    changeEmailTitle: "Ändra e-post",
+    newEmail: "Ny e-post",
+    sendCode: "Skicka kod",
+    verificationCode: "Verifieringskod",
+    confirmChange: "Bekräfta",
+    codeSent: "Koden har skickats",
+    emailChanged: "E-postadressen har uppdaterats",
+    back: "Tillbaka"
   },
   mfa: {
     title: "Tvåfaktorsautentisering",

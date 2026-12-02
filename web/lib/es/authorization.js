@@ -79,6 +79,29 @@ async function y(a, t) {
   );
 }
 async function l(a, t) {
+  return n("/api/authorization/profile/email", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    data: a,
+    ...t || {}
+  });
+}
+async function f(a, t) {
+  return n(
+    "/api/authorization/profile/email/code",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      data: a,
+      ...t || {}
+    }
+  );
+}
+async function T(a, t) {
   return n(
     "/api/authorization/profile/mfa/disable",
     {
@@ -91,7 +114,7 @@ async function l(a, t) {
     }
   );
 }
-async function T(a) {
+async function P(a) {
   return n(
     "/api/authorization/profile/mfa/disable/send-code",
     {
@@ -100,7 +123,7 @@ async function T(a) {
     }
   );
 }
-async function f(a, t) {
+async function z(a, t) {
   return n(
     "/api/authorization/profile/mfa/enable",
     {
@@ -113,7 +136,7 @@ async function f(a, t) {
     }
   );
 }
-async function P(a, t) {
+async function S(a, t) {
   return n(
     "/api/authorization/profile/mfa/verify",
     {
@@ -126,7 +149,7 @@ async function P(a, t) {
     }
   );
 }
-async function z(a, t) {
+async function v(a, t) {
   return n(
     "/api/authorization/profile/password",
     {
@@ -139,7 +162,7 @@ async function z(a, t) {
     }
   );
 }
-async function S(a, t) {
+async function E(a, t) {
   return n(
     "/api/authorization/profile/sessions",
     {
@@ -155,7 +178,7 @@ async function S(a, t) {
     }
   );
 }
-async function v(a, t) {
+async function $(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/profile/sessions/${e}`,
@@ -166,7 +189,7 @@ async function v(a, t) {
     }
   );
 }
-async function E(a) {
+async function q(a) {
   return n(
     "/api/authorization/profile/sessions/terminate-others",
     {
@@ -175,7 +198,7 @@ async function E(a) {
     }
   );
 }
-async function $(a) {
+async function U(a) {
   return n(
     "/api/authorization/refresh",
     {
@@ -184,7 +207,7 @@ async function $(a) {
     }
   );
 }
-async function q(a, t) {
+async function g(a, t) {
   return n("/api/authorization/roles", {
     method: "GET",
     params: {
@@ -197,7 +220,7 @@ async function q(a, t) {
     ...t || {}
   });
 }
-async function g(a, t) {
+async function C(a, t) {
   return n("/api/authorization/roles", {
     method: "POST",
     headers: {
@@ -207,7 +230,7 @@ async function g(a, t) {
     ...t || {}
   });
 }
-async function U(a, t) {
+async function j(a, t) {
   const { id: e, ...r } = a;
   return n(`/api/authorization/roles/${e}`, {
     method: "GET",
@@ -215,7 +238,7 @@ async function U(a, t) {
     ...t || {}
   });
 }
-async function C(a, t, e) {
+async function O(a, t, e) {
   const { id: r, ...o } = a;
   return n(`/api/authorization/roles/${r}`, {
     method: "PUT",
@@ -227,7 +250,7 @@ async function C(a, t, e) {
     ...e || {}
   });
 }
-async function j(a, t) {
+async function A(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/roles/${e}`,
@@ -238,7 +261,7 @@ async function j(a, t) {
     }
   );
 }
-async function A(a, t, e) {
+async function G(a, t, e) {
   const { id: r, ...o } = a;
   return n(
     `/api/authorization/roles/${r}/permissions`,
@@ -253,7 +276,7 @@ async function A(a, t, e) {
     }
   );
 }
-async function O(a, t) {
+async function R(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/roles/${e}/policy`,
@@ -264,7 +287,7 @@ async function O(a, t) {
     }
   );
 }
-async function G(a, t, e) {
+async function L(a, t, e) {
   const { id: r, ...o } = a;
   return n(
     `/api/authorization/roles/${r}/policy`,
@@ -279,7 +302,7 @@ async function G(a, t, e) {
     }
   );
 }
-async function R(a, t) {
+async function b(a, t) {
   return n(
     "/api/authorization/service-accounts",
     {
@@ -295,7 +318,7 @@ async function R(a, t) {
     }
   );
 }
-async function L(a, t) {
+async function k(a, t) {
   return n(
     "/api/authorization/service-accounts",
     {
@@ -308,7 +331,7 @@ async function L(a, t) {
     }
   );
 }
-async function b(a, t) {
+async function _(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/service-accounts/${e}`,
@@ -319,7 +342,7 @@ async function b(a, t) {
     }
   );
 }
-async function k(a, t, e) {
+async function D(a, t, e) {
   const { id: r, ...o } = a;
   return n(
     `/api/authorization/service-accounts/${r}`,
@@ -334,7 +357,7 @@ async function k(a, t, e) {
     }
   );
 }
-async function _(a, t) {
+async function M(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/service-accounts/${e}`,
@@ -345,7 +368,7 @@ async function _(a, t) {
     }
   );
 }
-async function D(a, t) {
+async function w(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/service-accounts/${e}/access-keys`,
@@ -356,7 +379,7 @@ async function D(a, t) {
     }
   );
 }
-async function M(a, t, e) {
+async function K(a, t, e) {
   const { id: r, ...o } = a;
   return n(
     `/api/authorization/service-accounts/${r}/access-keys`,
@@ -371,7 +394,7 @@ async function M(a, t, e) {
     }
   );
 }
-async function w(a, t, e) {
+async function x(a, t, e) {
   const { id: r, keyId: o, ...i } = a;
   return n(
     `/api/authorization/service-accounts/${r}/access-keys/${o}`,
@@ -386,7 +409,7 @@ async function w(a, t, e) {
     }
   );
 }
-async function K(a, t) {
+async function I(a, t) {
   const { id: e, keyId: r, ...o } = a;
   return n(
     `/api/authorization/service-accounts/${e}/access-keys/${r}`,
@@ -397,7 +420,7 @@ async function K(a, t) {
     }
   );
 }
-async function x(a, t) {
+async function B(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/service-accounts/${e}/policy`,
@@ -408,7 +431,7 @@ async function x(a, t) {
     }
   );
 }
-async function I(a, t, e) {
+async function F(a, t, e) {
   const { id: r, ...o } = a;
   return n(
     `/api/authorization/service-accounts/${r}/policy`,
@@ -423,7 +446,7 @@ async function I(a, t, e) {
     }
   );
 }
-async function B(a, t) {
+async function H(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/service-accounts/${e}/rate-limit`,
@@ -434,7 +457,7 @@ async function B(a, t) {
     }
   );
 }
-async function F(a, t, e) {
+async function J(a, t, e) {
   const { id: r, ...o } = a;
   return n(
     `/api/authorization/service-accounts/${r}/rate-limit`,
@@ -449,7 +472,7 @@ async function F(a, t, e) {
     }
   );
 }
-async function H(a, t) {
+async function N(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/service-accounts/${e}/rate-limit/reset`,
@@ -460,7 +483,7 @@ async function H(a, t) {
     }
   );
 }
-async function J(a, t) {
+async function Q(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/service-accounts/${e}/roles`,
@@ -471,7 +494,7 @@ async function J(a, t) {
     }
   );
 }
-async function N(a, t, e) {
+async function V(a, t, e) {
   const { id: r, ...o } = a;
   return n(
     `/api/authorization/service-accounts/${r}/roles`,
@@ -486,7 +509,7 @@ async function N(a, t, e) {
     }
   );
 }
-async function Q(a, t, e) {
+async function W(a, t, e) {
   const { id: r, ...o } = a;
   return n(
     `/api/authorization/service-accounts/${r}/status`,
@@ -501,7 +524,7 @@ async function Q(a, t, e) {
     }
   );
 }
-async function V(a, t) {
+async function X(a, t) {
   return n("/api/authorization/users", {
     method: "GET",
     params: {
@@ -514,7 +537,7 @@ async function V(a, t) {
     ...t || {}
   });
 }
-async function W(a, t) {
+async function Y(a, t) {
   return n("/api/authorization/users", {
     method: "POST",
     headers: {
@@ -524,7 +547,7 @@ async function W(a, t) {
     ...t || {}
   });
 }
-async function X(a, t) {
+async function Z(a, t) {
   const { id: e, ...r } = a;
   return n(`/api/authorization/users/${e}`, {
     method: "GET",
@@ -532,7 +555,7 @@ async function X(a, t) {
     ...t || {}
   });
 }
-async function Y(a, t, e) {
+async function aa(a, t, e) {
   const { id: r, ...o } = a;
   return n(`/api/authorization/users/${r}`, {
     method: "PUT",
@@ -544,7 +567,7 @@ async function Y(a, t, e) {
     ...e || {}
   });
 }
-async function Z(a, t) {
+async function ta(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/users/${e}`,
@@ -555,7 +578,7 @@ async function Z(a, t) {
     }
   );
 }
-async function aa(a, t) {
+async function ea(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/users/${e}/audit-logs`,
@@ -572,7 +595,7 @@ async function aa(a, t) {
     }
   );
 }
-async function ta(a, t) {
+async function ra(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/users/${e}/mfa`,
@@ -583,7 +606,7 @@ async function ta(a, t) {
     }
   );
 }
-async function ea(a, t, e) {
+async function na(a, t, e) {
   const { id: r, ...o } = a;
   return n(
     `/api/authorization/users/${r}/password`,
@@ -598,7 +621,7 @@ async function ea(a, t, e) {
     }
   );
 }
-async function ra(a, t) {
+async function oa(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/users/${e}/rate-limit`,
@@ -609,7 +632,7 @@ async function ra(a, t) {
     }
   );
 }
-async function na(a, t, e) {
+async function ia(a, t, e) {
   const { id: r, ...o } = a;
   return n(
     `/api/authorization/users/${r}/rate-limit`,
@@ -624,7 +647,7 @@ async function na(a, t, e) {
     }
   );
 }
-async function oa(a, t) {
+async function sa(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/users/${e}/rate-limit/reset`,
@@ -635,7 +658,7 @@ async function oa(a, t) {
     }
   );
 }
-async function ia(a, t) {
+async function ca(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/users/${e}/resend-activation`,
@@ -646,7 +669,7 @@ async function ia(a, t) {
     }
   );
 }
-async function sa(a, t) {
+async function ua(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/users/${e}/restore`,
@@ -657,7 +680,7 @@ async function sa(a, t) {
     }
   );
 }
-async function ca(a, t, e) {
+async function pa(a, t, e) {
   const { id: r, ...o } = a;
   return n(
     `/api/authorization/users/${r}/roles`,
@@ -672,7 +695,7 @@ async function ca(a, t, e) {
     }
   );
 }
-async function ua(a, t, e) {
+async function ma(a, t, e) {
   const { id: r, ...o } = a;
   return n(
     `/api/authorization/users/${r}/status`,
@@ -687,7 +710,7 @@ async function ua(a, t, e) {
     }
   );
 }
-async function pa(a, t) {
+async function da(a, t) {
   const { id: e, ...r } = a;
   return n(
     `/api/authorization/users/${e}/unlock`,
@@ -698,7 +721,7 @@ async function pa(a, t) {
     }
   );
 }
-async function ma(a, t) {
+async function ha(a, t) {
   return n("/api/authorization/users/export", {
     method: "POST",
     headers: {
@@ -708,70 +731,72 @@ async function ma(a, t) {
     ...t || {}
   });
 }
-const ha = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const la = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   activateUser: s,
-  adminDisableUserMfa: ta,
-  assignPermissions: A,
-  assignRoles: ca,
-  assignServiceAccountRoles: N,
-  changePassword: z,
-  createRole: g,
-  createServiceAccount: L,
-  createServiceAccountAccessKey: M,
-  createUser: W,
-  createUserExportTask: ma,
-  deleteRole: j,
-  deleteServiceAccount: _,
-  deleteServiceAccountAccessKey: K,
-  deleteUser: Z,
-  disableMfa: l,
-  enableMfa: f,
+  adminDisableUserMfa: ra,
+  assignPermissions: G,
+  assignRoles: pa,
+  assignServiceAccountRoles: V,
+  changePassword: v,
+  confirmCurrentUserEmailChange: l,
+  createRole: C,
+  createServiceAccount: k,
+  createServiceAccountAccessKey: K,
+  createUser: Y,
+  createUserExportTask: ha,
+  deleteRole: A,
+  deleteServiceAccount: M,
+  deleteServiceAccountAccessKey: I,
+  deleteUser: ta,
+  disableMfa: T,
+  enableMfa: z,
   getCurrentUser: d,
   getCurrentUserLogs: y,
   getLdapUsers: p,
-  getRole: U,
-  getRolePolicy: O,
-  getServiceAccountAccessKeys: D,
-  getServiceAccountById: b,
-  getServiceAccountPolicy: x,
-  getServiceAccountRateLimit: B,
-  getServiceAccountRoles: J,
-  getServiceAccounts: R,
-  getUser: X,
-  getUserLogs: aa,
-  getUserRateLimit: ra,
-  getUserSessions: S,
+  getRole: j,
+  getRolePolicy: R,
+  getServiceAccountAccessKeys: w,
+  getServiceAccountById: _,
+  getServiceAccountPolicy: B,
+  getServiceAccountRateLimit: H,
+  getServiceAccountRoles: Q,
+  getServiceAccounts: b,
+  getUser: Z,
+  getUserLogs: ea,
+  getUserRateLimit: oa,
+  getUserSessions: E,
   listPermissions: m,
-  listRoles: q,
-  listUsers: V,
+  listRoles: g,
+  listUsers: X,
   login: c,
   logout: u,
-  refreshToken: $,
-  resendActivationEmail: ia,
-  resetServiceAccountRateLimit: H,
-  resetUserPassword: ea,
-  resetUserRateLimit: oa,
-  restoreUser: sa,
-  sendDisableMfaCode: T,
-  setRolePolicy: G,
-  setServiceAccountPolicy: I,
-  terminateOtherSessions: E,
-  terminateSession: v,
-  unlockUser: pa,
+  refreshToken: U,
+  resendActivationEmail: ca,
+  resetServiceAccountRateLimit: N,
+  resetUserPassword: na,
+  resetUserRateLimit: sa,
+  restoreUser: ua,
+  sendCurrentUserEmailCode: f,
+  sendDisableMfaCode: P,
+  setRolePolicy: L,
+  setServiceAccountPolicy: F,
+  terminateOtherSessions: q,
+  terminateSession: $,
+  unlockUser: da,
   updateCurrentUser: h,
-  updateRole: C,
-  updateServiceAccount: k,
-  updateServiceAccountAccessKey: w,
-  updateServiceAccountRateLimit: F,
-  updateServiceAccountStatus: Q,
-  updateUser: Y,
-  updateUserRateLimit: na,
-  updateUserStatus: ua,
-  verifyAndActivateMfa: P
+  updateRole: O,
+  updateServiceAccount: D,
+  updateServiceAccountAccessKey: x,
+  updateServiceAccountRateLimit: J,
+  updateServiceAccountStatus: W,
+  updateUser: aa,
+  updateUserRateLimit: ia,
+  updateUserStatus: ma,
+  verifyAndActivateMfa: S
 }, Symbol.toStringTag, { value: "Module" }));
 export {
-  ha as a,
-  q as b,
-  V as l
+  la as a,
+  g as b,
+  X as l
 };

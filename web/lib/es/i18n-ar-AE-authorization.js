@@ -128,7 +128,16 @@ const e = {
     password: "تغيير كلمة المرور",
     mfa: "المصادقة الثنائية",
     sessions: "إدارة الجلسات",
-    auditLogs: "سجلات التدقيق"
+    auditLogs: "سجلات التدقيق",
+    changeEmail: "تغيير البريد",
+    changeEmailTitle: "تغيير البريد",
+    newEmail: "البريد الجديد",
+    sendCode: "إرسال الرمز",
+    verificationCode: "رمز التحقق",
+    confirmChange: "تأكيد",
+    codeSent: "تم إرسال الرمز",
+    emailChanged: "تم تحديث البريد",
+    back: "رجوع"
   },
   mfa: {
     title: "المصادقة الثنائية",

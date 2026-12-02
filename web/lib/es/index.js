@@ -5,7 +5,7 @@ import { i as Ye } from "./inbox.js";
 import { a as q } from "./system.js";
 import { o as ue } from "./oauth.js";
 import { t as pe } from "./tasks.js";
-import { j as e, L as Ze, a as Je, s as We, b as Xe, f as Pe, e as et, d as tt, c as Q, z as nt } from "./vendor.js";
+import { j as e, a as Ze, b as Je, s as We, c as Xe, f as Pe, e as et, d as tt, g as Q, z as nt } from "./vendor.js";
 import { QueryClient as st, QueryClientProvider as it } from "react-query";
 import { useLocation as at, useNavigate as ot, Link as F, matchRoutes as H, Outlet as rt, BrowserRouter as lt, Routes as mt, Route as se } from "react-router-dom";
 import { Layout as Y, Breadcrumb as ct, Menu as dt, Space as ht, Button as ut, Spin as pt, ConfigProvider as ft, App as gt } from "antd";

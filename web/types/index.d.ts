@@ -138,7 +138,8 @@ export declare type AIChatMessageStatus = "pending" | "streaming" | "completed" 
 
 export declare interface AIChatProps {
     bubble?: {
-        contentRender?: (content: string, info: ContentInfo, onSendMessage: (val: string) => void) => default_2.ReactNode;
+        /** Optional fourth `message` arg supplies `parts` for multimodal user bubbles when forwarded from Bubble.List. */
+        contentRender?: (content: string, info: ContentInfo, onSendMessage: (val: string) => void, message?: ChatStreamMessage) => default_2.ReactNode;
         footerRender?: ((message: MessageInfo<ChatStreamMessage>, info: Info, onSendMessage: (val: string) => void) => default_2.ReactNode);
         components?: {
             [tagName: string]: default_2.ComponentType<ComponentProps & {
@@ -263,6 +264,8 @@ export declare interface AIFunctionCall {
 export declare interface AIModel {
     /** Insert a prompt-cache breakpoint after the system prompt. Ignored when the model does not support it. */
     auto_cache_breakpoint: boolean;
+    /** From aimodel.Provider.Caps() for the configured client */
+    capabilities: AIModelCapabilities;
     /** Configuration (includes api_key, model_id, base_url, etc.) */
     config: Record<string, any>;
     created_at: string;
@@ -292,6 +295,12 @@ export declare interface AIModel {
     updated_at: string;
     /** Last updater user ID */
     updated_by: string;
+}
+
+export declare interface AIModelCapabilities {
+    audio_in: boolean;
+    document_in: boolean;
+    image_in: boolean;
 }
 
 export declare type AIModelProvider = "openai" | "anthropic" | "gemini";
@@ -651,6 +660,12 @@ export declare const api: {
     getCurrentUserLogs(params: API.getCurrentUserLogsParams, options?: {
         [key: string]: any;
     }): Promise<API.PaginationResponseModelAuditLog>;
+    confirmCurrentUserEmailChange(body: API.ConfirmCurrentUserEmailRequest, options?: {
+        [key: string]: any;
+    }): Promise<API.User>;
+    sendCurrentUserEmailCode(body: API.SendCurrentUserEmailCodeRequest, options?: {
+        [key: string]: any;
+    }): Promise<API.SendCurrentUserEmailCodeResponse>;
     disableMfa(body: API.DisableMFARequest, options?: {
         [key: string]: any;
     }): Promise<API.MessageData>;
@@ -820,6 +835,7 @@ export declare namespace API {
         AIChatSession,
         AIFunctionCall,
         AIModel,
+        AIModelCapabilities,
         AIModelProvider,
         AIModelPurposeView,
         AIModelStatus,
@@ -841,6 +857,7 @@ export declare namespace API {
         cancelTaskParams,
         ChangePasswordRequest,
         Chart,
+        ChatPart,
         ChatStreamEvent,
         CheckPasswordComplexityRequest,
         CheckPasswordComplexityResponse,
@@ -849,6 +866,7 @@ export declare namespace API {
         ClientToolResult,
         CloneSkillRequest,
         Condition,
+        ConfirmCurrentUserEmailRequest,
         CreateAIModelRequest,
         CreateChatSessionRequest,
         CreateOrganizationRequest,
@@ -1032,11 +1050,13 @@ export declare namespace API {
         ResponseArraySystemapiToolPreview,
         ResponseAuthorizationapiCreateServiceAccountAccessKeyResponse,
         ResponseAuthorizationapiResetUserPasswordResponse,
+        ResponseAuthorizationapiSendCurrentUserEmailCodeResponse,
         ResponseAuthorizationapiSendDisableMFACodeResponse,
         ResponseAuthorizationapiTokenResponse,
         ResponseInboxapiInboxUnreadCount,
         ResponseModelAIChatSession,
         ResponseModelAIModel,
+        ResponseModelFile,
         ResponseModelInboxMessage,
         ResponseModelLDAPTestResponse,
         ResponseModelOAuthSettings,
@@ -1081,6 +1101,8 @@ export declare namespace API {
         ScheduledJobState,
         Schema,
         SecuritySettings,
+        SendCurrentUserEmailCodeRequest,
+        SendCurrentUserEmailCodeResponse,
         SendDisableMFACodeResponse,
         SendMessageRequest,
         ServiceAccount,
@@ -1374,6 +1396,42 @@ export declare interface Chart {
     width: number;
 }
 
+export declare interface ChatPart {
+    file_id?: string;
+    id?: string;
+    mime?: string;
+    name?: string;
+    /** skill or domain */
+    skill_type?: string;
+    text?: string;
+    type: string;
+}
+
+declare type ChatPart_2 = {
+    type: 'text';
+    text: string;
+} | {
+    type: 'image';
+    file_id: string;
+    mime: string;
+    name: string;
+} | {
+    type: 'audio';
+    file_id: string;
+    mime: string;
+    name: string;
+} | {
+    type: 'file';
+    file_id: string;
+    mime: string;
+    name: string;
+} | {
+    type: 'skill';
+    skill_type: 'skill' | 'domain';
+    id: string;
+    name: string;
+};
+
 export declare interface ChatStreamEvent {
     client_tool_calls: ClientToolPendingCall[];
     content: string;
@@ -1386,6 +1444,7 @@ export declare interface ChatStreamEvent {
 }
 
 declare interface ChatStreamMessage extends Pick<API.ChatStreamEvent, 'content' | 'role'> {
+    parts?: ChatPart_2[];
     error?: string;
     pendingClientToolCalls?: ClientToolPendingCall_2[];
     hitlCards?: API.HITLCard[];
@@ -1442,6 +1501,12 @@ export declare interface CloneSkillRequest {
 }
 
 export declare type Condition = true;
+
+export declare interface ConfirmCurrentUserEmailRequest {
+    code?: string;
+    email: string;
+    token?: string;
+}
 
 declare interface ContentInfo extends Info {
     role: 'user' | 'assistant';
@@ -1740,7 +1805,7 @@ declare interface File_2 {
 }
 export { File_2 as File }
 
-export declare type FileType = "image" | "export";
+export declare type FileType = "image" | "export" | "chat";
 
 export declare const Forbidden: default_2.FC;
 
@@ -2569,6 +2634,7 @@ export declare interface OrganizationUser {
     created_at: string;
     disable_change_password: boolean;
     email: string;
+    email_change_requires_verification?: boolean;
     full_name: string;
     id: string;
     last_login: string;
@@ -3157,6 +3223,13 @@ export declare interface ResponseAuthorizationapiResetUserPasswordResponse {
     trace_id: string;
 }
 
+export declare interface ResponseAuthorizationapiSendCurrentUserEmailCodeResponse {
+    code: string;
+    data: SendCurrentUserEmailCodeResponse;
+    err: string;
+    trace_id: string;
+}
+
 export declare interface ResponseAuthorizationapiSendDisableMFACodeResponse {
     code: string;
     data: SendDisableMFACodeResponse;
@@ -3188,6 +3261,13 @@ export declare interface ResponseModelAIChatSession {
 export declare interface ResponseModelAIModel {
     code: string;
     data: AIModel;
+    err: string;
+    trace_id: string;
+}
+
+export declare interface ResponseModelFile {
+    code: string;
+    data: File_2;
     err: string;
     trace_id: string;
 }
@@ -3624,6 +3704,14 @@ export declare interface SecuritySettings {
     user_inactive_days: number;
 }
 
+export declare interface SendCurrentUserEmailCodeRequest {
+    email: string;
+}
+
+export declare interface SendCurrentUserEmailCodeResponse {
+    token: string;
+}
+
 export declare interface SendDisableMFACodeResponse {
     token: string;
 }
@@ -3640,6 +3728,8 @@ export declare interface SendMessageRequest {
     ephemeral_system_prompts: string[];
     /** decisions for pending approval and choice cards */
     hitl_decisions: HITLDecision[];
+    /** ordered text, image, audio, and skill nodes */
+    parts?: ChatPart[];
     /** optional: load these specific skills by id */
     skill_ids: string[];
 }
@@ -3835,6 +3925,8 @@ export declare interface SkillTreeNode {
 export declare interface SMTPSettings {
     activation_template: string;
     admin_emails: string[];
+    email_change_code_template: string;
+    email_change_notice_template: string;
     enabled: boolean;
     /** None, SSL/TLS, STARTTLS */
     encryption: string;
@@ -3855,6 +3947,8 @@ export declare interface SMTPSettings {
 export declare interface SMTPTestRequest {
     activation_template: string;
     admin_emails: string[];
+    email_change_code_template: string;
+    email_change_notice_template: string;
     enabled: boolean;
     /** None, SSL/TLS, STARTTLS */
     encryption: string;
@@ -4431,6 +4525,7 @@ export declare interface User {
     created_at: string;
     disable_change_password: boolean;
     email: string;
+    email_change_requires_verification?: boolean;
     full_name: string;
     id: string;
     last_login: string;

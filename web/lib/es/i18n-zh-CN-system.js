@@ -555,6 +555,8 @@ const e = {
       userLockedTemplate: "用户锁定模板",
       mfaCodeTemplate: "MFA验证码模板",
       mfaDisabledTemplate: "MFA禁用通知模板",
+      emailChangeCodeTemplate: "更换邮箱验证码模板",
+      emailChangeNoticeTemplate: "更换邮箱通知模板",
       activationTemplate: "账户激活邮件模板",
       activationTemplateTooltip: "创建无密码用户时发送的激活邮件模板。可用变量：{{.ActivationURL}}（激活链接）、{{.FullName}}（用户姓名）、{{.Username}}。",
       passwordExpiryTemplate: "密码到期提醒模板",
