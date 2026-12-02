@@ -53,7 +53,7 @@ import { deriveContent } from '@/components/chat-composer/document';
 import { ChatPartBody } from '@/components/chat-composer/ChatPartBody';
 import { EzFileImage } from '@/components/chat-composer/EzFileImage';
 import { partsFromMetadata, userBubbleHasParts } from '@/components/chat-composer/chatParts';
-import { clearSentDraft, documentText, newId, parseSkillNodeId, setDomainChips, type ChatPart } from '@/components/chat-composer/edit';
+import { clearSentDraft, newId, parseSkillNodeId, setDomainChips, type ChatPart } from '@/components/chat-composer/edit';
 import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 const useStyle = createStyles(({ token, css }) => {
@@ -290,6 +290,7 @@ interface ChatStreamInput {
   client_tools?: ClientToolSchema[];
   client_tool_results?: ClientToolResultPayload[];
   hitl_decisions?: API.HITLDecision[];
+  parts?: ChatPart[];
 }
 
 interface HITLSubmitState {
@@ -542,6 +543,23 @@ interface PlainTextAbandon {
   restore: () => void;
 }
 
+/** Multimodal composer send pending until the stream starts or fails with E4001. */
+interface ComposerSendPending {
+  conversationId: string;
+  draft: ComposerValue;
+  afterLocalMessageId: string | number | undefined;
+  streamStarted: boolean;
+  waitSession?: boolean;
+  earlyError?: string;
+}
+
+function cloneComposerValue(value: ComposerValue): ComposerValue {
+  return {
+    nodes: value.nodes.map((node) => ({ ...node })),
+    attachments: value.attachments.map((attachment) => ({ ...attachment })),
+  };
+}
+
 /** Mirrors system_show_tool_calls. Server tool calls are ignored while this is false. */
 let showServerToolCalls = false;
 
@@ -578,9 +596,11 @@ interface ChatStreamOutput {
 
 class ChatError extends Error {
   buffer: string[];
-  constructor(message: string, buffer: string[]) {
+  code?: string;
+  constructor(message: string, buffer: string[], code?: string) {
     super(message);
     this.buffer = buffer;
+    this.code = code;
   }
 }
 
@@ -613,10 +633,11 @@ class AIProvider<
       ...(requestParams || {}),
     } as Input;
   }
-  transformLocalMessage({ content }: Partial<Input>): ChatMessage {
+  transformLocalMessage({ content, parts }: Partial<Input>): ChatMessage {
     return {
-      content: content,
+      content: content ?? '',
       role: 'user',
+      ...(parts && parts.length > 0 ? { parts } : {}),
     } as ChatMessage;
   }
   transformMessage(info: TransformMessage<ChatMessage, Output>): ChatMessage {
@@ -732,6 +753,28 @@ const providerFactory = (conversationKey: string) => {
               };
 
               return [sessionId ? `/api/ai/chat/sessions/${sessionId}` : baseURL, { ...options, headers }];
+            },
+            onResponse: async (response) => {
+              if (response.ok) {
+                return response;
+              }
+              let message = `Fetch failed with status ${response.status}`;
+              let code: string | undefined;
+              try {
+                const data = await response.clone().json() as { code?: string; err?: string };
+                if (typeof data.err === 'string' && data.err) {
+                  message = data.err;
+                }
+                if (typeof data.code === 'string') {
+                  code = data.code;
+                }
+              } catch {
+                // Non-JSON error bodies keep the status fallback message.
+              }
+              if (code === 'E4001') {
+                throw new ChatError(message, [], code);
+              }
+              throw new Error(message);
             },
           }
           ,
@@ -1160,8 +1203,14 @@ export const AIChat: React.FC<AIChatProps> = ({
     : { image_in: false, audio_in: false };
 
   // Message buffer to be sent. domains is set when this turn overrides the selection.
-  const [messageBuffer, setMessageBuffer] = useState<{ message: string; sessionId: string; domains?: string[] }>();
-
+  const [messageBuffer, setMessageBuffer] = useState<{
+    message: string;
+    sessionId: string;
+    domains?: string[];
+    skill_ids?: string[];
+    parts?: ChatPart[];
+  }>();
+  const composerPendingRef = useRef<ComposerSendPending | null>(null);
 
   const { onRequest, messages, isRequesting, abort, onReload, setMessages, setMessage } = useXChat<ChatStreamMessage, ChatStreamMessage, ChatStreamInput, ChatStreamOutput>({
     provider: providerFactory(activeConversationKey), // every conversation has its own provider
@@ -1181,6 +1230,10 @@ export const AIChat: React.FC<AIChatProps> = ({
         };
       }
       if (error instanceof ChatError) {
+        const pending = composerPendingRef.current;
+        if (pending && error.code === 'E4001') {
+          pending.earlyError = error.message;
+        }
         return {
           content: error.buffer.join(''),
           role: 'assistant' as API.AIChatMessageRole,
@@ -1240,6 +1293,10 @@ export const AIChat: React.FC<AIChatProps> = ({
     const abandoned = plainTextAbandonRef.current;
     if (abandoned && abandoned.conversationId === conversationKey) {
       abandoned.streamStarted = true;
+    }
+    const composerPending = composerPendingRef.current;
+    if (composerPending && composerPending.conversationId === conversationKey) {
+      composerPending.streamStarted = true;
     }
   };
 
@@ -1665,6 +1722,52 @@ export const AIChat: React.FC<AIChatProps> = ({
     pending.restore();
   }, [messages, activeConversationKey, releaseAutoToolStash]);
 
+  // Restore the composer when a parts send fails with E4001 before any assistant token.
+  useEffect(() => {
+    const pending = composerPendingRef.current;
+    if (!pending || pending.waitSession || !messages?.length) {
+      return;
+    }
+    if (pending.conversationId && activeConversationKey !== pending.conversationId) {
+      return;
+    }
+    const startIndex = pending.afterLocalMessageId === undefined
+      ? -1
+      : messages.findIndex((item) => item.id === pending.afterLocalMessageId);
+    const slice = messages.slice(startIndex + 1);
+    const userLocal = [...slice].reverse().find((item) => item.message.role === 'user' && item.status === 'local');
+    const assistant = [...slice].reverse().find((item) => item.message.role === 'assistant');
+    if (!assistant) {
+      return;
+    }
+    if ((assistant.status === 'loading' || assistant.status === 'local') && !pending.streamStarted) {
+      return;
+    }
+    if (assistant.status === 'updating' || assistant.status === 'success' || pending.streamStarted) {
+      composerPendingRef.current = null;
+      return;
+    }
+    if (assistant.status !== 'error' && !pending.earlyError) {
+      return;
+    }
+    const errText = pending.earlyError
+      || (typeof assistant.message.error === 'string' ? assistant.message.error : '')
+      || assistant.message.content;
+    if (errText) {
+      messageApi.error(errText);
+    }
+    setComposer(pending.draft);
+    setMessages((current) => {
+      const drop = new Set<string | number>();
+      if (userLocal) {
+        drop.add(userLocal.id);
+      }
+      drop.add(assistant.id);
+      return current.filter((item) => !drop.has(item.id));
+    });
+    composerPendingRef.current = null;
+  }, [messages, activeConversationKey, messageApi, setMessages]);
+
   // Auto-run browser tools immediately when nothing is waiting on a card.
   // When cards are still pending, stash those results and wait for every selection.
   // Only the active conversation's entries are read or written.
@@ -1691,20 +1794,6 @@ export const AIChat: React.FC<AIChatProps> = ({
     }
     void handleClientToolHandoff(calls);
   }, [isRequesting, messages, activeConversationKey, ensureAutoToolStash, handleClientToolHandoff]);
-
-  const onSubmit = (val: string) => {
-    if (!val || hitlSubmitting) return;
-
-    if (!activeConversationKey) {
-      createNewConversation(val);
-      return;
-    }
-    abandonPendingHITLCards();
-    onRequest({
-      content: val,
-      ...buildChatRequestFields(),
-    });
-  };
 
   const { run: fetchConversation, loading: fetchConversationLoading } = useRequest(async (sessionId: string) => {
     return await api.ai.getChatSession({ sessionId });
@@ -1791,28 +1880,84 @@ export const AIChat: React.FC<AIChatProps> = ({
       setMessages(chatMessages);
     }
   });
-  const { run: createNewConversation, loading: createNewConversationLoading } = useRequest(async (message?: string, messages?: API.SimpleChatMessage[], anonymous: boolean = false, domains?: string[]) => {
+  const { run: createNewConversation, loading: createNewConversationLoading } = useRequest(async (
+    message?: string,
+    messages?: API.SimpleChatMessage[],
+    anonymous: boolean = false,
+    domains?: string[],
+    skill_ids?: string[],
+    parts?: ChatPart[],
+  ) => {
     const session = await api.ai.createChatSession({
       title: t('chat.defaultConversationTitle'),
       model_id: '',
       messages: messages || [],
       anonymous,
     });
-    return { session, message, domains };
+    return { session, message, domains, skill_ids, parts };
   }, {
     manual: true,
     onError: () => {
       messageApi.error(t('chat.createConversationFailed', { defaultValue: 'Failed to create conversation' }));
+      const pending = composerPendingRef.current;
+      if (pending?.waitSession) {
+        setComposer(pending.draft);
+        composerPendingRef.current = null;
+      }
     },
-    onSuccess: ({ session, message, domains }) => {
+    onSuccess: ({ session, message, domains, skill_ids, parts }) => {
       addConversation(convertConversation(session), 'prepend');
       setActiveConversationKey(session.id);
-      if (message) {
-        setMessageBuffer({ message, sessionId: session.id, domains });
+      const pending = composerPendingRef.current;
+      if (pending?.waitSession) {
+        pending.conversationId = session.id;
+        pending.waitSession = false;
+      }
+      if (message !== undefined || (parts && parts.length > 0)) {
+        setMessageBuffer({
+          message: message ?? '',
+          sessionId: session.id,
+          domains,
+          skill_ids,
+          parts,
+        });
       }
     },
   });
 
+  const submitChatTurn = useCallback((
+    content: string,
+    options?: { parts?: ChatPart[]; skillIds?: string[]; domains?: string[] },
+  ) => {
+    if (hitlSubmitting) {
+      return;
+    }
+    const parts = options?.parts;
+    const hasMedia = parts?.some((part) => part.type === 'image' || part.type === 'audio');
+    if (!content && !hasMedia && (!parts || parts.length === 0)) {
+      return;
+    }
+    const built = buildChatRequestFields();
+    const request: Partial<ChatStreamInput> = {
+      content,
+      ephemeral_system_prompts: built.ephemeral_system_prompts,
+      client_tools: built.client_tools,
+      domains: options?.domains ?? built.domains,
+      skill_ids: options?.skillIds ?? built.skill_ids,
+      ...(parts && parts.length > 0 ? { parts } : {}),
+    };
+    if (!activeConversationKey) {
+      createNewConversation(content, undefined, false, request.domains, request.skill_ids, parts);
+      return;
+    }
+    abandonPendingHITLCards();
+    onRequest(request);
+  }, [hitlSubmitting, buildChatRequestFields, activeConversationKey, abandonPendingHITLCards, onRequest, createNewConversation]);
+
+  const onSubmit = (val: string) => {
+    if (!val || hitlSubmitting) return;
+    submitChatTurn(val);
+  };
   useEffect(() => {
     setConversations(rawConversations?.map((conversation) => convertConversation(conversation)) || []);
   }, [rawConversations])
@@ -1851,18 +1996,22 @@ export const AIChat: React.FC<AIChatProps> = ({
 
   useEffect(() => {
     if (activeConversationKey && messageBuffer?.sessionId === activeConversationKey) {
-      const { message: msg, domains } = messageBuffer;
+      const { message: msg, domains, skill_ids, parts } = messageBuffer;
       setTimeout(() => {
         abandonPendingHITLCards();
+        const built = buildChatRequestFields();
         onRequest({
           content: msg,
-          ...buildChatRequestFields(),
-          ...(domains !== undefined ? { domains } : {}),
+          ephemeral_system_prompts: built.ephemeral_system_prompts,
+          client_tools: built.client_tools,
+          ...(domains !== undefined ? { domains } : { domains: built.domains }),
+          ...(skill_ids !== undefined ? { skill_ids } : { skill_ids: built.skill_ids }),
+          ...(parts && parts.length > 0 ? { parts } : {}),
         });
       }, 1000)
       setMessageBuffer(undefined);
     }
-  }, [activeConversationKey, messageBuffer, buildChatRequestFields, abandonPendingHITLCards])
+  }, [activeConversationKey, messageBuffer, buildChatRequestFields, abandonPendingHITLCards, onRequest])
 
   useEffect(() => {
     if (activeConversationKey) {
@@ -1964,8 +2113,16 @@ export const AIChat: React.FC<AIChatProps> = ({
 
   const composerRef = useRef(composer);
   composerRef.current = composer;
+  const clearComposerDraft = useCallback(() => {
+    setComposer((current) => {
+      for (const attachment of current.attachments) {
+        if (attachment.previewUrl) URL.revokeObjectURL(attachment.previewUrl);
+      }
+      return { nodes: clearSentDraft(current.nodes), attachments: [] };
+    });
+  }, []);
+
   const handleComposerSend = (payload: ComposerSendPayload) => {
-    const typed = documentText(composerRef.current.nodes).trim();
     const content = deriveContent(composerRef.current.nodes, () => '', (id) => {
       const parsed = parseSkillNodeId(id);
       if (!parsed) return '';
@@ -1977,14 +2134,25 @@ export const AIChat: React.FC<AIChatProps> = ({
       if (parsed.type === 'domain') return parsed.value;
       return skillsListData?.data?.find((skill) => skill.id === parsed.value)?.name ?? parsed.value;
     }).trim();
-    // Skill names alone do not count as the message. Media with no typed text stays, file ids included.
-    if (!typed || !content) return;
-    onSubmit(content);
-    setComposer((current) => {
-      for (const attachment of current.attachments) {
-        if (attachment.previewUrl) URL.revokeObjectURL(attachment.previewUrl);
-      }
-      return { nodes: clearSentDraft(current.nodes), attachments: [] };
+    const hasMedia = payload.parts.some((part) => part.type === 'image' || part.type === 'audio');
+    if (!content && !hasMedia) {
+      return;
+    }
+    if (hitlSubmitting) {
+      return;
+    }
+    composerPendingRef.current = {
+      conversationId: activeConversationKey || '',
+      draft: cloneComposerValue(composerRef.current),
+      afterLocalMessageId: messages?.[messages.length - 1]?.id,
+      streamStarted: false,
+      waitSession: !activeConversationKey,
+    };
+    clearComposerDraft();
+    submitChatTurn(content, {
+      parts: payload.parts,
+      skillIds: payload.skillIds,
+      domains: payload.domains,
     });
   };
 
