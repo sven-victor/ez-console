@@ -16,6 +16,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { ezFileMarkdown } from './chatFile.ts';
 import { partsFromMetadata, userBubbleHasParts } from './chatParts.ts';
 
 test('partsFromMetadata returns normalized parts in order', () => {
@@ -43,4 +44,8 @@ test('partsFromMetadata ignores invalid entries', () => {
 test('userBubbleHasParts', () => {
   assert.equal(userBubbleHasParts(undefined), false);
   assert.equal(userBubbleHasParts([{ type: 'text', text: 'x' }]), true);
+});
+test('ezFileMarkdown escapes brackets in image alt text', () => {
+  assert.equal(ezFileMarkdown('a]b[c.png', 'f1'), '![a\\]b\\[c.png](ez-file:f1)');
+  assert.equal(ezFileMarkdown('shot.png', 'f2'), '![shot.png](ez-file:f2)');
 });

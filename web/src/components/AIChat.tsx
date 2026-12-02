@@ -560,6 +560,14 @@ function cloneComposerValue(value: ComposerValue): ComposerValue {
   };
 }
 
+/** Revokes object URLs held by a sent draft once it will not be restored. */
+function revokeDraftPreviews(draft: ComposerValue | undefined) {
+  if (!draft) return;
+  for (const attachment of draft.attachments) {
+    if (attachment.previewUrl) URL.revokeObjectURL(attachment.previewUrl);
+  }
+}
+
 /** Mirrors system_show_tool_calls. Server tool calls are ignored while this is false. */
 let showServerToolCalls = false;
 
@@ -1744,6 +1752,8 @@ export const AIChat: React.FC<AIChatProps> = ({
       return;
     }
     if (assistant.status === 'updating' || assistant.status === 'success' || pending.streamStarted) {
+      // The stream started, so the draft is not restored. Previews can go now.
+      revokeDraftPreviews(pending.draft);
       composerPendingRef.current = null;
       return;
     }
@@ -2114,12 +2124,9 @@ export const AIChat: React.FC<AIChatProps> = ({
   const composerRef = useRef(composer);
   composerRef.current = composer;
   const clearComposerDraft = useCallback(() => {
-    setComposer((current) => {
-      for (const attachment of current.attachments) {
-        if (attachment.previewUrl) URL.revokeObjectURL(attachment.previewUrl);
-      }
-      return { nodes: clearSentDraft(current.nodes), attachments: [] };
-    });
+    // Preview URLs stay alive: the pending draft may be restored after E4001.
+    // They are revoked once the stream starts (see the composer restore effect).
+    setComposer((current) => ({ nodes: clearSentDraft(current.nodes), attachments: [] }));
   }, []);
 
   const handleComposerSend = (payload: ComposerSendPayload) => {
@@ -2141,6 +2148,7 @@ export const AIChat: React.FC<AIChatProps> = ({
     if (hitlSubmitting) {
       return;
     }
+    revokeDraftPreviews(composerPendingRef.current?.draft);
     composerPendingRef.current = {
       conversationId: activeConversationKey || '',
       draft: cloneComposerValue(composerRef.current),

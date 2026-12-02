@@ -27,6 +27,9 @@ import {
 export const imageMimeTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const;
 export const audioMimeTypes = ['audio/wav', 'audio/mpeg', 'audio/mp4', 'audio/webm'] as const;
 export const maxAudioBytes = 512 * 1024;
+// The upload route reads at most 8MB of body. Stay below it so multipart overhead fits.
+// Design deviation: the browser does not downscale images; the server normalizes them after upload.
+export const maxImageUploadBytes = 8 * 1024 * 1024 - 64 * 1024;
 
 export type TextCaret = { id: string; offset: number };
 
@@ -36,6 +39,7 @@ export type RejectReason =
   | 'image-type'
   | 'audio-type'
   | 'audio-size'
+  | 'image-size'
   | 'image-count'
   | 'audio-count'
   | 'image-disabled'
@@ -305,6 +309,7 @@ export function rejectionFor(
   if (allowedImage(type) || type.startsWith('image/')) {
     if (!capabilities.image_in) return 'image-disabled';
     if (!allowedImage(type)) return 'image-type';
+    if (file.size > maxImageUploadBytes) return 'image-size';
     if (!canInsert(nodes, 'image', kinds)) return 'image-count';
     return null;
   }

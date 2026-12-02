@@ -18,7 +18,7 @@ import { XMarkdown, type XMarkdownProps } from '@ant-design/x-markdown';
 import { createStyles } from 'antd-style';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EZ_FILE_PREFIX, fetchPrivateFileBlob } from './chatFile';
+import { ezFileMarkdown, fetchPrivateFileBlob } from './chatFile';
 import type { ChatPart } from './edit';
 
 const useStyle = createStyles(({ token, css }) => ({
@@ -159,7 +159,7 @@ export const ChatPartBody: React.FC<ChatPartBodyProps> = ({ parts, components })
               </div>
             );
           case 'image': {
-            const markdown = `![${part.name}](${EZ_FILE_PREFIX}${part.file_id})`;
+            const markdown = ezFileMarkdown(part.name, part.file_id);
             return (
               <div key={key} className={styles.text}>
                 <XMarkdown paragraphTag="div" content={markdown} components={components} />

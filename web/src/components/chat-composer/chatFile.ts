@@ -16,6 +16,15 @@
 
 export const EZ_FILE_PREFIX = 'ez-file:';
 
+/** Escapes characters that would end or break a markdown image alt text. */
+export function escapeMarkdownAlt(name: string): string {
+  return name.replace(/[\\[\]]/g, (ch) => `\\${ch}`).replace(/\s+/g, ' ');
+}
+
+export function ezFileMarkdown(name: string, fileId: string): string {
+  return `![${escapeMarkdownAlt(name)}](${EZ_FILE_PREFIX}${fileId})`;
+}
+
 export function privateFileHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
     Authorization: `Bearer ${localStorage.getItem('token') || ''}`,

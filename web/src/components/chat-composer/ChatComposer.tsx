@@ -426,6 +426,8 @@ function reasonText(reason: RejectReason, translate: (key: string, options: { de
       return translate('chat.audioTypeRejected', { defaultValue: 'Only WAV, MP3, MP4, and WebM audio can be added.' });
     case 'audio-size':
       return translate('chat.audioSizeRejected', { defaultValue: 'Audio files must be 512KB or smaller.' });
+    case 'image-size':
+      return translate('chat.imageSizeRejected', { defaultValue: 'Images must be 8MB or smaller. Choose a smaller image.' });
     case 'image-count':
       return translate('chat.imageCountRejected', { defaultValue: 'A message can include at most 4 images.' });
     case 'audio-count':

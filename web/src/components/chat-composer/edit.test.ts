@@ -27,6 +27,7 @@ import {
   insertPieces,
   insertText,
   maxAudioBytes,
+  maxImageUploadBytes,
   mentionFrom,
   parseSkillNodeId,
   rejectionFor,
@@ -161,6 +162,8 @@ test('takeFiles enforces mime, the audio cap, counts, and capabilities', () => {
   assert.equal(rejectionFor(big, nodes, kinds, both), 'audio-size');
   assert.equal(rejectionFor(exact, nodes, kinds, both), null);
   assert.equal(rejectionFor(gif, nodes, kinds, both), null);
+  assert.equal(rejectionFor(file('huge.png', 'image/png', maxImageUploadBytes + 1), nodes, kinds, both), 'image-size');
+  assert.equal(rejectionFor(file('edge.png', 'image/png', maxImageUploadBytes), nodes, kinds, both), null);
   assert.equal(rejectionFor(png, nodes, kinds, neither), 'image-disabled');
   assert.equal(rejectionFor(wav, nodes, kinds, { image_in: true, audio_in: false }), 'audio-disabled');
 
