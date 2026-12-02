@@ -18,8 +18,10 @@ import { XMarkdown, type XMarkdownProps } from '@ant-design/x-markdown';
 import { createStyles } from 'antd-style';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ezFileMarkdown, fetchPrivateFileBlob } from './chatFile';
+import { fetchPrivateFileBlob } from './chatFile';
+import { AuthenticatedFileImage } from './EzFileImage';
 import type { ChatPart } from './edit';
+import { ezFileDomPurifyConfig } from './ezFileSanitize';
 
 const useStyle = createStyles(({ token, css }) => ({
   root: css`
@@ -32,6 +34,11 @@ const useStyle = createStyles(({ token, css }) => ({
   text: css`
     width: 100%;
     text-align: inherit;
+  `,
+  image: css`
+    max-width: min(100%, 320px);
+    border-radius: 8px;
+    overflow: hidden;
   `,
   mediaRow: css`
     display: flex;
@@ -155,17 +162,17 @@ export const ChatPartBody: React.FC<ChatPartBodyProps> = ({ parts, components })
                   content={part.text}
                   components={components}
                   config={{ breaks: true }}
+                  dompurifyConfig={ezFileDomPurifyConfig}
                 />
               </div>
             );
-          case 'image': {
-            const markdown = ezFileMarkdown(part.name, part.file_id);
+          case 'image':
+            // Render directly: XMarkdown's DOMPurify strips the custom ez-file: protocol from img src.
             return (
-              <div key={key} className={styles.text}>
-                <XMarkdown paragraphTag="div" content={markdown} components={components} />
+              <div key={key} className={styles.image}>
+                <AuthenticatedFileImage fileId={part.file_id} alt={part.name} />
               </div>
             );
-          }
           case 'audio':
             return (
               <BubbleAudioPart

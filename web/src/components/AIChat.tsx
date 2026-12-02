@@ -54,6 +54,7 @@ import { ChatPartBody } from '@/components/chat-composer/ChatPartBody';
 import { EzFileImage } from '@/components/chat-composer/EzFileImage';
 import { partsFromMetadata, userBubbleHasParts } from '@/components/chat-composer/chatParts';
 import { clearSentDraft, newId, parseSkillNodeId, setDomainChips, type ChatPart } from '@/components/chat-composer/edit';
+import { ezFileDomPurifyConfig } from '@/components/chat-composer/ezFileSanitize';
 import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 const useStyle = createStyles(({ token, css }) => {
@@ -945,6 +946,7 @@ const ChatList: React.FC<ChatListProps> = ({
           paragraphTag="div"
           content={content}
           components={components}
+          dompurifyConfig={ezFileDomPurifyConfig}
           {...(info.role === 'user' ? { config: { breaks: true } } : {})}
         />
       );
@@ -953,7 +955,7 @@ const ChatList: React.FC<ChatListProps> = ({
       if (message.error) {
         return (
           <div>
-            <XMarkdown content={message.error} components={components} />
+            <XMarkdown content={message.error} components={components} dompurifyConfig={ezFileDomPurifyConfig} />
           </div>
         );
       }
