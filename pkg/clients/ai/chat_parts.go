@@ -23,8 +23,18 @@ import (
 
 const chatPartsMetadataKey = "parts"
 
+const (
+	// MaxChatImages is the most image parts one user message may carry.
+	MaxChatImages = 4
+	// MaxChatAudio is the most audio parts one user message may carry.
+	MaxChatAudio = 1
+	// MaxChatMediaBytes is the largest media payload sent to a provider per part.
+	MaxChatMediaBytes = chatMediaMaxBytes
+)
+
 // ChatPart is one ordered node of a user message.
-// Type is text, image, audio, or skill. Path is server-only and is never stored.
+// Type is text, image, audio, or skill. Bytes is server-only: it carries the
+// media payload read from upload storage and is never stored or serialized.
 type ChatPart struct {
 	Type      string `json:"type"`
 	Text      string `json:"text,omitempty" validate:"optional"`
@@ -33,7 +43,7 @@ type ChatPart struct {
 	Name      string `json:"name,omitempty" validate:"optional"`
 	SkillType string `json:"skill_type,omitempty" validate:"optional"` // skill or domain
 	ID        string `json:"id,omitempty" validate:"optional"`
-	Path      string `json:"-"`
+	Bytes     []byte `json:"-"`
 }
 
 // DeriveContent concatenates text parts and skill display names in order.
@@ -53,7 +63,7 @@ func DeriveContent(parts []ChatPart) string {
 
 // PartsFromMetadata reads parts stored under "parts".
 // Values may be a typed slice or the map form produced by JSON scan.
-// Path is omitted.
+// Bytes is omitted.
 func PartsFromMetadata(m model.AIChatMessageMetadata) []ChatPart {
 	if len(m) == 0 {
 		return nil
@@ -76,17 +86,17 @@ func PartsFromMetadata(m model.AIChatMessageMetadata) []ChatPart {
 		}
 	}
 	for i := range parts {
-		parts[i].Path = ""
+		parts[i].Bytes = nil
 	}
 	return parts
 }
 
 // MetadataWithParts returns a copy of m with parts stored under "parts".
-// Path is cleared so it is not persisted.
+// Bytes are cleared so they are not persisted.
 func MetadataWithParts(m model.AIChatMessageMetadata, parts []ChatPart) model.AIChatMessageMetadata {
 	stored := make([]ChatPart, len(parts))
 	for i, p := range parts {
-		p.Path = ""
+		p.Bytes = nil
 		stored[i] = p
 	}
 	out := make(model.AIChatMessageMetadata, len(m)+1)
@@ -95,4 +105,14 @@ func MetadataWithParts(m model.AIChatMessageMetadata, parts []ChatPart) model.AI
 	}
 	out[chatPartsMetadataKey] = stored
 	return out
+}
+
+// MediaUnavailableText is the placeholder used when an image or audio part has no readable file.
+func MediaUnavailableText(partType string) string {
+	switch partType {
+	case "audio":
+		return "[audio unavailable]"
+	default:
+		return "[image unavailable]"
+	}
 }

@@ -444,11 +444,45 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 				return model.File{}, lookupErr
 			}
 			return *file, nil
-		})
+		}, service.ReadChatUpload)
 		if err != nil {
 			util.RespondWithError(ctx, util.NewError("E4001", err))
 			return
 		}
+		// Resolved parts are trimmed and rebuilt from validated fields only.
+		contentForTurn = ai.DeriveContent(parts)
+		contentTrimmed = strings.TrimSpace(contentForTurn)
+	}
+
+	// Load the skill loader and every explicit SKILL.md before PrepareTurn writes
+	// HITL state or runs an approved tool. An unknown, disabled, or foreign skill
+	// id is a client error and must not leave a half-started turn behind.
+	req.Domains = append(req.Domains, "core", "chat")
+	skillLoader, err := c.service.CreateSkillLoader(ctx, organizationID, req.Domains, req.SkillIDs, session.ActivatedSkillIDs)
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E5001", err))
+		return
+	}
+	activateSkill := func(ctx context.Context, skillID string) {
+		if err := c.service.AppendSessionActivatedSkill(ctx, organizationID, userIDStr, sessionID, skillID); err != nil {
+			level.Error(logger).Log("msg", "Failed to append session activated skill", "error", err)
+		}
+	}
+	// Preload reports newly loaded ids here. They are written to the session only
+	// after PrepareTurn succeeds so a rejected turn does not activate skills.
+	var preloaded []string
+	skillLoader.OnContentLoaded = func(_ context.Context, skillID string) {
+		preloaded = append(preloaded, skillID)
+	}
+	skillBlock, err := ai.PreloadExplicitSkills(ctx, skillLoader, req.SkillIDs)
+	skillLoader.OnContentLoaded = activateSkill
+	if err != nil {
+		if errors.Is(err, ai.ErrSkillNotAvailable) || errors.Is(err, service.ErrSkillDisabled) {
+			util.RespondWithError(ctx, util.NewError("E4001", err))
+			return
+		}
+		util.RespondWithError(ctx, util.NewError("E5001", err))
+		return
 	}
 
 	// History is loaded by SessionStore. PrepareTurn builds this turn and
@@ -490,22 +524,12 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewError("E5001", err))
 		return
 	}
+	for _, skillID := range preloaded {
+		activateSkill(ctx, skillID)
+	}
 
 	// Capture context values for background goroutine
 	roles, _ := ctx.Get("roles")
-
-	req.Domains = append(req.Domains, "core", "chat")
-
-	skillLoader, err := c.service.CreateSkillLoader(ctx, organizationID, req.Domains, req.SkillIDs, session.ActivatedSkillIDs)
-	if err != nil {
-		util.RespondWithError(ctx, util.NewError("E5001", err))
-		return
-	}
-	skillLoader.OnContentLoaded = func(ctx context.Context, skillID string) {
-		if err := c.service.AppendSessionActivatedSkill(ctx, organizationID, userIDStr, sessionID, skillID); err != nil {
-			level.Error(logger).Log("msg", "Failed to append session activated skill", "error", err)
-		}
-	}
 
 	sessionStore := c.service.GetSessionStore(ctx, organizationID, userIDStr)
 	if len(parts) > 0 {
@@ -552,13 +576,8 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 
 	// Page prompts and explicit SKILL.md bodies share one ephemeral slice.
 	// A second WithChatEphemeralSystemPrompts call would drop the first.
-	// The skill block is not persisted as a chat row.
+	// The skill block was loaded before PrepareTurn and is not persisted as a chat row.
 	ephemeral := append([]string(nil), req.EphemeralSystemPrompts...)
-	skillBlock, err := ai.PreloadExplicitSkills(ctx, skillLoader, req.SkillIDs)
-	if err != nil {
-		util.RespondWithError(ctx, util.NewError("E5001", err))
-		return
-	}
 	if skillBlock != "" {
 		ephemeral = append(ephemeral, skillBlock)
 	}

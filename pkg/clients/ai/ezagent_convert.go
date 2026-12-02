@@ -52,8 +52,10 @@ func ChatMessagesToAgent(msgs []ChatMessage) []message.Message {
 	return out
 }
 
-// chatUserToAgent emits text, image, and audio parts in order.
-// Skill parts are skipped. An empty parts list stays plain text.
+// chatUserToAgent emits text, skill names, image, and audio parts in order.
+// Skill parts become plain text so the model sees the display name.
+// Media parts without bytes become a short text placeholder so no empty blob
+// reaches a provider. An empty parts list stays plain text.
 func chatUserToAgent(m ChatMessage) message.Message {
 	if len(m.Parts) == 0 {
 		return message.NewUserText(m.Content)
@@ -63,18 +65,41 @@ func chatUserToAgent(m ChatMessage) message.Message {
 		switch p.Type {
 		case "text":
 			parts = append(parts, message.Text{Text: p.Text})
+		case "skill":
+			if p.Name != "" {
+				parts = append(parts, message.Text{Text: p.Name})
+			}
 		case "image":
-			parts = append(parts, message.Image{Blob: mediaBlob(p)})
+			if blob, ok := mediaBlob(p); ok {
+				parts = append(parts, message.Image{Blob: blob})
+			} else {
+				parts = append(parts, message.Text{Text: MediaUnavailableText(p.Type)})
+			}
 		case "audio":
-			parts = append(parts, message.Audio{Blob: mediaBlob(p)})
+			if blob, ok := mediaBlob(p); ok {
+				parts = append(parts, message.Audio{Blob: blob})
+			} else {
+				parts = append(parts, message.Text{Text: MediaUnavailableText(p.Type)})
+			}
 		}
+	}
+	if len(parts) == 0 {
+		return message.NewUserText(m.Content)
 	}
 	return message.NewUserParts(parts...)
 }
 
-// mediaBlob copies the storage path and MIME. Bytes stay empty.
-func mediaBlob(p ChatPart) message.Blob {
-	return message.Blob{MIME: p.MIME, Path: p.Path}
+// mediaBlob wraps the part bytes. ok is false when there are no bytes or they exceed the media cap.
+func mediaBlob(p ChatPart) (message.Blob, bool) {
+	if len(p.Bytes) == 0 || len(p.Bytes) > MaxChatMediaBytes {
+		return message.Blob{}, false
+	}
+	return message.Blob{
+		MIME:     p.MIME,
+		Bytes:    p.Bytes,
+		Filename: p.Name,
+		Size:     int64(len(p.Bytes)),
+	}, true
 }
 
 func collectToolResults(msgs []ChatMessage, start int) ([]message.ToolResult, int) {

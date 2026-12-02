@@ -16,9 +16,14 @@ package ai
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 )
+
+// ErrSkillNotAvailable is returned when an explicit skill id is not in the
+// loader's enabled, organization-scoped skill set (unknown, disabled, or foreign).
+var ErrSkillNotAvailable = errors.New("skill is not available")
 
 // PreloadExplicitSkills loads SKILL.md for each explicitly selected skill id and
 // returns one system-prompt block. The block is not a chat row. Every body is
@@ -36,6 +41,11 @@ func PreloadExplicitSkills(ctx context.Context, loader *SkillLoader, skillIDs []
 	}
 	if loader.loadContent == nil {
 		return "", fmt.Errorf("skill content loader is not configured")
+	}
+	for _, id := range skillIDs {
+		if !loader.hasSkill(id) {
+			return "", fmt.Errorf("%w: %s", ErrSkillNotAvailable, id)
+		}
 	}
 	bodies := make([]string, len(skillIDs))
 	for i, id := range skillIDs {
@@ -112,4 +122,14 @@ func explicitSkillName(loader *SkillLoader, id string) string {
 		}
 	}
 	return ""
+}
+
+// hasSkill reports whether id is one of the skills this loader was built with.
+func (s *SkillLoader) hasSkill(id string) bool {
+	for _, sk := range s.skills {
+		if sk != nil && sk.ResourceID == id {
+			return true
+		}
+	}
+	return false
 }

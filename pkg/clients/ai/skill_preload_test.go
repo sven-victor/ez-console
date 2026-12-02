@@ -111,3 +111,20 @@ func TestPreloadExplicitSkills(t *testing.T) {
 		t.Fatal("OnContentLoaded was left nil after a failed preload")
 	}
 }
+
+func TestPreloadExplicitSkillsRejectsUnavailableSkill(t *testing.T) {
+	loader := NewSkillLoader([]*model.Skill{{
+		Base: model.Base{ResourceID: "known"},
+		Name: "known",
+	}}, nil, func(ctx context.Context, id, path string) (string, error) {
+		t.Fatal("LoadContent must not run when an id is unavailable")
+		return "", nil
+	})
+	_, err := PreloadExplicitSkills(context.Background(), loader, []string{"known", "other-org-skill"})
+	if !errors.Is(err, ErrSkillNotAvailable) {
+		t.Fatalf("err = %v, want ErrSkillNotAvailable", err)
+	}
+	if _, ok := loader.loadedSkillIDSet()["known"]; ok {
+		t.Fatal("no skill may be marked loaded after a failed preload")
+	}
+}

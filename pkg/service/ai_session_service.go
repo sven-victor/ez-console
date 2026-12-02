@@ -437,6 +437,10 @@ type dbSessionStore struct {
 	UserID         string
 	// pendingParts is written onto the appended user row. Path is not stored.
 	pendingParts []ai.ChatPart
+	// lookupFile and readFile resolve stored media on Load. Nil uses the database
+	// and the upload filesystem.
+	lookupFile ChatFileLookup
+	readFile   ChatFileReader
 }
 
 func (s *dbSessionStore) Load(ctx context.Context, id string) (*memory.Session, error) {
@@ -455,8 +459,24 @@ func (s *dbSessionStore) Load(ctx context.Context, id string) (*memory.Session, 
 	if len(rows) == 0 {
 		return nil, fmt.Errorf("session %q not found", id)
 	}
-	agentMsgs := modelRowsToAgentMessages(rows)
+	agentMsgs := s.rowsToAgentMessages(ctx, rows)
 	return &memory.Session{ID: id, Messages: agentMsgs, Values: map[string]any{}}, nil
+}
+
+// rowsToAgentMessages converts stored rows to agent messages and reloads media
+// bytes for image and audio parts. The stored parts hold only file ids, so each
+// file is checked again against the store's user and the chat file type.
+func (s *dbSessionStore) rowsToAgentMessages(ctx context.Context, rows []model.AIChatMessage) []message.Message {
+	chat := ChatMessagesFromModelAll(rows)
+	lookup, read := s.lookupFile, s.readFile
+	if lookup == nil {
+		lookup = dbChatFileLookup(ctx)
+	}
+	if read == nil {
+		read = ReadChatUpload
+	}
+	chat = HydrateChatMedia(s.UserID, chat, lookup, read)
+	return chatToAgentMessagesWithRowIDs(rows, chat)
 }
 
 func (s *dbSessionStore) Save(context.Context, *memory.Session) error {
@@ -618,10 +638,10 @@ func (s *dbSessionStore) ReplaceAll(ctx context.Context, id string, msgs []messa
 	return nil
 }
 
-// modelRowsToAgentMessages converts DB rows to ez-agent messages, preserving ResourceID as Message.ID
-// when a logical message maps to a single row (or the first tool row in a tool-result group).
-func modelRowsToAgentMessages(rows []model.AIChatMessage) []message.Message {
-	chat := ChatMessagesFromModelAll(rows)
+// chatToAgentMessagesWithRowIDs converts chat messages built from rows to ez-agent messages,
+// preserving ResourceID as Message.ID when a logical message maps to a single row
+// (or the first tool row in a tool-result group).
+func chatToAgentMessagesWithRowIDs(rows []model.AIChatMessage, chat []ai.ChatMessage) []message.Message {
 	agent := ai.ChatMessagesToAgent(chat)
 	// Best-effort ID backfill from original rows for single-row messages.
 	rowIdx := 0

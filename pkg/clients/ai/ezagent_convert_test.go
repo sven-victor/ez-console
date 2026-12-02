@@ -15,6 +15,7 @@
 package ai
 
 import (
+	"bytes"
 	"testing"
 
 	"github.com/sven-victor/ez-agent/message"
@@ -22,18 +23,85 @@ import (
 )
 
 func TestChatMessagesToAgentPreservesImageOrder(t *testing.T) {
+	data := []byte{0xff, 0xd8, 0xff, 0xd9}
 	msgs := ChatMessagesToAgent([]ChatMessage{{
 		Role: model.AIChatMessageRoleUser,
 		Parts: []ChatPart{
 			{Type: "text", Text: "看这张"},
-			{Type: "image", MIME: "image/jpeg", Path: "/tmp/a.jpg", Name: "a.jpg"},
+			{Type: "image", MIME: "image/jpeg", Bytes: data, Name: "a.jpg"},
 		},
 	}})
 	if len(msgs) != 1 || len(msgs[0].Parts) != 2 {
 		t.Fatalf("%#v", msgs)
 	}
 	img := msgs[0].Parts[1].(message.Image)
-	if img.Blob.Path != "/tmp/a.jpg" || len(img.Blob.Bytes) != 0 {
+	if img.Blob.Path != "" || !bytes.Equal(img.Blob.Bytes, data) || img.Blob.MIME != "image/jpeg" {
 		t.Fatalf("%#v", img.Blob)
+	}
+	if err := img.Blob.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestChatMessagesToAgentAudioBytes(t *testing.T) {
+	data := []byte("RIFF....WAVE")
+	msgs := ChatMessagesToAgent([]ChatMessage{{
+		Role:  model.AIChatMessageRoleUser,
+		Parts: []ChatPart{{Type: "audio", MIME: "audio/wav", Bytes: data, Name: "a.wav"}},
+	}})
+	audio := msgs[0].Parts[0].(message.Audio)
+	if audio.Blob.Path != "" || !bytes.Equal(audio.Blob.Bytes, data) {
+		t.Fatalf("%#v", audio.Blob)
+	}
+}
+
+func TestChatMessagesToAgentMediaWithoutBytesBecomesPlaceholder(t *testing.T) {
+	msgs := ChatMessagesToAgent([]ChatMessage{{
+		Role: model.AIChatMessageRoleUser,
+		Parts: []ChatPart{
+			{Type: "image", MIME: "image/jpeg", FileID: "f1", Name: "a.jpg"},
+			{Type: "audio", MIME: "audio/wav", FileID: "f2", Name: "a.wav"},
+			{Type: "image", MIME: "image/jpeg", Bytes: make([]byte, MaxChatMediaBytes+1)},
+		},
+	}})
+	got := msgs[0].Parts
+	if len(got) != 3 {
+		t.Fatalf("%#v", got)
+	}
+	want := []string{"[image unavailable]", "[audio unavailable]", "[image unavailable]"}
+	for i, w := range want {
+		text, ok := got[i].(message.Text)
+		if !ok || text.Text != w {
+			t.Fatalf("part %d = %#v", i, got[i])
+		}
+	}
+}
+
+func TestChatMessagesToAgentSkillNamesReachModelAndContent(t *testing.T) {
+	msgs := ChatMessagesToAgent([]ChatMessage{{
+		Role: model.AIChatMessageRoleUser,
+		Parts: []ChatPart{
+			{Type: "skill", SkillType: "skill", ID: "s1", Name: "Runbook"},
+			{Type: "text", Text: " check "},
+			{Type: "image", MIME: "image/png", Bytes: []byte{1, 2, 3}, Name: "a.png"},
+			{Type: "skill", SkillType: "domain", ID: "ops", Name: "Ops"},
+		},
+	}})
+	parts := msgs[0].Parts
+	if len(parts) != 4 {
+		t.Fatalf("%#v", parts)
+	}
+	if text, ok := parts[0].(message.Text); !ok || text.Text != "Runbook" {
+		t.Fatalf("skill part = %#v", parts[0])
+	}
+	if _, ok := parts[2].(message.Image); !ok {
+		t.Fatalf("image part = %#v", parts[2])
+	}
+	if text, ok := parts[3].(message.Text); !ok || text.Text != "Ops" {
+		t.Fatalf("domain part = %#v", parts[3])
+	}
+	back := AgentMessagesToChat(msgs)
+	if len(back) != 1 || back[0].Content != "Runbook check Ops" {
+		t.Fatalf("content = %#v", back)
 	}
 }

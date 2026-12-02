@@ -331,33 +331,6 @@ func (s *aiChatService) StoreWithParts(ctx context.Context, organizationID, user
 	return s.sessionService.StoreWithParts(ctx, organizationID, userID, parts)
 }
 
-// ResolveChatFiles copies each chat attachment path onto the matching part.
-// A part is accepted only when the file is owned by ownerID and its type is chat.
-func ResolveChatFiles(ctx context.Context, ownerID string, parts []ai.ChatPart, lookup func(fileID string) (model.File, error)) ([]ai.ChatPart, error) {
-	if len(parts) == 0 {
-		return parts, nil
-	}
-	resolved := make([]ai.ChatPart, len(parts))
-	copy(resolved, parts)
-	for i, part := range resolved {
-		if part.FileID == "" {
-			continue
-		}
-		file, err := lookup(part.FileID)
-		if err != nil {
-			return nil, fmt.Errorf("failed to load chat file: %w", err)
-		}
-		if file.Owner != ownerID {
-			return nil, fmt.Errorf("chat file is not owned by the current user")
-		}
-		if file.Type != model.FileTypeChat {
-			return nil, fmt.Errorf("file is not a chat attachment")
-		}
-		resolved[i].Path = file.Path
-	}
-	return resolved, nil
-}
-
 // GenerateChatSessionTitle generates a title for a chat session based on conversation content
 func (s *aiChatService) GenerateChatSessionTitle(ctx context.Context, organizationID, userID, sessionID, modelID string) (string, error) {
 	// Get chat messages
