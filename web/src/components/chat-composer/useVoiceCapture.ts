@@ -16,9 +16,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { audioMimeTypes, maxAudioBytes } from './edit';
-import { speechRecognitionSupported } from './voiceCapture';
+import { normalizeAudioMime, speechRecognitionSupported } from './voiceCapture';
 
 const maxHoldMs = 60_000;
+/** Speech-oriented Opus/AAC bitrate; ~24kbps keeps a 2s clip near 6–8KB instead of 40KB+. */
+const voiceAudioBitsPerSecond = 24_000;
 
 const recorderMimeCandidates = ['audio/webm', 'audio/mp4', 'audio/wav', 'audio/mpeg'] as const;
 
@@ -81,7 +83,7 @@ function createSpeechRecognition(): SpeechRecognitionLike | null {
 
 function buildAudioFile(blob: Blob, mime: string): File | null {
   if (blob.size < 1 || blob.size > maxAudioBytes) return null;
-  const type = blob.type || mime;
+  const type = normalizeAudioMime(blob.type || mime);
   if (!(audioMimeTypes as readonly string[]).includes(type)) return null;
   return new File([blob], `voice.${extensionForMime(type)}`, { type });
 }
@@ -218,7 +220,14 @@ export function useVoiceCapture({ audioIn, lang, onAutoStop }: VoiceCaptureOptio
     let stream: MediaStream | null = null;
     if (wantAudio) {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            channelCount: 1,
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
+        });
       } catch {
         const take: VoiceTake = { transcript: '', audioFile: null, error: 'permission' };
         onAutoStopRef.current?.(take);
@@ -232,8 +241,12 @@ export function useVoiceCapture({ audioIn, lang, onAutoStop }: VoiceCaptureOptio
       const mime = pickRecorderMime() ?? 'audio/webm';
       mimeRef.current = mime;
       try {
-        const recorder = new MediaRecorder(stream, MediaRecorder.isTypeSupported(mime) ? { mimeType: mime } : undefined);
-        mimeRef.current = recorder.mimeType || mime;
+        const options: MediaRecorderOptions = { audioBitsPerSecond: voiceAudioBitsPerSecond };
+        if (MediaRecorder.isTypeSupported(mime)) {
+          options.mimeType = mime;
+        }
+        const recorder = new MediaRecorder(stream, options);
+        mimeRef.current = normalizeAudioMime(recorder.mimeType || mime);
         recorder.ondataavailable = (event) => {
           if (event.data.size > 0) chunksRef.current.push(event.data);
         };

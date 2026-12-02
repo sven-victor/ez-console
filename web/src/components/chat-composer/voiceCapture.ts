@@ -33,6 +33,11 @@ export function speechRecognitionSupported(win: SpeechWindow = typeof window !==
   return typeof win.SpeechRecognition === 'function' || typeof win.webkitSpeechRecognition === 'function';
 }
 
+/** Strip codec parameters so `audio/webm;codecs=opus` matches the allow list. */
+export function normalizeAudioMime(mime: string): string {
+  return mime.split(';', 1)[0]?.trim().toLowerCase() ?? '';
+}
+
 export function voicePanelActions(input: {
   speechSupported: boolean;
   audioIn: boolean;

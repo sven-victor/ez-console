@@ -419,22 +419,25 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 		return
 	}
 
+	// Resolve the session model once for media capability checks and for
+	// filtering historical audio the active model cannot encode.
+	var aiModel *model.AIModel
+	if session.ModelID == "" {
+		aiModel, err = c.service.GetDefaultAIModel(ctx, organizationID)
+	} else {
+		aiModel, err = c.service.GetAIModel(ctx, organizationID, session.ModelID)
+	}
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E5001", err))
+		return
+	}
+	modelCaps := ai.CapsFromConfig(ctx, organizationID, aiModel.Provider, aiModel.Config)
+
 	// Reject unsupported media and resolve owner chat files before PrepareTurn
-	// writes a row or the stream is opened. Capabilities come from the provider
-	// name, not from a constructed client.
+	// writes a row or the stream is opened.
 	parts := req.Parts
 	if len(parts) > 0 {
-		var aiModel *model.AIModel
-		if session.ModelID == "" {
-			aiModel, err = c.service.GetDefaultAIModel(ctx, organizationID)
-		} else {
-			aiModel, err = c.service.GetAIModel(ctx, organizationID, session.ModelID)
-		}
-		if err != nil {
-			util.RespondWithError(ctx, util.NewError("E5001", err))
-			return
-		}
-		if err := ai.MediaAllowed(ai.ProviderCapabilities(aiModel.Provider), parts); err != nil {
+		if err := ai.MediaAllowed(modelCaps, parts); err != nil {
 			util.RespondWithError(ctx, util.NewError("E4001", err))
 			return
 		}
@@ -534,6 +537,11 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 	sessionStore := c.service.GetSessionStore(ctx, organizationID, userIDStr)
 	if len(parts) > 0 {
 		sessionStore = c.service.StoreWithParts(ctx, organizationID, userIDStr, parts)
+	}
+	// Past turns may still carry audio parts. Drop them at Load when this model
+	// cannot accept input_audio, otherwise every later request keeps failing.
+	if !modelCaps.AudioIn {
+		sessionStore = ai.WithoutAudioSessionStore(sessionStore)
 	}
 
 	options := []ai.WithChatOptions{

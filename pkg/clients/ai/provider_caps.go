@@ -15,23 +15,36 @@
 package ai
 
 import (
+	"context"
 	"fmt"
 
 	aimodel "github.com/sven-victor/ez-agent/model"
 	"github.com/sven-victor/ez-console/pkg/model"
 )
 
-// ProviderCapabilities returns provider-level input defaults.
-// OpenAI and Gemini accept image and audio. Anthropic accepts image only.
-// An unknown provider accepts neither.
-func ProviderCapabilities(provider model.AIModelProvider) aimodel.Capabilities {
-	switch provider {
-	case model.AIModelProviderOpenAI, model.AIModelProviderGemini:
-		return aimodel.Capabilities{TextIn: true, ImageIn: true, AudioIn: true}
-	case model.AIModelProviderAnthropic:
-		return aimodel.Capabilities{TextIn: true, ImageIn: true}
-	default:
+// CapsFromConfig creates the configured provider client and returns Caps().
+// Unknown providers or client construction errors yield empty capabilities.
+func CapsFromConfig(ctx context.Context, organizationID string, provider model.AIModelProvider, config model.AIModelConfig) aimodel.Capabilities {
+	factory, ok := GetFactory(provider)
+	if !ok {
 		return aimodel.Capabilities{}
+	}
+	var cfg map[string]interface{}
+	if config != nil {
+		cfg = config
+	}
+	client, err := factory.CreateClient(ctx, organizationID, cfg)
+	if err != nil {
+		return aimodel.Capabilities{}
+	}
+	return client.Caps()
+}
+
+// MediaCapabilities maps provider Caps to the API capabilities payload.
+func MediaCapabilities(caps aimodel.Capabilities) model.AIModelCapabilities {
+	return model.AIModelCapabilities{
+		ImageIn: caps.ImageIn,
+		AudioIn: caps.AudioIn,
 	}
 }
 

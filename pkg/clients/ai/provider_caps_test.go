@@ -15,29 +15,67 @@
 package ai
 
 import (
+	"context"
+	"os"
 	"strings"
 	"testing"
 
 	aimodel "github.com/sven-victor/ez-agent/model"
 	"github.com/sven-victor/ez-console/pkg/model"
+	"github.com/sven-victor/ez-utils/safe"
 )
 
-func TestProviderCapabilities(t *testing.T) {
-	openai := ProviderCapabilities(model.AIModelProviderOpenAI)
-	if !openai.AudioIn || !openai.ImageIn {
-		t.Fatal("openai")
+func TestCapsFromConfigUsesProviderCaps(t *testing.T) {
+	ctx := context.Background()
+	key := safe.NewEncryptedString("sk-test", os.Getenv(safe.SecretEnvName)).String()
+
+	openaiPlain, err := newOpenAIClientFromConfig(map[string]interface{}{
+		"api_key":  key,
+		"model_id": "gpt-4o",
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
-	gemini := ProviderCapabilities(model.AIModelProviderGemini)
-	if !gemini.ImageIn || !gemini.AudioIn {
-		t.Fatalf("gemini %+v", gemini)
+	if openaiPlain.Caps().AudioIn {
+		t.Fatal("gpt-4o Caps must disable AudioIn")
 	}
-	anth := ProviderCapabilities(model.AIModelProviderAnthropic)
-	if !anth.ImageIn || anth.AudioIn {
-		t.Fatalf("%+v", anth)
+	if !openaiPlain.Caps().ImageIn {
+		t.Fatal("gpt-4o Caps keeps ImageIn")
 	}
-	unknown := ProviderCapabilities(model.AIModelProvider("unknown"))
+
+	openaiAudio, err := newOpenAIClientFromConfig(map[string]interface{}{
+		"api_key":  key,
+		"model_id": "gpt-4o-audio-preview",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !openaiAudio.Caps().AudioIn {
+		t.Fatal("audio model id Caps keeps AudioIn")
+	}
+
+	anth, err := newAnthropicClientFromConfig(map[string]interface{}{
+		"api_key":  key,
+		"model_id": "claude-3-5-sonnet-latest",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !anth.Caps().ImageIn || anth.Caps().AudioIn {
+		t.Fatalf("anthropic Caps: %+v", anth.Caps())
+	}
+
+	got := CapsFromConfig(ctx, "org", model.AIModelProviderOpenAI, model.AIModelConfig{
+		"api_key":  key,
+		"model_id": "gpt-4o",
+	})
+	if got.AudioIn || !got.ImageIn {
+		t.Fatalf("CapsFromConfig gpt-4o: %+v", got)
+	}
+
+	unknown := CapsFromConfig(ctx, "org", model.AIModelProvider("unknown"), nil)
 	if unknown.ImageIn || unknown.AudioIn {
-		t.Fatalf("%+v", unknown)
+		t.Fatalf("unknown provider: %+v", unknown)
 	}
 }
 
@@ -54,5 +92,12 @@ func TestMediaAllowedRejectsAnthropicAudio(t *testing.T) {
 	}
 	if err := MediaAllowed(aimodel.Capabilities{AudioIn: true}, []ChatPart{{Type: "image"}}); err == nil {
 		t.Fatal("expected image error")
+	}
+}
+
+func TestMediaCapabilities(t *testing.T) {
+	got := MediaCapabilities(aimodel.Capabilities{ImageIn: true, AudioIn: false, Tools: true})
+	if !got.ImageIn || got.AudioIn {
+		t.Fatalf("%+v", got)
 	}
 }

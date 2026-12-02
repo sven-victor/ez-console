@@ -86,7 +86,7 @@ type AIModel struct {
 	CreatedBy           string              `gorm:"size:36;not null" json:"created_by"`                                             // Creator user ID
 	UpdatedBy           string              `gorm:"size:36" json:"updated_by"`                                                      // Last updater user ID
 	Purposes            []string            `gorm:"-" json:"purposes"`                                                              // Purpose keys assigned to this model
-	Capabilities        AIModelCapabilities `gorm:"-" json:"capabilities"`                                                          // Provider image and audio input support
+	Capabilities        AIModelCapabilities `gorm:"-" json:"capabilities"`                                                          // From aimodel.Provider.Caps() for the configured client
 }
 
 // TableName returns the table name for AIModel

@@ -128,11 +128,7 @@ func (c *AIModelController) ListAIModels(ctx *gin.Context) {
 	}
 
 	for i := range models {
-		caps := ai.ProviderCapabilities(models[i].Provider)
-		models[i].Capabilities = model.AIModelCapabilities{
-			ImageIn: caps.ImageIn,
-			AudioIn: caps.AudioIn,
-		}
+		models[i].Capabilities = ai.MediaCapabilities(ai.CapsFromConfig(ctx, organizationID, models[i].Provider, models[i].Config))
 		factory, exists := ai.GetFactory(models[i].Provider)
 		if !exists {
 			if models[i].Config != nil {
@@ -253,11 +249,7 @@ func (c *AIModelController) CreateAIModel(ctx *gin.Context) {
 		return
 	}
 
-	caps := ai.ProviderCapabilities(createdModel.Provider)
-	createdModel.Capabilities = model.AIModelCapabilities{
-		ImageIn: caps.ImageIn,
-		AudioIn: caps.AudioIn,
-	}
+	createdModel.Capabilities = ai.MediaCapabilities(ai.CapsFromConfig(ctx, organizationID, createdModel.Provider, createdModel.Config))
 
 	util.RespondWithSuccess(ctx, http.StatusCreated, createdModel)
 }
@@ -294,11 +286,7 @@ func (c *AIModelController) GetAIModel(ctx *gin.Context) {
 		return
 	}
 
-	caps := ai.ProviderCapabilities(aiModel.Provider)
-	aiModel.Capabilities = model.AIModelCapabilities{
-		ImageIn: caps.ImageIn,
-		AudioIn: caps.AudioIn,
-	}
+	aiModel.Capabilities = ai.MediaCapabilities(ai.CapsFromConfig(ctx, organizationID, aiModel.Provider, aiModel.Config))
 
 	util.RespondWithSuccess(ctx, http.StatusOK, aiModel)
 }
@@ -404,11 +392,7 @@ func (c *AIModelController) UpdateAIModel(ctx *gin.Context) {
 		return
 	}
 
-	caps := ai.ProviderCapabilities(updatedModel.Provider)
-	updatedModel.Capabilities = model.AIModelCapabilities{
-		ImageIn: caps.ImageIn,
-		AudioIn: caps.AudioIn,
-	}
+	updatedModel.Capabilities = ai.MediaCapabilities(ai.CapsFromConfig(ctx, organizationID, updatedModel.Provider, updatedModel.Config))
 
 	util.RespondWithSuccess(ctx, http.StatusOK, updatedModel)
 }

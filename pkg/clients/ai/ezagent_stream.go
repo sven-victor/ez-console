@@ -398,7 +398,9 @@ func buildAgent(ctx context.Context, provider aimodel.Provider, opts *ChatComple
 			policy.MaxMessageBytes = opts.ToolResultMaxSize
 			agentOpts = append(agentOpts, agent.WithContextPolicy(&memory.Offload{
 				Store:    memory.NewMemBlobStore(),
-				MaxBytes: opts.ToolResultMaxSize,
+				// Keep chat image/audio inline. Offload replaces Bytes with mem://
+				// refs the OpenAI/Anthropic adapters cannot resolve for media.
+				MaxBytes: offloadBlobMaxBytes(opts.ToolResultMaxSize),
 				Inner:    policy,
 			}))
 		} else {
@@ -411,7 +413,7 @@ func buildAgent(ctx context.Context, provider aimodel.Provider, opts *ChatComple
 		if opts.ToolResultMaxSize > 0 {
 			agentOpts = append(agentOpts, agent.WithContextPolicy(&memory.Offload{
 				Store:    memory.NewMemBlobStore(),
-				MaxBytes: opts.ToolResultMaxSize,
+				MaxBytes: offloadBlobMaxBytes(opts.ToolResultMaxSize),
 				Inner:    memory.Noop{},
 			}))
 		}
@@ -468,6 +470,17 @@ func collectSystem(opts *ChatCompletionOptions) aimodel.System {
 		sys.Parts = append(sys.Parts, message.Text{Text: ephemeral})
 	}
 	return sys
+}
+
+// offloadBlobMaxBytes is the largest inline media blob the context Offload may
+// keep as Bytes. It must cover MaxChatMediaBytes; otherwise chat image/audio is
+// rewritten to mem:// refs that provider adapters cannot load (openai:
+// "blob has no Bytes or Path").
+func offloadBlobMaxBytes(toolResultMaxSize int) int {
+	if toolResultMaxSize > MaxChatMediaBytes {
+		return toolResultMaxSize
+	}
+	return MaxChatMediaBytes
 }
 
 func messagesToRunInput(msgs []ChatMessage) run.Input {

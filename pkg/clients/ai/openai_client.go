@@ -18,6 +18,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/invopop/jsonschema"
 	aimodel "github.com/sven-victor/ez-agent/model"
@@ -60,9 +61,20 @@ func newOpenAIClientFromConfig(config map[string]interface{}) (*openai.Provider,
 		openaiOptions = append(openaiOptions, openai.WithOrganization(orgID))
 	}
 
-	openaiProvider := openai.New(openaiOptions...)
+	// Caps() is the source of truth for media support. OpenAI Chat Completions
+	// only accepts input_audio on audio-capable model ids; keep Caps in sync.
+	caps := openai.New().Caps()
+	if !openaiModelIDSupportsAudio(modelID) {
+		caps.AudioIn = false
+	}
+	openaiOptions = append(openaiOptions, openai.WithCaps(caps))
 
-	return openaiProvider, nil
+	return openai.New(openaiOptions...), nil
+}
+
+func openaiModelIDSupportsAudio(modelID string) bool {
+	id := strings.ToLower(strings.TrimSpace(modelID))
+	return id != "" && strings.Contains(id, "audio")
 }
 
 // OpenAIConfig is the config shape for the OpenAI provider (for JSON Schema reflection).

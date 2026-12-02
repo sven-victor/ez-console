@@ -16,7 +16,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { composerHasText, speechRecognitionSupported, voicePanelActions } from './voiceCapture.ts';
+import { composerHasText, normalizeAudioMime, speechRecognitionSupported, voicePanelActions } from './voiceCapture.ts';
 
 test('composerHasText ignores skills and empty text', () => {
   assert.equal(composerHasText([{ type: 'text', id: 'a', text: '' }, { type: 'skill', id: 'skill:x' }]), false);
@@ -28,6 +28,11 @@ test('speechRecognitionSupported needs secure context and constructor', () => {
   assert.equal(speechRecognitionSupported({ isSecureContext: false, SpeechRecognition: FakeSpeech }), false);
   assert.equal(speechRecognitionSupported({ isSecureContext: true, webkitSpeechRecognition: FakeSpeech }), true);
   assert.equal(speechRecognitionSupported({ isSecureContext: true }), false);
+});
+
+test('normalizeAudioMime strips codec parameters', () => {
+  assert.equal(normalizeAudioMime('audio/webm;codecs=opus'), 'audio/webm');
+  assert.equal(normalizeAudioMime('audio/mp4'), 'audio/mp4');
 });
 
 test('voicePanelActions lists only usable actions', () => {
