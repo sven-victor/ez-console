@@ -33,6 +33,7 @@ type FileType string
 const (
 	FileTypeImage  FileType = "image"
 	FileTypeExport FileType = "export"
+	FileTypeChat   FileType = "chat"
 )
 
 type File struct {

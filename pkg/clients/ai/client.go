@@ -35,6 +35,7 @@ type SimpleChatMessage struct {
 type ChatMessage struct {
 	Role       model.AIChatMessageRole `json:"role"`
 	Content    string                  `json:"content"`
+	Parts      []ChatPart              `json:"parts,omitempty"`
 	ToolCalls  []ToolCall              `json:"tool_calls,omitempty"`
 	ToolCallID string                  `json:"tool_call_id,omitempty"`
 	Usage      *TokenUsage             `json:"usage,omitempty"` // Populated from LLM API response when available

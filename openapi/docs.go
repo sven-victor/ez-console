@@ -15,6 +15,51 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/api/ai/chat/attachments": {
+            "post": {
+                "description": "Normalize and store one chat image or audio file for the current user. The request body is limited to 8MB.",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AI/Chat"
+                ],
+                "summary": "Upload chat attachment",
+                "operationId": "uploadChatAttachment",
+                "parameters": [
+                    {
+                        "type": "file",
+                        "description": "Image or audio file",
+                        "name": "file",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/util.Response-model_File"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/util.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/util.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/ai/chat/sessions": {
             "get": {
                 "description": "List chat sessions for the current user with pagination",
@@ -151,7 +196,7 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "Stream chat responses using Server-Sent Events. Accepts content, client_tool_results, or hitl_decisions. Interactive mode emits hitl_pending and ends the stream.",
+                "description": "Stream chat responses using Server-Sent Events. Accepts content, parts, client_tool_results, or hitl_decisions. Interactive mode emits hitl_pending and ends the stream.",
                 "consumes": [
                     "application/json"
                 ],
@@ -7767,6 +7812,36 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "ai.ChatPart": {
+            "type": "object",
+            "required": [
+                "type"
+            ],
+            "properties": {
+                "file_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "mime": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "skill_type": {
+                    "description": "skill or domain",
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
         "ai.ChatStreamEvent": {
             "type": "object",
             "required": [
@@ -8214,6 +8289,13 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/ai.HITLDecision"
+                    }
+                },
+                "parts": {
+                    "description": "ordered text, image, audio, and skill nodes",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ai.ChatPart"
                     }
                 },
                 "skill_ids": {
@@ -9428,6 +9510,7 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "auto_cache_breakpoint",
+                "capabilities",
                 "config",
                 "created_at",
                 "created_by",
@@ -9449,6 +9532,14 @@ const docTemplate = `{
                 "auto_cache_breakpoint": {
                     "description": "Insert a prompt-cache breakpoint after the system prompt. Ignored when the model does not support it.",
                     "type": "boolean"
+                },
+                "capabilities": {
+                    "description": "Provider image and audio input support",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/model.AIModelCapabilities"
+                        }
+                    ]
                 },
                 "config": {
                     "description": "Configuration (includes api_key, model_id, base_url, etc.)",
@@ -9521,6 +9612,21 @@ const docTemplate = `{
                 "updated_by": {
                     "description": "Last updater user ID",
                     "type": "string"
+                }
+            }
+        },
+        "model.AIModelCapabilities": {
+            "type": "object",
+            "required": [
+                "audio_in",
+                "image_in"
+            ],
+            "properties": {
+                "audio_in": {
+                    "type": "boolean"
+                },
+                "image_in": {
+                    "type": "boolean"
                 }
             }
         },
@@ -9778,11 +9884,13 @@ const docTemplate = `{
             "type": "string",
             "enum": [
                 "image",
-                "export"
+                "export",
+                "chat"
             ],
             "x-enum-varnames": [
                 "FileTypeImage",
-                "FileTypeExport"
+                "FileTypeExport",
+                "FileTypeChat"
             ]
         },
         "model.InboxMessage": {
@@ -13112,6 +13220,16 @@ const docTemplate = `{
                 1000000000,
                 60000000000,
                 3600000000000,
+                -9223372036854775808,
+                9223372036854775807,
+                1,
+                1000,
+                1000000,
+                1000000000,
+                60000000000,
+                3600000000000,
+                -9223372036854775808,
+                9223372036854775807,
                 1,
                 1000,
                 1000000,
@@ -13136,6 +13254,16 @@ const docTemplate = `{
                 "Second",
                 "Minute",
                 "Hour",
+                "minDuration",
+                "maxDuration",
+                "Nanosecond",
+                "Microsecond",
+                "Millisecond",
+                "Second",
+                "Minute",
+                "Hour",
+                "minDuration",
+                "maxDuration",
                 "Nanosecond",
                 "Microsecond",
                 "Millisecond",
@@ -14442,6 +14570,29 @@ const docTemplate = `{
                 },
                 "data": {
                     "$ref": "#/definitions/model.AIModel"
+                },
+                "err": {
+                    "type": "string"
+                },
+                "trace_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "util.Response-model_File": {
+            "type": "object",
+            "required": [
+                "code",
+                "data",
+                "err",
+                "trace_id"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "data": {
+                    "$ref": "#/definitions/model.File"
                 },
                 "err": {
                     "type": "string"

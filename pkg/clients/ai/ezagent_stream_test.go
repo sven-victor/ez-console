@@ -237,3 +237,12 @@ func TestEZAgentChatStreamRecvHandoffAfterHITLPending(t *testing.T) {
 		t.Fatalf("handoff Recv: %v", err)
 	}
 }
+
+func TestOffloadBlobMaxBytesCoversChatMedia(t *testing.T) {
+	if got := offloadBlobMaxBytes(32 * 1024); got != MaxChatMediaBytes {
+		t.Fatalf("tool-result default %d, want chat media floor %d", got, MaxChatMediaBytes)
+	}
+	if got := offloadBlobMaxBytes(MaxChatMediaBytes + 1); got != MaxChatMediaBytes+1 {
+		t.Fatalf("larger tool-result max: got %d", got)
+	}
+}

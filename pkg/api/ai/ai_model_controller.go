@@ -128,6 +128,7 @@ func (c *AIModelController) ListAIModels(ctx *gin.Context) {
 	}
 
 	for i := range models {
+		models[i].Capabilities = ai.MediaCapabilities(ai.CapsFromConfig(ctx, organizationID, models[i].Provider, models[i].Config))
 		factory, exists := ai.GetFactory(models[i].Provider)
 		if !exists {
 			if models[i].Config != nil {
@@ -248,6 +249,8 @@ func (c *AIModelController) CreateAIModel(ctx *gin.Context) {
 		return
 	}
 
+	createdModel.Capabilities = ai.MediaCapabilities(ai.CapsFromConfig(ctx, organizationID, createdModel.Provider, createdModel.Config))
+
 	util.RespondWithSuccess(ctx, http.StatusCreated, createdModel)
 }
 
@@ -282,6 +285,8 @@ func (c *AIModelController) GetAIModel(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewError("E5001", err))
 		return
 	}
+
+	aiModel.Capabilities = ai.MediaCapabilities(ai.CapsFromConfig(ctx, organizationID, aiModel.Provider, aiModel.Config))
 
 	util.RespondWithSuccess(ctx, http.StatusOK, aiModel)
 }
@@ -386,6 +391,8 @@ func (c *AIModelController) UpdateAIModel(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewError("E5001", err))
 		return
 	}
+
+	updatedModel.Capabilities = ai.MediaCapabilities(ai.CapsFromConfig(ctx, organizationID, updatedModel.Provider, updatedModel.Config))
 
 	util.RespondWithSuccess(ctx, http.StatusOK, updatedModel)
 }

@@ -26,7 +26,6 @@ import {
   Bubble,
   BubbleListProps,
   Conversations,
-  Sender,
   XProvider,
   CodeHighlighter,
   Mermaid,
@@ -34,10 +33,10 @@ import {
 import { AbstractChatProvider, TransformMessage, useXChat, XRequest, XRequestOptions } from '@ant-design/x-sdk';
 import { useXConversations, type MessageInfo } from '@ant-design/x-sdk';
 import { type ComponentProps, XMarkdown, XMarkdownProps } from '@ant-design/x-markdown';
-import { LuAppWindow, LuPanelRight, LuPictureInPicture2, LuBookOpenText } from "react-icons/lu";
+import { LuAppWindow, LuPanelRight, LuPictureInPicture2 } from "react-icons/lu";
 
 import { useRequest } from 'ahooks';
-import { App, Button, Dropdown, Flex, Radio, Space, Spin, Tag, Tooltip } from 'antd';
+import { App, Button, Dropdown, Flex, Radio, Space, Spin, Tooltip } from 'antd';
 import { createStyles, useThemeMode } from 'antd-style';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -49,6 +48,13 @@ import { MessageStatus } from '@ant-design/x-sdk/es/x-chat';
 import type { BubbleItemType, Info } from '@ant-design/x/es/bubble/interface';
 import { HITLCard } from '@/components/HITLCard';
 import { ChatMessageActions, type DisplayToolCall } from '@/components/ChatMessageActions';
+import { ChatComposer, type ComposerSendPayload, type ComposerValue } from '@/components/chat-composer/ChatComposer';
+import { deriveContent } from '@/components/chat-composer/document';
+import { ChatPartBody } from '@/components/chat-composer/ChatPartBody';
+import { EzFileImage } from '@/components/chat-composer/EzFileImage';
+import { partsFromMetadata, userBubbleHasParts } from '@/components/chat-composer/chatParts';
+import { clearSentDraft, newId, parseSkillNodeId, setDomainChips, type ChatPart } from '@/components/chat-composer/edit';
+import { ezFileDomPurifyConfig } from '@/components/chat-composer/ezFileSanitize';
 import { oneDark, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 const useStyle = createStyles(({ token, css }) => {
@@ -255,6 +261,7 @@ interface ClientToolPendingCall {
 }
 
 interface ChatStreamMessage extends Pick<API.ChatStreamEvent, 'content' | 'role'> {
+  parts?: ChatPart[];
   error?: string;
   pendingClientToolCalls?: ClientToolPendingCall[];
   hitlCards?: API.HITLCard[];
@@ -284,6 +291,7 @@ interface ChatStreamInput {
   client_tools?: ClientToolSchema[];
   client_tool_results?: ClientToolResultPayload[];
   hitl_decisions?: API.HITLDecision[];
+  parts?: ChatPart[];
 }
 
 interface HITLSubmitState {
@@ -536,6 +544,31 @@ interface PlainTextAbandon {
   restore: () => void;
 }
 
+/** Multimodal composer send pending until the stream starts or fails with E4001. */
+interface ComposerSendPending {
+  conversationId: string;
+  draft: ComposerValue;
+  afterLocalMessageId: string | number | undefined;
+  streamStarted: boolean;
+  waitSession?: boolean;
+  earlyError?: string;
+}
+
+function cloneComposerValue(value: ComposerValue): ComposerValue {
+  return {
+    nodes: value.nodes.map((node) => ({ ...node })),
+    attachments: value.attachments.map((attachment) => ({ ...attachment })),
+  };
+}
+
+/** Revokes object URLs held by a sent draft once it will not be restored. */
+function revokeDraftPreviews(draft: ComposerValue | undefined) {
+  if (!draft) return;
+  for (const attachment of draft.attachments) {
+    if (attachment.previewUrl) URL.revokeObjectURL(attachment.previewUrl);
+  }
+}
+
 /** Mirrors system_show_tool_calls. Server tool calls are ignored while this is false. */
 let showServerToolCalls = false;
 
@@ -572,9 +605,11 @@ interface ChatStreamOutput {
 
 class ChatError extends Error {
   buffer: string[];
-  constructor(message: string, buffer: string[]) {
+  code?: string;
+  constructor(message: string, buffer: string[], code?: string) {
     super(message);
     this.buffer = buffer;
+    this.code = code;
   }
 }
 
@@ -607,10 +642,11 @@ class AIProvider<
       ...(requestParams || {}),
     } as Input;
   }
-  transformLocalMessage({ content }: Partial<Input>): ChatMessage {
+  transformLocalMessage({ content, parts }: Partial<Input>): ChatMessage {
     return {
-      content: content,
+      content: content ?? '',
       role: 'user',
+      ...(parts && parts.length > 0 ? { parts } : {}),
     } as ChatMessage;
   }
   transformMessage(info: TransformMessage<ChatMessage, Output>): ChatMessage {
@@ -727,6 +763,28 @@ const providerFactory = (conversationKey: string) => {
 
               return [sessionId ? `/api/ai/chat/sessions/${sessionId}` : baseURL, { ...options, headers }];
             },
+            onResponse: async (response) => {
+              if (response.ok) {
+                return response;
+              }
+              let message = `Fetch failed with status ${response.status}`;
+              let code: string | undefined;
+              try {
+                const data = await response.clone().json() as { code?: string; err?: string };
+                if (typeof data.err === 'string' && data.err) {
+                  message = data.err;
+                }
+                if (typeof data.code === 'string') {
+                  code = data.code;
+                }
+              } catch {
+                // Non-JSON error bodies keep the status fallback message.
+              }
+              if (code === 'E4001') {
+                throw new ChatError(message, [], code);
+              }
+              throw new Error(message);
+            },
           }
           ,
         },
@@ -793,7 +851,8 @@ interface ContentInfo extends Info {
 
 export interface AIChatProps {
   bubble?: {
-    contentRender?: (content: string, info: ContentInfo, onSendMessage: (val: string) => void) => React.ReactNode;
+    /** Optional fourth `message` arg supplies `parts` for multimodal user bubbles when forwarded from Bubble.List. */
+    contentRender?: (content: string, info: ContentInfo, onSendMessage: (val: string) => void, message?: ChatStreamMessage) => React.ReactNode;
     footerRender?: ((message: MessageInfo<ChatStreamMessage>, info: Info, onSendMessage: (val: string) => void) => React.ReactNode);
     components?: {
       [tagName: string]: React.ComponentType<ComponentProps & { onSendMessage: (val: string) => void }> | keyof JSX.IntrinsicElements;
@@ -848,9 +907,10 @@ const ChatList: React.FC<ChatListProps> = ({
   const [hitlLocalSelections, setHitlLocalSelections] = useState<Record<string, string>>({});
 
   const components: XMarkdownProps['components'] = useMemo(() => {
-    if (!bubble.components) return { code: Code, };
+    const base: XMarkdownProps['components'] = { code: Code, img: EzFileImage };
+    if (!bubble.components) return base;
 
-    const result: XMarkdownProps['components'] = {};
+    const result: XMarkdownProps['components'] = { ...base };
 
     for (const key in bubble.components) {
       const Comp = bubble.components[key];
@@ -874,7 +934,10 @@ const ChatList: React.FC<ChatListProps> = ({
   }, [onSendMessage, bubble.components]);
 
   const {
-    contentRender = (content: string, info: ContentInfo) => {
+    contentRender = (content: string, info: ContentInfo, _onSendMessage: (val: string) => void, message?: ChatStreamMessage) => {
+      if (info.role === 'user' && userBubbleHasParts(message?.parts)) {
+        return <ChatPartBody parts={message!.parts!} components={components} />;
+      }
       if (!content) {
         return null;
       }
@@ -883,6 +946,7 @@ const ChatList: React.FC<ChatListProps> = ({
           paragraphTag="div"
           content={content}
           components={components}
+          dompurifyConfig={ezFileDomPurifyConfig}
           {...(info.role === 'user' ? { config: { breaks: true } } : {})}
         />
       );
@@ -891,7 +955,7 @@ const ChatList: React.FC<ChatListProps> = ({
       if (message.error) {
         return (
           <div>
-            <XMarkdown content={message.error} components={components} />
+            <XMarkdown content={message.error} components={components} dompurifyConfig={ezFileDomPurifyConfig} />
           </div>
         );
       }
@@ -914,7 +978,8 @@ const ChatList: React.FC<ChatListProps> = ({
             footer: { width: '100%' },
           },
         } : {}),
-        contentRender: (content: string, info: Info) => contentRender(content, { ...info, role: i.message.role as 'user' | 'assistant' }, onSendMessage),
+        contentRender: (content: string, info: Info) =>
+          contentRender(content, { ...info, role: i.message.role as 'user' | 'assistant' }, onSendMessage, i.message),
         footer: (_: string, info: Info) => {
           const extra = footerRender?.(i, info, onSendMessage);
           const tools = showToolCalls && i.message.role === 'assistant' ? (i.message.toolCalls ?? []) : [];
@@ -969,8 +1034,12 @@ const ChatList: React.FC<ChatListProps> = ({
             </Flex>
           );
         },
-      } as BubbleItemType & Pick<ChatStreamMessage, 'hitlCards' | 'toolCalls'>);
-    }).filter((i) => i.content || pendingHITLCards(i.hitlCards).length || (showToolCalls && (i.toolCalls?.length ?? 0) > 0));
+      } as BubbleItemType & Pick<ChatStreamMessage, 'hitlCards' | 'toolCalls' | 'parts'>);
+    }).filter((i) =>
+      i.content
+      || userBubbleHasParts(i.parts)
+      || pendingHITLCards(i.hitlCards).length
+      || (showToolCalls && (i.toolCalls?.length ?? 0) > 0));
   }, [messages, contentRender, footerRender, onSendMessage, hitlSubmitting, onHITLSelect, hitlLocalSelections, showToolCalls]);
 
   return (
@@ -1063,8 +1132,6 @@ export const AIChat: React.FC<AIChatProps> = ({
 
   const { message: messageApi } = App.useApp();
 
-  const [inputValue, setInputValue] = useState('');
-  const [skillsVisible, setSkillsVisible] = useState(false);
   const defaultSkillDomainsKey = defaultSkillDomains?.join('\0') ?? '';
   const normalizedDefaultDomains = useMemo(
     () => normalizeStringList(defaultSkillDomainsKey ? defaultSkillDomainsKey.split('\0') : []),
@@ -1086,45 +1153,93 @@ export const AIChat: React.FC<AIChatProps> = ({
       tools: hostClientTools,
     });
   }, [normalizedHostPrompts, hostClientTools, registerGlobalAI]);
-  const [selectedSkills, setSelectedSkills] = useState<SelectedSkillOption[]>(() =>
-    normalizedDefaultDomains.map((value) => ({ type: 'domain', value })),
-  );
+  const [composer, setComposer] = useState<ComposerValue>(() => ({
+    nodes: setDomainChips([{ type: 'text', id: newId(), text: '' }], normalizedDefaultDomains),
+    attachments: [],
+  }));
 
   useEffect(() => {
-    setSelectedSkills((current) => {
-      const skills = current.filter((item) => item.type === 'skill');
-      return [
-        ...normalizedDefaultDomains.map((value) => ({ type: 'domain' as const, value })),
-        ...skills,
-      ];
+    setComposer((current) => {
+      const nodes = setDomainChips(current.nodes, normalizedDefaultDomains);
+      if (nodes === current.nodes) return current;
+      return { ...current, nodes };
     });
   }, [normalizedDefaultDomains]);
+
+  const selectedSkills = useMemo<SelectedSkillOption[]>(() => {
+    const items: SelectedSkillOption[] = [];
+    for (const node of composer.nodes) {
+      if (node.type !== 'skill') continue;
+      const parsed = parseSkillNodeId(node.id);
+      if (parsed) items.push({ type: parsed.type, value: parsed.value });
+    }
+    return items;
+  }, [composer.nodes]);
 
   const { data: domainsData } = useRequest(() => api.system.listSkillDomains());
   const { data: skillsListData } = useRequest(() =>
     api.system.listSkills({ current: 1, page_size: 500 })
   );
 
-  const allSkills: { skillType: 'domain' | 'skill'; key: string; label: React.ReactNode }[] = useMemo(() => {
-    return [
-      ...((domainsData as unknown as string[]) ?? []).map((d) => {
-        return {
-          skillType: 'domain' as 'domain' | 'skill',
-          key: d,
-          label: <><Tag>{t('chat.skillDomain', { defaultValue: 'Skill domain' })}</Tag>{d}</>
-        };
-      }),
-      ...(skillsListData?.data ?? []).map((s) => ({
-        skillType: 'skill' as 'domain' | 'skill',
-        key: s.id,
-        label: <><Tag>{t('chat.skill', { defaultValue: 'Skill' })}</Tag>{s.name}</>,
-      })),
-    ]
-  }, [skillsListData, domainsData])
+  const composerSkills = useMemo(
+    () => (skillsListData?.data ?? []).map((skill) => ({ id: skill.id, name: skill.name })),
+    [skillsListData],
+  );
+  const composerDomains = useMemo(() => {
+    const names = new Set<string>();
+    for (const name of (domainsData as unknown as string[] | undefined) ?? []) {
+      if (name) names.add(name);
+    }
+    for (const name of normalizedDefaultDomains) names.add(name);
+    for (const item of selectedSkills) {
+      if (item.type === 'domain' && item.value) names.add(item.value);
+    }
+    return [...names];
+  }, [domainsData, normalizedDefaultDomains, selectedSkills]);
+
+  // Newly created sessions are prepended locally but are not in rawConversations until
+  // the next list fetch. Keep model ids from create responses so capabilities stay correct.
+  const [modelIdBySession, setModelIdBySession] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (!rawConversations?.length) return;
+    setModelIdBySession((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const session of rawConversations) {
+        if (!session.id || !session.model_id || next[session.id] === session.model_id) continue;
+        next[session.id] = session.model_id;
+        changed = true;
+      }
+      return changed ? next : prev;
+    });
+  }, [rawConversations]);
+  const activeModelId = useMemo(() => {
+    if (!activeConversationKey) return '';
+    return modelIdBySession[activeConversationKey]
+      ?? rawConversations?.find((session) => session.id === activeConversationKey)?.model_id
+      ?? '';
+  }, [activeConversationKey, modelIdBySession, rawConversations]);
+  const { data: activeModel } = useRequest(
+    () => api.ai.getAiModel({ id: activeModelId }),
+    { ready: activeModelId !== '', refreshDeps: [activeModelId] },
+  );
+  const capabilities = activeModel && activeModel.id === activeModelId
+    ? {
+      image_in: activeModel.capabilities?.image_in === true,
+      audio_in: activeModel.capabilities?.audio_in === true,
+      document_in: activeModel.capabilities?.document_in === true,
+    }
+    : { image_in: false, audio_in: false, document_in: false };
 
   // Message buffer to be sent. domains is set when this turn overrides the selection.
-  const [messageBuffer, setMessageBuffer] = useState<{ message: string; sessionId: string; domains?: string[] }>();
-
+  const [messageBuffer, setMessageBuffer] = useState<{
+    message: string;
+    sessionId: string;
+    domains?: string[];
+    skill_ids?: string[];
+    parts?: ChatPart[];
+  }>();
+  const composerPendingRef = useRef<ComposerSendPending | null>(null);
 
   const { onRequest, messages, isRequesting, abort, onReload, setMessages, setMessage } = useXChat<ChatStreamMessage, ChatStreamMessage, ChatStreamInput, ChatStreamOutput>({
     provider: providerFactory(activeConversationKey), // every conversation has its own provider
@@ -1144,6 +1259,10 @@ export const AIChat: React.FC<AIChatProps> = ({
         };
       }
       if (error instanceof ChatError) {
+        const pending = composerPendingRef.current;
+        if (pending && error.code === 'E4001') {
+          pending.earlyError = error.message;
+        }
         return {
           content: error.buffer.join(''),
           role: 'assistant' as API.AIChatMessageRole,
@@ -1203,6 +1322,10 @@ export const AIChat: React.FC<AIChatProps> = ({
     const abandoned = plainTextAbandonRef.current;
     if (abandoned && abandoned.conversationId === conversationKey) {
       abandoned.streamStarted = true;
+    }
+    const composerPending = composerPendingRef.current;
+    if (composerPending && composerPending.conversationId === conversationKey) {
+      composerPending.streamStarted = true;
     }
   };
 
@@ -1628,6 +1751,54 @@ export const AIChat: React.FC<AIChatProps> = ({
     pending.restore();
   }, [messages, activeConversationKey, releaseAutoToolStash]);
 
+  // Restore the composer when a parts send fails with E4001 before any assistant token.
+  useEffect(() => {
+    const pending = composerPendingRef.current;
+    if (!pending || pending.waitSession || !messages?.length) {
+      return;
+    }
+    if (pending.conversationId && activeConversationKey !== pending.conversationId) {
+      return;
+    }
+    const startIndex = pending.afterLocalMessageId === undefined
+      ? -1
+      : messages.findIndex((item) => item.id === pending.afterLocalMessageId);
+    const slice = messages.slice(startIndex + 1);
+    const userLocal = [...slice].reverse().find((item) => item.message.role === 'user' && item.status === 'local');
+    const assistant = [...slice].reverse().find((item) => item.message.role === 'assistant');
+    if (!assistant) {
+      return;
+    }
+    if ((assistant.status === 'loading' || assistant.status === 'local') && !pending.streamStarted) {
+      return;
+    }
+    if (assistant.status === 'updating' || assistant.status === 'success' || pending.streamStarted) {
+      // The stream started, so the draft is not restored. Previews can go now.
+      revokeDraftPreviews(pending.draft);
+      composerPendingRef.current = null;
+      return;
+    }
+    if (assistant.status !== 'error' && !pending.earlyError) {
+      return;
+    }
+    const errText = pending.earlyError
+      || (typeof assistant.message.error === 'string' ? assistant.message.error : '')
+      || assistant.message.content;
+    if (errText) {
+      messageApi.error(errText);
+    }
+    setComposer(pending.draft);
+    setMessages((current) => {
+      const drop = new Set<string | number>();
+      if (userLocal) {
+        drop.add(userLocal.id);
+      }
+      drop.add(assistant.id);
+      return current.filter((item) => !drop.has(item.id));
+    });
+    composerPendingRef.current = null;
+  }, [messages, activeConversationKey, messageApi, setMessages]);
+
   // Auto-run browser tools immediately when nothing is waiting on a card.
   // When cards are still pending, stash those results and wait for every selection.
   // Only the active conversation's entries are read or written.
@@ -1654,20 +1825,6 @@ export const AIChat: React.FC<AIChatProps> = ({
     }
     void handleClientToolHandoff(calls);
   }, [isRequesting, messages, activeConversationKey, ensureAutoToolStash, handleClientToolHandoff]);
-
-  const onSubmit = (val: string) => {
-    if (!val || hitlSubmitting) return;
-
-    if (!activeConversationKey) {
-      createNewConversation(val);
-      return;
-    }
-    abandonPendingHITLCards();
-    onRequest({
-      content: val,
-      ...buildChatRequestFields(),
-    });
-  };
 
   const { run: fetchConversation, loading: fetchConversationLoading } = useRequest(async (sessionId: string) => {
     return await api.ai.getChatSession({ sessionId });
@@ -1735,14 +1892,18 @@ export const AIChat: React.FC<AIChatProps> = ({
               flushAssistant();
               buffer = { id: '', message: { content: '', role: 'assistant' }, status: 'success' };
             }
-            chatMessages.push({
-              id: item.id,
-              message: {
-                content: item.content,
-                role: item.role,
-              },
-              status: (item.status === 'completed') ? 'success' : 'error',
-            });
+            {
+              const parts = partsFromMetadata(item.metadata);
+              chatMessages.push({
+                id: item.id,
+                message: {
+                  content: item.content,
+                  role: item.role,
+                  ...(parts ? { parts } : {}),
+                },
+                status: (item.status === 'completed') ? 'success' : 'error',
+              });
+            }
             break;
         }
       }
@@ -1750,28 +1911,91 @@ export const AIChat: React.FC<AIChatProps> = ({
       setMessages(chatMessages);
     }
   });
-  const { run: createNewConversation, loading: createNewConversationLoading } = useRequest(async (message?: string, messages?: API.SimpleChatMessage[], anonymous: boolean = false, domains?: string[]) => {
+  const { run: createNewConversation, loading: createNewConversationLoading } = useRequest(async (
+    message?: string,
+    messages?: API.SimpleChatMessage[],
+    anonymous: boolean = false,
+    domains?: string[],
+    skill_ids?: string[],
+    parts?: ChatPart[],
+  ) => {
     const session = await api.ai.createChatSession({
       title: t('chat.defaultConversationTitle'),
       model_id: '',
       messages: messages || [],
       anonymous,
     });
-    return { session, message, domains };
+    return { session, message, domains, skill_ids, parts };
   }, {
     manual: true,
     onError: () => {
       messageApi.error(t('chat.createConversationFailed', { defaultValue: 'Failed to create conversation' }));
+      const pending = composerPendingRef.current;
+      if (pending?.waitSession) {
+        setComposer(pending.draft);
+        composerPendingRef.current = null;
+      }
     },
-    onSuccess: ({ session, message, domains }) => {
+    onSuccess: ({ session, message, domains, skill_ids, parts }) => {
+      if (session.id && session.model_id) {
+        setModelIdBySession((prev) => (
+          prev[session.id] === session.model_id
+            ? prev
+            : { ...prev, [session.id]: session.model_id }
+        ));
+      }
       addConversation(convertConversation(session), 'prepend');
       setActiveConversationKey(session.id);
-      if (message) {
-        setMessageBuffer({ message, sessionId: session.id, domains });
+      const pending = composerPendingRef.current;
+      if (pending?.waitSession) {
+        pending.conversationId = session.id;
+        pending.waitSession = false;
+      }
+      if (message !== undefined || (parts && parts.length > 0)) {
+        setMessageBuffer({
+          message: message ?? '',
+          sessionId: session.id,
+          domains,
+          skill_ids,
+          parts,
+        });
       }
     },
   });
 
+  const submitChatTurn = useCallback((
+    content: string,
+    options?: { parts?: ChatPart[]; skillIds?: string[]; domains?: string[] },
+  ) => {
+    if (hitlSubmitting) {
+      return;
+    }
+    const parts = options?.parts;
+    const hasMedia = parts?.some((part) => part.type === 'image' || part.type === 'audio' || part.type === 'file');
+    if (!content && !hasMedia && (!parts || parts.length === 0)) {
+      return;
+    }
+    const built = buildChatRequestFields();
+    const request: Partial<ChatStreamInput> = {
+      content,
+      ephemeral_system_prompts: built.ephemeral_system_prompts,
+      client_tools: built.client_tools,
+      domains: options?.domains ?? built.domains,
+      skill_ids: options?.skillIds ?? built.skill_ids,
+      ...(parts && parts.length > 0 ? { parts } : {}),
+    };
+    if (!activeConversationKey) {
+      createNewConversation(content, undefined, false, request.domains, request.skill_ids, parts);
+      return;
+    }
+    abandonPendingHITLCards();
+    onRequest(request);
+  }, [hitlSubmitting, buildChatRequestFields, activeConversationKey, abandonPendingHITLCards, onRequest, createNewConversation]);
+
+  const onSubmit = (val: string) => {
+    if (!val || hitlSubmitting) return;
+    submitChatTurn(val);
+  };
   useEffect(() => {
     setConversations(rawConversations?.map((conversation) => convertConversation(conversation)) || []);
   }, [rawConversations])
@@ -1810,18 +2034,22 @@ export const AIChat: React.FC<AIChatProps> = ({
 
   useEffect(() => {
     if (activeConversationKey && messageBuffer?.sessionId === activeConversationKey) {
-      const { message: msg, domains } = messageBuffer;
+      const { message: msg, domains, skill_ids, parts } = messageBuffer;
       setTimeout(() => {
         abandonPendingHITLCards();
+        const built = buildChatRequestFields();
         onRequest({
           content: msg,
-          ...buildChatRequestFields(),
-          ...(domains !== undefined ? { domains } : {}),
+          ephemeral_system_prompts: built.ephemeral_system_prompts,
+          client_tools: built.client_tools,
+          ...(domains !== undefined ? { domains } : { domains: built.domains }),
+          ...(skill_ids !== undefined ? { skill_ids } : { skill_ids: built.skill_ids }),
+          ...(parts && parts.length > 0 ? { parts } : {}),
         });
       }, 1000)
       setMessageBuffer(undefined);
     }
-  }, [activeConversationKey, messageBuffer, buildChatRequestFields, abandonPendingHITLCards])
+  }, [activeConversationKey, messageBuffer, buildChatRequestFields, abandonPendingHITLCards, onRequest])
 
   useEffect(() => {
     if (activeConversationKey) {
@@ -1839,10 +2067,11 @@ export const AIChat: React.FC<AIChatProps> = ({
     const options = normalizeCallAIOptions(rawOptions);
     const domains = options.domains !== undefined ? normalizeStringList(options.domains) : undefined;
     if (domains !== undefined) {
-      setSelectedSkills((current) => [
-        ...domains.map((value) => ({ type: 'domain' as const, value })),
-        ...current.filter((item) => item.type === 'skill'),
-      ]);
+      setComposer((current) => {
+        const nodes = setDomainChips(current.nodes, domains);
+        if (nodes === current.nodes) return current;
+        return { ...current, nodes };
+      });
     }
     if (options.newSession === false && activeConversationKey) {
       if (hitlSubmitting) {
@@ -1920,56 +2149,61 @@ export const AIChat: React.FC<AIChatProps> = ({
     </div>
   );
 
+  const composerRef = useRef(composer);
+  composerRef.current = composer;
+  const clearComposerDraft = useCallback(() => {
+    // Preview URLs stay alive: the pending draft may be restored after E4001.
+    // They are revoked once the stream starts (see the composer restore effect).
+    setComposer((current) => ({ nodes: clearSentDraft(current.nodes), attachments: [] }));
+  }, []);
+
+  const handleComposerSend = (payload: ComposerSendPayload) => {
+    const content = deriveContent(composerRef.current.nodes, () => '', (id) => {
+      const parsed = parseSkillNodeId(id);
+      if (!parsed) return '';
+      for (const part of payload.parts) {
+        if (part.type === 'skill' && part.skill_type === parsed.type && part.id === parsed.value) {
+          return part.name;
+        }
+      }
+      if (parsed.type === 'domain') return parsed.value;
+      return skillsListData?.data?.find((skill) => skill.id === parsed.value)?.name ?? parsed.value;
+    }).trim();
+    const hasMedia = payload.parts.some((part) => part.type === 'image' || part.type === 'audio' || part.type === 'file');
+    if (!content && !hasMedia) {
+      return;
+    }
+    if (hitlSubmitting) {
+      return;
+    }
+    revokeDraftPreviews(composerPendingRef.current?.draft);
+    composerPendingRef.current = {
+      conversationId: activeConversationKey || '',
+      draft: cloneComposerValue(composerRef.current),
+      afterLocalMessageId: messages?.[messages.length - 1]?.id,
+      streamStarted: false,
+      waitSession: !activeConversationKey,
+    };
+    clearComposerDraft();
+    submitChatTurn(content, {
+      parts: payload.parts,
+      skillIds: payload.skillIds,
+      domains: payload.domains,
+    });
+  };
+
   const chatSender = (
     <>
       <Space direction="vertical" style={{ width: '100%', maxWidth: 700, margin: '0 auto' }}>
-        <Sender
-          footer={(actionNode) => {
-            return <Flex justify="space-between" align="center">
-              <Flex gap="small" align="center">
-                <Dropdown
-                  open={skillsVisible}
-                  onOpenChange={(nextOpen, info) => {
-                    if (info.source === 'trigger' || nextOpen) {
-                      setSkillsVisible(nextOpen);
-                    }
-                  }}
-                  menu={{
-                    selectedKeys: selectedSkills.map((s) => s.value),
-                    onClick: (info) => {
-                      const option = allSkills.find((s) => s.key === info.key);
-                      setSelectedSkills((ori) => {
-                        if (ori.some((s) => s.value === info.key)) {
-                          return ori.filter((s) => s.value !== info.key);
-                        } else {
-                          return [...ori, { type: option?.skillType || 'skill', value: info.key }];
-                        }
-                      });
-                    },
-                    items: allSkills.map((s) => ({
-                      label: s.label,
-                      key: s.key,
-                    })),
-                  }}
-                >
-                  <Sender.Switch value={false} icon={<LuBookOpenText />}>
-                    {t('chat.skill', { defaultValue: 'Skills' })}{' '}
-                    ({selectedSkills.length > 0 ? t('chat.skillsSelected', { defaultValue: '{{count}} selected', count: selectedSkills.length }) : t('chat.skillsOptional', { defaultValue: 'optional' })})
-                  </Sender.Switch>
-                </Dropdown>
-              </Flex>
-              <Flex align="center">
-                {actionNode}
-              </Flex>
-            </Flex>
-          }}
-          suffix={false}
-          value={inputValue}
-          onSubmit={async () => {
-            onSubmit(inputValue.trim());
-            setInputValue('');
-          }}
-          onChange={setInputValue}
+        <ChatComposer
+          className={classNames(styles.sender, 'chat-sender')}
+          capabilities={capabilities}
+          skills={composerSkills}
+          domains={composerDomains}
+          value={composer}
+          onChange={setComposer}
+          onSend={handleComposerSend}
+          loading={isRequesting || hitlSubmitting !== null}
           onCancel={() => {
             const flight = hitlResumeFlightRef.current;
             if (flight && !flight.streamRequested) {
@@ -1978,9 +2212,6 @@ export const AIChat: React.FC<AIChatProps> = ({
             }
             abort();
           }}
-          loading={isRequesting || hitlSubmitting !== null}
-          className={classNames(styles.sender, 'chat-sender')}
-          placeholder={t('chat.inputPlaceholder')}
         />
       </Space>
     </>

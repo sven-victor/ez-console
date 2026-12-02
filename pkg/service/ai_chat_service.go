@@ -189,6 +189,7 @@ type AIChatService interface {
 	UpdateSessionTokenUsage(ctx context.Context, organizationID, userID, sessionID string, promptTokens, completionTokens, activeTokens int) error
 	UpdateChatSessionTitle(ctx context.Context, organizationID, userID, sessionID string, title string) error
 	GetSessionStore(ctx context.Context, organizationID, userID string) memory.SessionStore
+	StoreWithParts(ctx context.Context, organizationID, userID string, parts []ai.ChatPart) memory.SessionStore
 
 	GenerateChatSessionTitle(ctx context.Context, organizationID, userID, sessionID, modelID string) (string, error)
 	CreateChatCompletionWithoutToolSets(ctx context.Context, organizationID, modelID string, messages []ai.ChatMessage, options ...ai.WithChatOptions) ([]ai.ChatMessage, error)
@@ -323,6 +324,11 @@ func (s *aiChatService) GetChatSession(ctx context.Context, organizationID, user
 
 func (s *aiChatService) GetSessionStore(ctx context.Context, organizationID, userID string) memory.SessionStore {
 	return s.sessionService.Store(ctx, organizationID, userID)
+}
+
+// StoreWithParts returns a session store that writes parts onto the next appended user row.
+func (s *aiChatService) StoreWithParts(ctx context.Context, organizationID, userID string, parts []ai.ChatPart) memory.SessionStore {
+	return s.sessionService.StoreWithParts(ctx, organizationID, userID, parts)
 }
 
 // GenerateChatSessionTitle generates a title for a chat session based on conversation content

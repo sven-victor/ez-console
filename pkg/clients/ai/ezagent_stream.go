@@ -398,7 +398,9 @@ func buildAgent(ctx context.Context, provider aimodel.Provider, opts *ChatComple
 			policy.MaxMessageBytes = opts.ToolResultMaxSize
 			agentOpts = append(agentOpts, agent.WithContextPolicy(&memory.Offload{
 				Store:    memory.NewMemBlobStore(),
-				MaxBytes: opts.ToolResultMaxSize,
+				// Keep chat image/audio inline. Offload replaces Bytes with mem://
+				// refs the OpenAI/Anthropic adapters cannot resolve for media.
+				MaxBytes: offloadBlobMaxBytes(opts.ToolResultMaxSize),
 				Inner:    policy,
 			}))
 		} else {
@@ -411,7 +413,7 @@ func buildAgent(ctx context.Context, provider aimodel.Provider, opts *ChatComple
 		if opts.ToolResultMaxSize > 0 {
 			agentOpts = append(agentOpts, agent.WithContextPolicy(&memory.Offload{
 				Store:    memory.NewMemBlobStore(),
-				MaxBytes: opts.ToolResultMaxSize,
+				MaxBytes: offloadBlobMaxBytes(opts.ToolResultMaxSize),
 				Inner:    memory.Noop{},
 			}))
 		}
@@ -470,7 +472,18 @@ func collectSystem(opts *ChatCompletionOptions) aimodel.System {
 	return sys
 }
 
-func messagesToRunInput(msgs []ChatMessage) run.Input {
+// offloadBlobMaxBytes is the largest inline media blob the context Offload may
+// keep as Bytes. It must cover MaxChatMediaBytes; otherwise chat image/audio is
+// rewritten to mem:// refs that provider adapters cannot load (openai:
+// "blob has no Bytes or Path").
+func offloadBlobMaxBytes(toolResultMaxSize int) int {
+	if toolResultMaxSize > MaxChatMediaBytes {
+		return toolResultMaxSize
+	}
+	return MaxChatMediaBytes
+}
+
+func messagesToRunInput(msgs []ChatMessage, caps aimodel.Capabilities) run.Input {
 	// Strip system (handled via WithSystem) and convert the rest.
 	filtered := make([]ChatMessage, 0, len(msgs))
 	for _, m := range msgs {
@@ -482,7 +495,7 @@ func messagesToRunInput(msgs []ChatMessage) run.Input {
 		}
 		filtered = append(filtered, m)
 	}
-	return run.Input{Messages: ChatMessagesToAgent(filtered)}
+	return run.Input{Messages: ChatMessagesToAgentWithCaps(filtered, caps)}
 }
 
 func splitSystemFromMessages(msgs []ChatMessage) (system string, rest []ChatMessage) {
@@ -513,7 +526,7 @@ func newEZAgentStream(ctx context.Context, provider aimodel.Provider, messages [
 		return nil, err
 	}
 
-	in := messagesToRunInput(rest)
+	in := messagesToRunInput(rest, provider.Caps())
 	events := a.RunStream(runCtx, in)
 
 	stream := &ezAgentChatStream{
@@ -543,7 +556,7 @@ func runEZAgent(ctx context.Context, provider aimodel.Provider, messages []ChatM
 	if err != nil {
 		return nil, err
 	}
-	in := messagesToRunInput(rest)
+	in := messagesToRunInput(rest, provider.Caps())
 	res, err := a.Run(ctx, in)
 	if err != nil {
 		// Non-stream Run uses a no-op emit, so RunError is never observed; record here.

@@ -56,6 +56,7 @@ func (c *AIChatController) RegisterRoutes(router *gin.RouterGroup) {
 		chat.DELETE("/sessions/:sessionId", c.DeleteChatSession)
 		chat.POST("/sessions/:sessionId", middleware.RequirePermission("ai:chat:create"), c.StreamChat)
 		chat.PUT("/sessions/:sessionId/title", middleware.RequirePermission("ai:chat:create"), c.GenerateChatSessionTitle)
+		chat.POST("/attachments", middleware.RequirePermission("ai:chat:create"), c.UploadChatAttachment)
 	}
 }
 
@@ -98,6 +99,7 @@ func (l ClientToolDefinitionList) HasTool(name string) bool {
 // SendMessageRequest represents the request to send a message
 type SendMessageRequest struct {
 	Content                string                   `json:"content"`
+	Parts                  []ai.ChatPart            `json:"parts,omitempty" validate:"optional"` // ordered text, image, audio, and skill nodes
 	Domains                []string                 `json:"domains"`                  // optional: load skills for these domains (plus core) as system context
 	SkillIDs               []string                 `json:"skill_ids"`                // optional: load these specific skills by id
 	EphemeralSystemPrompts []string                 `json:"ephemeral_system_prompts"` // page-level system prompts, memory-only (not persisted)
@@ -107,6 +109,17 @@ type SendMessageRequest struct {
 }
 
 var clientToolNameRegex = regexp.MustCompile(`^ui_[a-zA-Z0-9_]+$`)
+
+// partsAllowEmptyContent reports whether parts include image, audio, or file.
+// Those parts are a valid message body when DeriveContent is empty.
+func partsAllowEmptyContent(parts []ai.ChatPart) bool {
+	for _, p := range parts {
+		if p.Type == "image" || p.Type == "audio" || p.Type == "file" {
+			return true
+		}
+	}
+	return false
+}
 
 // GenerateChatSessionTitleRequest represents the request to generate or update a chat session title
 type GenerateChatSessionTitleRequest struct {
@@ -318,7 +331,7 @@ func (c *AIChatController) DeleteChatSession(ctx *gin.Context) {
 // StreamChat handles streaming chat responses with SSE
 //
 //	@Summary		Stream chat
-//	@Description	Stream chat responses using Server-Sent Events. Accepts content, client_tool_results, or hitl_decisions. Interactive mode emits hitl_pending and ends the stream.
+//	@Description	Stream chat responses using Server-Sent Events. Accepts content, parts, client_tool_results, or hitl_decisions. Interactive mode emits hitl_pending and ends the stream.
 //	@ID             streamChat
 //	@Tags			AI/Chat
 //	@Accept			json
@@ -349,9 +362,14 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 		return
 	}
 
-	// Validate: content, client_tool_results, or hitl_decisions must be provided
-	contentTrimmed := strings.TrimSpace(req.Content)
-	if contentTrimmed == "" && len(req.ClientToolResults) == 0 && len(req.HITLDecisions) == 0 {
+	// When parts is non-empty, ignore client content and derive the plain-text projection.
+	// Image or audio parts are a valid body even when that projection is empty.
+	contentForTurn := req.Content
+	if len(req.Parts) > 0 {
+		contentForTurn = ai.DeriveContent(req.Parts)
+	}
+	contentTrimmed := strings.TrimSpace(contentForTurn)
+	if contentTrimmed == "" && !partsAllowEmptyContent(req.Parts) && len(req.ClientToolResults) == 0 && len(req.HITLDecisions) == 0 {
 		util.RespondWithError(ctx, util.NewErrorMessage("E4001", "Either content, client_tool_results, or hitl_decisions must be provided"))
 		return
 	}
@@ -401,6 +419,75 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 		return
 	}
 
+	// Resolve the session model once for media capability checks and for
+	// filtering historical audio the active model cannot encode.
+	var aiModel *model.AIModel
+	if session.ModelID == "" {
+		aiModel, err = c.service.GetDefaultAIModel(ctx, organizationID)
+	} else {
+		aiModel, err = c.service.GetAIModel(ctx, organizationID, session.ModelID)
+	}
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E5001", err))
+		return
+	}
+	modelCaps := ai.CapsFromConfig(ctx, organizationID, aiModel.Provider, aiModel.Config)
+
+	// Reject unsupported media and resolve owner chat files before PrepareTurn
+	// writes a row or the stream is opened.
+	parts := req.Parts
+	if len(parts) > 0 {
+		if err := ai.MediaAllowed(modelCaps, parts); err != nil {
+			util.RespondWithError(ctx, util.NewError("E4001", err))
+			return
+		}
+		parts, err = service.ResolveChatFiles(ctx, userIDStr, parts, func(fileID string) (model.File, error) {
+			file, lookupErr := c.service.GetFileInfo(ctx, fileID)
+			if lookupErr != nil {
+				return model.File{}, lookupErr
+			}
+			return *file, nil
+		}, service.ReadChatUpload)
+		if err != nil {
+			util.RespondWithError(ctx, util.NewError("E4001", err))
+			return
+		}
+		// Resolved parts are trimmed and rebuilt from validated fields only.
+		contentForTurn = ai.DeriveContent(parts)
+		contentTrimmed = strings.TrimSpace(contentForTurn)
+	}
+
+	// Load the skill loader and every explicit SKILL.md before PrepareTurn writes
+	// HITL state or runs an approved tool. An unknown, disabled, or foreign skill
+	// id is a client error and must not leave a half-started turn behind.
+	req.Domains = append(req.Domains, "core", "chat")
+	skillLoader, err := c.service.CreateSkillLoader(ctx, organizationID, req.Domains, req.SkillIDs, session.ActivatedSkillIDs)
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E5001", err))
+		return
+	}
+	activateSkill := func(ctx context.Context, skillID string) {
+		if err := c.service.AppendSessionActivatedSkill(ctx, organizationID, userIDStr, sessionID, skillID); err != nil {
+			level.Error(logger).Log("msg", "Failed to append session activated skill", "error", err)
+		}
+	}
+	// Preload reports newly loaded ids here. They are written to the session only
+	// after PrepareTurn succeeds so a rejected turn does not activate skills.
+	var preloaded []string
+	skillLoader.OnContentLoaded = func(_ context.Context, skillID string) {
+		preloaded = append(preloaded, skillID)
+	}
+	skillBlock, err := ai.PreloadExplicitSkills(ctx, skillLoader, req.SkillIDs)
+	skillLoader.OnContentLoaded = activateSkill
+	if err != nil {
+		if errors.Is(err, ai.ErrSkillNotAvailable) || errors.Is(err, service.ErrSkillDisabled) {
+			util.RespondWithError(ctx, util.NewError("E4001", err))
+			return
+		}
+		util.RespondWithError(ctx, util.NewError("E5001", err))
+		return
+	}
+
 	// History is loaded by SessionStore. PrepareTurn builds this turn and
 	// updates hitl_cards status in memory, including orphan repair.
 	// Approvals persist decided cards before the tool runs. If that save
@@ -412,10 +499,11 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 	}
 	content := ""
 	if contentTrimmed != "" {
-		content = req.Content
+		content = contentForTurn
 	}
 	chatMessages, updated, err := service.PrepareTurn(ctx, existingMessages, service.ChatTurnInput{
 		Content:           content,
+		Parts:             parts,
 		ClientToolResults: chatTurnClientToolResults(req.ClientToolResults),
 		HITLDecisions:     req.HITLDecisions,
 	}, func(ctx context.Context, name, arguments string) (string, error) {
@@ -439,24 +527,22 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewError("E5001", err))
 		return
 	}
+	for _, skillID := range preloaded {
+		activateSkill(ctx, skillID)
+	}
 
 	// Capture context values for background goroutine
 	roles, _ := ctx.Get("roles")
 
-	req.Domains = append(req.Domains, "core", "chat")
-
-	skillLoader, err := c.service.CreateSkillLoader(ctx, organizationID, req.Domains, req.SkillIDs, session.ActivatedSkillIDs)
-	if err != nil {
-		util.RespondWithError(ctx, util.NewError("E5001", err))
-		return
-	}
-	skillLoader.OnContentLoaded = func(ctx context.Context, skillID string) {
-		if err := c.service.AppendSessionActivatedSkill(ctx, organizationID, userIDStr, sessionID, skillID); err != nil {
-			level.Error(logger).Log("msg", "Failed to append session activated skill", "error", err)
-		}
-	}
-
 	sessionStore := c.service.GetSessionStore(ctx, organizationID, userIDStr)
+	if len(parts) > 0 {
+		sessionStore = c.service.StoreWithParts(ctx, organizationID, userIDStr, parts)
+	}
+	// Past turns may still carry audio parts. Drop them at Load when this model
+	// cannot accept input_audio, otherwise every later request keeps failing.
+	if !modelCaps.AudioIn {
+		sessionStore = ai.WithoutAudioSessionStore(sessionStore)
+	}
 
 	options := []ai.WithChatOptions{
 		ai.WithChatSession(sessionID, sessionStore),
@@ -496,9 +582,15 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 		options = append(options, ai.WithChatClientTools(clientOpenAITools))
 	}
 
-	// Ephemeral system prompts: merged into agent system prompt (not persisted).
-	if len(req.EphemeralSystemPrompts) > 0 {
-		options = append(options, ai.WithChatEphemeralSystemPrompts(req.EphemeralSystemPrompts))
+	// Page prompts and explicit SKILL.md bodies share one ephemeral slice.
+	// A second WithChatEphemeralSystemPrompts call would drop the first.
+	// The skill block was loaded before PrepareTurn and is not persisted as a chat row.
+	ephemeral := append([]string(nil), req.EphemeralSystemPrompts...)
+	if skillBlock != "" {
+		ephemeral = append(ephemeral, skillBlock)
+	}
+	if len(ephemeral) > 0 {
+		options = append(options, ai.WithChatEphemeralSystemPrompts(ephemeral))
 	}
 
 	// Create streaming chat completion

@@ -32,6 +32,7 @@ type AISessionService interface {
 	UpdateChatSessionTitle(ctx context.Context, organizationID, userID, sessionID string, title string) error
 
 	Store(ctx context.Context, organizationID, userID string) memory.SessionStore
+	StoreWithParts(ctx context.Context, organizationID, userID string, parts []ai.ChatPart) memory.SessionStore
 }
 
 type dbSessionService struct{}
@@ -40,6 +41,15 @@ func (s *dbSessionService) Store(ctx context.Context, organizationID, userID str
 	return &dbSessionStore{
 		OrganizationID: organizationID,
 		UserID:         userID,
+	}
+}
+
+// StoreWithParts returns a session store that writes parts onto the next appended user row.
+func (s *dbSessionService) StoreWithParts(ctx context.Context, organizationID, userID string, parts []ai.ChatPart) memory.SessionStore {
+	return &dbSessionStore{
+		OrganizationID: organizationID,
+		UserID:         userID,
+		pendingParts:   parts,
 	}
 }
 
@@ -425,6 +435,12 @@ func NewDBSessionService() AISessionService {
 type dbSessionStore struct {
 	OrganizationID string
 	UserID         string
+	// pendingParts is written onto the appended user row. Path is not stored.
+	pendingParts []ai.ChatPart
+	// lookupFile and readFile resolve stored media on Load. Nil uses the database
+	// and the upload filesystem.
+	lookupFile ChatFileLookup
+	readFile   ChatFileReader
 }
 
 func (s *dbSessionStore) Load(ctx context.Context, id string) (*memory.Session, error) {
@@ -443,8 +459,24 @@ func (s *dbSessionStore) Load(ctx context.Context, id string) (*memory.Session, 
 	if len(rows) == 0 {
 		return nil, fmt.Errorf("session %q not found", id)
 	}
-	agentMsgs := modelRowsToAgentMessages(rows)
+	agentMsgs := s.rowsToAgentMessages(ctx, rows)
 	return &memory.Session{ID: id, Messages: agentMsgs, Values: map[string]any{}}, nil
+}
+
+// rowsToAgentMessages converts stored rows to agent messages and reloads media
+// bytes for image and audio parts. The stored parts hold only file ids, so each
+// file is checked again against the store's user and the chat file type.
+func (s *dbSessionStore) rowsToAgentMessages(ctx context.Context, rows []model.AIChatMessage) []message.Message {
+	chat := ChatMessagesFromModelAll(rows)
+	lookup, read := s.lookupFile, s.readFile
+	if lookup == nil {
+		lookup = dbChatFileLookup(ctx)
+	}
+	if read == nil {
+		read = ReadChatUpload
+	}
+	chat = HydrateChatMedia(s.UserID, chat, lookup, read)
+	return chatToAgentMessagesWithRowIDs(rows, chat)
 }
 
 func (s *dbSessionStore) Save(context.Context, *memory.Session) error {
@@ -474,7 +506,72 @@ func (s *dbSessionStore) Append(ctx context.Context, id string, msgs ...message.
 	if err := db.Session(ctx).Create(&rows).Error; err != nil {
 		return fmt.Errorf("session append: %w", err)
 	}
+	if err := s.writePendingParts(ctx, id, msgs); err != nil {
+		return err
+	}
 	return nil
+}
+
+// writePendingParts stores pending parts on the user row whose resource_id equals msg.ID.
+// Tool-result rows are skipped. Parts are cleared only after a row is updated.
+func (s *dbSessionStore) writePendingParts(ctx context.Context, sessionID string, msgs []message.Message) error {
+	if len(s.pendingParts) == 0 {
+		return nil
+	}
+	var resourceID string
+	for _, msg := range msgs {
+		if msg.Role != message.RoleUser || msg.ID == "" || messageHasToolResult(msg) {
+			continue
+		}
+		resourceID = msg.ID
+		break
+	}
+	if resourceID == "" {
+		return nil
+	}
+	meta := ai.MetadataWithParts(nil, s.pendingParts)
+	q := db.Session(ctx).Model(&model.AIChatMessage{}).
+		Where("organization_id = ? AND session_id = ? AND resource_id = ?", s.OrganizationID, sessionID, resourceID)
+	if s.UserID != "" {
+		q = q.Where("user_id = ?", s.UserID)
+	}
+	res := q.Updates(map[string]interface{}{"metadata": meta})
+	return s.applyPendingPartsUpdate(res.RowsAffected, res.Error)
+}
+
+// applyPendingPartsUpdate clears pendingParts only when the metadata update changed a row.
+// GORM returns a nil error when the WHERE matches nothing, so zero rows is a failed write.
+func (s *dbSessionStore) applyPendingPartsUpdate(rowsAffected int64, writeErr error) error {
+	if writeErr != nil {
+		return fmt.Errorf("session append parts: %w", writeErr)
+	}
+	if rowsAffected == 0 {
+		return fmt.Errorf("session append parts: no message row updated")
+	}
+	s.pendingParts = nil
+	return nil
+}
+
+func messageHasToolResult(m message.Message) bool {
+	for _, p := range m.Parts {
+		if _, ok := p.(message.ToolResult); ok {
+			return true
+		}
+	}
+	return false
+}
+
+// mergeReplacementMetadata keeps existing parts when the replacement has none.
+// A replacement that already carries parts is used as-is.
+func mergeReplacementMetadata(existing, next model.AIChatMessageMetadata) model.AIChatMessageMetadata {
+	if len(ai.PartsFromMetadata(next)) > 0 {
+		return next
+	}
+	parts := ai.PartsFromMetadata(existing)
+	if len(parts) == 0 {
+		return next
+	}
+	return ai.MetadataWithParts(next, parts)
 }
 
 func (s *dbSessionStore) ReplaceAll(ctx context.Context, id string, msgs []message.Message) error {
@@ -522,7 +619,7 @@ func (s *dbSessionStore) ReplaceAll(ctx context.Context, id string, msgs []messa
 					"tool_calls":   m.ToolCalls,
 					"tool_call_id": m.ToolCallID,
 					"status":       m.Status,
-					"metadata":     m.Metadata,
+					"metadata":     mergeReplacementMetadata(existing.Metadata, m.Metadata),
 					"tokens_used":  m.TokensUsed,
 					"summarized":   m.Summarized,
 					"is_summary":   m.IsSummary,
@@ -541,10 +638,10 @@ func (s *dbSessionStore) ReplaceAll(ctx context.Context, id string, msgs []messa
 	return nil
 }
 
-// modelRowsToAgentMessages converts DB rows to ez-agent messages, preserving ResourceID as Message.ID
-// when a logical message maps to a single row (or the first tool row in a tool-result group).
-func modelRowsToAgentMessages(rows []model.AIChatMessage) []message.Message {
-	chat := ChatMessagesFromModelAll(rows)
+// chatToAgentMessagesWithRowIDs converts chat messages built from rows to ez-agent messages,
+// preserving ResourceID as Message.ID when a logical message maps to a single row
+// (or the first tool row in a tool-result group).
+func chatToAgentMessagesWithRowIDs(rows []model.AIChatMessage, chat []ai.ChatMessage) []message.Message {
 	agent := ai.ChatMessagesToAgent(chat)
 	// Best-effort ID backfill from original rows for single-row messages.
 	rowIdx := 0
@@ -616,7 +713,8 @@ func ChatMessagesFromModel(messages []model.AIChatMessage) []ai.ChatMessage {
 				})
 			}
 		}
-		if msg.Content == "" && len(toolCalls) == 0 {
+		parts := ai.PartsFromMetadata(msg.Metadata)
+		if msg.Content == "" && len(toolCalls) == 0 && msg.ToolCallID == "" && len(parts) == 0 {
 			continue
 		}
 		role := msg.Role
@@ -626,6 +724,7 @@ func ChatMessagesFromModel(messages []model.AIChatMessage) []ai.ChatMessage {
 		result = append(result, ai.ChatMessage{
 			Role:       role,
 			Content:    msg.Content,
+			Parts:      parts,
 			ToolCalls:  toolCalls,
 			ToolCallID: msg.ToolCallID,
 		})
@@ -650,7 +749,8 @@ func ChatMessagesFromModelAll(messages []model.AIChatMessage) []ai.ChatMessage {
 				},
 			})
 		}
-		if msg.Content == "" && len(toolCalls) == 0 && msg.ToolCallID == "" {
+		parts := ai.PartsFromMetadata(msg.Metadata)
+		if msg.Content == "" && len(toolCalls) == 0 && msg.ToolCallID == "" && len(parts) == 0 {
 			continue
 		}
 		role := msg.Role
@@ -660,6 +760,7 @@ func ChatMessagesFromModelAll(messages []model.AIChatMessage) []ai.ChatMessage {
 		result = append(result, ai.ChatMessage{
 			Role:       role,
 			Content:    msg.Content,
+			Parts:      parts,
 			ToolCalls:  toolCalls,
 			ToolCallID: msg.ToolCallID,
 		})

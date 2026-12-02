@@ -57,6 +57,7 @@ type fileService struct {
 type FileService interface {
 	UploadFile(ctx context.Context, filename, contentType string, accessType model.AccessType, fileType model.FileType, f io.Reader) (*model.File, error)
 	UploadFileWithOwner(ctx context.Context, ownerID, filename, contentType string, accessType model.AccessType, fileType model.FileType, f io.Reader) (*model.File, error)
+	SaveChatAttachment(ctx context.Context, ownerID, filename, contentType string, r io.Reader) (*model.File, error)
 	SignDownloadURL(fileKey string) (string, int64, error)
 	VerifyDownloadURL(fileKey string, signature string, expires int64) bool
 	GetFileInfo(c *gin.Context, fileKey string) (*model.File, error)
@@ -193,6 +194,12 @@ func (s *fileService) UploadFileWithOwner(ctx context.Context, ownerID, filename
 	return &file, nil
 }
 
+// SaveChatAttachment stores a chat attachment owned by ownerID.
+// The file is saved with owner access and the chat file type.
+func (s *fileService) SaveChatAttachment(ctx context.Context, ownerID, filename, contentType string, r io.Reader) (*model.File, error) {
+	return s.UploadFileWithOwner(ctx, ownerID, filename, contentType, model.AccessTypeOwner, model.FileTypeChat, r)
+}
+
 func (s *fileService) SignDownloadURL(fileKey string) (string, int64, error) {
 	expires := time.Now().Add(10 * time.Minute).Unix()
 
@@ -250,6 +257,16 @@ func (s *fileService) DownloadFile(c *gin.Context, path string, contentDispositi
 	return nil
 }
 
+// FileListTypeFilter returns the type predicate for a generic file list.
+// An empty fileType omits chat attachments. Any other fileType matches that type.
+// ok is false when no extra type predicate is needed.
+func FileListTypeFilter(fileType string) (clause string, arg string, ok bool) {
+	if fileType == "" {
+		return "(`type` IS NULL OR `type` <> ?)", string(model.FileTypeChat), true
+	}
+	return "`type` = ?", fileType, true
+}
+
 func (s *fileService) ListFiles(ctx context.Context, current int, pageSize int, fileType, accessType, search string) ([]model.File, int64, error) {
 	roles := middleware.GetRolesFromContext(ctx)
 	var hasPermission bool
@@ -275,8 +292,8 @@ func (s *fileService) ListFiles(ctx context.Context, current int, pageSize int, 
 	if !hasPermission {
 		query = query.Where("owner = ?", middleware.GetUserIDFromContext(ctx))
 	}
-	if fileType != "" {
-		query = query.Where("`type` = ?", fileType)
+	if clause, arg, ok := FileListTypeFilter(fileType); ok {
+		query = query.Where(clause, arg)
 	}
 	var files []model.File
 	var total int64

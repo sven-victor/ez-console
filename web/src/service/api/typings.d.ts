@@ -96,6 +96,8 @@ declare global {
     interface AIModel {
       /** Insert a prompt-cache breakpoint after the system prompt. Ignored when the model does not support it. */
       auto_cache_breakpoint: boolean;
+      /** Provider image and audio input support */
+      capabilities: AIModelCapabilities;
       /** Configuration (includes api_key, model_id, base_url, etc.) */
       config: Record<string, any>;
       created_at: string;
@@ -125,6 +127,12 @@ declare global {
       updated_at: string;
       /** Last updater user ID */
       updated_by: string;
+    }
+  
+    interface AIModelCapabilities {
+      audio_in: boolean;
+      image_in: boolean;
+      document_in: boolean;
     }
   
     type AIModelProvider = "openai" | "anthropic" | "gemini";
@@ -270,6 +278,17 @@ declare global {
       title: string;
       value: number;
       width: number;
+    }
+  
+    interface ChatPart {
+      file_id?: string;
+      id?: string;
+      mime?: string;
+      name?: string;
+      /** skill or domain */
+      skill_type?: string;
+      text?: string;
+      type: string;
     }
   
     interface ChatStreamEvent {
@@ -568,7 +587,7 @@ declare global {
       updated_at: string;
     }
   
-    type FileType = "image" | "export";
+    type FileType = "image" | "export" | "chat";
   
     interface FunctionCall {
       /** call function with arguments in JSON format */
@@ -1682,6 +1701,13 @@ declare global {
       trace_id: string;
     }
   
+    interface ResponseModelFile {
+      code: string;
+      data: File;
+      err: string;
+      trace_id: string;
+    }
+  
     interface ResponseModelInboxMessage {
       code: string;
       data: InboxMessage;
@@ -2131,6 +2157,8 @@ declare global {
       ephemeral_system_prompts: string[];
       /** decisions for pending approval and choice cards */
       hitl_decisions: HITLDecision[];
+      /** ordered text, image, audio, and skill nodes */
+      parts?: ChatPart[];
       /** optional: load these specific skills by id */
       skill_ids: string[];
     }
