@@ -72,7 +72,9 @@ export type ChatComposerProps = {
 
 type MenuEntry = {
   key: string;
+  /** Plain text used for @-query filtering. */
   label: string;
+  display: React.ReactNode;
   run: 'image' | 'audio' | 'screenshot' | 'skill';
   skillType?: 'skill' | 'domain';
   skillValue?: string;
@@ -203,7 +205,9 @@ const useStyle = createStyles(({ token, css }) => ({
     box-shadow: ${token.boxShadowSecondary};
   `,
   menuItem: css`
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 6px;
     width: 100%;
     text-align: start;
     border: 0;
@@ -514,18 +518,24 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const menuItems = useMemo(() => {
     const entries: MenuEntry[] = [];
     if (capabilities.image_in) {
-      entries.push({ key: 'upload-image', label: t('chat.uploadImage', { defaultValue: 'Upload image' }), run: 'image' });
+      const label = t('chat.uploadImage', { defaultValue: 'Upload image' });
+      entries.push({ key: 'upload-image', label, display: label, run: 'image' });
     }
     if (capabilities.audio_in) {
-      entries.push({ key: 'upload-audio', label: t('chat.uploadAudio', { defaultValue: 'Upload audio' }), run: 'audio' });
+      const label = t('chat.uploadAudio', { defaultValue: 'Upload audio' });
+      entries.push({ key: 'upload-audio', label, display: label, run: 'audio' });
     }
     if (capabilities.image_in) {
-      entries.push({ key: 'screenshot', label: t('chat.screenshot', { defaultValue: 'Screenshot' }), run: 'screenshot' });
+      const label = t('chat.screenshot', { defaultValue: 'Screenshot' });
+      entries.push({ key: 'screenshot', label, display: label, run: 'screenshot' });
     }
+    const skillTag = t('chat.skill', { defaultValue: 'Skill' });
+    const domainTag = t('chat.skillDomain', { defaultValue: 'Skill domain' });
     for (const skill of skills) {
       entries.push({
         key: skillNodeId('skill', skill.id),
         label: skill.name,
+        display: <><Tag>{skillTag}</Tag>{skill.name}</>,
         run: 'skill',
         skillType: 'skill',
         skillValue: skill.id,
@@ -535,6 +545,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
       entries.push({
         key: skillNodeId('domain', domain),
         label: domain,
+        display: <><Tag>{domainTag}</Tag>{domain}</>,
         run: 'skill',
         skillType: 'domain',
         skillValue: domain,
@@ -1084,7 +1095,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                 onMouseEnter={() => setMenu((current) => current ? { ...current, active: index } : current)}
                 onClick={() => runMenu(entry)}
               >
-                {entry.label}
+                {entry.display}
               </button>
             ))}
           </div>
