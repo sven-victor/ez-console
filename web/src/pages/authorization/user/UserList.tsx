@@ -51,7 +51,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom';
 import { PermissionGuard } from '@/components/PermissionGuard';
 import api from '@/service/api';
-import { formatDate } from '@/utils';
+import { formatDate, isPresentTimestamp } from '@/utils';
 import { PAGINATION } from '@/constants';
 import { useTranslation } from 'react-i18next';
 import Actions, { ActionProps } from '@/components/Actions';
@@ -739,7 +739,7 @@ const UserList: React.FC = () => {
       dataIndex: 'last_login',
       key: 'last_login',
       render: (last_login: string) => (
-        last_login ? formatDate(last_login) : t('user.neverLogin', { defaultValue: 'Never' })
+        isPresentTimestamp(last_login) ? formatDate(last_login) : t('user.neverLogin', { defaultValue: 'Never' })
       ),
     },
     {

@@ -34,7 +34,7 @@ import {
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '@/service/api';
-import { formatDate } from '@/utils';
+import { formatDate, isPresentTimestamp } from '@/utils';
 import { useTranslation } from 'react-i18next';
 import UserAuditLogs from '@/components/authorization/UserAuditLogs';
 import RateLimitOverrideForm from '@/components/RateLimitOverrideForm';
@@ -180,7 +180,7 @@ const UserDetail: React.FC = () => {
               {getMfaStatus()}
             </Descriptions.Item>
             <Descriptions.Item label={t('user.lastLogin', { defaultValue: 'Last Login' })}>
-              {user.last_login ? formatDate(user.last_login) : t('user.neverLogin', { defaultValue: 'Never' })}
+              {isPresentTimestamp(user.last_login) ? formatDate(user.last_login) : t('user.neverLogin', { defaultValue: 'Never' })}
             </Descriptions.Item>
             <Descriptions.Item label={t('user.createdAt', { defaultValue: 'Created At' })}>
               {formatDate(user.created_at)}

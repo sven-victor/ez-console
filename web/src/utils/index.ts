@@ -14,6 +14,15 @@
  * limitations under the License.
  */
 
+// Go's zero time is year 1 and is not a real timestamp.
+export const isPresentTimestamp = (date?: string | null): boolean => {
+  if (!date) {
+    return false;
+  }
+  const parsed = new Date(date);
+  return !Number.isNaN(parsed.getTime()) && parsed.getUTCFullYear() > 1;
+};
+
 // Date formatting
 export const formatDate = (date: Date | string | number, format: string = 'YYYY-MM-DDTHH:mm:ssZ'): string => {
   const d = date instanceof Date ? date : new Date(date);

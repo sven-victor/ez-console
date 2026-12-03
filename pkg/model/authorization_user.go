@@ -50,7 +50,7 @@ type User struct {
 	Phone             string         `gorm:"size:20" json:"phone,omitempty"`
 	Avatar            string         `gorm:"size:255" json:"avatar,omitempty"`
 	Status            string         `gorm:"size:20;not null;default:'active'" json:"status"`
-	LastLogin         time.Time      `json:"last_login,omitempty"`
+	LastLogin         time.Time      `json:"last_login,omitzero"`
 	PasswordChangedAt time.Time      `json:"password_changed_at,omitempty"`
 	LoginAttempts     int            `gorm:"default:0" json:"-"`
 	LockedUntil       time.Time      `json:"-"`
