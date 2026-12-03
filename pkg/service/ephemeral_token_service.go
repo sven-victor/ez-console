@@ -63,6 +63,18 @@ type EphemeralTokenService interface {
 	// Replace deletes unexpired and expired tokens for purpose and subject, then stores a new one.
 	// Subject must be non-empty. Other purposes and empty subjects are left alone.
 	Replace(ctx context.Context, purpose model.EphemeralTokenPurpose, subject, token, payload string, ttl time.Duration) error
+
+	// ReserveSubject inserts one unexpired row for purpose and subject when none exists.
+	// acquired is false when an unexpired row is already present.
+	ReserveSubject(ctx context.Context, purpose model.EphemeralTokenPurpose, subject string, ttl time.Duration) (acquired bool, err error)
+
+	// ReleaseSubject deletes every row for purpose and subject, including expired ones.
+	ReleaseSubject(ctx context.Context, purpose model.EphemeralTokenPurpose, subject string) error
+
+	// Mutate locks the unexpired token and applies fn to its decrypted payload.
+	// A nil error from fn commits: consume deletes the row, otherwise updated replaces the payload.
+	// A non-nil error from fn rolls the transaction back and leaves the row unchanged.
+	Mutate(ctx context.Context, token string, fn func(payload string) (updated string, consume bool, err error)) error
 }
 
 type ephemeralTokenService struct {
@@ -196,6 +208,95 @@ func (s *ephemeralTokenService) Latest(ctx context.Context, purpose model.Epheme
 		return nil, err
 	}
 	return &row, nil
+}
+
+func (s *ephemeralTokenService) ReserveSubject(ctx context.Context, purpose model.EphemeralTokenPurpose, subject string, ttl time.Duration) (bool, error) {
+	if subject == "" {
+		return false, errors.New("ephemeral token subject is required")
+	}
+	acquired := false
+	err := s.db(ctx).Transaction(func(tx *gorm.DB) error {
+		now := time.Now().UTC()
+		var row model.EphemeralToken
+		err := dbdialect.LockForUpdate(tx).
+			Where("purpose = ? AND subject = ? AND expires_at > ?", purpose, subject, now).
+			Order("created_at DESC").
+			First(&row).Error
+		if err == nil {
+			return nil
+		}
+		if !errors.Is(err, gorm.ErrRecordNotFound) {
+			return err
+		}
+		if err := tx.Unscoped().Where("purpose = ? AND subject = ?", purpose, subject).Delete(&model.EphemeralToken{}).Error; err != nil {
+			return err
+		}
+		encKey := os.Getenv(safe.SecretEnvName)
+		row = model.EphemeralToken{
+			Purpose:   purpose,
+			Subject:   subject,
+			TokenHash: hashToken(string(purpose) + ":" + subject),
+			Payload:   safe.NewEncryptedString("{}", encKey).String(),
+			ExpiresAt: now.Add(ttl),
+		}
+		if err := tx.Create(&row).Error; err != nil {
+			var existing model.EphemeralToken
+			if qErr := tx.Where("purpose = ? AND subject = ? AND expires_at > ?", purpose, subject, time.Now().UTC()).First(&existing).Error; qErr == nil {
+				return nil
+			}
+			return err
+		}
+		acquired = true
+		return nil
+	})
+	if err != nil {
+		return false, err
+	}
+	return acquired, nil
+}
+
+func (s *ephemeralTokenService) ReleaseSubject(ctx context.Context, purpose model.EphemeralTokenPurpose, subject string) error {
+	return s.db(ctx).Unscoped().
+		Where("purpose = ? AND subject = ?", purpose, subject).
+		Delete(&model.EphemeralToken{}).Error
+}
+
+func (s *ephemeralTokenService) Mutate(ctx context.Context, token string, fn func(payload string) (updated string, consume bool, err error)) error {
+	hash := hashToken(token)
+	return s.db(ctx).Transaction(func(tx *gorm.DB) error {
+		var row model.EphemeralToken
+		err := dbdialect.LockForUpdate(tx).
+			Where("token_hash = ? AND expires_at > ?", hash, dbdialect.Now(tx)).
+			First(&row).Error
+		if err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return ErrEphemeralTokenInvalidOrUsed
+			}
+			return err
+		}
+		payload, err := decryptPayload(row.Payload)
+		if err != nil {
+			return err
+		}
+		updated, consume, err := fn(payload)
+		if err != nil {
+			return err
+		}
+		if consume {
+			res := tx.Unscoped().Delete(&row)
+			if res.Error != nil {
+				return res.Error
+			}
+			if res.RowsAffected == 0 {
+				return ErrEphemeralTokenInvalidOrUsed
+			}
+			return nil
+		}
+		encKey := os.Getenv(safe.SecretEnvName)
+		return tx.Model(&model.EphemeralToken{}).
+			Where("id = ?", row.ID).
+			Update("payload", safe.NewEncryptedString(updated, encKey).String()).Error
+	})
 }
 
 func (s *ephemeralTokenService) Replace(ctx context.Context, purpose model.EphemeralTokenPurpose, subject, token, payload string, ttl time.Duration) error {

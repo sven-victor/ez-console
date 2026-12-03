@@ -269,11 +269,12 @@ type EnableMFAResponse struct {
 }
 
 type MFATokenData struct {
-	Token   string               `json:"token"`
-	Code    string               `json:"code"`
-	MFAType string               `json:"mfa_type"`
-	UserID  string               `json:"user_id"`
-	Source  middleware.JWTIssuer `json:"source"`
+	Token    string               `json:"token"`
+	Code     string               `json:"code"`
+	MFAType  string               `json:"mfa_type"`
+	UserID   string               `json:"user_id"`
+	Source   middleware.JWTIssuer `json:"source"`
+	Attempts int                  `json:"attempts,omitempty"`
 }
 
 func (s *userService) RegisterUserChangeHook(hook UserChangeHook) {
@@ -358,83 +359,56 @@ func (s *userService) LoginWithMFA(ctx context.Context, mfaCode, mfaToken string
 		}
 	}
 
-	rawTokenData, err := GetEphemeralTokenService().ConsumeAndGetPayload(ctx, mfaToken)
-	if err != nil {
-		return nil, util.NewErrorMessage("E5001", "Failed to get MFA code", err)
-	}
-	tokenData := MFATokenData{}
-	err = json.Unmarshal([]byte(rawTokenData), &tokenData)
-	if err != nil {
-		return nil, util.NewErrorMessage("E5001", "Failed to unmarshal MFA code", err)
-	}
-
-	user, err := s.GetUserByID(ctx, tokenData.UserID, WithPermissions(true), WithCache(true))
-	if err != nil {
-		return nil, util.NewErrorMessage("E5001", "Failed to get user", err)
-	}
-	if user.IsLocked() {
-		if time.Until(user.LockedUntil) < time.Minute*3 {
-			return nil, util.NewErrorMessage("E4013", fmt.Sprintf("The account has been locked for %s, please try again later", time.Until(user.LockedUntil).Truncate(time.Second).String()))
+	var (
+		tokenData MFATokenData
+		user      *model.User
+		outcome   mfaAttemptOutcome
+	)
+	err = GetEphemeralTokenService().Mutate(ctx, mfaToken, func(raw string) (string, bool, error) {
+		if err := json.Unmarshal([]byte(raw), &tokenData); err != nil {
+			return "", false, util.NewErrorMessage("E5001", "Failed to unmarshal MFA code", err)
 		}
-		return nil, util.NewErrorMessage("E4011", "Account is locked, please try again later")
+		loaded, err := s.GetUserByID(ctx, tokenData.UserID, WithPermissions(true), WithCache(true))
+		if err != nil {
+			return "", false, util.NewErrorMessage("E5001", "Failed to get user", err)
+		}
+		user = loaded
+		if user.IsLocked() {
+			return "", false, mfaLockedError(user)
+		}
+		if user.Status == model.UserStatusDisabled {
+			return "", false, util.NewErrorMessage("E4011", "Account is disabled")
+		}
+		valid, err := matchLoginMFACode(ctx, tokenData, mfaCode, user)
+		if err != nil {
+			return "", false, err
+		}
+		next, consume, result := advanceMFAAttempt(tokenData, valid)
+		tokenData = next
+		outcome = result
+		if consume {
+			return "", true, nil
+		}
+		encoded, err := json.Marshal(next)
+		if err != nil {
+			return "", false, err
+		}
+		return string(encoded), false, nil
+	})
+	if err != nil {
+		if errors.Is(err, ErrEphemeralTokenInvalidOrUsed) {
+			return nil, util.NewErrorMessage("E5001", "Failed to get MFA code", err)
+		}
+		return nil, err
 	}
-	if tokenData.MFAType == "email" && tokenData.Code != mfaCode {
-		user.Lock(time.Duration(time.Second * 30))
+	switch outcome {
+	case mfaAttemptRejected:
 		s.UserLoginFailed(ctx, user)
 		return nil, util.NewErrorMessage("E40036", "MFA verification code is invalid")
+	case mfaAttemptExhausted:
+		s.UserLoginFailed(ctx, user)
+		return nil, util.NewErrorMessage("E40038", "MFA verification failed, please log in again")
 	}
-
-	// Verify MFA code
-	switch tokenData.MFAType {
-	case "totp":
-		if user.MFASecret == nil {
-			var mfaSecret safe.String
-			err = db.Session(ctx).Model(&user).Where("resource_id = ?", tokenData.UserID).Select("MFASecret").First(&mfaSecret).Error
-			if err != nil {
-				return nil, util.NewErrorMessage("E5001", "Failed to get MFA secret", err)
-			}
-			user.MFASecret = &mfaSecret
-		}
-		secret, err := user.MFASecret.UnsafeString()
-		if err != nil {
-			return nil, util.NewErrorMessage("E5001", "MFA secret is invalid", err)
-		}
-		valid := totp.Validate(mfaCode, secret)
-		if !valid {
-			user.Lock(time.Duration(time.Second * 30))
-			s.UserLoginFailed(ctx, user)
-			return nil, util.NewErrorMessage("E40036", "MFA verification code is invalid")
-		}
-	case "email":
-		valid := tokenData.Code == mfaCode
-		if !valid {
-			user.Lock(time.Duration(time.Second * 30))
-			s.UserLoginFailed(ctx, user)
-			return nil, util.NewErrorMessage("E40036", "MFA verification code is invalid")
-		}
-	default:
-		return nil, util.NewErrorMessage("E5001", fmt.Sprintf("MFA type %s is not supported", user.MFAType))
-	}
-	// Verify user status
-	if user.Status == model.UserStatusDisabled {
-		return nil, util.ErrorResponse{
-			HTTPCode: http.StatusUnauthorized,
-			Code:     "E4011",
-			Err:      err,
-			Message:  "Account is disabled",
-		}
-	}
-
-	// Check user account lock status
-	if user.IsLocked() {
-		return nil, util.ErrorResponse{
-			HTTPCode: http.StatusUnauthorized,
-			Code:     "E4011",
-			Err:      err,
-			Message:  "Account is locked, please try again later",
-		}
-	}
-
 	{
 		oldUser := *user
 		oldUser.Roles = nil
@@ -468,40 +442,31 @@ func (s *userService) LoginWithMFA(ctx context.Context, mfaCode, mfaToken string
 
 func (s *userService) GenerateMFA(ctx context.Context, user *model.User, source middleware.JWTIssuer) (*LoginResponse, error) {
 	logger := log.GetContextLogger(ctx)
-	var err error
+	if user.MFAType == "email" {
+		return issueEmailMFAChallenge(ctx, GetEphemeralTokenService(), user, source, func(ctx context.Context, code string, expiresAt time.Time) error {
+			level.Info(logger).Log("msg", "Sending MFA code to user", "user", user.Username, "email", user.Email)
+			return s.baseService.SendEmailFromTemplate(ctx, []string{user.Email}, "MFA Verification Code", model.SettingSMTPMFACodeTemplate, map[string]any{
+				"Code":     code,
+				"Username": user.Username,
+				"UserID":   user.ResourceID,
+				"Email":    user.Email,
+				"Avatar":   user.Avatar,
+				"FullName": user.FullName,
+				"Expires":  expiresAt,
+			})
+		})
+	}
+	if user.MFAType != "totp" {
+		return nil, util.NewErrorMessage("E5001", fmt.Sprintf("MFA type %s is not supported", user.MFAType))
+	}
 	token := MFATokenData{
 		Token:   uuid.New().String(),
 		MFAType: user.MFAType,
 		UserID:  user.ResourceID,
 		Source:  source,
 	}
-
-	var expiresAt = time.Now().Add(time.Minute * 10)
-	// MFA verification required, but no verification code provided
-	switch user.MFAType {
-	case "totp":
-	case "email":
-		token.Code = util.GenerateRandomString(6)
-		if user.Email == "" {
-			return nil, util.NewErrorMessage("E40036", "Email is not set")
-		}
-		level.Info(logger).Log("msg", "Sending MFA code to user", "user", user.Username, "email", user.Email)
-		err = s.baseService.SendEmailFromTemplate(ctx, []string{user.Email}, "MFA Verification Code", model.SettingSMTPMFACodeTemplate, map[string]any{
-			"Code":     token.Code,
-			"Username": user.Username,
-			"UserID":   user.ResourceID,
-			"Email":    user.Email,
-			"Avatar":   user.Avatar,
-			"FullName": user.FullName,
-			"Expires":  expiresAt,
-		})
-		if err != nil {
-			return nil, util.NewErrorMessage("E5001", "Failed to send MFA code", err)
-		}
-	default:
-		return nil, util.NewErrorMessage("E5001", fmt.Sprintf("MFA type %s is not supported", user.MFAType))
-	}
-	if err = GetEphemeralTokenService().Create(
+	expiresAt := time.Now().Add(mfaLoginCodeTTL)
+	if err := GetEphemeralTokenService().Create(
 		ctx,
 		model.EphemeralTokenMFALogin,
 		token.Token,

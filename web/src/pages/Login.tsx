@@ -100,7 +100,6 @@ const Login: React.FC<LoginProps> = ({ transformLangConfig }) => {
   const callbackRef = useRef(false)
   const [loading, setLoading] = useState(false);
   const [providers, setProviders] = useState<API.OAuthProvider[]>([]);
-  const [submitButtonDisabledCountdown, setSubmitButtonDisabledCountdown] = useState(0);
   const { siteConfig, loading: siteConfigLoading, error: fetchSiteConfigError } = useSite();
 
   const [siteName, setSiteName] = useState<string>('Loading...');
@@ -153,15 +152,11 @@ const Login: React.FC<LoginProps> = ({ transformLangConfig }) => {
           setError(t('login.error', { defaultValue: 'Login failed' }));
         }
         if ('mfa_token' in values) {
-          setSubmitButtonDisabledCountdown(30);
-          // reset button disabled after 30 seconds, 30 seconds countdown
-          const countdownInterval = setInterval(() => {
-            setSubmitButtonDisabledCountdown(countdown => countdown >= 1 ? countdown - 1 : 0);
-          }, 1000);
-          setTimeout(() => {
-            clearInterval(countdownInterval);
-            setSubmitButtonDisabledCountdown(0);
-          }, 30000);
+          form.setFieldValue('mfa_code', '');
+          if (error instanceof ApiError && error.code === 'E40038') {
+            setPageType('login');
+            form.setFieldValue('mfa_token', '');
+          }
         } else if ('username' in values) {
           setPageType('login');
         }
@@ -360,13 +355,12 @@ const Login: React.FC<LoginProps> = ({ transformLangConfig }) => {
 
             <Form.Item className={classNames('login-page-form-item', 'login-page-form-submit')}>
               <Button
-                disabled={submitButtonDisabledCountdown > 0}
                 type="primary"
                 htmlType="submit"
                 loading={loading}
                 block
               >
-                {submitButtonDisabledCountdown > 0 ? <span style={{ marginLeft: 8 }}>{submitButtonDisabledCountdown}s</span> : t('login.login', { defaultValue: 'Login' })}
+                {t('login.login', { defaultValue: 'Login' })}
               </Button>
             </Form.Item>
           </Form>
