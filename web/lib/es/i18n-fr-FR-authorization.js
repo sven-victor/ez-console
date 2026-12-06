@@ -453,6 +453,7 @@ const e = {
     authorization: {
       user: {
         login: "Connexion utilisateur",
+        login_mfa: "Connexion MFA",
         logout: "Déconnexion",
         create: "Créer des utilisateurs",
         update: "Mettre à jour les utilisateurs",

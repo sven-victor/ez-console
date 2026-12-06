@@ -455,6 +455,7 @@ const e = {
     authorization: {
       user: {
         login: "用户登录",
+        login_mfa: "MFA 登录",
         logout: "登出",
         create: "创建用户",
         update: "更新用户",

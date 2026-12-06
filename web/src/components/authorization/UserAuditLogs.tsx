@@ -94,10 +94,10 @@ const UserAuditLogs: React.FC<UserAuditLogsProps> = ({
       message.error(t('auditLog.fetchFailed', { error: error }));
     },
     onSuccess({ total }) {
-      setPagination({
-        ...pagination,
+      setPagination((current) => ({
+        ...current,
         total,
-      });
+      }));
     },
   })
 
@@ -118,6 +118,7 @@ const UserAuditLogs: React.FC<UserAuditLogsProps> = ({
 
   // Handle filter form submission
   const handleFilterSubmit = (values: AuditLogFilterFormValues) => {
+    setPagination((current) => ({ ...current, current: 1 }));
     run({
       ...values,
       start_time: values.dateRange?.[0]?.toISOString(),

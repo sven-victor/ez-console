@@ -7,7 +7,7 @@ import { useTranslation as H } from "react-i18next";
 import { createStyles as ye, useThemeMode as Fr } from "antd-style";
 import * as Er from "@ant-design/icons";
 import { UploadOutlined as Ar, CheckOutlined as Rr, TeamOutlined as Mr, UnorderedListOutlined as Lr, DownloadOutlined as Vr, BellOutlined as Dr, SunOutlined as Kt, MoonOutlined as Xt, MoreOutlined as Nr, PlusOutlined as Pr, ClockCircleFilled as zr, MailOutlined as _r, EyeOutlined as hn, EyeInvisibleOutlined as $r, LaptopOutlined as Or, EnvironmentOutlined as Br, GlobalOutlined as Ur, ClockCircleOutlined as Hr, SearchOutlined as Wr, UndoOutlined as qr, AudioOutlined as Kr, PauseOutlined as xn, ArrowUpOutlined as Xr, CaretRightOutlined as Gr } from "@ant-design/icons";
-import Jr, { useState as v, useEffect as Q, useCallback as ne, useRef as T, Suspense as Et, forwardRef as Yr, useImperativeHandle as Zr, lazy as gn, useMemo as Gt, useLayoutEffect as Qr } from "react";
+import Jr, { useState as v, useEffect as Q, useCallback as ne, useRef as I, Suspense as Et, forwardRef as Yr, useImperativeHandle as Zr, lazy as gn, useMemo as Gt, useLayoutEffect as Qr } from "react";
 import { a as $ } from "./index.js";
 import { useRequest as re } from "ahooks";
 import xe from "classnames";
@@ -394,18 +394,18 @@ const Ye = ({ style: e, size: t = "large" }) => /* @__PURE__ */ n.jsx("div", { s
         loading: f,
         locale: { emptyText: t("empty", { defaultValue: "No messages" }) },
         renderItem: (M) => {
-          const I = ur(M);
+          const F = ur(M);
           return /* @__PURE__ */ n.jsx(
             Se.Item,
             {
-              style: { cursor: I ? "pointer" : "default" },
+              style: { cursor: F ? "pointer" : "default" },
               onClick: () => {
-                I && x(M.id);
+                F && x(M.id);
               },
               children: /* @__PURE__ */ n.jsx(
                 Se.Item.Meta,
                 {
-                  title: /* @__PURE__ */ n.jsx(ue.Text, { strong: I, ellipsis: { tooltip: !0 }, children: fr(t, M) }),
+                  title: /* @__PURE__ */ n.jsx(ue.Text, { strong: F, ellipsis: { tooltip: !0 }, children: fr(t, M) }),
                   description: /* @__PURE__ */ n.jsxs(ae, { direction: "vertical", size: 0, style: { width: "100%" }, children: [
                     /* @__PURE__ */ n.jsx(ue.Text, { type: "secondary", ellipsis: { tooltip: !0 }, children: pr(t, M) }),
                     /* @__PURE__ */ n.jsx(ue.Text, { type: "secondary", style: { fontSize: 12 }, children: M.created_at ? new Date(M.created_at).toLocaleString() : "" })
@@ -688,11 +688,11 @@ const wi = ({
   /* @__PURE__ */ n.jsx("rect", { x: "4", y: "34", width: "7", height: "10", rx: "3.5", fill: "rgba(255,255,255,0.9)" }),
   /* @__PURE__ */ n.jsx("rect", { x: "53", y: "34", width: "7", height: "10", rx: "3.5", fill: "rgba(255,255,255,0.9)" })
 ] }), oa = ({ icon: e }) => {
-  const { styles: t } = gi(), { setVisible: i, visible: r } = lr(), { t: o } = H("common"), s = T(
+  const { styles: t } = gi(), { setVisible: i, visible: r } = lr(), { t: o } = H("common"), s = I(
     typeof window > "u" ? { rx: 1, ry: 1, edge: null } : yi()
   ), [c, l] = v(
     () => typeof window > "u" ? { x: 0, y: 0, edge: null } : Jt(s.current)
-  ), [d, u] = v(!1), m = T(null), f = T(c);
+  ), [d, u] = v(!1), m = I(null), f = I(c);
   f.current = c;
   const g = !d && c.edge === "left" ? t.dockLeft : !d && c.edge === "right" ? t.dockRight : !d && c.edge === "top" ? t.dockTop : !d && c.edge === "bottom" ? t.dockBottom : void 0, x = ne((w) => {
     const b = jn(w);
@@ -713,21 +713,21 @@ const wi = ({
   }, M = (w) => {
     const b = m.current;
     if (!b || b.pointerId !== w.pointerId) return;
-    const F = w.clientX - b.startX, R = w.clientY - b.startY;
-    !b.moved && Math.hypot(F, R) > xi && (b.moved = !0), l({
-      x: ce(b.originX + F, 0, Te()),
+    const T = w.clientX - b.startX, R = w.clientY - b.startY;
+    !b.moved && Math.hypot(T, R) > xi && (b.moved = !0), l({
+      x: ce(b.originX + T, 0, Te()),
       y: ce(b.originY + R, 0, Ie()),
       edge: null
     });
-  }, I = (w) => {
+  }, F = (w) => {
     const b = m.current;
     if (!b || b.pointerId !== w.pointerId) return;
     try {
       w.currentTarget.releasePointerCapture(w.pointerId);
     } catch {
     }
-    const F = !b.moved;
-    if (m.current = null, u(!1), F) {
+    const T = !b.moved;
+    if (m.current = null, u(!1), T) {
       i(!0);
       return;
     }
@@ -757,8 +757,8 @@ const wi = ({
             style: { left: c.x, top: c.y },
             onPointerDown: S,
             onPointerMove: M,
-            onPointerUp: I,
-            onPointerCancel: I,
+            onPointerUp: F,
+            onPointerCancel: F,
             children: e ?? /* @__PURE__ */ n.jsx("span", { className: t.body, children: /* @__PURE__ */ n.jsx(wi, { className: t.robot, eyeClassName: t.eye }) })
           }
         )
@@ -854,7 +854,7 @@ const wi = ({
   if (!t || r.length <= t)
     return /* @__PURE__ */ n.jsx(n.Fragment, { children: r.map(({ key: l, ...d }) => /* @__PURE__ */ n.jsx(Zt, { ...d }, l)) });
   const o = r.slice(0, t - 1), c = r.slice(t - 1).map((l) => {
-    const { key: d, label: u, icon: m, permission: f, onClick: g, confirm: x, disabled: j, tooltip: S } = l, I = {
+    const { key: d, label: u, icon: m, permission: f, onClick: g, confirm: x, disabled: j, tooltip: S } = l, F = {
       key: d,
       label: u,
       icon: m,
@@ -870,9 +870,9 @@ const wi = ({
       }
     };
     return f ? {
-      ...I,
+      ...F,
       label: /* @__PURE__ */ n.jsx(vn, { permission: f, children: /* @__PURE__ */ n.jsx("span", { children: u ?? S }) })
-    } : I;
+    } : F;
   });
   return /* @__PURE__ */ n.jsxs(n.Fragment, { children: [
     o.map(({ key: l, ...d }) => /* @__PURE__ */ n.jsx(Zt, { ...d }, l)),
@@ -1022,14 +1022,14 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
     const b = l.getFieldValue("email");
     x(!0);
     try {
-      const F = await $.authorization.sendCurrentUserEmailCode({ email: b });
-      f(F.token), u("code"), o.success(s("profile.codeSent"));
-    } catch (F) {
-      S(F);
+      const T = await $.authorization.sendCurrentUserEmailCode({ email: b });
+      f(T.token), u("code"), o.success(s("profile.codeSent"));
+    } catch (T) {
+      S(T);
     } finally {
       x(!1);
     }
-  }, I = async () => {
+  }, F = async () => {
     const b = await l.validateFields();
     x(!0);
     try {
@@ -1038,12 +1038,12 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
         token: j ? m : "",
         code: j && b.code || ""
       }), o.success(s("profile.emailChanged")), r(), i();
-    } catch (F) {
-      if ((F instanceof yn || F instanceof Error ? F.message : "") === "invalid verification code") {
-        f(""), u("edit"), l.setFieldsValue({ code: void 0 }), S(F);
+    } catch (T) {
+      if ((T instanceof yn || T instanceof Error ? T.message : "") === "invalid verification code") {
+        f(""), u("edit"), l.setFieldsValue({ code: void 0 }), S(T);
         return;
       }
-      S(F);
+      S(T);
     } finally {
       x(!1);
     }
@@ -1082,7 +1082,7 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
         ),
         j && d === "edit" ? /* @__PURE__ */ n.jsx(E, { type: "primary", loading: g, onClick: () => l.validateFields(["email"]).then(M), children: s("profile.sendCode") }) : /* @__PURE__ */ n.jsxs(n.Fragment, { children: [
           j && /* @__PURE__ */ n.jsx(E, { style: { marginRight: 8 }, onClick: w, children: s("profile.back") }),
-          /* @__PURE__ */ n.jsx(E, { type: "primary", loading: g, onClick: I, children: s("profile.confirmChange") })
+          /* @__PURE__ */ n.jsx(E, { type: "primary", loading: g, onClick: F, children: s("profile.confirmChange") })
         ] })
       ] })
     }
@@ -1187,7 +1187,7 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
     )
   ] });
 }, xa = ({ user: e, onSuccess: t }) => {
-  const { message: i } = je.useApp(), { t: r } = H("authorization"), { t: o } = H("common"), [s, c] = v(0), [l, d] = v(!1), [u, m] = v(!0), [f, g] = v(""), [x, j] = v("totp"), [S, M] = v(!1), [I, w] = v("password"), [b, F] = v(""), [R, Y] = v(""), [k, C] = v(""), [te, oe] = v(""), [A, D] = v(0);
+  const { message: i } = je.useApp(), { t: r } = H("authorization"), { t: o } = H("common"), [s, c] = v(0), [l, d] = v(!1), [u, m] = v(!0), [f, g] = v(""), [x, j] = v("totp"), [S, M] = v(!1), [F, w] = v("password"), [b, T] = v(""), [R, Y] = v(""), [k, C] = v(""), [te, oe] = v(""), [A, D] = v(0);
   Q(() => {
     if (A <= 0) return;
     const L = setTimeout(() => D((X) => X - 1), 1e3);
@@ -1225,7 +1225,7 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
       d(!1);
     }
   }, B = () => {
-    M(!1), w("password"), F(""), Y(""), C(""), oe(""), D(0);
+    M(!1), w("password"), T(""), Y(""), C(""), oe(""), D(0);
   }, { runAsync: G, loading: q } = re(
     () => $.authorization.sendDisableMfaCode(),
     { manual: !0 }
@@ -1237,7 +1237,7 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
       i.error(L instanceof Error ? L.message : o("operationFailed")), console.error("Failed to send disable-MFA code:", L);
     }
   }, ie = async () => {
-    if (I === "email") {
+    if (F === "email") {
       if (!te) {
         i.warning(r("mfa.sendCodeFirst", { defaultValue: "Please send the verification code first" }));
         return;
@@ -1246,7 +1246,7 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
         i.warning(r("mfa.enterVerificationCode"));
         return;
       }
-    } else if (I === "totp") {
+    } else if (F === "totp") {
       if (!R) {
         i.warning(r("mfa.enterVerificationCode"));
         return;
@@ -1256,11 +1256,11 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
       return;
     }
     const L = { password: "", mfa_code: "", email_code: "", email_token: "" };
-    I === "email" ? (L.email_code = k, L.email_token = te) : I === "totp" ? L.mfa_code = R : L.password = b;
+    F === "email" ? (L.email_code = k, L.email_token = te) : F === "totp" ? L.mfa_code = R : L.password = b;
     try {
       d(!0), await $.authorization.disableMfa(L), i.success(r("mfa.disableSuccess")), B(), t();
     } catch (X) {
-      i.error(X instanceof Error ? X.message : o("operationFailed")), console.error("Failed to disable MFA:", X), I === "email" && (oe(""), C(""), D(0));
+      i.error(X instanceof Error ? X.message : o("operationFailed")), console.error("Failed to disable MFA:", X), F === "email" && (oe(""), C(""), D(0));
     } finally {
       d(!1);
     }
@@ -1431,7 +1431,7 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
             qt,
             {
               block: !0,
-              value: I,
+              value: F,
               onChange: (L) => w(L),
               options: [
                 { value: "password", label: r("mfa.methodPassword", { defaultValue: "Password" }) },
@@ -1441,17 +1441,17 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
               style: { marginBottom: 16 }
             }
           ),
-          I === "password" && /* @__PURE__ */ n.jsx(
+          F === "password" && /* @__PURE__ */ n.jsx(
             ee.Password,
             {
               placeholder: r("mfa.enterPassword", { defaultValue: "Enter your password" }),
               autoComplete: "current-password",
               value: b,
-              onChange: (L) => F(L.target.value),
+              onChange: (L) => T(L.target.value),
               onPressEnter: ie
             }
           ),
-          I === "totp" && /* @__PURE__ */ n.jsx(
+          F === "totp" && /* @__PURE__ */ n.jsx(
             ee,
             {
               placeholder: r("mfa.enterTotpCode", { defaultValue: "Enter the 6-digit code from your authenticator app" }),
@@ -1461,7 +1461,7 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
               onPressEnter: ie
             }
           ),
-          I === "email" && /* @__PURE__ */ n.jsxs(ae.Compact, { style: { width: "100%" }, children: [
+          F === "email" && /* @__PURE__ */ n.jsxs(ae.Compact, { style: { width: "100%" }, children: [
             /* @__PURE__ */ n.jsx(
               ee,
               {
@@ -1622,19 +1622,19 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
     current: 1,
     pageSize: 10,
     total: 0
-  }), [u, m] = v({}), [f] = N.useForm(), { loading: g, run: x, data: { data: j } = {} } = re(async (b = u, F = 1, R = 10) => t({
+  }), [u, m] = v({}), [f] = N.useForm(), { loading: g, run: x, data: { data: j } = {} } = re(async (b = u, T = 1, R = 10) => t({
     ...b,
-    current: F ?? 1,
+    current: T ?? 1,
     page_size: R ?? 10
   }), {
     onError(b) {
       r.error(s("auditLog.fetchFailed", { error: b }));
     },
     onSuccess({ total: b }) {
-      d({
-        ...l,
+      d((T) => ({
+        ...T,
         total: b
-      });
+      }));
     }
   });
   Q(() => {
@@ -1647,13 +1647,13 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
       pageSize: b.pageSize || 10
     }), x({}, b.current, b.pageSize);
   }, M = (b) => {
-    var F, R, Y, k;
-    x({
+    var T, R, Y, k;
+    d((C) => ({ ...C, current: 1 })), x({
       ...b,
-      start_time: (R = (F = b.dateRange) == null ? void 0 : F[0]) == null ? void 0 : R.toISOString(),
+      start_time: (R = (T = b.dateRange) == null ? void 0 : T[0]) == null ? void 0 : R.toISOString(),
       end_time: (k = (Y = b.dateRange) == null ? void 0 : Y[1]) == null ? void 0 : k.toISOString()
     }, 1, l.pageSize);
-  }, I = () => {
+  }, F = () => {
     f.resetFields(), m({}), d({ ...l, current: 1 }), x({}, 1, l.pageSize);
   }, w = [
     {
@@ -1666,7 +1666,7 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
       title: s("auditLog.action"),
       dataIndex: "action",
       key: "action",
-      render: (b, F) => b ? s(`action.${b.replace(/:/g, ".")}`, { defaultValue: s(`permission.title.${b.replace(/:/g, ".")}`, { defaultValue: F.action_name }) }) : F.action_name ?? F.action
+      render: (b, T) => b ? s(`action.${b.replace(/:/g, ".")}`, { defaultValue: s(`permission.title.${b.replace(/:/g, ".")}`, { defaultValue: T.action_name }) }) : T.action_name ?? T.action
     },
     {
       title: s("auditLog.user_agent"),
@@ -1719,7 +1719,7 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
           ] }) }) }),
           /* @__PURE__ */ n.jsx(Pe, { xxl: 6, xl: 6, lg: 10, md: 12, sm: 12, xs: 24, children: /* @__PURE__ */ n.jsx(N.Item, { name: "dateRange", noStyle: !0, children: /* @__PURE__ */ n.jsx(Ii, { style: { width: "100%" } }) }) }),
           /* @__PURE__ */ n.jsx(Pe, { xxl: 5, xl: 24, lg: 14, md: 24, sm: 24, xs: 24, style: { textAlign: "right" }, children: /* @__PURE__ */ n.jsxs(ae, { children: [
-            /* @__PURE__ */ n.jsx(E, { onClick: I, children: c("reset") }),
+            /* @__PURE__ */ n.jsx(E, { onClick: F, children: c("reset") }),
             /* @__PURE__ */ n.jsx(E, { type: "primary", htmlType: "submit", icon: /* @__PURE__ */ n.jsx(Wr, {}), children: c("search") })
           ] }) })
         ] })
@@ -1791,7 +1791,7 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
         r.error(w.message);
       }
     }
-  ), { run: M, loading: I } = re(
+  ), { run: M, loading: F } = re(
     async () => e === "user" ? $.authorization.resetUserRateLimit({ id: t }) : $.authorization.resetServiceAccountRateLimit({ id: t }),
     {
       manual: !0,
@@ -1834,7 +1834,7 @@ const ma = ({ className: e, onSuccess: t, token: i }) => {
         {
           title: o("rateLimit.resetCountersConfirm", { defaultValue: "Reset rate-limit and quota counters for this subject? They will be able to send requests immediately." }),
           onConfirm: () => M(),
-          children: /* @__PURE__ */ n.jsx(E, { htmlType: "button", icon: /* @__PURE__ */ n.jsx(qr, {}), loading: I, children: o("rateLimit.resetCounters", { defaultValue: "Reset counters" }) })
+          children: /* @__PURE__ */ n.jsx(E, { htmlType: "button", icon: /* @__PURE__ */ n.jsx(qr, {}), loading: F, children: o("rateLimit.resetCounters", { defaultValue: "Reset counters" }) })
         }
       ),
       !(u != null && u.inherited) && /* @__PURE__ */ n.jsx(E, { onClick: () => j(), loading: S, children: o("rateLimit.resetToDefault", { defaultValue: "Reset to default" }) })
@@ -1990,12 +1990,12 @@ const ja = ({
   submitting: t = !1,
   onSelect: i
 }) => {
-  var M, I;
+  var M, F;
   const { t: r } = H("ai"), { styles: o } = Mi(), s = Li(e.arguments || ""), [c, l] = v(e.selected_option_id || "");
   Q(() => {
     l(e.selected_option_id || "");
   }, [e.selected_option_id, e.tool_call_id]);
-  const d = c || e.selected_option_id || "", u = ((M = e.title) == null ? void 0 : M.trim()) || e.tool_name, m = !!((I = e.title) != null && I.trim() && e.tool_name && e.title.trim() !== e.tool_name && e.tool_name !== "ui_choose"), f = e.kind === "choice" || e.tool_name === "ui_choose", g = Vi(e), x = !f && !!s, j = e.status === "abandoned" || e.status === "decided";
+  const d = c || e.selected_option_id || "", u = ((M = e.title) == null ? void 0 : M.trim()) || e.tool_name, m = !!((F = e.title) != null && F.trim() && e.tool_name && e.title.trim() !== e.tool_name && e.tool_name !== "ui_choose"), f = e.kind === "choice" || e.tool_name === "ui_choose", g = Vi(e), x = !f && !!s, j = e.status === "abandoned" || e.status === "decided";
   let S;
   return e.status === "abandoned" ? S = /* @__PURE__ */ n.jsx(ue.Text, { type: "secondary", children: r("chat.hitlAbandoned", { defaultValue: "You continued without choosing." }) }) : j && d ? S = /* @__PURE__ */ n.jsx(ue.Text, { children: r("chat.hitlChose", {
     defaultValue: "You chose {{label}}.",
@@ -2622,15 +2622,15 @@ function xo(e, t) {
   return Rt.includes(i) ? new File([e], `voice.${mo(i)}`, { type: i }) : null;
 }
 function go({ audioIn: e, lang: t, onAutoStop: i }) {
-  const [r, o] = v(!1), s = T(!1), c = T(null), l = T(null), d = T([]), u = T("audio/webm"), m = T(null), f = T(""), g = T(null), x = T(null), j = T(!1), S = T(i);
+  const [r, o] = v(!1), s = I(!1), c = I(null), l = I(null), d = I([]), u = I("audio/webm"), m = I(null), f = I(""), g = I(null), x = I(null), j = I(!1), S = I(i);
   S.current = i;
-  const M = T(e);
+  const M = I(e);
   M.current = e;
-  const I = T(t);
-  I.current = t;
+  const F = I(t);
+  F.current = t;
   const w = typeof window < "u" && tt(window), b = () => {
     g.current && (clearTimeout(g.current), g.current = null);
-  }, F = () => {
+  }, T = () => {
     var D, O;
     (D = m.current) == null || D.abort(), m.current = null;
     const A = l.current;
@@ -2664,7 +2664,7 @@ function go({ audioIn: e, lang: t, onAutoStop: i }) {
     } catch {
     }
     return m.current = null, (he = c.current) == null || he.getTracks().forEach((B) => B.stop()), c.current = null, l.current = null, !A && !O ? { transcript: "", audioFile: null, error: "empty" } : { transcript: A, audioFile: O };
-  }, []), k = T(!1), C = ne(async () => {
+  }, []), k = I(!1), C = ne(async () => {
     if (!s.current || k.current)
       return { transcript: "", audioFile: null, error: "empty" };
     k.current = !0, j.current = !1;
@@ -2675,7 +2675,7 @@ function go({ audioIn: e, lang: t, onAutoStop: i }) {
       k.current = !1;
     }
   }, [Y, R]), te = ne(() => {
-    j.current = !0, b(), x.current = null, F(), d.current = [], f.current = "", s.current = !1, o(!1);
+    j.current = !0, b(), x.current = null, T(), d.current = [], f.current = "", s.current = !1, o(!1);
   }, []), oe = ne(async () => {
     var U, he;
     if (s.current) return;
@@ -2723,7 +2723,7 @@ function go({ audioIn: e, lang: t, onAutoStop: i }) {
     if (D) {
       const B = ho();
       if (B) {
-        B.continuous = !0, B.interimResults = !0, B.lang = I.current || "en-US", B.onresult = (G) => {
+        B.continuous = !0, B.interimResults = !0, B.lang = F.current || "en-US", B.onresult = (G) => {
           var fe, ie;
           let q = "";
           for (let se = 0; se < G.results.length; se += 1)
@@ -2754,7 +2754,7 @@ function go({ audioIn: e, lang: t, onAutoStop: i }) {
     }, co);
   }, [Y, R]);
   return Q(() => () => {
-    b(), F();
+    b(), T();
   }, []), {
     supportedSpeech: w,
     recording: r,
@@ -3108,13 +3108,13 @@ const Ta = ({
   onCancel: l,
   className: d
 }) => {
-  const { t: u, i18n: m } = H("ai"), { styles: f } = yo(), g = T(null), x = T(null), j = T(null), S = T(null), M = T(null), I = T(null), w = T(r), b = T(""), F = T(null), R = T(null), Y = T(0), k = T(null), C = T(null), te = T(null), oe = T(!1), A = T(!0), D = T(!1);
+  const { t: u, i18n: m } = H("ai"), { styles: f } = yo(), g = I(null), x = I(null), j = I(null), S = I(null), M = I(null), F = I(null), w = I(r), b = I(""), T = I(null), R = I(null), Y = I(0), k = I(null), C = I(null), te = I(null), oe = I(!1), A = I(!0), D = I(!1);
   w.current = r;
   const [O, U] = v(null), [he, B] = v(!1), [G, q] = v(null), [fe, ie] = v(null), [se, L] = v(null), [X, Le] = v(!1), [Vn, Dn] = v(!1), [Ve, De] = v(null), [le, be] = v(null), at = (a) => {
     var h;
     const p = Oe(a);
     return p ? p.type === "domain" ? p.value : ((h = t.find((y) => y.id === p.value)) == null ? void 0 : h.name) ?? p.value : a;
-  }, He = T(at);
+  }, He = I(at);
   He.current = at;
   const K = Gt(() => ({
     remove: u("chat.removeAttachment", { defaultValue: "Remove" }),
@@ -3197,11 +3197,11 @@ const Ta = ({
     const a = g.current;
     if (!a) return;
     if (b.current === lt && a.childNodes.length > 0) {
-      F.current && (an(a, F.current), F.current = null);
+      T.current && (an(a, T.current), T.current = null);
       return;
     }
-    const p = a === document.activeElement || a.contains(document.activeElement), h = F.current ?? (p ? Ce(a) : null);
-    F.current = null, Io(a, w.current, He.current, f, K), b.current = lt, h && an(a, h);
+    const p = a === document.activeElement || a.contains(document.activeElement), h = T.current ?? (p ? Ce(a) : null);
+    T.current = null, Io(a, w.current, He.current, f, K), b.current = lt, h && an(a, h);
   }, [K, lt, f]), Q(() => {
     const a = g.current;
     a && (a.contentEditable = X ? "false" : "true");
@@ -3214,7 +3214,7 @@ const Ta = ({
     return document.addEventListener("mousedown", a), () => document.removeEventListener("mousedown", a);
   }, [O]);
   const ve = (a, p) => {
-    F.current = p, b.current = "", o(a);
+    T.current = p, b.current = "", o(a);
   }, zt = (a) => {
     const p = g.current, h = Yi(a, p ? Ce(p) : null);
     U((y) => h ? y && y.mention.id === h.id && y.mention.start === h.start && y.mention.end === h.end && y.mention.query === h.query ? y : { mention: h, active: 0 } : null);
@@ -3436,7 +3436,7 @@ const Ta = ({
       nodes: P.nodes,
       attachments: [...p.attachments, V]
     };
-    w.current = z, F.current = P.caret, o(z), D.current = !1, be(null), await ct(z);
+    w.current = z, T.current = P.caret, o(z), D.current = !1, be(null), await ct(z);
   }, Qn = (a) => {
     a.button !== 0 || c || X || Ne.recording || (a.preventDefault(), D.current = !1, be(null), a.currentTarget.setPointerCapture(a.pointerId), Ne.start());
   }, Bt = (a) => {
@@ -3459,7 +3459,7 @@ const Ta = ({
       nodes: V,
       attachments: p.attachments.filter((_) => V.some((Z) => Z.type === "attachment" && Z.id === _.id))
     };
-    b.current = "", F.current = Ce(a), o(z), zt(z.nodes);
+    b.current = "", T.current = Ce(a), o(z), zt(z.nodes);
   }, tr = (a) => {
     var Z;
     if (!(((Z = g.current) == null ? void 0 : Z.contains(a.target)) === !0)) return;
@@ -3683,7 +3683,7 @@ const Ta = ({
                 children: /* @__PURE__ */ n.jsx(
                   E,
                   {
-                    ref: I,
+                    ref: F,
                     type: "text",
                     shape: "circle",
                     "aria-label": K.holdToTalk,
@@ -3854,7 +3854,7 @@ function gt(e, t, i, r) {
   return o.type = "button", o.dataset.action = e, o.className = r, o.textContent = t, o.setAttribute("aria-label", i), o;
 }
 const Fo = ({ canvas: e, rect: t, className: i, onChange: r }) => {
-  const o = T(null), s = T(null);
+  const o = I(null), s = I(null);
   Q(() => {
     const l = o.current;
     if (l)
@@ -4080,17 +4080,17 @@ const Ro = ({
   playLabel: t,
   pauseLabel: i
 }) => {
-  const { styles: r } = Ln(), o = T(null), s = T(null), c = T(null), l = T(0), d = T(!1), [u, m] = v(!1), [f, g] = v(!1), [x, j] = v(0), [S, M] = v(0), I = ne((k) => {
+  const { styles: r } = Ln(), o = I(null), s = I(null), c = I(null), l = I(0), d = I(!1), [u, m] = v(!1), [f, g] = v(!1), [x, j] = v(0), [S, M] = v(0), F = ne((k) => {
     !Number.isFinite(k) || k <= 0 || Math.abs(l.current - k) < 0.01 || (l.current = k, M(k));
   }, []), w = ne((k) => {
     if (Number.isFinite(k.duration) && k.duration > 0) {
-      I(k.duration);
+      F(k.duration);
       return;
     }
     if (d.current) return;
     d.current = !0;
     const C = () => {
-      !Number.isFinite(k.duration) || k.duration === 1 / 0 || (k.removeEventListener("timeupdate", C), I(k.duration), k.currentTime = 0, d.current = !1, j(0));
+      !Number.isFinite(k.duration) || k.duration === 1 / 0 || (k.removeEventListener("timeupdate", C), F(k.duration), k.currentTime = 0, d.current = !1, j(0));
     };
     k.addEventListener("timeupdate", C);
     try {
@@ -4098,19 +4098,19 @@ const Ro = ({
     } catch {
       d.current = !1, k.removeEventListener("timeupdate", C);
     }
-  }, [I]), b = ne(async () => {
+  }, [F]), b = ne(async () => {
     if (o.current && s.current) return o.current;
     const k = await Rn(e.file_id);
     s.current = URL.createObjectURL(k);
     const C = new Audio(s.current);
     return C.preload = "metadata", C.ontimeupdate = () => {
-      d.current || j(C.currentTime), l.current <= 0 && Number.isFinite(C.duration) && C.duration > 0 && I(C.duration);
+      d.current || j(C.currentTime), l.current <= 0 && Number.isFinite(C.duration) && C.duration > 0 && F(C.duration);
     }, C.onloadedmetadata = () => w(C), C.ondurationchange = () => {
-      Number.isFinite(C.duration) && C.duration > 0 && I(C.duration);
+      Number.isFinite(C.duration) && C.duration > 0 && F(C.duration);
     }, C.onended = () => {
-      I(Math.max(C.duration || 0, C.currentTime, l.current)), m(!1), j(0);
+      F(Math.max(C.duration || 0, C.currentTime, l.current)), m(!1), j(0);
     }, o.current = C, C;
-  }, [I, e.file_id, w]);
+  }, [F, e.file_id, w]);
   Q(() => {
     let k = !1;
     return (async () => {
@@ -4125,7 +4125,7 @@ const Ro = ({
       k = !0, (C = o.current) == null || C.pause(), s.current && (URL.revokeObjectURL(s.current), s.current = null), o.current = null;
     };
   }, [b]);
-  const F = ne(async () => {
+  const T = ne(async () => {
     if (u && o.current) {
       o.current.pause(), m(!1);
       return;
@@ -4158,7 +4158,7 @@ const Ro = ({
         className: r.playButton,
         "aria-label": u ? i : t,
         disabled: f,
-        onClick: () => void F(),
+        onClick: () => void T(),
         children: u ? /* @__PURE__ */ n.jsx(xn, {}) : /* @__PURE__ */ n.jsx(Gr, {})
       }
     ),
