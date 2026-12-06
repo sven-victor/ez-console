@@ -27,13 +27,13 @@ importers:
         specifier: '>=1.23.2'
         version: 1.23.3
       '@rjsf/core':
-        specifier: ^6.2.5
+        specifier: ^6.6.2
         version: 6.6.2(@rjsf/utils@6.6.2(react@19.2.7))(react@19.2.7)
       '@rjsf/utils':
-        specifier: ^6.2.5
+        specifier: ^6.6.2
         version: 6.6.2(react@19.2.7)
       '@rjsf/validator-ajv8':
-        specifier: ^6.2.5
+        specifier: ^6.6.2
         version: 6.6.2(@rjsf/utils@6.6.2(react@19.2.7))
       '@uiw/react-codemirror':
         specifier: ^4.25.7
