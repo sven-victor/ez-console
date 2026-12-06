@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Alert,
   App,
@@ -30,6 +30,7 @@ import {
   Spin,
   Switch,
   Table,
+  Tooltip,
   Typography,
 } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined, SaveOutlined, UndoOutlined } from '@ant-design/icons';
@@ -43,11 +44,33 @@ import usePermission from '@/hooks/usePermission';
 
 const { Text } = Typography;
 
-const subjectOptions = [
-  { value: 'anonymous', label: 'anonymous' },
-  { value: 'user', label: 'user' },
-  { value: 'service_account', label: 'service_account' },
-];
+type SubjectType = API.RateLimitSubjectType;
+
+function subjectTypeLabel(t: (key: string, options?: { defaultValue?: string }) => string, type?: string) {
+  if (type === 'anonymous') {
+    return t('settings.rateLimit.anonymous', { defaultValue: 'Anonymous (IP)' });
+  }
+  if (type === 'user') {
+    return t('settings.rateLimit.user', { defaultValue: 'User' });
+  }
+  if (type === 'service_account') {
+    return t('settings.rateLimit.serviceAccount', { defaultValue: 'Service account' });
+  }
+  return type || '';
+}
+
+function formatUserName(user: Pick<API.User, 'id' | 'username' | 'full_name'>) {
+  const fullName = user.full_name?.trim();
+  const username = user.username?.trim();
+  if (fullName && username && fullName !== username) {
+    return `${fullName} (${username})`;
+  }
+  return fullName || username || user.id;
+}
+
+function formatServiceAccountName(account: Pick<API.ServiceAccount, 'id' | 'name'>) {
+  return account.name?.trim() || account.id;
+}
 
 type SharedBucketKey = 'anonymous' | 'user' | 'service_account';
 
@@ -137,6 +160,10 @@ const RateLimitSettings: React.FC = () => {
   const [editing, setEditing] = useState<API.RateLimitRule | null>(null);
   const [page, setPage] = useState({ current: 1, page_size: 10 });
   const [search, setSearch] = useState('');
+  const [userSearch, setUserSearch] = useState('');
+  const [accountSearch, setAccountSearch] = useState('');
+  const subjectType = Form.useWatch('subject_type', ruleForm) as SubjectType | undefined;
+  const subjectId = Form.useWatch('subject_id', ruleForm) as string | undefined;
 
   const { data, loading, refresh } = useRequest(api.system.getRateLimitSettings, {
     onSuccess: (settings) => form.setFieldsValue(settings),
@@ -157,6 +184,136 @@ const RateLimitSettings: React.FC = () => {
     { refreshDeps: [page.current, page.page_size, search] },
   );
 
+  const { data: usersPage, loading: usersLoading } = useRequest(
+    () => api.authorization.listUsers({ current: 1, page_size: 100 }),
+  );
+  const { data: userSearchPage, loading: userSearchLoading } = useRequest(
+    () => api.authorization.listUsers({ current: 1, page_size: 100, keywords: userSearch.trim() }),
+    { debounceWait: 300, refreshDeps: [userSearch], ready: userSearch.trim().length > 0 },
+  );
+  const { data: accountsPage, loading: accountsLoading } = useRequest(
+    () => api.authorization.getServiceAccounts({ current: 1, page_size: 100 }),
+  );
+  const { data: accountSearchPage, loading: accountSearchLoading } = useRequest(
+    () => api.authorization.getServiceAccounts({ current: 1, page_size: 100, search: accountSearch.trim() }),
+    { debounceWait: 300, refreshDeps: [accountSearch], ready: accountSearch.trim().length > 0 },
+  );
+
+  const unresolvedUserIds = useMemo(() => {
+    const known = new Set((usersPage?.data ?? []).map((user) => user.id));
+    const ids = new Set<string>();
+    for (const row of rules?.data ?? []) {
+      if (row.subject_type === 'user' && row.subject_id && !known.has(row.subject_id)) {
+        ids.add(row.subject_id);
+      }
+    }
+    if (editing?.subject_type === 'user' && editing.subject_id && !known.has(editing.subject_id)) {
+      ids.add(editing.subject_id);
+    }
+    return Array.from(ids).sort();
+  }, [usersPage, rules, editing]);
+
+  const unresolvedAccountIds = useMemo(() => {
+    const known = new Set((accountsPage?.data ?? []).map((account) => account.id));
+    const ids = new Set<string>();
+    for (const row of rules?.data ?? []) {
+      if (row.subject_type === 'service_account' && row.subject_id && !known.has(row.subject_id)) {
+        ids.add(row.subject_id);
+      }
+    }
+    if (editing?.subject_type === 'service_account' && editing.subject_id && !known.has(editing.subject_id)) {
+      ids.add(editing.subject_id);
+    }
+    return Array.from(ids).sort();
+  }, [accountsPage, rules, editing]);
+
+  const { data: extraUsers } = useRequest(
+    async () => {
+      const loaded = await Promise.all(unresolvedUserIds.map(async (id) => {
+        try {
+          return await api.authorization.getUser({ id });
+        } catch {
+          return undefined;
+        }
+      }));
+      return loaded.filter((user): user is API.User => !!user);
+    },
+    { ready: unresolvedUserIds.length > 0, refreshDeps: [unresolvedUserIds.join('\n')] },
+  );
+
+  const { data: extraAccounts } = useRequest(
+    async () => {
+      const loaded = await Promise.all(unresolvedAccountIds.map(async (id) => {
+        try {
+          return await api.authorization.getServiceAccountById({ id });
+        } catch {
+          return undefined;
+        }
+      }));
+      return loaded.filter((account): account is API.ServiceAccount => !!account);
+    },
+    { ready: unresolvedAccountIds.length > 0, refreshDeps: [unresolvedAccountIds.join('\n')] },
+  );
+
+  const userById = useMemo(() => {
+    const map = new Map<string, API.User>();
+    for (const user of [...(usersPage?.data ?? []), ...(userSearchPage?.data ?? []), ...(extraUsers ?? [])]) {
+      map.set(user.id, user);
+    }
+    return map;
+  }, [usersPage, userSearchPage, extraUsers]);
+
+  const accountById = useMemo(() => {
+    const map = new Map<string, API.ServiceAccount>();
+    for (const account of [...(accountsPage?.data ?? []), ...(accountSearchPage?.data ?? []), ...(extraAccounts ?? [])]) {
+      map.set(account.id, account);
+    }
+    return map;
+  }, [accountsPage, accountSearchPage, extraAccounts]);
+
+  const userOptions = useMemo(() => {
+    const listed = (userSearch.trim() ? userSearchPage?.data : usersPage?.data) ?? [];
+    const options = listed.map((user) => ({ value: user.id, label: formatUserName(user) }));
+    if (subjectType === 'user' && subjectId && !options.some((option) => option.value === subjectId)) {
+      const user = userById.get(subjectId);
+      options.unshift({ value: subjectId, label: user ? formatUserName(user) : subjectId });
+    }
+    return options;
+  }, [userSearch, userSearchPage, usersPage, subjectType, subjectId, userById]);
+
+  const accountOptions = useMemo(() => {
+    const listed = (accountSearch.trim() ? accountSearchPage?.data : accountsPage?.data) ?? [];
+    const options = listed.map((account) => ({ value: account.id, label: formatServiceAccountName(account) }));
+    if (subjectType === 'service_account' && subjectId && !options.some((option) => option.value === subjectId)) {
+      const account = accountById.get(subjectId);
+      options.unshift({ value: subjectId, label: account ? formatServiceAccountName(account) : subjectId });
+    }
+    return options;
+  }, [accountSearch, accountSearchPage, accountsPage, subjectType, subjectId, accountById]);
+
+  const subjectTypeOptions = [
+    { value: 'anonymous', label: t('settings.rateLimit.anonymous', { defaultValue: 'Anonymous (IP)' }) },
+    { value: 'user', label: t('settings.rateLimit.user', { defaultValue: 'User' }) },
+    { value: 'service_account', label: t('settings.rateLimit.serviceAccount', { defaultValue: 'Service account' }) },
+  ];
+
+  const renderSubjectName = (type: string | undefined, id?: string) => {
+    if (!id) {
+      return <Text type="secondary">{t('settings.rateLimit.subjectAll', { defaultValue: 'All' })}</Text>;
+    }
+    if (type === 'user') {
+      const user = userById.get(id);
+      const name = user ? formatUserName(user) : id;
+      return name === id ? name : <Tooltip title={id}>{name}</Tooltip>;
+    }
+    if (type === 'service_account') {
+      const account = accountById.get(id);
+      const name = account ? formatServiceAccountName(account) : id;
+      return name === id ? name : <Tooltip title={id}>{name}</Tooltip>;
+    }
+    return id;
+  };
+
   const openCreate = () => {
     setEditing(null);
     ruleForm.resetFields();
@@ -172,7 +329,7 @@ const RateLimitSettings: React.FC = () => {
 
   const { run: submitRule, loading: ruleSaving } = useRequest(
     async (values: API.RateLimitRule) => {
-      const payload = { ...values, enabled: values.enabled !== false };
+      const payload = { ...values, subject_id: values.subject_id || '', enabled: values.enabled !== false };
       if (editing?.id) {
         return api.system.updateRateLimitRule({ id: editing.id }, payload);
       }
@@ -200,8 +357,18 @@ const RateLimitSettings: React.FC = () => {
   };
 
   const columns: ColumnsType<API.RateLimitRule> = [
-    { title: t('settings.rateLimit.subjectType', { defaultValue: 'Subject' }), dataIndex: 'subject_type', width: 140 },
-    { title: t('settings.rateLimit.subjectId', { defaultValue: 'Subject ID' }), dataIndex: 'subject_id', ellipsis: true },
+    {
+      title: t('settings.rateLimit.subjectType', { defaultValue: 'Subject' }),
+      dataIndex: 'subject_type',
+      width: 160,
+      render: (value: string) => subjectTypeLabel(t, value),
+    },
+    {
+      title: t('settings.rateLimit.subjectName', { defaultValue: 'Subject' }),
+      dataIndex: 'subject_id',
+      ellipsis: true,
+      render: (value: string, row) => renderSubjectName(row.subject_type, value),
+    },
     { title: t('settings.rateLimit.method', { defaultValue: 'Method' }), dataIndex: 'method', width: 90 },
     { title: t('settings.rateLimit.path', { defaultValue: 'Path' }), dataIndex: 'path', ellipsis: true },
     { title: t('settings.rateLimit.rate', { defaultValue: 'Rate' }), dataIndex: 'rate', width: 80 },
@@ -329,17 +496,58 @@ const RateLimitSettings: React.FC = () => {
       <Modal
         open={modalOpen}
         title={editing ? t('settings.rateLimit.editRule', { defaultValue: 'Edit rule' }) : t('settings.rateLimit.createRule', { defaultValue: 'Create rule' })}
-        onCancel={() => setModalOpen(false)}
+        onCancel={() => {
+          setModalOpen(false);
+          setUserSearch('');
+          setAccountSearch('');
+        }}
         onOk={() => ruleForm.submit()}
         confirmLoading={ruleSaving}
         destroyOnHidden
       >
         <Form form={ruleForm} layout="vertical" onFinish={submitRule} disabled={!canUpdate}>
           <Form.Item name="subject_type" label={t('settings.rateLimit.subjectType', { defaultValue: 'Subject' })} rules={[{ required: true }]}>
-            <Select options={subjectOptions} />
+            <Select
+              options={subjectTypeOptions}
+              onChange={() => {
+                ruleForm.setFieldValue('subject_id', undefined);
+                setUserSearch('');
+                setAccountSearch('');
+              }}
+            />
           </Form.Item>
-          <Form.Item name="subject_id" label={t('settings.rateLimit.subjectId', { defaultValue: 'Subject ID' })}>
-            <Input placeholder={t('settings.rateLimit.subjectIdHint', { defaultValue: 'Empty = all subjects of this type' })} />
+          <Form.Item
+            name="subject_id"
+            label={subjectType === 'anonymous'
+              ? t('settings.rateLimit.subjectId', { defaultValue: 'Subject ID' })
+              : t('settings.rateLimit.subjectName', { defaultValue: 'Subject' })}
+            extra={t('settings.rateLimit.subjectIdHint', { defaultValue: 'Empty = all subjects of this type' })}
+          >
+            {subjectType === 'user' ? (
+              <Select
+                allowClear
+                showSearch
+                filterOption={false}
+                placeholder={t('settings.rateLimit.selectUser', { defaultValue: 'Select a user' })}
+                loading={usersLoading || userSearchLoading}
+                options={userOptions}
+                onSearch={setUserSearch}
+                onOpenChange={(open) => { if (!open) setUserSearch(''); }}
+              />
+            ) : subjectType === 'service_account' ? (
+              <Select
+                allowClear
+                showSearch
+                filterOption={false}
+                placeholder={t('settings.rateLimit.selectServiceAccount', { defaultValue: 'Select a service account' })}
+                loading={accountsLoading || accountSearchLoading}
+                options={accountOptions}
+                onSearch={setAccountSearch}
+                onOpenChange={(open) => { if (!open) setAccountSearch(''); }}
+              />
+            ) : (
+              <Input placeholder={t('settings.rateLimit.subjectIdHint', { defaultValue: 'Empty = all subjects of this type' })} />
+            )}
           </Form.Item>
           <Form.Item name="method" label={t('settings.rateLimit.method', { defaultValue: 'Method' })}>
             <Input placeholder="GET" />

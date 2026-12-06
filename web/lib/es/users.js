@@ -1,22 +1,22 @@
 import { j as e } from "./vendor.js";
-import { useState as M, useRef as Y, useCallback as se, useEffect as pe, useMemo as Oe } from "react";
-import { App as ne, Form as b, Spin as te, Typography as de, Tag as T, Tooltip as Re, Badge as E, Card as ae, Row as me, Col as X, Space as Z, Input as G, Select as K, Button as C, Table as Ie, Modal as De, Tabs as he, Descriptions as F, Switch as Me } from "antd";
-import { UserOutlined as ge, EyeOutlined as Ne, EditOutlined as xe, UnlockOutlined as $e, SafetyOutlined as qe, MailOutlined as Je, KeyOutlined as Be, ToolOutlined as Ge, UndoOutlined as Ke, DeleteOutlined as We, ReloadOutlined as Qe, ExportOutlined as Ze, UserAddOutlined as He, ArrowLeftOutlined as Ye } from "@ant-design/icons";
-import { useNavigate as ce, Link as Xe, useParams as ye } from "react-router-dom";
-import { A as _e, c as es, i as fe, U as ss, q as ts, f as as } from "./components.js";
+import { useState as M, useRef as Y, useCallback as se, useEffect as pe, useMemo as Re } from "react";
+import { App as ne, Form as b, Spin as te, Typography as de, Tag as T, Tooltip as Ie, Badge as E, Card as ae, Row as me, Col as X, Space as Z, Input as G, Select as K, Button as C, Table as De, Modal as Me, Tabs as he, Descriptions as F, Switch as Ne } from "antd";
+import { UserOutlined as ge, EyeOutlined as $e, EditOutlined as xe, UnlockOutlined as qe, SafetyOutlined as Je, MailOutlined as Be, KeyOutlined as Ge, ToolOutlined as Ke, UndoOutlined as We, DeleteOutlined as Qe, ReloadOutlined as Ze, ExportOutlined as He, UserAddOutlined as Ye, ArrowLeftOutlined as Xe } from "@ant-design/icons";
+import { useNavigate as ce, Link as es, useParams as ye } from "react-router-dom";
+import { A as _e, c as ss, i as fe, U as ts, q as as, f as rs } from "./components.js";
 import { a as _ } from "./index.js";
-import { P as D, f as ee } from "./base.js";
+import { P as D, j as we, f as ee } from "./base.js";
 import { useTranslation as N } from "react-i18next";
 import { useRequest as j } from "ahooks";
-import { d as rs, b as re, a as ns } from "./contexts.js";
-import { A as ls } from "./client.js";
+import { d as ns, b as re, a as ls } from "./contexts.js";
+import { A as is } from "./client.js";
 const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "password_expired", "pending_activation"], ue = (n) => n.map((d) => ({
   id: d.id,
   username: d.username,
   full_name: d.full_name,
   email: d.email,
   status: d.status
-})), is = ({ user: n, onClose: d, onSuccess: z }) => {
+})), us = ({ user: n, onClose: d, onSuccess: z }) => {
   const { message: a } = ne.useApp(), { t: p } = N("authorization"), [t, c] = M(null), [V, A] = M(null), { run: S, loading: o } = j(_.authorization.updateUser, {
     onSuccess: () => {
       a.success(p("user.updateUserSuccess", { defaultValue: "User updated successfully" })), z();
@@ -36,7 +36,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
   return pe(() => {
     n && (c(null), A(null));
   }, [n]), /* @__PURE__ */ e.jsx(
-    De,
+    Me,
     {
       getContainer: ".site-layout",
       open: n !== null,
@@ -83,8 +83,8 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
       ] })
     }
   );
-}, us = () => {
-  const { message: n, modal: d } = ne.useApp(), { registerPageAI: z } = rs(), { addTask: a } = re(), p = ce(), { t } = N("authorization"), { t: c } = N("common"), [V] = b.useForm(), [A, S] = M([]), [o, P] = M(0), { enableMultiOrg: L } = re(), [u, U] = M(null), [g, f] = M({
+}, os = () => {
+  const { message: n, modal: d } = ne.useApp(), { registerPageAI: z } = ns(), { addTask: a } = re(), p = ce(), { t } = N("authorization"), { t: c } = N("common"), [V] = b.useForm(), [A, S] = M([]), [o, P] = M(0), { enableMultiOrg: L } = re(), [u, U] = M(null), [g, f] = M({
     current: D.DEFAULT_CURRENT,
     page_size: D.DEFAULT_PAGE_SIZE,
     keywords: void 0,
@@ -122,7 +122,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
       ] });
     const h = m == null ? void 0 : m.find((I) => I.id === s);
     return h ? `${h.name}:${r.name}` : r.name;
-  }, [m, w]), { run: J, loading: we } = j(() => {
+  }, [m, w]), { run: J, loading: je } = j(() => {
     const s = {
       status: g.status,
       keywords: g.keywords
@@ -149,7 +149,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
       keywords: s.keywords,
       status: s.status
     });
-  }, je = (s, r) => {
+  }, Ve = (s, r) => {
     f((h) => ({
       ...h,
       current: s,
@@ -222,8 +222,8 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
               requested_page: i.page,
               ...s()
             });
-          const Le = Math.max(i.page ?? v.current ?? 1, 1);
-          return h({ current: Le, page_size: y });
+          const Oe = Math.max(i.page ?? v.current ?? 1, 1);
+          return h({ current: Oe, page_size: y });
         }
       },
       {
@@ -255,7 +255,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
       tools: I
     });
   }, [z, p, V, l]);
-  const { run: Ve } = j(_.authorization.restoreUser, {
+  const { run: be } = j(_.authorization.restoreUser, {
     onSuccess: () => {
       n.success(t("user.restoreSuccess", { defaultValue: "User restored successfully" })), J();
     },
@@ -263,7 +263,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
       n.error(t("user.restoreError", { defaultValue: "Failed to restore user", error: s.message }));
     },
     manual: !0
-  }), { run: be } = j(_.authorization.deleteUser, {
+  }), { run: ke } = j(_.authorization.deleteUser, {
     onSuccess: () => {
       n.success(t("user.deleteSuccess", { defaultValue: "User deleted successfully" })), J();
     },
@@ -271,7 +271,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
       n.error(t("user.deleteError", { defaultValue: "Failed to delete user", error: s.message }));
     },
     manual: !0
-  }), { runAsync: ke } = j(
+  }), { runAsync: ve } = j(
     (s) => _.authorization.resetUserPassword({ id: s.id }, { password: "" }),
     {
       manual: !0,
@@ -295,7 +295,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
         n.error(t("user.resetPasswordError", { defaultValue: "Failed to reset password" }));
       }
     }
-  ), ve = (s, r, h) => {
+  ), Ee = (s, r, h) => {
     d.confirm({
       title: t("user.resetPasswordTitle", { defaultValue: "Reset Password" }),
       content: t("user.resetPasswordConfirm", {
@@ -304,9 +304,9 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
       }),
       okText: c("confirm", { defaultValue: "Confirm" }),
       cancelText: c("cancel", { defaultValue: "Cancel" }),
-      onOk: () => ke({ id: s, email: h })
+      onOk: () => ve({ id: s, email: h })
     });
-  }, { run: Ee, loading: ze } = j(
+  }, { run: ze, loading: Ue } = j(
     () => _.authorization.createUserExportTask({
       keywords: g.keywords,
       status: g.status
@@ -329,7 +329,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
       },
       manual: !0
     }
-  ), { runAsync: Ue } = j(
+  ), { runAsync: Ae } = j(
     (s) => _.authorization.unlockUser({ id: s }),
     {
       manual: !0,
@@ -345,16 +345,16 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
         );
       }
     }
-  ), Ae = (s) => {
+  ), Se = (s) => {
     d.confirm({
       title: t("user.unlockTitle", { defaultValue: "Unlock User" }),
       content: t("user.unlockConfirm", {
         defaultValue: "Are you sure you want to unlock this user?",
         username: s.username
       }),
-      onOk: () => Ue(s.id)
+      onOk: () => Ae(s.id)
     });
-  }, { runAsync: Se } = j(
+  }, { runAsync: Pe } = j(
     (s) => _.authorization.adminDisableUserMfa({ id: s }),
     {
       manual: !0,
@@ -370,7 +370,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
         );
       }
     }
-  ), Pe = (s) => {
+  ), Fe = (s) => {
     d.confirm({
       title: t("user.adminDisableMFATitle", { defaultValue: "Disable MFA" }),
       content: t("user.adminDisableMFAConfirm", {
@@ -378,9 +378,9 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
         username: s.username
       }),
       okType: "danger",
-      onOk: () => Se(s.id)
+      onOk: () => Pe(s.id)
     });
-  }, { runAsync: Fe } = j(
+  }, { runAsync: Ce } = j(
     (s) => _.authorization.resendActivationEmail({ id: s }),
     {
       manual: !0,
@@ -396,16 +396,16 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
         );
       }
     }
-  ), Ce = (s) => {
+  ), Te = (s) => {
     d.confirm({
       title: t("user.resendActivationTitle", { defaultValue: "Resend Activation Email" }),
       content: t("user.resendActivationConfirm", {
         defaultValue: "Resend activation email to {{email}}?",
         email: s.email
       }),
-      onOk: () => Fe(s.id)
+      onOk: () => Ce(s.id)
     });
-  }, Te = [
+  }, Le = [
     {
       title: t("user.username", { defaultValue: "Username" }),
       key: "user",
@@ -419,7 +419,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
             style: { marginRight: 8 }
           }
         ),
-        /* @__PURE__ */ e.jsx(Xe, { to: `/authorization/users/${r.id}`, children: r.username })
+        /* @__PURE__ */ e.jsx(es, { to: `/authorization/users/${r.id}`, children: r.username })
       ] })
     },
     {
@@ -439,7 +439,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
       render: (s, r) => {
         switch (s) {
           case "ldap":
-            return r.ldap_dn ? /* @__PURE__ */ e.jsx(T, { color: "blue", children: t("user.sourceLdap", { defaultValue: "LDAP" }) }) : /* @__PURE__ */ e.jsx(Re, { title: t("user.ldapUserNotBound", { defaultValue: "LDAP User is not bound to any local user, please bind it." }), children: /* @__PURE__ */ e.jsx(T, { color: "red", children: t("user.sourceLdap", { defaultValue: "LDAP" }) }) });
+            return r.ldap_dn ? /* @__PURE__ */ e.jsx(T, { color: "blue", children: t("user.sourceLdap", { defaultValue: "LDAP" }) }) : /* @__PURE__ */ e.jsx(Ie, { title: t("user.ldapUserNotBound", { defaultValue: "LDAP User is not bound to any local user, please bind it." }), children: /* @__PURE__ */ e.jsx(T, { color: "red", children: t("user.sourceLdap", { defaultValue: "LDAP" }) }) });
           case "oauth2":
             return /* @__PURE__ */ e.jsx(T, { color: "green", children: t("user.sourceOauth2", { defaultValue: "OAuth2" }) });
           default:
@@ -486,7 +486,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
       title: t("user.lastLogin", { defaultValue: "Last Login" }),
       dataIndex: "last_login",
       key: "last_login",
-      render: (s) => s ? ee(s) : t("user.neverLogin", { defaultValue: "Never" })
+      render: (s) => we(s) ? ee(s) : t("user.neverLogin", { defaultValue: "Never" })
     },
     {
       title: c("actions", { defaultValue: "Actions" }),
@@ -496,7 +496,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
         const h = [{
           key: "view",
           permission: "authorization:user:view",
-          icon: /* @__PURE__ */ e.jsx(Ne, {}),
+          icon: /* @__PURE__ */ e.jsx($e, {}),
           tooltip: t("user.viewDetail", { defaultValue: "View Detail" }),
           onClick: async () => p(`/authorization/users/${r.id}`)
         }, {
@@ -509,64 +509,64 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
         }, {
           key: "unlock",
           permission: "authorization:user:update",
-          icon: /* @__PURE__ */ e.jsx($e, {}),
+          icon: /* @__PURE__ */ e.jsx(qe, {}),
           tooltip: t("user.unlock", { defaultValue: "Unlock" }),
           hidden: r.status !== "locked",
-          onClick: async () => Ae(r)
+          onClick: async () => Se(r)
         }, {
           key: "disableMFA",
           permission: "authorization:user:update",
-          icon: /* @__PURE__ */ e.jsx(qe, {}),
+          icon: /* @__PURE__ */ e.jsx(Je, {}),
           tooltip: t("user.adminDisableMFA", { defaultValue: "Disable MFA" }),
           hidden: !r.mfa_enabled || r.status === "deleted",
           danger: !0,
-          onClick: async () => Pe(r)
+          onClick: async () => Fe(r)
         }, {
           key: "resendActivation",
           permission: "authorization:user:update",
-          icon: /* @__PURE__ */ e.jsx(Je, {}),
+          icon: /* @__PURE__ */ e.jsx(Be, {}),
           tooltip: t("user.resendActivation", { defaultValue: "Resend Activation Email" }),
           hidden: r.status !== "pending_activation" || !r.email,
-          onClick: async () => Ce(r)
+          onClick: async () => Te(r)
         }, {
           key: "resetPassword",
           permission: "authorization:user:reset_password",
-          icon: /* @__PURE__ */ e.jsx(Be, {}),
+          icon: /* @__PURE__ */ e.jsx(Ge, {}),
           disabled: r.disable_change_password,
           tooltip: r.disable_change_password ? t("user.resetPasswordDisabled", { defaultValue: "The current system prohibits modifying the password of this user." }) : t("user.resetPassword", { defaultValue: "Reset Password" }),
           hidden: !((r.source === "local" || r.source === "ldap" && r.ldap_dn) && r.status !== "deleted" && r.status !== "pending_activation"),
-          onClick: async () => ve(r.id, r.username, r.email)
+          onClick: async () => Ee(r.id, r.username, r.email)
         }, {
           key: "fixUser",
           permission: "authorization:user:update",
-          icon: /* @__PURE__ */ e.jsx(Ge, {}),
+          icon: /* @__PURE__ */ e.jsx(Ke, {}),
           tooltip: t("user.fixUser", { defaultValue: "Fix User" }),
           hidden: !(r.source === "ldap" && !r.ldap_dn && r.status !== "deleted"),
           onClick: async () => U(r)
         }, {
           key: "restore",
           permission: "authorization:user:update",
-          icon: /* @__PURE__ */ e.jsx(Ke, {}),
+          icon: /* @__PURE__ */ e.jsx(We, {}),
           tooltip: t("user.restore", { defaultValue: "Restore" }),
           hidden: r.status !== "deleted",
           confirm: {
             title: t("user.restoreConfirm", { defaultValue: "Are you sure you want to restore this user?" }),
-            onConfirm: async () => Ve({ id: r.id })
+            onConfirm: async () => be({ id: r.id })
           }
         }, {
           key: "delete",
           permission: "authorization:user:delete",
-          icon: /* @__PURE__ */ e.jsx(We, {}),
+          icon: /* @__PURE__ */ e.jsx(Qe, {}),
           tooltip: t("user.delete", { defaultValue: "Delete" }),
           danger: !0,
           confirm: {
             title: t("user.deleteConfirm", { defaultValue: "Are you sure you want to delete this user?" }),
-            onConfirm: () => be({ id: r.id }),
+            onConfirm: () => ke({ id: r.id }),
             okText: c("confirm", { defaultValue: "Confirm" }),
             cancelText: c("cancel", { defaultValue: "Cancel" })
           }
         }];
-        return /* @__PURE__ */ e.jsx(es, { actions: h }, "actions");
+        return /* @__PURE__ */ e.jsx(ss, { actions: h }, "actions");
       }
     }
   ];
@@ -612,13 +612,13 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
             ) })
           ] }) }),
           /* @__PURE__ */ e.jsx(X, { children: /* @__PURE__ */ e.jsxs(Z, { children: [
-            /* @__PURE__ */ e.jsx(C, { icon: /* @__PURE__ */ e.jsx(Qe, {}), onClick: J, children: c("refresh", { defaultValue: "Refresh" }) }),
+            /* @__PURE__ */ e.jsx(C, { icon: /* @__PURE__ */ e.jsx(Ze, {}), onClick: J, children: c("refresh", { defaultValue: "Refresh" }) }),
             /* @__PURE__ */ e.jsx(fe, { permission: "authorization:user:export", children: /* @__PURE__ */ e.jsx(
               C,
               {
-                icon: /* @__PURE__ */ e.jsx(Ze, {}),
-                loading: ze,
-                onClick: () => Ee(),
+                icon: /* @__PURE__ */ e.jsx(He, {}),
+                loading: Ue,
+                onClick: () => ze(),
                 children: t("user.export", { defaultValue: "Export" })
               }
             ) }),
@@ -626,7 +626,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
               C,
               {
                 type: "primary",
-                icon: /* @__PURE__ */ e.jsx(He, {}),
+                icon: /* @__PURE__ */ e.jsx(Ye, {}),
                 onClick: () => p("/authorization/users/create"),
                 children: t("user.create", { defaultValue: "Create User" })
               }
@@ -641,12 +641,12 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
         /* @__PURE__ */ e.jsx(X, {})
       ] }),
       /* @__PURE__ */ e.jsx(
-        Ie,
+        De,
         {
-          columns: Te,
+          columns: Le,
           dataSource: A,
           rowKey: "id",
-          loading: we,
+          loading: je,
           pagination: {
             current: g.current,
             pageSize: g.page_size,
@@ -654,20 +654,20 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
             showSizeChanger: !0,
             showQuickJumper: !0,
             showTotal: (s) => c("totalItems", { defaultValue: `Total ${s} items`, total: s }),
-            onChange: je
+            onChange: Ve
           }
         }
       )
     ] }),
-    /* @__PURE__ */ e.jsx(is, { user: u, onClose: () => U(null), onSuccess: () => {
+    /* @__PURE__ */ e.jsx(us, { user: u, onClose: () => U(null), onSuccess: () => {
       U(null), J();
     } })
   ] });
-}, ks = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}, vs = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  default: us
-}, Symbol.toStringTag, { value: "Module" })), { Title: os } = de, { TabPane: oe } = he, ds = () => {
-  const { message: n } = ne.useApp(), { id: d } = ye(), z = ce(), { t: a } = N("authorization"), { t: p } = N("common"), { hasPermission: t } = ns(), { enableMultiOrg: c } = re(), { data: V, loading: A } = j(async () => (await _.system.listOrganizations({ current: 1, page_size: 1e3 })).data || [], {
+  default: os
+}, Symbol.toStringTag, { value: "Module" })), { Title: ds } = de, { TabPane: oe } = he, cs = () => {
+  const { message: n } = ne.useApp(), { id: d } = ye(), z = ce(), { t: a } = N("authorization"), { t: p } = N("common"), { hasPermission: t } = ls(), { enableMultiOrg: c } = re(), { data: V, loading: A } = j(async () => (await _.system.listOrganizations({ current: 1, page_size: 1e3 })).data || [], {
     refreshDeps: [c],
     onError: (u) => {
       n.error(a("organizations.loadError", { defaultValue: "Failed to load organizations", error: u.message }));
@@ -687,14 +687,14 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
     ready: !!d,
     refreshDeps: [d],
     onError: (u) => {
-      u instanceof ls && u.code === "E4041" || (console.error("Failed to get user details:", u), n.error(a("user.detailLoadError", { defaultValue: "Failed to load user details" })));
+      u instanceof is && u.code === "E4041" || (console.error("Failed to get user details:", u), n.error(a("user.detailLoadError", { defaultValue: "Failed to load user details" })));
     }
   });
   if (P)
     return /* @__PURE__ */ e.jsx("div", { style: { textAlign: "center", padding: "50px" }, children: /* @__PURE__ */ e.jsx(te, { size: "large" }) });
   if (!o)
     return /* @__PURE__ */ e.jsxs("div", { style: { textAlign: "center", padding: "50px" }, children: [
-      /* @__PURE__ */ e.jsx(os, { level: 4, children: a("user.notFound", { defaultValue: "User not found" }) }),
+      /* @__PURE__ */ e.jsx(ds, { level: 4, children: a("user.notFound", { defaultValue: "User not found" }) }),
       /* @__PURE__ */ e.jsx(C, { type: "primary", onClick: () => z("/authorization/users"), children: a("user.backToList", { defaultValue: "Back to User List" }) })
     ] });
   const L = () => o.mfa_enabled ? /* @__PURE__ */ e.jsx(E, { status: "success", text: a("user.mfaEnabled", { defaultValue: "Enabled" }) }) : o.mfa_enforced ? /* @__PURE__ */ e.jsx(E, { status: "warning", text: a("user.mfaEnforced", { defaultValue: "Enforced" }) }) : /* @__PURE__ */ e.jsx(E, { status: "default", text: a("user.mfaDisabled", { defaultValue: "Disabled" }) });
@@ -720,7 +720,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
         /* @__PURE__ */ e.jsx(
           C,
           {
-            icon: /* @__PURE__ */ e.jsx(Ye, {}),
+            icon: /* @__PURE__ */ e.jsx(Xe, {}),
             onClick: () => z("/authorization/users"),
             children: p("back", { defaultValue: "Back" })
           }
@@ -743,19 +743,19 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
           /* @__PURE__ */ e.jsx(F.Item, { label: a("user.status", { defaultValue: "Status" }), children: o.status === "active" ? /* @__PURE__ */ e.jsx(E, { status: "success", text: a("user.statusActive", { defaultValue: "Active" }) }) : /* @__PURE__ */ e.jsx(E, { status: "error", text: a(`user.statusEnum.${o.status}`, { defaultValue: o.status.charAt(0).toUpperCase() + o.status.slice(1) }) }) }),
           /* @__PURE__ */ e.jsx(F.Item, { label: a("user.roles", { defaultValue: "Roles" }), span: 2, children: o.roles && o.roles.length > 0 ? o.roles.map((u) => /* @__PURE__ */ e.jsx(T, { color: "blue", children: c ? S(u.organization_id, u) : u.name }, u.id)) : /* @__PURE__ */ e.jsx(T, { children: a("user.noRole", { defaultValue: "No Role" }) }) }),
           /* @__PURE__ */ e.jsx(F.Item, { label: a("user.mfa", { defaultValue: "MFA" }), children: L() }),
-          /* @__PURE__ */ e.jsx(F.Item, { label: a("user.lastLogin", { defaultValue: "Last Login" }), children: o.last_login ? ee(o.last_login) : a("user.neverLogin", { defaultValue: "Never" }) }),
+          /* @__PURE__ */ e.jsx(F.Item, { label: a("user.lastLogin", { defaultValue: "Last Login" }), children: we(o.last_login) ? ee(o.last_login) : a("user.neverLogin", { defaultValue: "Never" }) }),
           /* @__PURE__ */ e.jsx(F.Item, { label: a("user.createdAt", { defaultValue: "Created At" }), children: ee(o.created_at) }),
           /* @__PURE__ */ e.jsx(F.Item, { label: a("user.updatedAt", { defaultValue: "Updated At" }), children: ee(o.updated_at) })
         ] }) }, "basic"),
-        /* @__PURE__ */ e.jsx(oe, { tab: a("user.auditLogs", { defaultValue: "Audit Logs" }), disabled: !t("authorization:user:view_audit_logs"), children: /* @__PURE__ */ e.jsx(ss, { userId: d || "" }) }, "logs"),
-        /* @__PURE__ */ e.jsx(oe, { tab: a("rateLimit.title", { defaultValue: "Rate Limit" }), children: /* @__PURE__ */ e.jsx(ts, { kind: "user", subjectId: d || "", readOnly: !t("authorization:user:update") }) }, "rate-limit")
+        /* @__PURE__ */ e.jsx(oe, { tab: a("user.auditLogs", { defaultValue: "Audit Logs" }), disabled: !t("authorization:user:view_audit_logs"), children: /* @__PURE__ */ e.jsx(ts, { userId: d || "" }) }, "logs"),
+        /* @__PURE__ */ e.jsx(oe, { tab: a("rateLimit.title", { defaultValue: "Rate Limit" }), children: /* @__PURE__ */ e.jsx(as, { kind: "user", subjectId: d || "", readOnly: !t("authorization:user:update") }) }, "rate-limit")
       ] })
     }
   );
-}, vs = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}, Es = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  default: ds
-}, Symbol.toStringTag, { value: "Module" })), { Option: Q } = K, cs = () => {
+  default: cs
+}, Symbol.toStringTag, { value: "Module" })), { Option: Q } = K, ms = () => {
   const { message: n } = ne.useApp(), { id: d = "" } = ye(), z = ce(), { t: a } = N("authorization"), { t: p } = N("common"), [t] = b.useForm(), c = !!d, [V, A] = M(""), { enableMultiOrg: S } = re(), { data: o, loading: P } = j(async () => (await _.system.listOrganizations({ current: 1, page_size: 1e3 })).data || [], {
     refreshDeps: [S],
     onError: (l) => {
@@ -798,7 +798,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
         n.error(a("user.loadError", { defaultValue: "Failed to load user data" }));
       }
     }
-  ), $ = Oe(() => {
+  ), $ = Re(() => {
     var m;
     return [...((m = f == null ? void 0 : f.roles) == null ? void 0 : m.filter((w) => !(u != null && u.some((W) => W.id === w.id)))) || [], ...u || []].map((w) => ({
       ...w,
@@ -883,7 +883,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
               {
                 name: "avatar",
                 label: a("user.avatar", { defaultValue: "Avatar" }),
-                children: /* @__PURE__ */ e.jsx(as, {})
+                children: /* @__PURE__ */ e.jsx(rs, {})
               }
             ),
             /* @__PURE__ */ e.jsx(
@@ -938,7 +938,7 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
               {
                 name: "mfa_enforced",
                 label: a("user.mfaEnforced", { defaultValue: "MFA Enforced" }),
-                children: /* @__PURE__ */ e.jsx(Me, {})
+                children: /* @__PURE__ */ e.jsx(Ne, {})
               }
             ),
             !c && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
@@ -1004,12 +1004,12 @@ const { Option: B } = K, ie = ["active", "disabled", "deleted", "locked", "passw
       )
     }
   );
-}, Es = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}, zs = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  default: cs
+  default: ms
 }, Symbol.toStringTag, { value: "Module" }));
 export {
-  ks as U,
-  vs as a,
-  Es as b
+  vs as U,
+  Es as a,
+  zs as b
 };

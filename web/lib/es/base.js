@@ -1,12 +1,17 @@
-import C from "i18next";
+import j from "i18next";
 import { initReactI18next as ee } from "react-i18next";
 import te from "i18next-browser-languagedetector";
 import { r as B } from "./client.js";
 import { load as re } from "js-yaml";
-const Se = (e, t = "YYYY-MM-DDTHH:mm:ssZ") => {
+const Se = (e) => {
+  if (!e)
+    return !1;
+  const t = new Date(e);
+  return !Number.isNaN(t.getTime()) && t.getUTCFullYear() > 1;
+}, we = (e, t = "YYYY-MM-DDTHH:mm:ssZ") => {
   const i = e instanceof Date ? e : new Date(e), l = i.getFullYear(), m = String(i.getMonth() + 1).padStart(2, "0"), y = String(i.getDate()).padStart(2, "0"), o = String(i.getHours()).padStart(2, "0"), p = String(i.getMinutes()).padStart(2, "0"), h = String(i.getSeconds()).padStart(2, "0");
   return t.replace("YYYY", String(l)).replace("MM", m).replace("DD", y).replace("HH", o).replace("mm", p).replace("ss", h);
-}, we = (e, t) => {
+}, $e = (e, t) => {
   if (typeof e != "string")
     throw new Error("Color must be a string.");
   const i = e.trim().toLowerCase();
@@ -36,15 +41,15 @@ const Se = (e, t = "YYYY-MM-DDTHH:mm:ssZ") => {
   throw new Error(
     "Unsupported color format. Please use HEX (#RRGGBB, #RGB), RGB (rgb(r,g,b)), or RGBA (rgba(r,g,b,a))."
   );
-}, $e = (e) => {
+}, Ae = (e) => {
   if (!e)
     return "";
   const [t, i] = e.split("@");
   return t.length <= 2 ? t[0] + "*".repeat(t.length - 1) + "@" + i : t[0] + "*".repeat(t.length - 2) + t[t.length - 1] + "@" + i;
-}, Ae = (e) => e ? "/".endsWith("/") ? e.startsWith("/") ? "/" + e.substring(1) : "/" + e : e.startsWith("/") ? "/" + e : "//" + e : "/", Ie = (e) => {
+}, Ne = (e) => e ? "/".endsWith("/") ? e.startsWith("/") ? "/" + e.substring(1) : "/" + e : e.startsWith("/") ? "/" + e : "//" + e : "/", Ie = (e) => {
   const t = ["of", "the", "and", "in", "on", "at", "to", "for"];
   return e.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase().split(/\s+/).map((i, l) => l !== 0 && t.includes(i) ? i : i.charAt(0).toUpperCase() + i.slice(1)).join(" ");
-}, Ne = (e, t, i) => {
+}, ve = (e, t, i) => {
   if (e === void 0 && t === void 0) return !0;
   if (e === void 0 || t === void 0 || e.length !== t.length) return !1;
   const l = new Array(t.length).fill(!1);
@@ -59,7 +64,7 @@ const Se = (e, t = "YYYY-MM-DDTHH:mm:ssZ") => {
   }
   return !0;
 };
-function ve(e) {
+function xe(e) {
   try {
     return { parsed: JSON.parse(e), isJSON: !0 };
   } catch {
@@ -95,14 +100,14 @@ function ae(e) {
   const { fallbackLng: t } = e, i = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Set(), m = /* @__PURE__ */ new Map();
   let y = !1, o, p;
   const h = /* @__PURE__ */ new Map(), g = /* @__PURE__ */ new Map();
-  let S = !1, N;
-  function I(r, n, s) {
+  let S = !1, I;
+  function N(r, n, s) {
     if (S || r.includes(".") || !i.has(`${r}|${n}`) || R(o == null ? void 0 : o.getResourceBundle(r, n))) return !1;
     const c = `${r}|${n}`, a = h.get(c);
     return a ? a.push(s) : h.set(c, [s]), !0;
   }
   function z(r, n) {
-    const s = N;
+    const s = I;
     if (s)
       for (const c of n) {
         const a = `${r}|${c}`, u = h.get(a);
@@ -119,7 +124,7 @@ function ae(e) {
       addResources: r.addResources.bind(r),
       addResourceBundle: r.addResourceBundle.bind(r)
     };
-    N = n, r.addResource = (s, c, a, u, f) => I(s, c, { kind: "resource", key: a, value: u, options: f }) ? r : n.addResource(s, c, a, u, f), r.addResources = (s, c, a) => I(s, c, { kind: "resources", resources: a }) ? r : n.addResources(s, c, a), r.addResourceBundle = (s, c, a, u, f, b) => I(s, c, {
+    I = n, r.addResource = (s, c, a, u, f) => N(s, c, { kind: "resource", key: a, value: u, options: f }) ? r : n.addResource(s, c, a, u, f), r.addResources = (s, c, a) => N(s, c, { kind: "resources", resources: a }) ? r : n.addResources(s, c, a), r.addResourceBundle = (s, c, a, u, f, b) => N(s, c, {
       kind: "bundle",
       resources: a,
       deep: u,
@@ -163,8 +168,8 @@ function ae(e) {
       r.pending === n && (r.pending = void 0);
     }), n;
   }
-  async function L(r, n) {
-    const s = N;
+  async function D(r, n) {
+    const s = I;
     if (!s || !o) return;
     const c = /* @__PURE__ */ new Set();
     for (const a of n) {
@@ -201,7 +206,7 @@ function ae(e) {
       }
     }
   }
-  function D(r, n, s) {
+  function L(r, n, s) {
     const c = i.get(`${r}|${n}`);
     if (!c) {
       Y(r, n), s(null, null);
@@ -210,7 +215,7 @@ function ae(e) {
     P(c).then(
       async (a) => {
         W(r, n, c, a);
-        const u = a[n], f = N;
+        const u = a[n], f = I;
         if (f && o && R(u) && !R(o.getResourceBundle(r, n))) {
           S = !0;
           try {
@@ -219,7 +224,7 @@ function ae(e) {
             S = !1;
           }
         }
-        await L(r, c.namespaces), z(r, c.namespaces);
+        await D(r, c.namespaces), z(r, c.namespaces);
         const b = o == null ? void 0 : o.getResourceBundle(r, n);
         s(null, R(b) ? b : R(u) ? u : null);
       },
@@ -246,7 +251,7 @@ function ae(e) {
         const a = m.get(n);
         if (a) {
           a.promise.then((f) => {
-            f ? s(null, null) : D(r, n, s);
+            f ? s(null, null) : L(r, n, s);
           });
           return;
         }
@@ -257,7 +262,7 @@ function ae(e) {
         }
       }
       const c = ie();
-      r !== t && m.set(n, c), D(r, n, (a, u) => V(c, a, u, s));
+      r !== t && m.set(n, c), L(r, n, (a, u) => V(c, a, u, s));
     }
   };
   function X(r, n, s, c, a, u) {
@@ -274,12 +279,12 @@ function ae(e) {
         options: u
       };
       for (const v of b) {
-        const x = `${r}|${v}`, j = g.get(x);
-        j ? j.push(E) : g.set(x, [E]);
+        const x = `${r}|${v}`, U = g.get(x);
+        U ? U.push(E) : g.set(x, [E]);
       }
       if (o != null && o.isInitialized && o.language === r) {
         const v = b.filter((x) => R(o == null ? void 0 : o.getResourceBundle(r, x)));
-        v.length > 0 && ($ = L(r, v));
+        v.length > 0 && ($ = D(r, v));
       }
     }
     if (w.length === 0) return $;
@@ -287,8 +292,8 @@ function ae(e) {
     for (const E of w)
       i.set(`${r}|${E}`, K);
     if (!(o != null && o.isInitialized) || o.language !== r) return $;
-    const O = o.options.ns, Q = typeof O == "string" ? [O] : O ?? [], U = w.filter((E) => Q.includes(E) ? !R(o == null ? void 0 : o.getResourceBundle(r, E)) : !1);
-    return U.length === 0 || o.reloadResources([r], U), $;
+    const O = o.options.ns, Q = typeof O == "string" ? [O] : O ?? [], T = w.filter((E) => Q.includes(E) ? !R(o == null ? void 0 : o.getResourceBundle(r, E)) : !1);
+    return T.length === 0 || o.reloadResources([r], T), $;
   }
   function Z(r) {
     o = r, r.on("languageChanging", (s) => {
@@ -302,8 +307,8 @@ function ae(e) {
   }
   return { backend: J, register: X, bind: Z };
 }
-const G = "en-US", { backend: ce, register: d, bind: ue } = ae({ fallbackLng: G });
-ue(C);
+const C = "en-US", { backend: ce, register: d, bind: ue } = ae({ fallbackLng: C });
+ue(j);
 const A = ["translation", "common", "inbox", "task"];
 d("zh-CN", A, () => import("./i18n-zh-CN-shell.js"));
 d("en-US", A, () => import("./i18n-en-US-shell.js"));
@@ -333,13 +338,13 @@ d("es-ES", "ai", () => import("./i18n-es-ES-ai.js"));
 d("fr-FR", "ai", () => import("./i18n-fr-FR-ai.js"));
 d("ar-AE", "ai", () => import("./i18n-ar-AE-ai.js"));
 d("sv-SE", "ai", () => import("./i18n-sv-SE-ai.js"));
-function xe(e, t, i, l, m, y) {
+function Be(e, t, i, l, m, y) {
   return d(e, t, i, l, m, y);
 }
-C.use(te).use(ee).use(ce).init({
+j.use(te).use(ee).use(ce).init({
   ns: ["translation", "common"],
   defaultNS: "translation",
-  fallbackLng: G,
+  fallbackLng: C,
   // Do not also request the language subtag (`zh` for `zh-CN`).
   load: "currentOnly",
   partialBundledLanguages: !0,
@@ -393,27 +398,27 @@ async function pe(e) {
     ...e || {}
   });
 }
-const Be = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const Oe = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   downloadFile: de,
   getStatistics: pe,
   listFiles: fe,
   uploadFile: le
 }, Symbol.toStringTag, { value: "Module" }));
-function M(e) {
+function G(e) {
   const t = e.payload;
   return t && typeof t == "object" && !Array.isArray(t) ? t : {};
 }
-function Oe(e, t) {
-  return e(`types.${t.type}`, { defaultValue: t.type, ...M(t) });
-}
 function ke(e, t) {
-  return e(`typeDescriptions.${t.type}`, { defaultValue: "", ...M(t) });
+  return e(`types.${t.type}`, { defaultValue: t.type, ...G(t) });
+}
+function De(e, t) {
+  return e(`typeDescriptions.${t.type}`, { defaultValue: "", ...G(t) });
 }
 function Le(e) {
   return !e.read_at;
 }
-const De = {
+const Te = {
   DEFAULT_CURRENT: 1,
   DEFAULT_PAGE_SIZE: 10
 };
@@ -425,7 +430,7 @@ function me(e) {
     return console.error(t), {};
   }
 }
-function T(e) {
+function M(e) {
   if (e == null) return "";
   if (typeof e == "string") return e;
   if (typeof e == "number" || typeof e == "boolean" || typeof e == "bigint")
@@ -433,7 +438,7 @@ function T(e) {
   if (e instanceof Date)
     return e.toISOString();
   if (Array.isArray(e))
-    return e.map((t) => T(t)).join(", ");
+    return e.map((t) => M(t)).join(", ");
   if (typeof e == "object")
     try {
       return JSON.stringify(e);
@@ -443,7 +448,7 @@ function T(e) {
   return String(e);
 }
 function F(e) {
-  return T(e).replace(/\|/g, "\\|").replace(/\n/g, " ");
+  return M(e).replace(/\|/g, "\\|").replace(/\n/g, " ");
 }
 function Ue(e) {
   if (typeof e != "string" || !e.trim()) return e;
@@ -454,7 +459,7 @@ function Ue(e) {
   if (l === -1) return e;
   const m = i.slice(0, l).trim(), y = i.slice(l + 4).trimStart(), o = me(m), p = Object.keys(o);
   if (p.length === 0) return e;
-  const h = "| Field | Value |", g = "| --- | --- |", S = p.map((I) => "| " + F(I) + " | " + F(o[I]) + " |").join(`
+  const h = "| Field | Value |", g = "| --- | --- |", S = p.map((N) => "| " + F(N) + " | " + F(o[N]) + " |").join(`
 `);
   return h + `
 ` + g + `
@@ -471,7 +476,7 @@ function ye(e) {
     document.body.removeChild(t);
   }
 }
-async function je(e) {
+async function Fe(e) {
   var t;
   if (window.isSecureContext && ((t = navigator.clipboard) != null && t.writeText))
     try {
@@ -483,19 +488,20 @@ async function je(e) {
     throw new Error("Failed to copy text");
 }
 export {
-  De as P,
+  Te as P,
   Le as a,
-  ke as b,
-  Oe as c,
-  je as d,
-  Be as e,
-  Se as f,
-  Ae as g,
-  we as h,
-  Ne as i,
-  Ue as j,
-  ve as k,
-  $e as m,
-  xe as r,
+  De as b,
+  ke as c,
+  Fe as d,
+  Oe as e,
+  we as f,
+  Ne as g,
+  $e as h,
+  ve as i,
+  Se as j,
+  Ue as k,
+  xe as l,
+  Ae as m,
+  Be as r,
   Ie as t
 };
