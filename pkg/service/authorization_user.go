@@ -294,7 +294,7 @@ func (s *userService) UserLoginFailed(ctx context.Context, user *model.User) err
 	if err != nil {
 		return fmt.Errorf("failed to get security settings: %w", err)
 	}
-	dbConn := db.Session(ctx)
+	dbConn := sessionDB(ctx)
 
 	// Atomic increment — safe across concurrent nodes.
 	if err := dbConn.Model(&model.User{}).
@@ -399,15 +399,15 @@ func (s *userService) LoginWithMFA(ctx context.Context, mfaCode, mfaToken string
 		if errors.Is(err, ErrEphemeralTokenInvalidOrUsed) {
 			return nil, util.NewErrorMessage("E5001", "Failed to get MFA code", err)
 		}
-		return nil, err
+		return nil, withLoginAuditUser(user, err)
 	}
 	switch outcome {
 	case mfaAttemptRejected:
 		s.UserLoginFailed(ctx, user)
-		return nil, util.NewErrorMessage("E40036", "MFA verification code is invalid")
+		return nil, withLoginAuditUser(user, util.NewErrorMessage("E40036", "MFA verification code is invalid"))
 	case mfaAttemptExhausted:
 		s.UserLoginFailed(ctx, user)
-		return nil, util.NewErrorMessage("E40038", "MFA verification failed, please log in again")
+		return nil, withLoginAuditUser(user, util.NewErrorMessage("E40038", "MFA verification failed, please log in again"))
 	}
 	{
 		oldUser := *user
@@ -422,7 +422,7 @@ func (s *userService) LoginWithMFA(ctx context.Context, mfaCode, mfaToken string
 	// Generate JWT token
 	token, err := middleware.GenerateToken(ctx, tokenData.Source, user.ResourceID, user.Username, time.Duration(securitySettings.SessionTimeoutMinutes)*time.Minute)
 	if err != nil {
-		return nil, errors.New("failed to generate token")
+		return nil, withLoginAuditUser(user, errors.New("failed to generate token"))
 	}
 
 	passwordExpiryDays := securitySettings.PasswordExpiryDays

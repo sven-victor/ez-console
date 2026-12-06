@@ -896,6 +896,9 @@ func (c *UserController) Login(ctx *gin.Context) {
 			var err error
 			if req.MFACode != "" && req.MFAToken != "" {
 				loginResponseData, err = c.service.LoginWithMFA(ctx, req.MFACode, req.MFAToken)
+				if userID, username, ok := service.LoginAuditUser(err); ok {
+					assignLoginAuditUser(auditLog, userID, username)
+				}
 				if err != nil {
 					return err
 				}
@@ -907,6 +910,7 @@ func (c *UserController) Login(ctx *gin.Context) {
 				}
 				// Special handling for MFA requirement
 				if loginResponseData != nil && loginResponseData.NeedsMFA {
+					assignLoginAuditUser(auditLog, loginResponseData.User.ResourceID, loginResponseData.User.Username)
 					util.RespondWithSuccess(ctx, http.StatusOK, gin.H{
 						"needs_mfa": loginResponseData.NeedsMFA,
 						"mfa_token": loginResponseData.MFAToken,
@@ -916,8 +920,8 @@ func (c *UserController) Login(ctx *gin.Context) {
 					return nil
 				}
 			}
-			if loginResponseData.User.ResourceID != "" {
-				auditLog.UserID = loginResponseData.User.ResourceID
+			if loginResponseData != nil {
+				assignLoginAuditUser(auditLog, loginResponseData.User.ResourceID, loginResponseData.User.Username)
 			}
 			_, err = c.service.CreateSession(ctx, &loginResponseData.User, loginResponseData.Token, ctx.ClientIP(), ctx.Request.UserAgent(), loginResponseData.ExpiresAt)
 			if err != nil {
@@ -929,23 +933,41 @@ func (c *UserController) Login(ctx *gin.Context) {
 			return nil
 		},
 		service.WithAfterFilters(func(auditLog *model.AuditLog) {
-			auditLog.Username = req.Username
-			auditLog.Details.Request = gin.H{
-				"username": req.Username,
-				"password": strings.Repeat("*", len(req.Password)),
-				"mfa_code": strings.Repeat("*", len(req.MFACode)),
-			}
-			if len(auditLog.UserID) == 0 {
-				userID, err := c.service.GetUserIDByUsername(ctx, req.Username)
-				if err != nil {
-					auditLog.UserID = userID
-				}
-			}
+			completeLoginAudit(auditLog, req.Username, strings.Repeat("*", len(req.Password)), strings.Repeat("*", len(req.MFACode)), func(username string) (string, error) {
+				return c.service.GetUserIDByUsername(ctx, username)
+			})
 		}),
 	)
 
 	if err != nil {
 		util.RespondWithError(ctx, util.NewErrorMessage("E5011", "Failed to login", err))
+	}
+}
+
+func assignLoginAuditUser(auditLog *model.AuditLog, userID, username string) {
+	if userID != "" {
+		auditLog.UserID = userID
+	}
+	if username != "" {
+		auditLog.Username = username
+	}
+}
+
+func completeLoginAudit(auditLog *model.AuditLog, requestUsername, maskedPassword, maskedMFACode string, lookupUserID func(string) (string, error)) {
+	if auditLog.Username == "" {
+		auditLog.Username = requestUsername
+	}
+	auditLog.Details.Request = gin.H{
+		"username": auditLog.Username,
+		"password": maskedPassword,
+		"mfa_code": maskedMFACode,
+	}
+	if auditLog.UserID != "" || requestUsername == "" || lookupUserID == nil {
+		return
+	}
+	userID, err := lookupUserID(requestUsername)
+	if err == nil && userID != "" {
+		auditLog.UserID = userID
 	}
 }
 

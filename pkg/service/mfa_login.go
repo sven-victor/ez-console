@@ -83,6 +83,47 @@ func mfaLockedError(user *model.User) error {
 	return util.NewErrorMessage("E4011", "Account is locked, please try again later")
 }
 
+// loginAuditUserError carries the user resolved during a failed login attempt.
+// Unwrap keeps the original API error reachable via errors.As.
+type loginAuditUserError struct {
+	userID   string
+	username string
+	err      error
+}
+
+func (e *loginAuditUserError) Error() string {
+	if e == nil || e.err == nil {
+		return ""
+	}
+	return e.err.Error()
+}
+
+func (e *loginAuditUserError) Unwrap() error {
+	if e == nil {
+		return nil
+	}
+	return e.err
+}
+
+func withLoginAuditUser(user *model.User, err error) error {
+	if err == nil || user == nil {
+		return err
+	}
+	return &loginAuditUserError{userID: user.ResourceID, username: user.Username, err: err}
+}
+
+// LoginAuditUser reports the user already resolved for a failed login attempt.
+func LoginAuditUser(err error) (userID, username string, ok bool) {
+	var subject *loginAuditUserError
+	if !errors.As(err, &subject) || subject == nil {
+		return "", "", false
+	}
+	if subject.userID == "" && subject.username == "" {
+		return "", "", false
+	}
+	return subject.userID, subject.username, true
+}
+
 func loginTOTPSecret(ctx context.Context, user *model.User) (string, error) {
 	if user.MFASecret == nil {
 		var mfaSecret safe.String
