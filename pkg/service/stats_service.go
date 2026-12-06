@@ -68,6 +68,12 @@ type ChartRow []Chart
 
 type Charts []ChartRow
 
+var loginStatisticActions = []string{
+	"authorization:user:login",
+	"authorization:user:login_mfa",
+	"authorization:oauth:callback",
+}
+
 type LoginStatus struct {
 	LoginDate string  `json:"login_date"`
 	Status    string  `json:"status"`
@@ -85,7 +91,7 @@ func (s *statsService) GetUserStatistics(ctx context.Context) (Charts, error) {
 	if err := dbConn.Model(&model.AuditLog{}).
 		Select("DATE(timestamp) AS login_date,status,COUNT(*) AS count").
 		Where("timestamp > ?", time.Now().AddDate(0, 0, -7)).
-		Where("action in ?", []string{"authorization:user:login", "authorization:oauth:callback"}).
+		Where("action in ?", loginStatisticActions).
 		Where("status in ?", []string{"success", "failed"}).
 		Where("user_id = ?", userID).
 		Order("status,login_date ASC").
@@ -120,7 +126,7 @@ func (s *statsService) GetUserStatistics(ctx context.Context) (Charts, error) {
 		Select("DATE(timestamp) AS login_date,COUNT(DISTINCT user_id) AS count").
 		Where("timestamp > ?", time.Now().AddDate(0, 0, -7)).
 		Where("user_id = ?", userID).
-		Where("action in ? and status = ?", []string{"authorization:user:login", "authorization:oauth:callback"}, "success").
+		Where("action in ? and status = ?", loginStatisticActions, "success").
 		Order("login_date ASC").
 		Group("login_date").Find(&loginUserStatus).Error; err != nil {
 		return nil, err
@@ -195,7 +201,7 @@ func (s *statsService) GetStatistics(ctx context.Context) (Charts, error) {
 	if err := dbConn.Model(&model.AuditLog{}).
 		Select("DATE(timestamp) AS login_date,status,COUNT(*) AS count").
 		Where("timestamp > ?", time.Now().AddDate(0, 0, -7)).
-		Where("action in ?", []string{"authorization:user:login", "authorization:oauth:callback"}).
+		Where("action in ?", loginStatisticActions).
 		Where("status in ?", []string{"success", "failed"}).
 		Order("status,login_date ASC").
 		Group("login_date, status").Find(&loginStatusTotal).Error; err != nil {
@@ -228,7 +234,7 @@ func (s *statsService) GetStatistics(ctx context.Context) (Charts, error) {
 	if err := dbConn.Model(&model.AuditLog{}).
 		Select("DATE(timestamp) AS login_date,COUNT(DISTINCT user_id) AS count").
 		Where("timestamp > ?", time.Now().AddDate(0, 0, -7)).
-		Where("action in ? and status = ?", []string{"authorization:user:login", "authorization:oauth:callback"}, "success").
+		Where("action in ? and status = ?", loginStatisticActions, "success").
 		Order("login_date ASC").
 		Group("login_date").Find(&loginUserStatus).Error; err != nil {
 		return nil, err

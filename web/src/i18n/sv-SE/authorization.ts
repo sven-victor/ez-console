@@ -473,6 +473,7 @@ export default {
     authorization: {
       user: {
         login: 'Användarinloggning',
+        login_mfa: 'MFA-inloggning',
         logout: 'Logga ut',
         create: 'Skapa användare',
         update: 'Uppdatera användare',

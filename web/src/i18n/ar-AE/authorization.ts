@@ -473,6 +473,7 @@ export default {
     authorization: {
       user: {
         login: 'تسجيل دخول المستخدم',
+        login_mfa: 'تسجيل الدخول عبر MFA',
         logout: 'تسجيل الخروج',
         create: 'إنشاء مستخدمين',
         update: 'تحديث المستخدمين',

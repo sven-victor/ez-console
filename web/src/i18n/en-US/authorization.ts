@@ -456,6 +456,7 @@ export default {
     authorization: {
       user: {
         login: 'User Login',
+        login_mfa: 'MFA Login',
         logout: 'Logout',
         create: 'Create users',
         update: 'Update users',

@@ -9,6 +9,16 @@ import (
 	"github.com/sven-victor/ez-console/pkg/model"
 )
 
+func TestLoginAuditActionSeparatesMFA(t *testing.T) {
+	action, name := loginAuditAction(false)
+	require.Equal(t, "authorization:user:login", action)
+	require.Equal(t, "User Login", name)
+
+	action, name = loginAuditAction(true)
+	require.Equal(t, "authorization:user:login_mfa", action)
+	require.Equal(t, "MFA Login", name)
+}
+
 func TestCompleteLoginAuditKeepsResolvedUsername(t *testing.T) {
 	auditLog := &model.AuditLog{UserID: "user-1", Username: "alice"}
 	completeLoginAudit(auditLog, "", "****", "**", func(string) (string, error) {

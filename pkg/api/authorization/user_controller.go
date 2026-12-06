@@ -890,8 +890,7 @@ func (c *UserController) Login(ctx *gin.Context) {
 		ctx,
 		"",
 		func(auditLog *model.AuditLog) error {
-			auditLog.Action = "authorization:user:login"
-			auditLog.ActionName = "User Login"
+			auditLog.Action, auditLog.ActionName = loginAuditAction(req.MFACode != "" && req.MFAToken != "")
 			var loginResponseData *service.LoginResponse
 			var err error
 			if req.MFACode != "" && req.MFAToken != "" {
@@ -942,6 +941,13 @@ func (c *UserController) Login(ctx *gin.Context) {
 	if err != nil {
 		util.RespondWithError(ctx, util.NewErrorMessage("E5011", "Failed to login", err))
 	}
+}
+
+func loginAuditAction(mfa bool) (string, string) {
+	if mfa {
+		return "authorization:user:login_mfa", "MFA Login"
+	}
+	return "authorization:user:login", "User Login"
 }
 
 func assignLoginAuditUser(auditLog *model.AuditLog, userID, username string) {
