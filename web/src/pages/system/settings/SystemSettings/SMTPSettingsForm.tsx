@@ -15,13 +15,25 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { App, Form, Input, Select, Switch, Button, Modal, Spin, Radio, Divider, InputNumber } from 'antd';
+import { App, Form, Input, Select, Switch, Button, Modal, Spin, Radio, Divider, InputNumber, Space, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import api from '@/service/api';
 import { useRequest } from 'ahooks';
 import { PermissionGuard } from '@/components/PermissionGuard';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
+import SMTPTemplateReferenceDrawer from './SMTPTemplateReferenceDrawer';
+
+const TemplateEditor: React.FC<{
+  readOnly?: boolean;
+  onActivate?: () => void;
+  value?: string;
+  onChange?: (value: string) => void;
+}> = ({ onActivate, ...props }) => (
+  <div onFocusCapture={onActivate}>
+    <ReactQuill theme="snow" {...props} />
+  </div>
+);
 
 const SMTPSettingsForm: React.FC = () => {
   const { message } = App.useApp();
@@ -33,6 +45,8 @@ const SMTPSettingsForm: React.FC = () => {
   const [testModalVisible, setTestModalVisible] = useState(false);
   const [testForm] = Form.useForm();
   const [isEnabled, setIsEnabled] = useState(false);
+  const [referenceOpen, setReferenceOpen] = useState(false);
+  const [activeTemplateKey, setActiveTemplateKey] = useState<string | null>(null);
   const { data: smtpFieldDefs } = useRequest(api.system.getSmtpSettingFields);
   const { loading: loadingSettings } = useRequest(api.system.getSmtpSettings, {
     onSuccess: (data: API.SMTPSettings) => {
@@ -86,7 +100,7 @@ const SMTPSettingsForm: React.FC = () => {
       case 'enum':
         return <Select disabled={!isEnabled} options={field.enum_options || []} />;
       case 'rich_text':
-        return <ReactQuill theme="snow" readOnly={!isEnabled} />;
+        return <TemplateEditor readOnly={!isEnabled} onActivate={() => setActiveTemplateKey(field.key)} />;
       case 'string':
       default:
         return <Input disabled={!isEnabled} />;
@@ -187,7 +201,19 @@ const SMTPSettingsForm: React.FC = () => {
             />
           </Form.Item>
 
-          <Divider>{t('settings.smtp.templateDivider', { defaultValue: 'Template Configuration' })}</Divider>
+          <Divider>
+            <Space size="small">
+              <span>{t('settings.smtp.templateDivider', { defaultValue: 'Template Configuration' })}</span>
+              <Typography.Link
+                onClick={(event) => {
+                  event.preventDefault();
+                  setReferenceOpen(true);
+                }}
+              >
+                {t('settings.smtp.templateReference', { defaultValue: 'Template reference' })}
+              </Typography.Link>
+            </Space>
+          </Divider>
 
           {(smtpFieldDefs || []).map((field) => (
             <Form.Item
@@ -256,6 +282,11 @@ const SMTPSettingsForm: React.FC = () => {
           )}
         </Form>
       </Modal>
+      <SMTPTemplateReferenceDrawer
+        open={referenceOpen}
+        activeKey={activeTemplateKey}
+        onClose={() => setReferenceOpen(false)}
+      />
     </>
   );
 };

@@ -423,6 +423,26 @@ const Te = {
   DEFAULT_PAGE_SIZE: 10
 };
 function me(e) {
+  const t = document.createElement("textarea");
+  t.value = e, t.setAttribute("readonly", ""), t.style.position = "fixed", t.style.top = "0", t.style.left = "0", t.style.width = "1px", t.style.height = "1px", t.style.opacity = "0", document.body.appendChild(t), t.focus(), t.select(), t.setSelectionRange(0, e.length);
+  try {
+    return document.execCommand("copy");
+  } finally {
+    document.body.removeChild(t);
+  }
+}
+async function Ue(e) {
+  var t;
+  if (window.isSecureContext && ((t = navigator.clipboard) != null && t.writeText))
+    try {
+      await navigator.clipboard.writeText(e);
+      return;
+    } catch {
+    }
+  if (!me(e))
+    throw new Error("Failed to copy text");
+}
+function ye(e) {
   try {
     const t = re(e);
     return t && typeof t == "object" && !Array.isArray(t) ? t : {};
@@ -450,14 +470,14 @@ function M(e) {
 function F(e) {
   return M(e).replace(/\|/g, "\\|").replace(/\n/g, " ");
 }
-function Ue(e) {
+function Fe(e) {
   if (typeof e != "string" || !e.trim()) return e;
   const t = e.trimStart();
   if (!t.startsWith("---")) return e;
   const i = t.slice(3), l = i.indexOf(`
 ---`);
   if (l === -1) return e;
-  const m = i.slice(0, l).trim(), y = i.slice(l + 4).trimStart(), o = me(m), p = Object.keys(o);
+  const m = i.slice(0, l).trim(), y = i.slice(l + 4).trimStart(), o = ye(m), p = Object.keys(o);
   if (p.length === 0) return e;
   const h = "| Field | Value |", g = "| --- | --- |", S = p.map((N) => "| " + F(N) + " | " + F(o[N]) + " |").join(`
 `);
@@ -467,39 +487,19 @@ function Ue(e) {
 
 ` + y;
 }
-function ye(e) {
-  const t = document.createElement("textarea");
-  t.value = e, t.setAttribute("readonly", ""), t.style.position = "fixed", t.style.top = "0", t.style.left = "0", t.style.width = "1px", t.style.height = "1px", t.style.opacity = "0", document.body.appendChild(t), t.focus(), t.select(), t.setSelectionRange(0, e.length);
-  try {
-    return document.execCommand("copy");
-  } finally {
-    document.body.removeChild(t);
-  }
-}
-async function Fe(e) {
-  var t;
-  if (window.isSecureContext && ((t = navigator.clipboard) != null && t.writeText))
-    try {
-      await navigator.clipboard.writeText(e);
-      return;
-    } catch {
-    }
-  if (!ye(e))
-    throw new Error("Failed to copy text");
-}
 export {
   Te as P,
   Le as a,
   De as b,
   ke as c,
-  Fe as d,
+  Ue as d,
   Oe as e,
   we as f,
   Ne as g,
   $e as h,
   ve as i,
   Se as j,
-  Ue as k,
+  Fe as k,
   xe as l,
   Ae as m,
   Be as r,
