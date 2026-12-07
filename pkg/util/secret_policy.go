@@ -407,12 +407,17 @@ func redactNode(v interface{}) {
 var (
 	sensitiveQueryPattern = regexp.MustCompile(`(?i)([?&](?:key|api_key|apikey|access_token|client_secret|password|token)=)[^&\s"']+`)
 	userinfoPattern       = regexp.MustCompile(`(?i)(://)[^/\s:@]+:[^/\s@]+@`)
+	ciphertextPattern     = regexp.MustCompile(`(?i)\{CRYPT\}[^\s"'\\]+`)
+	bearerTokenPattern    = regexp.MustCompile(`(?i)(Bearer\s+)[A-Za-z0-9\-._~+/]+=*`)
 )
 
-// RedactSensitiveText removes credential query parameters and URL userinfo from s.
+// RedactSensitiveText removes credential material from free-form text (errors, logs).
 func RedactSensitiveText(s string) string {
 	s = sensitiveQueryPattern.ReplaceAllString(s, "${1}REDACTED")
-	return userinfoPattern.ReplaceAllString(s, "${1}REDACTED@")
+	s = userinfoPattern.ReplaceAllString(s, "${1}REDACTED@")
+	s = ciphertextPattern.ReplaceAllString(s, "{CRYPT}REDACTED")
+	s = bearerTokenPattern.ReplaceAllString(s, "${1}REDACTED")
+	return s
 }
 
 // RedactSensitiveError returns err with credential material removed from its message.

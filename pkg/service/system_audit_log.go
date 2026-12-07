@@ -31,6 +31,7 @@ import (
 	"github.com/sven-victor/ez-console/pkg/middleware"
 	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/taskscheduler"
+	"github.com/sven-victor/ez-console/pkg/util"
 )
 
 type auditLogService struct {
@@ -151,6 +152,11 @@ func (s *auditLogService) StartAudit(ctx *gin.Context, resourceID string, handle
 	for _, filter := range options.AfterFilters {
 		filter(&auditLog)
 	}
+
+	// Defense in depth: never persist plaintext secrets or reusable ciphertext.
+	auditLog.Details.OldData = util.RedactSecrets(auditLog.Details.OldData)
+	auditLog.Details.NewData = util.RedactSecrets(auditLog.Details.NewData)
+	auditLog.Details.Request = util.RedactSecrets(auditLog.Details.Request)
 
 	// If recording audit log fails but operation succeeds, still return success
 	if logErr := db.Session(ctx).Create(&auditLog).Error; logErr != nil {

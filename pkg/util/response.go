@@ -134,13 +134,14 @@ func RespondWithError(c *gin.Context, err error) {
 	var errorResponse ErrorResponse
 	if errors.As(err, &errorResponse) {
 		errorResponse = unwrapErrorResponse(errorResponse)
-		level.Error(logger).Log("msg", "RespondWithError", "error", errorResponse.String())
 		if errorResponse.HTTPCode == 0 {
 			errorResponse.HTTPCode = http.StatusInternalServerError
 		}
-		if errorResponse.Message == "" {
+		if errorResponse.Message == "" && errorResponse.Err != nil {
 			errorResponse.Message = errorResponse.Err.Error()
 		}
+		errorResponse.Message = RedactSensitiveText(errorResponse.Message)
+		level.Error(logger).Log("msg", "RespondWithError", "error", RedactSensitiveText(errorResponse.String()))
 		c.AbortWithStatusJSON(errorResponse.HTTPCode, ErrorResponse{
 			Code:    errorResponse.Code,
 			Err:     errors.New(errorResponse.Message),
@@ -148,10 +149,11 @@ func RespondWithError(c *gin.Context, err error) {
 		})
 		return
 	}
-	level.Error(logger).Log("msg", "RespondWithError", "error", err.Error())
+	safeErr := RedactSensitiveError(err)
+	level.Error(logger).Log("msg", "RespondWithError", "error", safeErr.Error())
 	c.AbortWithStatusJSON(http.StatusInternalServerError, ErrorResponse{
 		Code:    "E5000",
-		Err:     err,
+		Err:     safeErr,
 		TraceID: traceID,
 	})
 }
@@ -192,11 +194,12 @@ func NewError(code string, err error) error {
 			httpCode = c
 		}
 	}
+	safeErr := RedactSensitiveError(err)
 	return ErrorResponse{
 		HTTPCode: httpCode,
 		Code:     code,
-		Err:      err,
-		Message:  err.Error(),
+		Err:      safeErr,
+		Message:  safeErr.Error(),
 	}
 }
 
@@ -207,12 +210,13 @@ func NewErrorMessage(code string, msg string, err ...error) error {
 			httpCode = c
 		}
 	}
+	msg = RedactSensitiveText(msg)
 	if len(err) > 0 {
 		return ErrorResponse{
 			HTTPCode: httpCode,
 			Code:     code,
 			Message:  msg,
-			Err:      err[0],
+			Err:      RedactSensitiveError(err[0]),
 		}
 	}
 	return ErrorResponse{

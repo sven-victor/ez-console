@@ -625,7 +625,7 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 			}
 			ctx.SSEvent("message", ai.ChatStreamEvent{
 				EventType: ai.EventTypeContent,
-				Content:   err.Error(),
+				Content:   util.RedactSensitiveText(err.Error()),
 				Role:      model.AIChatMessageRoleAssistant,
 			})
 			return false

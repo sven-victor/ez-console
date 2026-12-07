@@ -163,3 +163,34 @@ func TestAcceptPointerSecretUpdate(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "new", plain)
 }
+
+
+func TestRedactSensitiveText(t *testing.T) {
+	in := `fetch failed https://user:secret@api.example.com/v1?key=sk-live&api_key=abc Bearer tokendata {CRYPT}$2$abc`
+	out := RedactSensitiveText(in)
+	require.NotContains(t, out, "sk-live")
+	require.NotContains(t, out, "secret@")
+	require.NotContains(t, out, "tokendata")
+	require.NotContains(t, out, "{CRYPT}$2$abc")
+	require.Contains(t, out, "REDACTED")
+}
+
+func TestRedactSecretsClearsKnownAndCiphertext(t *testing.T) {
+	t.Setenv(safe.SecretEnvName, testOldKey)
+	sealed, err := SealBoundSecret("sk-live", "api.example.com")
+	require.NoError(t, err)
+	raw := map[string]interface{}{
+		"name":    "demo",
+		"api_key": sealed,
+		"nested": map[string]interface{}{
+			"password": "plain",
+			"note":     "ok",
+		},
+	}
+	out := RedactSecrets(raw).(map[string]interface{})
+	require.Equal(t, "demo", out["name"])
+	require.Equal(t, "", out["api_key"])
+	nested := out["nested"].(map[string]interface{})
+	require.Equal(t, "", nested["password"])
+	require.Equal(t, "ok", nested["note"])
+}
