@@ -16,12 +16,9 @@ package systemapi
 
 import (
 	"net/http"
-	"os"
-	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/sven-victor/ez-utils/safe"
 
 	clientsldap "github.com/sven-victor/ez-console/pkg/clients/ldap"
 	"github.com/sven-victor/ez-console/pkg/middleware"
@@ -42,9 +39,6 @@ func NewLDAPSettingController(svc *service.Service) *LDAPSettingController {
 
 // RegisterRoutes Register routes
 func (c *LDAPSettingController) RegisterRoutes(r *gin.RouterGroup) {
-	// ... existing code ...
-
-	// LDAP settings related routes
 	ldapSettings := r.Group("/ldap-settings")
 	{
 		ldapSettings.GET("", middleware.RequirePermission("system:settings:view"), c.GetLDAPSettings)
@@ -76,9 +70,7 @@ func (c *LDAPSettingController) GetLDAPSettings(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewError("E5001", err))
 		return
 	}
-	if settings.BindPassword != nil {
-		settings.BindPassword.UpdateSecret(util.GenerateRandomPassword(128))
-	}
+	settings.BindPassword = nil
 	settings.ClientKey = nil
 	util.RespondWithSuccess(ctx, http.StatusOK, &LDAPSettings{
 		Options: settings,
@@ -86,11 +78,13 @@ func (c *LDAPSettingController) GetLDAPSettings(ctx *gin.Context) {
 	})
 }
 
+// UpdateLDAPSettingsRequest updates LDAP settings.
+// BindPassword/ClientKey nil=keep, ""=clear, plaintext=replace.
 type UpdateLDAPSettingsRequest struct {
 	clientsldap.Options
-	BindPassword string `json:"bind_password"`
-	ClientKey    string `json:"client_key"`
-	Timeout      int64  `json:"timeout"`
+	BindPassword *string `json:"bind_password"`
+	ClientKey    *string `json:"client_key"`
+	Timeout      int64   `json:"timeout"`
 }
 
 // UpdateLDAPSettings Update LDAP settings
@@ -111,16 +105,32 @@ func (c *LDAPSettingController) UpdateLDAPSettings(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewError("E4001", err))
 		return
 	}
+
+	existing, err := c.service.GetLDAPSettings(ctx)
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E5001", err))
+		return
+	}
+
 	req.Options.BindPassword = nil
 	req.Options.ClientKey = nil
-	if req.BindPassword != "" && !strings.HasPrefix(req.BindPassword, "{CRYPT}") {
-		req.Options.BindPassword = safe.NewEncryptedString(req.BindPassword, os.Getenv(safe.SecretEnvName))
+	bindPassword, err := util.ApplyBoundPointerSecret(req.BindPassword, existing.BindPassword, existing.ServerURL, req.ServerURL)
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E4001", err))
+		return
 	}
-	if req.ClientKey != "" && !strings.HasPrefix(req.ClientKey, "{CRYPT}") {
-		req.Options.ClientKey = safe.NewEncryptedString(req.ClientKey, os.Getenv(safe.SecretEnvName))
+	clientKey, err := util.ApplyBoundPointerSecret(req.ClientKey, existing.ClientKey, existing.ServerURL, req.ServerURL)
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E4001", err))
+		return
 	}
+	req.Options.BindPassword = bindPassword
+	req.Options.ClientKey = clientKey
 	req.Options.Timeout = time.Duration(req.Timeout) * time.Second
-	err := c.service.StartAudit(ctx, "", func(auditLog *model.AuditLog) error {
+
+	err = c.service.StartAudit(ctx, "", func(auditLog *model.AuditLog) error {
+		auditLog.Details.OldData = util.RedactSecrets(existing)
+		auditLog.Details.NewData = util.RedactSecrets(req)
 		if err := c.service.UpdateLDAPSettings(ctx, &req.Options); err != nil {
 			return util.NewError("E5001", err)
 		}
@@ -133,10 +143,11 @@ func (c *LDAPSettingController) UpdateLDAPSettings(ctx *gin.Context) {
 	util.RespondWithMessage(ctx, "LDAP settings updated successfully")
 }
 
+// LDAPTestRequest LDAP test request. BindPassword nil reuses stored secret when server_url is unchanged.
 type LDAPTestRequest struct {
-	Username     string `json:"username" binding:"required"`
-	Password     string `json:"password" binding:"required"`
-	BindPassword string `json:"bind_password"`
+	Username     string  `json:"username" binding:"required"`
+	Password     string  `json:"password" binding:"required"`
+	BindPassword *string `json:"bind_password"`
 	clientsldap.Options
 }
 
@@ -153,26 +164,30 @@ type LDAPTestRequest struct {
 //	@Failure		500	{object}	util.ErrorResponse
 //	@Router			/api/ldap-settings/test [post]
 func (c *LDAPSettingController) TestLDAPConnection(ctx *gin.Context) {
-	// LDAPTestRequest LDAP test request struct
-
 	var req LDAPTestRequest
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		util.RespondWithError(ctx, util.NewError("E4001", err))
 		return
 	}
 
-	if req.BindPassword != "" {
-		if strings.HasPrefix(req.BindPassword, "{CRYPT}") {
-			settings, err := c.service.GetLDAPSettings(ctx)
-			if err != nil {
-				util.RespondWithError(ctx, util.NewError("E5001", err))
-				return
-			}
-			req.Options.BindPassword = settings.BindPassword
-		} else {
-			req.Options.BindPassword = safe.NewEncryptedString(req.BindPassword, os.Getenv(safe.SecretEnvName))
-		}
+	existing, err := c.service.GetLDAPSettings(ctx)
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E5001", err))
+		return
 	}
+
+	req.Options.BindPassword = nil
+	bindPassword, err := util.ApplyBoundPointerSecret(req.BindPassword, existing.BindPassword, existing.ServerURL, req.ServerURL)
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E4001", err))
+		return
+	}
+	if bindPassword == nil {
+		req.Options.BindPassword = existing.BindPassword
+	} else {
+		req.Options.BindPassword = bindPassword
+	}
+
 	resp, err := c.service.TestLDAPConnection(ctx, req.Options, req.Username, req.Password)
 	if err != nil {
 		util.RespondWithError(ctx, util.NewErrorMessage("E5001", err.Error(), err))
@@ -213,8 +228,6 @@ func (c *LDAPSettingController) ImportLDAPUsers(ctx *gin.Context) {
 		return
 	}
 	err := c.service.StartAudit(ctx, "", func(auditLog *model.AuditLog) error {
-		// Override the generic "authorization:user:create" action derived from
-		// the permission middleware with a more specific one.
 		auditLog.Action = "authorization:user:import_ldap_users"
 		auditLog.ActionName = "Import LDAP Users"
 		users, err := c.service.ImportLDAPUsers(ctx, req.UserDN)

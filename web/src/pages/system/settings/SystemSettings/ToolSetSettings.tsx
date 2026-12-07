@@ -74,12 +74,13 @@ interface ToolSetFormData {
   config?: Record<string, unknown>;
 }
 
-const ToolSetJsonForm = ({ schema, uiSchema, name, type }: { schema: RJSFSchema, uiSchema: UiSchema, name: string, type: string }) => {
+const ToolSetJsonForm = ({ schema, uiSchema, name, type, secretEditMode }: { schema: RJSFSchema, uiSchema: UiSchema, name: string, type: string, secretEditMode?: boolean }) => {
   const { t } = useTranslation('system', { keyPrefix: `settings.toolsets.${type}.form` });
   return <JsonSchemaConfigFormItem
     name={name}
     schema={schema}
     uiSchema={uiSchema}
+    secretEditMode={secretEditMode}
     t={t}
   />
 }
@@ -222,6 +223,7 @@ const ToolSetSettings: React.FC = () => {
 
   const { loading: testingConfig, runAsync: testToolSetConfig } = useRequest(
     (values: ToolSetFormData) => api.system.testToolSetConfig({
+      id: editingToolSet?.id || '',
       type: values.type as API.ToolSetType,
       config: values.config ?? {},
     }),
@@ -631,6 +633,7 @@ const ToolSetSettings: React.FC = () => {
               schema={currentTypeDefinition?.config_schema as unknown as RJSFSchema}
               uiSchema={currentTypeDefinition?.ui_schema as UiSchema}
               type={selectedType}
+              secretEditMode={!!editingToolSet}
             />
             <Form.Item hidden name="status" label={t('settings.toolsets.status', { defaultValue: 'Status' })}>
               <Input />

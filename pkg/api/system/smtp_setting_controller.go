@@ -16,15 +16,12 @@ package systemapi
 
 import (
 	"net/http"
-	"os"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/sven-victor/ez-console/pkg/middleware"
 	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/service"
 	"github.com/sven-victor/ez-console/pkg/util"
-	"github.com/sven-victor/ez-utils/safe"
 )
 
 // SMTPSettingController handles SMTP setting related API requests.
@@ -41,9 +38,9 @@ func NewSMTPSettingController(svc *service.Service) *SMTPSettingController {
 func (c *SMTPSettingController) RegisterRoutes(r *gin.RouterGroup) {
 	smtpRoutes := r.Group("/smtp-settings")
 	{
-		smtpRoutes.GET("", middleware.RequirePermission("system:settings:view"), c.GetSMTPSettings)            // Assuming similar permission
-		smtpRoutes.PUT("", middleware.RequirePermission("system:settings:update"), c.UpdateSMTPSettings)       // Assuming similar permission
-		smtpRoutes.POST("/test", middleware.RequirePermission("system:settings:update"), c.TestSMTPConnection) // Assuming similar permission
+		smtpRoutes.GET("", middleware.RequirePermission("system:settings:view"), c.GetSMTPSettings)
+		smtpRoutes.PUT("", middleware.RequirePermission("system:settings:update"), c.UpdateSMTPSettings)
+		smtpRoutes.POST("/test", middleware.RequirePermission("system:settings:update"), c.TestSMTPConnection)
 		smtpRoutes.GET("/fields", middleware.RequirePermission("system:settings:view"), c.GetSMTPSettingFields)
 	}
 }
@@ -66,13 +63,14 @@ func (c *SMTPSettingController) GetSMTPSettings(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewErrorMessage("E5001", "Failed to get SMTP settings", err))
 		return
 	}
-	settings.Password.UpdateSecret(util.GenerateRandomPassword(128))
+	settings.Password = nil
 	util.RespondWithSuccess(ctx, http.StatusOK, settings)
 }
 
+// SMTPSettingsRequest updates SMTP settings. Password nil=keep, ""=clear, plaintext=replace.
 type SMTPSettingsRequest struct {
 	model.SMTPSettings
-	Password string `json:"password"`
+	Password *string `json:"password"`
 }
 
 // UpdateSMTPSettings godoc
@@ -83,7 +81,7 @@ type SMTPSettingsRequest struct {
 //	@Tags			System Settings/SMTP
 //	@Accept			json
 //	@Produce		json
-//	@Param			settings	body		model.SMTPSettings									true	"SMTP settings to update"
+//	@Param			settings	body		SMTPSettingsRequest									true	"SMTP settings to update"
 //	@Success		200			{object}	util.Response[model.SMTPSettings]
 //	@Failure		400			{object}	util.ErrorResponse									"Invalid request payload"
 //	@Failure		500			{object}	util.ErrorResponse									"Internal server error"
@@ -96,10 +94,19 @@ func (c *SMTPSettingController) UpdateSMTPSettings(ctx *gin.Context) {
 		return
 	}
 
-	if req.Password != "" && !strings.HasPrefix(req.Password, "{CRYPT}") {
-		encrypted := safe.NewEncryptedString(req.Password, os.Getenv(safe.SecretEnvName))
-		req.SMTPSettings.Password = encrypted
+	existing, err := c.service.GetSMTPSettings(ctx)
+	if err != nil {
+		util.RespondWithError(ctx, util.NewErrorMessage("E5001", "Failed to get SMTP settings", err))
+		return
 	}
+
+	req.SMTPSettings.Password = nil
+	password, err := util.ApplyBoundPointerSecret(req.Password, existing.Password, existing.Host, req.Host)
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E4001", err))
+		return
+	}
+	req.SMTPSettings.Password = password
 
 	if err := c.service.UpdateSMTPSettings(ctx, &req.SMTPSettings); err != nil {
 		util.RespondWithError(ctx, util.NewErrorMessage("E5001", "Failed to update SMTP settings", err))
@@ -132,10 +139,6 @@ func (c *SMTPSettingController) TestSMTPConnection(ctx *gin.Context) {
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		util.RespondWithError(ctx, util.NewErrorMessage("E4001", "Invalid request payload", err))
 		return
-	}
-	if strings.HasPrefix(req.Password, "{CRYPT}") {
-		req.Password = ""
-
 	}
 	err := c.service.TestSMTPConnection(ctx, &req)
 	if err != nil {

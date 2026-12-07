@@ -118,7 +118,8 @@ func (c *OAuth2ProviderConfig) Exchange(ctx context.Context, code string) (*oaut
 	var clientSecret string
 	if c.ClientSecret != nil {
 		var err error
-		clientSecret, err = c.ClientSecret.UnsafeString()
+		dest := util.OAuthSecretDestination(c.TokenEndpoint, c.AuthEndpoint)
+		clientSecret, _, err = util.ResolveSafeSecret(c.ClientSecret, dest)
 		if err != nil {
 			return nil, err
 		}
@@ -213,10 +214,11 @@ func (s *oauthService) GetOAuth2ProviderConfig(ctx context.Context) []OAuth2Prov
 	if err != nil {
 		level.Error(logger).Log("msg", "Failed to get OAuth settings", "err", err.Error())
 	} else if settings.Enabled {
-		if settings.ClientID == "" || settings.ClientSecret.Size() == 0 {
+		if settings.ClientID == "" || settings.ClientSecret == nil || settings.ClientSecret.Size() == 0 {
 			level.Error(logger).Log("msg", "OAuth provider is not properly configured", "provider", settings.Provider)
 		} else {
-			_, err := settings.ClientSecret.UnsafeString()
+			dest := util.OAuthSecretDestination(settings.TokenEndpoint, settings.AuthEndpoint)
+			_, _, err := util.ResolveSafeSecret(settings.ClientSecret, dest)
 			if err != nil {
 				level.Error(logger).Log("msg", "Failed to get OAuth provider secret", "provider", settings.Provider, "err", err.Error())
 			} else {

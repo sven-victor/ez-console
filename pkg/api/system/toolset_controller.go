@@ -17,7 +17,6 @@ package systemapi
 import (
 	"fmt"
 	"net/http"
-	"os"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
@@ -26,7 +25,6 @@ import (
 	"github.com/sven-victor/ez-console/pkg/service"
 	"github.com/sven-victor/ez-console/pkg/toolset"
 	"github.com/sven-victor/ez-console/pkg/util"
-	"github.com/sven-victor/ez-utils/safe"
 )
 
 // ToolSetController handles toolset management
@@ -38,6 +36,38 @@ type ToolSetController struct {
 func NewToolSetController(service *service.Service) *ToolSetController {
 	return &ToolSetController{service: service}
 }
+
+func toolSetDestinationKeys() []string {
+	return []string{"endpoint"}
+}
+
+func prepareToolSetConfig(fields []util.ConfigField, incoming, existing model.ToolSetConfig) error {
+	if incoming == nil {
+		return fmt.Errorf("config is required")
+	}
+	if err := util.ApplyConfigSecrets(fields, incoming, existing, toolSetDestinationKeys()); err != nil {
+		return err
+	}
+	for _, field := range fields {
+		if field.Required && util.ConfigValueBlank(incoming, field.Name) {
+			return fmt.Errorf("config field %s is required", field.Name)
+		}
+	}
+	return nil
+}
+
+func maskToolSetSecrets(ts *model.ToolSet) {
+	if ts == nil {
+		return
+	}
+	factory, ok := toolset.GetToolSetFactory(ts.Type)
+	if !ok {
+		util.StripConfigSecrets(nil, ts.Config)
+		return
+	}
+	util.StripConfigSecrets(factory.GetConfigFields(), ts.Config)
+}
+
 
 // RegisterRoutes registers toolset routes
 func (c *ToolSetController) RegisterRoutes(router *gin.RouterGroup) {
@@ -124,6 +154,9 @@ func (c *ToolSetController) ListToolSets(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewError("E5001", err))
 		return
 	}
+	for i := range toolsets {
+		maskToolSetSecrets(&toolsets[i])
+	}
 
 	util.RespondWithSuccessList(ctx, http.StatusOK, toolsets, total, current, pageSize)
 }
@@ -168,25 +201,12 @@ func (c *ToolSetController) CreateToolSet(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewErrorMessage("E4001", fmt.Sprintf("toolset type %s cannot be created manually", req.Type)))
 		return
 	}
-	configFields := factory.GetConfigFields()
-	for _, configField := range configFields {
-		if configField.Required && req.Config[configField.Name] == "" {
-			util.RespondWithError(ctx, util.NewError("E4001", fmt.Errorf("config field %s is required", configField.Name)))
-			return
-		}
-		if configField.Type == util.FieldTypePassword {
-			value, ok := req.Config[configField.Name]
-			if !ok || value == nil {
-				continue
-			}
-			switch v := value.(type) {
-			case string:
-				req.Config[configField.Name] = safe.NewEncryptedString(v, os.Getenv(safe.SecretEnvName)).String()
-			default:
-				util.RespondWithError(ctx, util.NewError("E4001", fmt.Errorf("config field %s is not a string", configField.Name)))
-				return
-			}
-		}
+	if req.Config == nil {
+		req.Config = model.ToolSetConfig{}
+	}
+	if err := prepareToolSetConfig(factory.GetConfigFields(), req.Config, nil); err != nil {
+		util.RespondWithError(ctx, util.NewError("E4001", err))
+		return
 	}
 
 	toolSet := model.NewToolSet(organizationID, req.Name, req.Description, req.Type, req.Config, userID.(string))
@@ -196,11 +216,12 @@ func (c *ToolSetController) CreateToolSet(ctx *gin.Context) {
 		if err != nil {
 			return util.NewError("E5001", err)
 		}
+		maskToolSetSecrets(createdToolSet)
 		util.RespondWithSuccess(ctx, http.StatusCreated, createdToolSet)
 		return nil
 	},
 		service.WithBeforeFilters(func(auditLog *model.AuditLog) {
-			auditLog.Details.Request = req
+			auditLog.Details.Request = util.RedactSecrets(req)
 		}),
 	)
 
@@ -242,6 +263,7 @@ func (c *ToolSetController) GetToolSet(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewError("E5001", err))
 		return
 	}
+	maskToolSetSecrets(toolset)
 
 	util.RespondWithSuccess(ctx, http.StatusOK, toolset)
 }
@@ -306,25 +328,12 @@ func (c *ToolSetController) UpdateToolSet(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewErrorMessage("E4001", fmt.Sprintf("unsupported toolset type: %s", req.Type)))
 		return
 	}
-	configFields := factory.GetConfigFields()
-	for _, configField := range configFields {
-		if configField.Required && req.Config[configField.Name] == "" {
-			util.RespondWithError(ctx, util.NewError("E4001", fmt.Errorf("config field %s is required", configField.Name)))
-			return
-		}
-		if configField.Type == util.FieldTypePassword {
-			value, ok := req.Config[configField.Name]
-			if !ok || value == nil {
-				continue
-			}
-			switch v := value.(type) {
-			case string:
-				req.Config[configField.Name] = safe.NewEncryptedString(v, os.Getenv(safe.SecretEnvName)).String()
-			default:
-				util.RespondWithError(ctx, util.NewError("E4001", fmt.Errorf("config field %s is not a string", configField.Name)))
-				return
-			}
-		}
+	if req.Config == nil {
+		req.Config = model.ToolSetConfig{}
+	}
+	if err := prepareToolSetConfig(factory.GetConfigFields(), req.Config, existing.Config); err != nil {
+		util.RespondWithError(ctx, util.NewError("E4001", err))
+		return
 	}
 
 	toolset := &model.ToolSet{
@@ -341,11 +350,12 @@ func (c *ToolSetController) UpdateToolSet(ctx *gin.Context) {
 		if err != nil {
 			return util.NewError("E5001", err)
 		}
+		maskToolSetSecrets(updatedToolSet)
 		util.RespondWithSuccess(ctx, http.StatusOK, updatedToolSet)
 		return nil
 	},
 		service.WithBeforeFilters(func(auditLog *model.AuditLog) {
-			auditLog.Details.Request = req
+			auditLog.Details.Request = util.RedactSecrets(req)
 		}),
 	)
 
@@ -439,12 +449,14 @@ func (c *ToolSetController) UpdateToolSetStatus(ctx *gin.Context) {
 		if err != nil {
 			return util.NewError("E5001", err)
 		}
+		maskToolSetSecrets(updatedToolSet)
 		util.RespondWithSuccess(ctx, http.StatusOK, updatedToolSet)
 		return nil
 	},
 		service.WithBeforeFilters(func(auditLog *model.AuditLog) {
+			maskToolSetSecrets(toolset)
 			auditLog.Details.OldData = toolset
-			auditLog.Details.Request = req
+			auditLog.Details.Request = util.RedactSecrets(req)
 		}),
 	)
 
@@ -454,7 +466,9 @@ func (c *ToolSetController) UpdateToolSetStatus(ctx *gin.Context) {
 }
 
 // TestToolSetConfigRequest tests a toolset connection from unsaved form values.
+// ID, when set, is the saved toolset whose secret may be reused if the destination is unchanged.
 type TestToolSetConfigRequest struct {
+	ID     string              `json:"id,omitempty"`
 	Type   toolset.ToolSetType `json:"type" binding:"required"`
 	Config model.ToolSetConfig `json:"config" validate:"optional" swaggertype:"object"`
 }
@@ -490,11 +504,21 @@ func (c *ToolSetController) TestToolSetConfig(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewErrorMessage("E4001", fmt.Sprintf("unsupported toolset type: %s", req.Type)))
 		return
 	}
-	for _, configField := range factory.GetConfigFields() {
-		if configField.Required && req.Config[configField.Name] == "" {
-			util.RespondWithError(ctx, util.NewError("E4001", fmt.Errorf("config field %s is required", configField.Name)))
+	if req.Config == nil {
+		req.Config = model.ToolSetConfig{}
+	}
+	var existing model.ToolSetConfig
+	if req.ID != "" {
+		saved, err := c.service.GetToolSet(ctx, organizationID, req.ID)
+		if err != nil {
+			util.RespondWithError(ctx, util.NewError("E5001", err))
 			return
 		}
+		existing = saved.Config
+	}
+	if err := prepareToolSetConfig(factory.GetConfigFields(), req.Config, existing); err != nil {
+		util.RespondWithError(ctx, util.NewError("E4001", err))
+		return
 	}
 
 	if err := c.service.TestToolSetConfig(ctx, req.Type, req.Config); err != nil {
@@ -545,11 +569,18 @@ func (c *ToolSetController) PreviewToolSetTools(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewErrorMessage("E4001", fmt.Sprintf("unsupported toolset type: %s", req.Type)))
 		return
 	}
-	for _, configField := range factory.GetConfigFields() {
-		if configField.Required && req.Config[configField.Name] == "" {
-			util.RespondWithError(ctx, util.NewError("E4001", fmt.Errorf("config field %s is required", configField.Name)))
+	var existing model.ToolSetConfig
+	if req.ID != "" {
+		saved, err := c.service.GetToolSet(ctx, organizationID, req.ID)
+		if err != nil {
+			util.RespondWithError(ctx, util.NewError("E5001", err))
 			return
 		}
+		existing = saved.Config
+	}
+	if err := prepareToolSetConfig(factory.GetConfigFields(), req.Config, existing); err != nil {
+		util.RespondWithError(ctx, util.NewError("E4001", err))
+		return
 	}
 
 	tools, err := c.service.ListToolsFromConfig(ctx, req.Type, req.Config)

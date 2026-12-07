@@ -17,28 +17,21 @@ package ai
 import (
 	"context"
 	"fmt"
-	"os"
 
 	"github.com/invopop/jsonschema"
 	aimodel "github.com/sven-victor/ez-agent/model"
 	"github.com/sven-victor/ez-agent/model/gemini"
 	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/util"
-	"github.com/sven-victor/ez-utils/safe"
 )
 
 // newGeminiClientFromConfig creates a new Gemini client from configuration map
 func newGeminiClientFromConfig(config map[string]interface{}) (*gemini.Provider, error) {
 	var opts []gemini.Option
 
-	apiKeyVal, ok := config["api_key"].(string)
-	if !ok || apiKeyVal == "" {
-		return nil, fmt.Errorf("api_key is required")
-	}
-	apiKey := safe.NewEncryptedString(apiKeyVal, os.Getenv(safe.SecretEnvName))
-	decKey, err := apiKey.UnsafeString()
+	decKey, err := resolveConfigAPIKey(config)
 	if err != nil {
-		return nil, fmt.Errorf("failed to get API key: %w", err)
+		return nil, err
 	}
 
 	modelID, ok := config["model_id"].(string)

@@ -17,7 +17,6 @@ package ai
 import (
 	"context"
 	"fmt"
-	"os"
 	"strings"
 
 	"github.com/invopop/jsonschema"
@@ -25,21 +24,14 @@ import (
 	"github.com/sven-victor/ez-agent/model/openai"
 	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/util"
-	"github.com/sven-victor/ez-utils/safe"
 )
 
 // newOpenAIClientFromConfig creates a new OpenAI client from configuration map
 func newOpenAIClientFromConfig(config map[string]interface{}) (*openai.Provider, error) {
 	var openaiOptions []openai.Option
-	// Extract API key
-	apiKeyVal, ok := config["api_key"].(string)
-	if !ok || apiKeyVal == "" {
-		return nil, fmt.Errorf("api_key is required")
-	}
-	apiKey := safe.NewEncryptedString(apiKeyVal, os.Getenv(safe.SecretEnvName))
-	decKey, err := apiKey.UnsafeString()
+	decKey, err := resolveConfigAPIKey(config)
 	if err != nil {
-		return nil, fmt.Errorf("failed to get API key: %w", err)
+		return nil, err
 	}
 
 	// Extract model ID

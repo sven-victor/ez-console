@@ -927,7 +927,7 @@ export async function getSmtpSettings(options?: { [key: string]: any }) {
 
 /** Update SMTP settings Updates the SMTP settings. PUT /api/system/smtp-settings */
 export async function updateSmtpSettings(
-  body: API.SMTPSettings,
+  body: API.SMTPSettingsRequest,
   options?: { [key: string]: any }
 ) {
   return request<API.ResponseModelSMTPSettings>("/api/system/smtp-settings", {

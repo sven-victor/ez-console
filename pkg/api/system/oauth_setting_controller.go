@@ -16,15 +16,12 @@ package systemapi
 
 import (
 	"net/http"
-	"os"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/sven-victor/ez-console/pkg/middleware"
 	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/service"
 	"github.com/sven-victor/ez-console/pkg/util"
-	"github.com/sven-victor/ez-utils/safe"
 )
 
 // OAuthSettingController OAuth settings controller
@@ -41,16 +38,9 @@ func NewOAuthSettingController(service *service.Service) *OAuthSettingController
 func (c *OAuthSettingController) RegisterRoutes(router *gin.RouterGroup) {
 	oauth := router.Group("/oauth-settings")
 	{
-		// Get OAuth settings
 		oauth.GET("", middleware.RequirePermission("system:settings:view"), c.GetOAuthSettings)
-
-		// Update OAuth settings
 		oauth.PUT("", middleware.RequirePermission("system:settings:update"), c.UpdateOAuthSettings)
-
-		// Test OAuth connection
 		oauth.POST("/test", middleware.RequirePermission("system:settings:update"), c.TestOAuthConnection)
-
-		// Test OAuth callback
 		oauth.POST("/test-callback", middleware.RequirePermission("system:settings:update"), c.TestOAuthCallback)
 	}
 }
@@ -72,13 +62,15 @@ func (c *OAuthSettingController) GetOAuthSettings(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewError("E5001", err))
 		return
 	}
-	settings.ClientSecret.UpdateSecret(util.GenerateRandomPassword(128))
+	settings.ClientSecret = nil
 	util.RespondWithSuccess(ctx, http.StatusOK, settings)
 }
 
+// UpdateOAuthSettingsRequest updates OAuth settings.
+// ClientSecret nil=keep, ""=clear, plaintext=replace.
 type UpdateOAuthSettingsRequest struct {
 	model.OAuthSettings
-	ClientSecret string `json:"client_secret"`
+	ClientSecret *string `json:"client_secret"`
 }
 
 // UpdateOAuthSettings Update OAuth settings
@@ -94,22 +86,32 @@ type UpdateOAuthSettingsRequest struct {
 //	@Failure		500	{object}	util.ErrorResponse
 //	@Router			/api/system/oauth-settings [put]
 func (c *OAuthSettingController) UpdateOAuthSettings(ctx *gin.Context) {
-	// Parse request body
 	var req UpdateOAuthSettingsRequest
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		util.RespondWithError(ctx, util.NewError("E4002", err))
 		return
 	}
-	if req.ClientSecret != "" && !strings.HasPrefix(req.ClientSecret, "{CRYPT}") {
-		req.OAuthSettings.ClientSecret = safe.NewEncryptedString(req.ClientSecret, os.Getenv(safe.SecretEnvName))
+
+	existing, err := c.service.GetOAuthSettings(ctx)
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E5001", err))
+		return
 	}
 
-	// Use StartAudit to refactor audit log recording
-	err := c.service.AuditLogService.StartAudit(
+	oldDest := util.OAuthSecretDestination(existing.TokenEndpoint, existing.AuthEndpoint)
+	newDest := util.OAuthSecretDestination(req.TokenEndpoint, req.AuthEndpoint)
+	req.OAuthSettings.ClientSecret = nil
+	secret, err := util.ApplyBoundPointerSecret(req.ClientSecret, existing.ClientSecret, oldDest, newDest)
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E4001", err))
+		return
+	}
+	req.OAuthSettings.ClientSecret = secret
+
+	err = c.service.AuditLogService.StartAudit(
 		ctx,
 		"",
 		func(auditLog *model.AuditLog) error {
-			// Update settings
 			err := c.service.UpdateOAuthSettings(ctx, &req.OAuthSettings)
 			if err != nil {
 				return util.ErrorResponse{
@@ -123,12 +125,8 @@ func (c *OAuthSettingController) UpdateOAuthSettings(ctx *gin.Context) {
 			return nil
 		},
 		service.WithBeforeFilters(func(auditLog *model.AuditLog) {
-			// Get settings before update for audit log
-			oldSettings, err := c.service.GetOAuthSettings(ctx)
-			if err == nil {
-				auditLog.Details.OldData = oldSettings
-			}
-			auditLog.Details.NewData = req
+			auditLog.Details.OldData = util.RedactSecrets(existing)
+			auditLog.Details.NewData = util.RedactSecrets(req)
 			auditLog.Action = "system:oauth_settings:update"
 			auditLog.ActionName = "Update OAuth settings"
 		}),
@@ -152,24 +150,32 @@ func (c *OAuthSettingController) UpdateOAuthSettings(ctx *gin.Context) {
 //	@Failure		500	{object}	util.ErrorResponse
 //	@Router			/api/system/oauth-settings/test [post]
 func (c *OAuthSettingController) TestOAuthConnection(ctx *gin.Context) {
-	// Parse request body
 	var req UpdateOAuthSettingsRequest
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		util.RespondWithError(ctx, util.NewError("E4002", err))
 		return
 	}
-	if req.ClientSecret != "" && !strings.HasPrefix(req.ClientSecret, "{CRYPT}") {
-		req.OAuthSettings.ClientSecret = safe.NewEncryptedString(req.ClientSecret, os.Getenv(safe.SecretEnvName))
-	} else {
-		settings, err := c.service.GetSettingByStringKey(ctx, string(model.SettingOAuthClientSecret))
-		if err != nil {
-			util.RespondWithError(ctx, util.NewError("E5003", err))
-			return
-		}
-		req.OAuthSettings.ClientSecret = safe.NewEncryptedString(settings.Value, os.Getenv(safe.SecretEnvName))
+
+	existing, err := c.service.GetOAuthSettings(ctx)
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E5001", err))
+		return
 	}
 
-	// Test OAuth connection
+	oldDest := util.OAuthSecretDestination(existing.TokenEndpoint, existing.AuthEndpoint)
+	newDest := util.OAuthSecretDestination(req.TokenEndpoint, req.AuthEndpoint)
+	req.OAuthSettings.ClientSecret = nil
+	secret, err := util.ApplyBoundPointerSecret(req.ClientSecret, existing.ClientSecret, oldDest, newDest)
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E4001", err))
+		return
+	}
+	if secret == nil {
+		req.OAuthSettings.ClientSecret = existing.ClientSecret
+	} else {
+		req.OAuthSettings.ClientSecret = secret
+	}
+
 	resp, err := c.service.TestOAuthConnection(ctx, &req.OAuthSettings)
 	if err != nil {
 		util.RespondWithError(ctx, util.NewError("E5004", err))

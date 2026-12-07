@@ -23,7 +23,7 @@ import (
 )
 
 func TestBuildHITLCatalogReachesMCPThroughChatWrappers(t *testing.T) {
-	mcp := ai.NewMCPToolSet("mcp", "d", "http://example", "http", "", "", "", map[string]interface{}{
+	mcp := ai.NewMCPToolSet("mcp", "d", "http://example", "http", "none", "", "", "", map[string]interface{}{
 		"approval_tools": []interface{}{"delete_user"},
 	})
 	disabled := newToolSetDisabledToolsFilter(mcp, map[string]struct{}{"other": {}})

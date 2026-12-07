@@ -6582,7 +6582,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/model.SMTPSettings"
+                            "$ref": "#/definitions/systemapi.SMTPSettingsRequest"
                         }
                     }
                 ],
@@ -8416,11 +8416,15 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "config",
+                "id",
                 "provider"
             ],
             "properties": {
                 "config": {
                     "type": "object"
+                },
+                "id": {
+                    "type": "string"
                 },
                 "provider": {
                     "$ref": "#/definitions/model.AIModelProvider"
@@ -12976,6 +12980,90 @@ const docTemplate = `{
                 }
             }
         },
+        "systemapi.SMTPSettingsRequest": {
+            "type": "object",
+            "required": [
+                "activation_template",
+                "admin_emails",
+                "email_change_code_template",
+                "email_change_notice_template",
+                "enabled",
+                "encryption",
+                "from_address",
+                "from_name",
+                "host",
+                "inactive_lock_template",
+                "login_failure_lock_template",
+                "mfa_code_template",
+                "mfa_disabled_template",
+                "password",
+                "password",
+                "password_expiry_template",
+                "port",
+                "reset_password_template",
+                "username"
+            ],
+            "properties": {
+                "activation_template": {
+                    "type": "string"
+                },
+                "admin_emails": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "email_change_code_template": {
+                    "type": "string"
+                },
+                "email_change_notice_template": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "encryption": {
+                    "description": "None, SSL/TLS, STARTTLS",
+                    "type": "string"
+                },
+                "from_address": {
+                    "type": "string"
+                },
+                "from_name": {
+                    "type": "string"
+                },
+                "host": {
+                    "type": "string"
+                },
+                "inactive_lock_template": {
+                    "type": "string"
+                },
+                "login_failure_lock_template": {
+                    "type": "string"
+                },
+                "mfa_code_template": {
+                    "type": "string"
+                },
+                "mfa_disabled_template": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                },
+                "password_expiry_template": {
+                    "type": "string"
+                },
+                "port": {
+                    "type": "integer"
+                },
+                "reset_password_template": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
         "systemapi.SMTPTestResponse": {
             "type": "object",
             "required": [
@@ -13033,11 +13121,15 @@ const docTemplate = `{
         "systemapi.TestToolSetConfigRequest": {
             "type": "object",
             "required": [
+                "id",
                 "type"
             ],
             "properties": {
                 "config": {
                     "type": "object"
+                },
+                "id": {
+                    "type": "string"
                 },
                 "type": {
                     "$ref": "#/definitions/toolset.ToolSetType"
@@ -13379,8 +13471,6 @@ const docTemplate = `{
                 1000000000,
                 60000000000,
                 3600000000000,
-                -9223372036854775808,
-                9223372036854775807,
                 1,
                 1000,
                 1000000,
@@ -13405,8 +13495,6 @@ const docTemplate = `{
                 "Second",
                 "Minute",
                 "Hour",
-                "minDuration",
-                "maxDuration",
                 "Nanosecond",
                 "Microsecond",
                 "Millisecond",

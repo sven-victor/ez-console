@@ -209,8 +209,10 @@ type SMTPSettings struct {
 }
 
 // SMTPTestRequest defines the request structure for testing SMTP connection.
+// Password nil/omitted reuses the stored secret when the host is unchanged;
+// "" clears for the test; plaintext replaces.
 type SMTPTestRequest struct {
-	To           string `json:"to" binding:"required,email"`
-	SMTPSettings        // Embed SMTPSettings to use current form values for testing
-	Password     string `json:"password"`
+	To           string  `json:"to" binding:"required,email"`
+	SMTPSettings         // Embed SMTPSettings to use current form values for testing
+	Password     *string `json:"password"`
 }

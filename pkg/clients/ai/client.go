@@ -26,6 +26,24 @@ import (
 	"github.com/sven-victor/ez-console/pkg/util"
 )
 
+// resolveConfigAPIKey returns the plaintext API key from config.
+// Ciphertext is decrypted with binding to base_url; plaintext is returned as-is.
+func resolveConfigAPIKey(config map[string]interface{}) (string, error) {
+	apiKeyVal, ok := config["api_key"].(string)
+	if !ok || apiKeyVal == "" {
+		return "", fmt.Errorf("api_key is required")
+	}
+	if !util.IsEncrypted(apiKeyVal) {
+		return apiKeyVal, nil
+	}
+	baseURL, _ := config["base_url"].(string)
+	plain, _, err := util.ResolveBoundSecret(apiKeyVal, baseURL)
+	if err != nil {
+		return "", fmt.Errorf("failed to get API key: %w", err)
+	}
+	return plain, nil
+}
+
 type SimpleChatMessage struct {
 	Role    model.AIChatMessageRole `json:"role"`
 	Content string                  `json:"content,omitempty"`

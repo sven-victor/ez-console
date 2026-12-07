@@ -31,6 +31,7 @@ import (
 	"github.com/go-kit/log/level"
 	"github.com/sven-victor/ez-console/pkg/config"
 	"github.com/sven-victor/ez-console/pkg/model"
+	"github.com/sven-victor/ez-console/pkg/util"
 	"github.com/sven-victor/ez-utils/log"
 	"github.com/sven-victor/ez-utils/safe"
 	"go.opentelemetry.io/otel"
@@ -201,9 +202,12 @@ func (s emailService) SendEmail(ctx context.Context, smtpSettings *model.SMTPSet
 		}
 	}()
 	var auth smtp.Auth
-	password, err := smtpSettings.Password.UnsafeString()
+	password, migrated, err := util.ResolveSafeSecret(smtpSettings.Password, smtpSettings.Host)
 	if err != nil {
 		return err
+	}
+	if migrated != "" {
+		smtpSettings.Password = safe.NewEncryptedString(migrated, os.Getenv(safe.SecretEnvName))
 	}
 	if smtpSettings.Username != "" && password != "" {
 		auth = smtp.PlainAuth("", smtpSettings.Username, password, smtpSettings.Host)
@@ -306,10 +310,15 @@ func (s emailService) TestSMTPConnection(ctx context.Context, testReq *model.SMT
 	if err != nil {
 		return err
 	}
-	if len(testReq.Password) == 0 {
+	smtpSettings.Password = nil
+	password, err := util.ApplyBoundPointerSecret(testReq.Password, dbSettings.Password, dbSettings.Host, smtpSettings.Host)
+	if err != nil {
+		return err
+	}
+	if password == nil {
 		smtpSettings.Password = dbSettings.Password
 	} else {
-		smtpSettings.Password = safe.NewEncryptedString(testReq.Password, os.Getenv(safe.SecretEnvName))
+		smtpSettings.Password = password
 	}
 
 	fromName := smtpSettings.FromName

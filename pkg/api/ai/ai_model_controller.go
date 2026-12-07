@@ -18,7 +18,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
@@ -27,7 +26,6 @@ import (
 	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/service"
 	"github.com/sven-victor/ez-console/pkg/util"
-	"github.com/sven-victor/ez-utils/safe"
 )
 
 // AIModelController handles AI model management
@@ -38,6 +36,37 @@ type AIModelController struct {
 // NewAIModelController creates a new AI model controller
 func NewAIModelController(service *service.Service) *AIModelController {
 	return &AIModelController{service: service}
+}
+
+func aiModelDestinationKeys() []string {
+	return []string{"base_url"}
+}
+
+func prepareAIModelConfig(fields []util.ConfigField, incoming, existing model.AIModelConfig) error {
+	if incoming == nil {
+		return fmt.Errorf("config is required")
+	}
+	if err := util.ApplyConfigSecrets(fields, incoming, existing, aiModelDestinationKeys()); err != nil {
+		return err
+	}
+	for _, field := range fields {
+		if field.Required && util.ConfigValueBlank(incoming, field.Name) {
+			return fmt.Errorf("config field %s is required", field.Name)
+		}
+	}
+	return nil
+}
+
+func maskAIModelSecrets(m *model.AIModel) {
+	if m == nil {
+		return
+	}
+	factory, ok := ai.GetFactory(m.Provider)
+	if !ok {
+		util.StripConfigSecrets(nil, m.Config)
+		return
+	}
+	util.StripConfigSecrets(factory.GetConfigFields(), m.Config)
 }
 
 // RegisterRoutes registers AI model routes
@@ -129,27 +158,7 @@ func (c *AIModelController) ListAIModels(ctx *gin.Context) {
 
 	for i := range models {
 		models[i].Capabilities = ai.MediaCapabilities(ai.CapsFromConfig(ctx, organizationID, models[i].Provider, models[i].Config))
-		factory, exists := ai.GetFactory(models[i].Provider)
-		if !exists {
-			if models[i].Config != nil {
-				apiKey, ok := models[i].Config["api_key"].(string)
-				if ok {
-					models[i].Config["api_key"] = safe.NewEncryptedString(apiKey, os.Getenv(safe.SecretEnvName)).String()
-				}
-			}
-			continue
-		}
-		configFields := factory.GetConfigFields()
-		for _, configField := range configFields {
-			if configField.Type == util.FieldTypePassword {
-				if models[i].Config != nil {
-					val := models[i].Config[configField.Name].(string)
-					if val != "" {
-						models[i].Config[configField.Name] = safe.NewEncryptedString(val, os.Getenv(safe.SecretEnvName)).String()
-					}
-				}
-			}
-		}
+		maskAIModelSecrets(&models[i])
 	}
 
 	util.RespondWithSuccessList(ctx, http.StatusOK, models, total, current, pageSize)
@@ -197,25 +206,9 @@ func (c *AIModelController) CreateAIModel(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewErrorMessage("E4001", fmt.Sprintf("unsupported toolset type: %s", req.Provider)))
 		return
 	}
-	configFields := factory.GetConfigFields()
-	for _, configField := range configFields {
-		if configField.Required && req.Config[configField.Name] == "" {
-			util.RespondWithError(ctx, util.NewError("E4001", fmt.Errorf("config field %s is required", configField.Name)))
-			return
-		}
-		if configField.Type == util.FieldTypePassword {
-			value, ok := req.Config[configField.Name]
-			if !ok || value == nil {
-				continue
-			}
-			switch v := value.(type) {
-			case string:
-				req.Config[configField.Name] = safe.NewEncryptedString(v, os.Getenv(safe.SecretEnvName)).String()
-			default:
-				util.RespondWithError(ctx, util.NewError("E4001", fmt.Errorf("config field %s is not a string", configField.Name)))
-				return
-			}
-		}
+	if err := prepareAIModelConfig(factory.GetConfigFields(), req.Config, nil); err != nil {
+		util.RespondWithError(ctx, util.NewError("E4001", err))
+		return
 	}
 
 	// Promote legacy config.system_prompt if the top-level field is empty.
@@ -250,6 +243,7 @@ func (c *AIModelController) CreateAIModel(ctx *gin.Context) {
 	}
 
 	createdModel.Capabilities = ai.MediaCapabilities(ai.CapsFromConfig(ctx, organizationID, createdModel.Provider, createdModel.Config))
+	maskAIModelSecrets(createdModel)
 
 	util.RespondWithSuccess(ctx, http.StatusCreated, createdModel)
 }
@@ -336,30 +330,23 @@ func (c *AIModelController) UpdateAIModel(ctx *gin.Context) {
 		return
 	}
 
+	existing, err := c.service.GetAIModel(ctx, organizationID, id)
+	if err != nil {
+		util.RespondWithError(ctx, util.NewError("E5001", err))
+		return
+	}
+
 	factory, exists := ai.GetFactory(req.Provider)
 	if !exists {
 		util.RespondWithError(ctx, util.NewErrorMessage("E4001", fmt.Sprintf("unsupported toolset type: %s", req.Provider)))
 		return
 	}
-	configFields := factory.GetConfigFields()
-	for _, configField := range configFields {
-		if configField.Required && req.Config[configField.Name] == "" {
-			util.RespondWithError(ctx, util.NewError("E4001", fmt.Errorf("config field %s is required", configField.Name)))
-			return
-		}
-		if configField.Type == util.FieldTypePassword {
-			value, ok := req.Config[configField.Name]
-			if !ok || value == nil {
-				continue
-			}
-			switch v := value.(type) {
-			case string:
-				req.Config[configField.Name] = safe.NewEncryptedString(v, os.Getenv(safe.SecretEnvName)).String()
-			default:
-				util.RespondWithError(ctx, util.NewError("E4001", fmt.Errorf("config field %s is not a string", configField.Name)))
-				return
-			}
-		}
+	if req.Config == nil {
+		req.Config = model.AIModelConfig{}
+	}
+	if err := prepareAIModelConfig(factory.GetConfigFields(), req.Config, existing.Config); err != nil {
+		util.RespondWithError(ctx, util.NewError("E4001", err))
+		return
 	}
 
 	systemPrompt := req.SystemPrompt
@@ -393,6 +380,7 @@ func (c *AIModelController) UpdateAIModel(ctx *gin.Context) {
 	}
 
 	updatedModel.Capabilities = ai.MediaCapabilities(ai.CapsFromConfig(ctx, organizationID, updatedModel.Provider, updatedModel.Config))
+	maskAIModelSecrets(updatedModel)
 
 	util.RespondWithSuccess(ctx, http.StatusOK, updatedModel)
 }
@@ -433,7 +421,9 @@ func (c *AIModelController) DeleteAIModel(ctx *gin.Context) {
 }
 
 // TestAIModelConfigRequest tests a model connection from unsaved form values.
+// ID, when set, is the saved model whose secret may be reused if the destination is unchanged.
 type TestAIModelConfigRequest struct {
+	ID       string                `json:"id,omitempty"`
 	Provider model.AIModelProvider `json:"provider" binding:"required"`
 	Config   model.AIModelConfig   `json:"config" binding:"required" swaggertype:"object"`
 }
@@ -469,11 +459,21 @@ func (c *AIModelController) TestAIModelConfig(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewErrorMessage("E4001", fmt.Sprintf("unsupported provider: %s", req.Provider)))
 		return
 	}
-	for _, configField := range factory.GetConfigFields() {
-		if configField.Required && req.Config[configField.Name] == "" {
-			util.RespondWithError(ctx, util.NewError("E4001", fmt.Errorf("config field %s is required", configField.Name)))
+	if req.Config == nil {
+		req.Config = model.AIModelConfig{}
+	}
+	var existing model.AIModelConfig
+	if req.ID != "" {
+		saved, err := c.service.GetAIModel(ctx, organizationID, req.ID)
+		if err != nil {
+			util.RespondWithError(ctx, util.NewError("E5001", err))
 			return
 		}
+		existing = saved.Config
+	}
+	if err := prepareAIModelConfig(factory.GetConfigFields(), req.Config, existing); err != nil {
+		util.RespondWithError(ctx, util.NewError("E4001", err))
+		return
 	}
 
 	if err := c.service.TestAIModelConfig(ctx, organizationID, req.Provider, req.Config); err != nil {

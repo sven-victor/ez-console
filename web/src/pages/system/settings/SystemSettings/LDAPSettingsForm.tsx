@@ -21,6 +21,7 @@ import api from '@/service/api';
 import { useRequest } from 'ahooks';
 import { CheckCircleTwoTone, LoadingOutlined } from '@ant-design/icons';
 import { PermissionGuard } from '@/components/PermissionGuard';
+import SavedSecretInput from '@/components/SavedSecretInput';
 import { ColumnType } from 'antd/es/table';
 
 
@@ -223,9 +224,8 @@ const LDAPSettingsForm: React.FC = () => {
         <Form.Item
           label={t('settings.ldap.bindPassword', { defaultValue: 'Bind Password' })}
           name="bind_password"
-          rules={[{ required: isEnabled, message: t('settings.ldap.bindPasswordRequired', { defaultValue: 'Bind Password is required.' }) }]}
         >
-          <Input.Password hidden autoComplete='new-password' />
+          <SavedSecretInput disabled={!isEnabled} hasSavedSecret />
         </Form.Item>
 
         <Form.Item
@@ -319,7 +319,7 @@ const LDAPSettingsForm: React.FC = () => {
           label={t('settings.ldap.clientKey', { defaultValue: 'Client Key' })}
           name="client_key"
         >
-          <Input.TextArea placeholder={t('settings.ldap.clientKeyPlaceholder', { defaultValue: '-----BEGIN PRIVATE KEY-----\n...' })} disabled={!isEnabled} />
+          <SavedSecretInput disabled={!isEnabled} hasSavedSecret placeholder={t('settings.ldap.clientKeyPlaceholder', { defaultValue: '-----BEGIN PRIVATE KEY-----\n...' })} />
         </Form.Item>
         <Form.Item>
           <PermissionGuard permissions={['system:settings:update']}>

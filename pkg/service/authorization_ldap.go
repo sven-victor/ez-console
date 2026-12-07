@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
 	"sync"
 	"time"
 
@@ -26,6 +27,7 @@ import (
 	"github.com/go-ldap/ldap/v3"
 	clientsldap "github.com/sven-victor/ez-console/pkg/clients/ldap"
 	"github.com/sven-victor/ez-utils/log"
+	"github.com/sven-victor/ez-utils/safe"
 	w "github.com/sven-victor/ez-utils/wrapper"
 	"gorm.io/gorm"
 
@@ -123,12 +125,15 @@ func (s *ldapService) TestLDAPConnection(ctx context.Context, ldapSettings clien
 		})
 	}
 	defer l.Close()
-	bindPassword, err := ldapSettings.BindPassword.UnsafeString()
+	bindPassword, migrated, err := util.ResolveSafeSecret(ldapSettings.BindPassword, ldapSettings.ServerURL)
 	if err != nil {
 		messages = append(messages, model.LDAPTestMessage{
 			Success: false,
 			Message: fmt.Sprintf("Failed to get bind password: %v", err),
 		})
+	}
+	if migrated != "" {
+		ldapSettings.BindPassword = safe.NewEncryptedString(migrated, os.Getenv(safe.SecretEnvName))
 	}
 	if err := l.Bind(ldapSettings.BindDN, bindPassword); err != nil {
 		messages = append(messages, model.LDAPTestMessage{

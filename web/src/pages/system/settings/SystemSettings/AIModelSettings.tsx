@@ -58,12 +58,13 @@ import type { RJSFSchema, UiSchema } from '@rjsf/utils';
 
 const { TextArea } = Input;
 
-const AIModelJsonForm = ({ schema, uiSchema, name, provider }: { schema: RJSFSchema, uiSchema: UiSchema, name: string, provider: string }) => {
+const AIModelJsonForm = ({ schema, uiSchema, name, provider, secretEditMode }: { schema: RJSFSchema, uiSchema: UiSchema, name: string, provider: string, secretEditMode?: boolean }) => {
   const { t } = useTranslation('ai', { keyPrefix: `models.${provider}.form` });
   return <JsonSchemaConfigFormItem
     name={name}
     schema={schema}
     uiSchema={uiSchema}
+    secretEditMode={secretEditMode}
     t={t}
   />
 }
@@ -230,6 +231,7 @@ const AIModelSettings: React.FC = () => {
 
   const { loading: testingConfig, runAsync: testModelConfig } = useRequest(
     (values: AIModelFormData) => api.ai.testAiModelConfig({
+      id: editingModel?.id || '',
       provider: values.provider,
       config: values.config ?? {},
     }),
@@ -757,6 +759,7 @@ const AIModelSettings: React.FC = () => {
                 schema={currentProviderDefinition.config_schema as unknown as RJSFSchema}
                 uiSchema={currentProviderDefinition.ui_schema as UiSchema}
                 provider={selectedProvider}
+                secretEditMode={!!editingModel}
               />
             )}
             <Form.Item

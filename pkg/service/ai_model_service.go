@@ -77,14 +77,12 @@ func NewAIModelService() AIModelService {
 	return aiModelServiceInstance
 }
 
+func aiModelDestinationKeys() []string {
+	return []string{"base_url"}
+}
+
 // CreateAIModel creates a new AI model
 func (s *aiModelService) CreateAIModel(ctx context.Context, req *model.AIModel) (*model.AIModel, error) {
-	// Encrypt the API key in Config
-	if req.Config != nil {
-		if apiKey, ok := req.Config["api_key"].(string); ok && apiKey != "" {
-			req.Config["api_key"] = util.EncryptString(apiKey)
-		}
-	}
 	err := db.Session(ctx).Transaction(func(tx *gorm.DB) error {
 		if req.IsDefault {
 			if req.Status != model.AIModelStatusEnabled {
@@ -129,9 +127,11 @@ func (s *aiModelService) GetAIModelForAPI(ctx context.Context, organizationID, i
 		return nil, err
 	}
 	aiModel = models[0]
-	// Don't return the API key
-	if aiModel.Config != nil {
-		aiModel.Config["api_key"] = ""
+	factory, ok := ai.GetFactory(aiModel.Provider)
+	if ok {
+		util.StripConfigSecrets(factory.GetConfigFields(), aiModel.Config)
+	} else {
+		util.StripConfigSecrets(nil, aiModel.Config)
 	}
 	return &aiModel, nil
 }
@@ -309,7 +309,7 @@ func (s *aiModelService) TestAIModelConfig(ctx context.Context, organizationID s
 	}
 
 	cfg := util.CloneConfigMap(config)
-	if err := util.DecryptPasswordFields(factory.GetConfigFields(), cfg); err != nil {
+	if _, err := util.OpenConfigSecrets(factory.GetConfigFields(), cfg, aiModelDestinationKeys()); err != nil {
 		return err
 	}
 

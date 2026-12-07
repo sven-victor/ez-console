@@ -158,6 +158,8 @@ export interface JsonSchemaConfigFormProps {
   /** Optional UI schema for layout hints */
   uiSchema?: Record<string, unknown>;
   disabled?: boolean;
+  /** When true, password fields use Change UX and are omitted until replaced. */
+  secretEditMode?: boolean;
   formRef?: React.Ref<JsonSchemaConfigFormRef>;
   t?: TFunction;
 }
@@ -541,12 +543,47 @@ const getLocalizer = (language: string) => {
  * Renders a form from a JSON Schema. Use inside Ant Design Form with
  * Form.Item name={['config']} so value/onChange are provided by the parent form.
  */
+function relaxPasswordRequired(schema: RJSFSchema | undefined): RJSFSchema | undefined {
+  if (!schema || typeof schema !== 'object') {
+    return schema;
+  }
+  const clone = JSON.parse(JSON.stringify(schema)) as RJSFSchema;
+  const walk = (node: Record<string, unknown>) => {
+    const properties = node.properties as Record<string, Record<string, unknown>> | undefined;
+    const required = node.required as string[] | undefined;
+    if (properties && Array.isArray(required)) {
+      node.required = required.filter((name) => {
+        const prop = properties[name];
+        return !(prop && (prop.format === 'password' || prop.type === 'password'));
+      });
+    }
+    if (properties) {
+      Object.values(properties).forEach((prop) => {
+        if (prop && typeof prop === 'object') {
+          walk(prop);
+        }
+      });
+    }
+    const defs = (node.$defs || node.definitions) as Record<string, Record<string, unknown>> | undefined;
+    if (defs) {
+      Object.values(defs).forEach((prop) => {
+        if (prop && typeof prop === 'object') {
+          walk(prop);
+        }
+      });
+    }
+  };
+  walk(clone as Record<string, unknown>);
+  return clone;
+}
+
 export const JsonSchemaConfigForm: React.FC<JsonSchemaConfigFormProps> = ({
   schema,
   value,
   onChange,
   uiSchema,
   disabled = false,
+  secretEditMode = false,
   formRef,
   t,
 }) => {
@@ -568,16 +605,32 @@ export const JsonSchemaConfigForm: React.FC<JsonSchemaConfigFormProps> = ({
 
   const i18nValidator = useMemo(() => customizeValidator({}, getLocalizer(i18n.language)), [i18n.language]);
 
+  const effectiveSchema = useMemo(
+    () => (secretEditMode ? relaxPasswordRequired(schema) : schema) || EMPTY_SCHEMA,
+    [schema, secretEditMode],
+  );
+
+  const mergedUiSchema = React.useMemo(() => {
+    if (!effectiveSchema) {
+      return {};
+    }
+    const autoUi = buildUiSchema(effectiveSchema as JsonSchemaNode)
+    return {
+      ...autoUi || {},
+      ...uiSchema || {}
+    }
+  }, [effectiveSchema, uiSchema]);
+
   useImperativeHandle(formRef, () => ({
     validate: (value: Record<string, unknown>): Promise<void> => {
-      const result = i18nValidator.validateFormData(value, schema, undefined, undefined, mergedUiSchema);
+      const result = i18nValidator.validateFormData(value, effectiveSchema, undefined, undefined, mergedUiSchema);
       if (result.errors.filter(error => error.name !== 'additionalProperties').length > 0) {
         console.error(result.errors);
         return Promise.reject(result.errors[0].message);
       }
       return Promise.resolve();
     }
-  }));
+  }), [effectiveSchema, i18nValidator, mergedUiSchema]);
 
   const handleChange = useCallback(
     ({ formData: next }: { formData?: Record<string, unknown> }) => {
@@ -590,10 +643,11 @@ export const JsonSchemaConfigForm: React.FC<JsonSchemaConfigFormProps> = ({
     [onChange]
   );
 
-  // formContext must stay referentially stable. RJSF rebuilds its registry when this
-  // value changes, and a new registry remounts fields, which drops input focus.
+  // formContext must stay referentially stable per secretEditMode. RJSF rebuilds its
+  // registry when this value changes, and a new registry remounts fields.
   const formContext = useMemo(() => ({
     descriptionLocation: 'tooltip' as const,
+    secretEditMode,
     getFormValues: () => formValuesRef.current,
     subscribeFormValues: (listener: () => void) => {
       formValueListenersRef.current.add(listener);
@@ -601,18 +655,7 @@ export const JsonSchemaConfigForm: React.FC<JsonSchemaConfigFormProps> = ({
         formValueListenersRef.current.delete(listener);
       };
     },
-  }), []);
-
-  const mergedUiSchema = React.useMemo(() => {
-    if (!schema) {
-      return {};
-    }
-    const autoUi = buildUiSchema(schema as JsonSchemaNode)
-    return {
-      ...autoUi || {},
-      ...uiSchema || {}
-    }
-  }, [schema, uiSchema]);
+  }), [secretEditMode]);
 
   const fields = useMemo(() => ({
     objectEditor: I18nObjectField(t),
@@ -631,7 +674,7 @@ export const JsonSchemaConfigForm: React.FC<JsonSchemaConfigFormProps> = ({
       // Render as div so this can nest inside an outer antd <Form> without invalid nested <form>s.
       tagName="div"
       className={classNames(styles.jsonSchemaForm, 'json-schema-config-form')}
-      schema={schema || EMPTY_SCHEMA}
+      schema={effectiveSchema}
       initialFormData={seed}
       onChange={handleChange}
       validator={i18nValidator}
@@ -652,10 +695,11 @@ export const JsonSchemaConfigForm: React.FC<JsonSchemaConfigFormProps> = ({
 export interface JsonSchemaConfigFormItemProps extends FormItemProps {
   schema: RJSFSchema;
   uiSchema?: Record<string, unknown>;
+  secretEditMode?: boolean;
   t?: TFunction;
 }
 
-export const JsonSchemaConfigFormItem = ({ schema, uiSchema, t, ...props }: JsonSchemaConfigFormItemProps) => {
+export const JsonSchemaConfigFormItem = ({ schema, uiSchema, secretEditMode, t, ...props }: JsonSchemaConfigFormItemProps) => {
   const formRef = useRef<JsonSchemaConfigFormRef>(null);
   return <AntForm.Item
     noStyle
@@ -666,7 +710,7 @@ export const JsonSchemaConfigFormItem = ({ schema, uiSchema, t, ...props }: Json
       },
       message: "",
     }]} >
-    <JsonSchemaConfigForm schema={schema} formRef={formRef} uiSchema={uiSchema} t={t} />
+    <JsonSchemaConfigForm schema={schema} formRef={formRef} uiSchema={uiSchema} secretEditMode={secretEditMode} t={t} />
   </AntForm.Item>;
 }
 

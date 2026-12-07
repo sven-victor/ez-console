@@ -19,7 +19,6 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"os"
 	"strings"
 
 	"github.com/google/uuid"
@@ -31,7 +30,6 @@ import (
 	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/toolset"
 	"github.com/sven-victor/ez-console/pkg/util"
-	"github.com/sven-victor/ez-utils/safe"
 	orderedmap "github.com/wk8/go-ordered-map/v2"
 )
 
@@ -41,11 +39,26 @@ type MCPToolSet struct {
 	description string
 	endpoint    string
 	protocol    string
+	authType    string
 	username    string
 	password    string
 	token       string
 	config      map[string]interface{}
 	client      *mcp.Client
+}
+
+func resolveMCPSecret(value, endpoint string) (string, error) {
+	if value == "" {
+		return "", nil
+	}
+	if !util.IsEncrypted(value) {
+		return value, nil
+	}
+	plain, _, err := util.ResolveBoundSecret(value, endpoint)
+	if err != nil {
+		return "", err
+	}
+	return plain, nil
 }
 
 func (m *MCPToolSet) dialClient() (*mcp.Client, error) {
@@ -57,20 +70,47 @@ func (m *MCPToolSet) dialClient() (*mcp.Client, error) {
 		if proxy := mcpArgsProxy(m.config); proxy != "" {
 			opts = append(opts, mcp.WithProxy(proxy))
 		}
-		if m.username != "" && m.password != "" {
-			password, err := safe.NewEncryptedString(m.password, os.Getenv(safe.SecretEnvName)).UnsafeString()
+
+		authType := strings.ToLower(strings.TrimSpace(m.authType))
+		if authType == "" {
+			if m.username != "" && m.password != "" {
+				authType = "basic"
+			} else if m.token != "" {
+				authType = "bearer"
+			} else {
+				authType = "none"
+			}
+		}
+
+		switch authType {
+		case "none":
+			// no auth headers
+		case "basic":
+			password, err := resolveMCPSecret(m.password, m.endpoint)
 			if err != nil {
 				return nil, fmt.Errorf("failed to decrypt password: %w", err)
+			}
+			if m.username == "" || password == "" {
+				return nil, fmt.Errorf("username and password are required for basic auth")
 			}
 			opts = append(opts, mcp.WithHeaders(map[string]string{
 				"Authorization": "Basic " + base64.StdEncoding.EncodeToString([]byte(m.username+":"+password)),
 			}))
-		}
-		if m.token != "" {
+		case "bearer":
+			token, err := resolveMCPSecret(m.token, m.endpoint)
+			if err != nil {
+				return nil, fmt.Errorf("failed to decrypt token: %w", err)
+			}
+			if token == "" {
+				return nil, fmt.Errorf("token is required for bearer auth")
+			}
 			opts = append(opts, mcp.WithHeaders(map[string]string{
-				"Authorization": "Bearer " + m.token,
+				"Authorization": "Bearer " + token,
 			}))
+		default:
+			return nil, fmt.Errorf("unsupported auth_type: %s", m.authType)
 		}
+
 		switch m.protocol {
 		case "http":
 			client, err := mcp.DialHTTP(context.Background(), m.endpoint, opts...)
@@ -206,12 +246,13 @@ type MCPListToolsResponse struct {
 }
 
 // NewMCPToolSet creates a new MCP toolset
-func NewMCPToolSet(name, description, endpoint, protocol string, username, password, token string, config map[string]interface{}) *MCPToolSet {
+func NewMCPToolSet(name, description, endpoint, protocol, authType, username, password, token string, config map[string]interface{}) *MCPToolSet {
 	return &MCPToolSet{
 		name:        name,
 		description: description,
 		endpoint:    endpoint,
 		protocol:    protocol,
+		authType:    authType,
 		username:    username,
 		password:    password,
 		token:       token,
@@ -596,6 +637,7 @@ func (f *MCPToolSetFactory) CreateToolSet(configJSON string) (toolset.ToolSet, e
 		Description   string                 `json:"description"`
 		Endpoint      string                 `json:"endpoint"`
 		Protocol      string                 `json:"protocol"`
+		AuthType      string                 `json:"auth_type"`
 		Username      string                 `json:"username"`
 		Password      string                 `json:"password"`
 		Token         string                 `json:"token"`
@@ -614,7 +656,7 @@ func (f *MCPToolSetFactory) CreateToolSet(configJSON string) (toolset.ToolSet, e
 		}
 		args[model.ToolSetConfigKeyApprovalTools] = config.ApprovalTools
 	}
-	return NewMCPToolSet(config.Name, config.Description, config.Endpoint, config.Protocol, config.Username, config.Password, config.Token, args), nil
+	return NewMCPToolSet(config.Name, config.Description, config.Endpoint, config.Protocol, config.AuthType, config.Username, config.Password, config.Token, args), nil
 }
 
 const (

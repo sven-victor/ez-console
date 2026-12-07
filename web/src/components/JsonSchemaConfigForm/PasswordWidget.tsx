@@ -15,12 +15,16 @@
  */
 
 import type { ChangeEvent, FocusEvent } from 'react';
+import { useState } from 'react';
 import type { FormContextType, RJSFSchema, StrictRJSFSchema, WidgetProps, GenericObjectType } from '@rjsf/utils';
 import { ariaDescribedByIds, getInputProps } from '@rjsf/utils';
-import { Input } from 'antd';
+import { Button, Input, Space, Typography } from 'antd';
 import { useDraftValue } from './draftValue';
 
 /** The `PasswordWidget` component uses the `BaseInputTemplate` changing the type to `password`.
+ *
+ * In secretEditMode (editing an existing record), the field starts omitted with a Change
+ * control so the stored secret is kept unless the operator replaces it.
  *
  * @param props - The `WidgetProps` for this component
  */
@@ -31,12 +35,38 @@ export default function PasswordWidget<
 >(props: WidgetProps<T, S, F>) {
   const { disabled, registry, id, onBlur, onChange, onFocus, options, placeholder, readonly, value } = props;
   const { formContext } = registry;
-  const { readonlyAsDisabled = true } = formContext as GenericObjectType;
+  const { readonlyAsDisabled = true, secretEditMode = false } = formContext as GenericObjectType;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { type: _, ...inputProps } = getInputProps<T, S, F>(props.schema, 'password', options, false);
 
   const emptyValue = options.emptyValue || '';
-  const { draft, updateDraft, flush, markFocused } = useDraftValue(value || '');
+  const hasIncomingValue = value !== undefined && value !== null && value !== '';
+  const [changing, setChanging] = useState(!secretEditMode || hasIncomingValue);
+  const { draft, updateDraft, flush, markFocused } = useDraftValue(changing && hasIncomingValue ? String(value) : '');
+
+  if (secretEditMode && !changing) {
+    return (
+      <Space.Compact style={{ width: '100%' }}>
+        <Input.Password
+          id={id}
+          name={id}
+          disabled
+          value="********"
+          aria-describedby={ariaDescribedByIds(id)}
+          style={{ flex: 1 }}
+        />
+        <Button
+          disabled={disabled || (readonlyAsDisabled && readonly)}
+          onClick={() => {
+            setChanging(true);
+            onChange(emptyValue);
+          }}
+        >
+          Change
+        </Button>
+      </Space.Compact>
+    );
+  }
 
   const handleChange = ({ target }: ChangeEvent<HTMLInputElement>) =>
     updateDraft(target.value === '' ? emptyValue : target.value);
@@ -54,17 +84,29 @@ export default function PasswordWidget<
   };
 
   return (
-    <Input.Password
-      {...inputProps}
-      disabled={disabled || (readonlyAsDisabled && readonly)}
-      id={id}
-      name={id}
-      onBlur={!readonly ? handleBlur : undefined}
-      onChange={!readonly ? handleChange : undefined}
-      onFocus={!readonly ? handleFocus : undefined}
-      placeholder={placeholder}
-      value={typeof draft === 'string' ? draft : ''}
-      aria-describedby={ariaDescribedByIds(id)}
-    />
+    <Space direction="vertical" style={{ width: '100%' }} size={4}>
+      <Input.Password
+        {...inputProps}
+        disabled={disabled || (readonlyAsDisabled && readonly)}
+        id={id}
+        name={id}
+        onBlur={!readonly ? handleBlur : undefined}
+        onChange={!readonly ? handleChange : undefined}
+        onFocus={!readonly ? handleFocus : undefined}
+        placeholder={placeholder}
+        value={typeof draft === 'string' ? draft : ''}
+        aria-describedby={ariaDescribedByIds(id)}
+      />
+      {secretEditMode && (
+        <Typography.Link
+          onClick={() => {
+            setChanging(false);
+            onChange(undefined);
+          }}
+        >
+          Keep saved secret
+        </Typography.Link>
+      )}
+    </Space>
   );
 }

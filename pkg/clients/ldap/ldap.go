@@ -429,8 +429,8 @@ func NewPool(ctx context.Context, optionsFactory func(ctx context.Context) (Opti
 			}
 
 			var bindPassword string
-			if options.BindPassword.Size() > 0 {
-				bindPassword, err = options.BindPassword.UnsafeString()
+			if options.BindPassword != nil && options.BindPassword.Size() > 0 {
+				bindPassword, _, err = util.ResolveSafeSecret(options.BindPassword, options.ServerURL)
 				if err != nil {
 					return nil, fmt.Errorf("failed to get bind password: %v", err)
 				}
@@ -479,7 +479,7 @@ func NewConn(ctx context.Context, options Options) (*ldap.Conn, error) {
 		}
 	}
 	if options.ClientCert != "" && options.ClientKey != nil && options.ClientKey.Size() > 0 {
-		clientKey, err := options.ClientKey.UnsafeString()
+		clientKey, _, err := util.ResolveSafeSecret(options.ClientKey, options.ServerURL)
 		if err != nil {
 			return nil, util.ErrorResponse{
 				HTTPCode: http.StatusInternalServerError,

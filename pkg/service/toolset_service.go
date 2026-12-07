@@ -46,7 +46,7 @@ type ToolSetService interface {
 	TestToolSetConfig(ctx context.Context, toolSetType toolset.ToolSetType, config model.ToolSetConfig) error
 	ListToolsFromConfig(ctx context.Context, toolSetType toolset.ToolSetType, config model.ToolSetConfig) ([]openai.Tool, error)
 	GetToolSetInstance(ctx context.Context, organizationID, id string) (toolset.ToolSet, error)
-	CreateToolSetInstance(toolSet *model.ToolSet) (toolset.ToolSet, error)
+	CreateToolSetInstance(ctx context.Context, organizationID string, toolSet *model.ToolSet) (toolset.ToolSet, error)
 	GetAllEnabledToolSetInstances(ctx context.Context, organizationID string) (toolset.ToolSets, error)
 	GetToolSetTypeDefinitions(ctx context.Context) []ToolSetTypeDefinition
 	GetToolSetTools(ctx context.Context, organizationID, id string) ([]openai.Tool, error)
@@ -278,6 +278,10 @@ func (s *toolSetService) ListToolsFromConfig(ctx context.Context, toolSetType to
 	return tools, nil
 }
 
+func toolSetDestinationKeys() []string {
+	return []string{"endpoint"}
+}
+
 func (s *toolSetService) instantiateToolSet(toolSetType toolset.ToolSetType, config model.ToolSetConfig) (toolset.ToolSet, error) {
 	factory, exists := toolset.GetToolSetFactory(toolSetType)
 	if !exists {
@@ -285,14 +289,11 @@ func (s *toolSetService) instantiateToolSet(toolSetType toolset.ToolSetType, con
 	}
 
 	cfg := util.CloneConfigMap(config)
-	if err := util.DecryptPasswordFields(factory.GetConfigFields(), cfg); err != nil {
+	if _, err := util.OpenConfigSecrets(factory.GetConfigFields(), cfg, toolSetDestinationKeys()); err != nil {
 		return nil, err
 	}
 
-	toolsetInstance, err := s.CreateToolSetInstance(&model.ToolSet{
-		Type:   toolSetType,
-		Config: cfg,
-	})
+	toolsetInstance, err := s.createToolSetInstanceFromConfig(toolSetType, cfg)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create toolset instance: %w", err)
 	}
@@ -304,34 +305,57 @@ func (s *toolSetService) instantiateToolSet(toolSetType toolset.ToolSetType, con
 
 // GetToolSetInstance creates a toolset instance from database model
 func (s *toolSetService) GetToolSetInstance(ctx context.Context, organizationID, id string) (toolset.ToolSet, error) {
-	toolset, err := s.GetToolSet(ctx, organizationID, id)
+	toolSet, err := s.GetToolSet(ctx, organizationID, id)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get toolset: %w", err)
 	}
-	if toolset.Status != model.ToolSetStatusEnabled {
+	if toolSet.Status != model.ToolSetStatusEnabled {
 		return nil, fmt.Errorf("toolset is not enabled")
 	}
 
-	return s.CreateToolSetInstance(toolset)
+	return s.CreateToolSetInstance(ctx, organizationID, toolSet)
 }
 
 // CreateToolSetInstance creates a toolset instance from database model
-func (s *toolSetService) CreateToolSetInstance(toolSet *model.ToolSet) (toolset.ToolSet, error) {
+func (s *toolSetService) CreateToolSetInstance(ctx context.Context, organizationID string, toolSet *model.ToolSet) (toolset.ToolSet, error) {
 	factory, exists := toolset.GetToolSetFactory(toolset.ToolSetType(toolSet.Type))
 	if !exists {
 		return nil, fmt.Errorf("unsupported toolset type: %s", toolSet.Type)
 	}
 
-	configJSON, err := json.Marshal(toolSet.Config)
+	cfg := util.CloneConfigMap(toolSet.Config)
+	migrated, err := util.OpenConfigSecrets(factory.GetConfigFields(), cfg, toolSetDestinationKeys())
+	if err != nil {
+		return nil, err
+	}
+	if len(migrated) > 0 && organizationID != "" && toolSet.ResourceID != "" {
+		persist := util.CloneConfigMap(toolSet.Config)
+		for name, sealed := range migrated {
+			persist[name] = sealed
+		}
+		_ = db.Session(ctx).Model(&model.ToolSet{}).
+			Where("organization_id = ? AND resource_id = ?", organizationID, toolSet.ResourceID).
+			Update("config", persist).Error
+		toolSet.Config = persist
+	}
+
+	return s.createToolSetInstanceFromConfig(toolset.ToolSetType(toolSet.Type), cfg)
+}
+
+func (s *toolSetService) createToolSetInstanceFromConfig(toolSetType toolset.ToolSetType, cfg model.ToolSetConfig) (toolset.ToolSet, error) {
+	factory, exists := toolset.GetToolSetFactory(toolSetType)
+	if !exists {
+		return nil, fmt.Errorf("unsupported toolset type: %s", toolSetType)
+	}
+	configJSON, err := json.Marshal(cfg)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal toolset config: %w", err)
 	}
-
 	inst, err := factory.CreateToolSet(string(configJSON))
 	if err != nil {
 		return nil, err
 	}
-	disabled := model.DisabledToolNamesFromConfig(toolSet.Config)
+	disabled := model.DisabledToolNamesFromConfig(cfg)
 	if len(disabled) > 0 {
 		inst = newToolSetDisabledToolsFilter(inst, disabled)
 	}
@@ -347,7 +371,7 @@ func (s *toolSetService) GetAllEnabledToolSetInstances(ctx context.Context, orga
 
 	instances := make(toolset.ToolSets)
 	for _, toolset := range toolsets {
-		instance, err := s.CreateToolSetInstance(&toolset)
+		instance, err := s.CreateToolSetInstance(ctx, organizationID, &toolset)
 		if err != nil {
 			// Log error but continue with other toolsets
 			continue
@@ -486,7 +510,7 @@ func (s *toolSetService) buildAuthorizedToolSetItems(ctx context.Context, organi
 				if toolSet.Status != model.ToolSetStatusEnabled {
 					continue
 				}
-				instance, err := s.CreateToolSetInstance(&toolSet)
+				instance, err := s.CreateToolSetInstance(ctx, organizationID, &toolSet)
 				if err != nil {
 					return nil, fmt.Errorf("failed to create toolset instance: %w", err)
 				}
@@ -506,7 +530,7 @@ func (s *toolSetService) buildAuthorizedToolSetItems(ctx context.Context, organi
 			if toolSet.Status != model.ToolSetStatusEnabled {
 				continue
 			}
-			instance, err := s.CreateToolSetInstance(toolSet)
+			instance, err := s.CreateToolSetInstance(ctx, organizationID, toolSet)
 			if err != nil {
 				return nil, fmt.Errorf("failed to get toolset instance %s: %w", toolSetID, err)
 			}

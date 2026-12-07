@@ -2369,6 +2369,28 @@ declare global {
       username: string;
     }
   
+    interface SMTPSettingsRequest {
+      activation_template: string;
+      admin_emails: string[];
+      email_change_code_template: string;
+      email_change_notice_template: string;
+      enabled: boolean;
+      /** None, SSL/TLS, STARTTLS */
+      encryption: string;
+      from_address: string;
+      from_name: string;
+      host: string;
+      inactive_lock_template: string;
+      login_failure_lock_template: string;
+      mfa_code_template: string;
+      mfa_disabled_template: string;
+      password: string;
+      password_expiry_template: string;
+      port: number;
+      reset_password_template: string;
+      username: string;
+    }
+  
     interface SMTPTestRequest {
       activation_template: string;
       admin_emails: string[];
@@ -2503,6 +2525,7 @@ declare global {
   
     interface TestAIModelConfigRequest {
       config: Record<string, any>;
+      id: string;
       provider: AIModelProvider;
     }
   
@@ -2518,6 +2541,7 @@ declare global {
   
     interface TestToolSetConfigRequest {
       config?: Record<string, any>;
+      id: string;
       type: ToolSetType;
     }
   

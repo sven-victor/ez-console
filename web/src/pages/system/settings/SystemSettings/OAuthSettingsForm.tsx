@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { useRequest } from 'ahooks';
 import { SaveOutlined, ReloadOutlined } from '@ant-design/icons';
 import api from '@/service/api';
+import SavedSecretInput from '@/components/SavedSecretInput';
 import { getURL } from '@/utils';
 
 // URL format regular expression
@@ -326,14 +327,8 @@ const OAuthSettingsForm: React.FC<OAuthSettingsFormProps> = ({ initialData, onRe
           name="client_secret"
           label={t('settings.oauth.clientSecret.label', { defaultValue: 'Client Secret' })}
           tooltip={t('settings.oauth.clientSecret.tooltip', { defaultValue: 'The Client Secret provided by the OAuth provider. This will be stored encrypted.' })}
-          rules={[
-            {
-              required: isEnabled,
-              message: t('settings.oauth.clientSecret.required', { defaultValue: 'Client Secret is required.' })
-            }
-          ]}
         >
-          <Input.Password disabled={!isEnabled} autoComplete="new-password" visibilityToggle={false} placeholder={t('settings.oauth.clientSecret.unchanged', { defaultValue: 'Leave blank to keep unchanged' })} />
+          <SavedSecretInput disabled={!isEnabled} hasSavedSecret />
         </Form.Item>
 
         {/* Authentication Endpoint - Only show when custom provider */}

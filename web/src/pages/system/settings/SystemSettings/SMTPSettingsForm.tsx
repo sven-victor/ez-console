@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import api from '@/service/api';
 import { useRequest } from 'ahooks';
 import { PermissionGuard } from '@/components/PermissionGuard';
+import SavedSecretInput from '@/components/SavedSecretInput';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
 import SMTPTemplateReferenceDrawer from './SMTPTemplateReferenceDrawer';
@@ -155,7 +156,7 @@ const SMTPSettingsForm: React.FC = () => {
             label={t('settings.smtp.password', { defaultValue: 'Password' })}
             name="password"
           >
-            <Input.Password disabled={!isEnabled} autoComplete="new-password" />
+            <SavedSecretInput disabled={!isEnabled} hasSavedSecret />
           </Form.Item>
 
           <Form.Item
