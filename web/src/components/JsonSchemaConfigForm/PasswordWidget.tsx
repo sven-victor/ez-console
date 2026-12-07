@@ -19,6 +19,7 @@ import { useState } from 'react';
 import type { FormContextType, RJSFSchema, StrictRJSFSchema, WidgetProps, GenericObjectType } from '@rjsf/utils';
 import { ariaDescribedByIds, getInputProps } from '@rjsf/utils';
 import { Button, Input, Space, Typography } from 'antd';
+import { useTranslation } from 'react-i18next';
 import { useDraftValue } from './draftValue';
 
 /** The `PasswordWidget` component uses the `BaseInputTemplate` changing the type to `password`.
@@ -34,6 +35,7 @@ export default function PasswordWidget<
   F extends FormContextType = never,
 >(props: WidgetProps<T, S, F>) {
   const { disabled, registry, id, onBlur, onChange, onFocus, options, placeholder, readonly, value } = props;
+  const { t } = useTranslation('common');
   const { formContext } = registry;
   const { readonlyAsDisabled = true, secretEditMode = false } = formContext as GenericObjectType;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -62,7 +64,7 @@ export default function PasswordWidget<
             onChange(emptyValue);
           }}
         >
-          Change
+          {t('changeSecret', { defaultValue: 'Change' })}
         </Button>
       </Space.Compact>
     );
@@ -104,7 +106,7 @@ export default function PasswordWidget<
             onChange(undefined);
           }}
         >
-          Keep saved secret
+          {t('keepSavedSecret', { defaultValue: 'Keep saved secret' })}
         </Typography.Link>
       )}
     </Space>

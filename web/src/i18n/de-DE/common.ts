@@ -70,6 +70,8 @@ export default {
   select: 'Auswählen',
   selectFile: 'Datei auswählen',
   optional: 'Optional',
+  changeSecret: 'Ändern',
+  keepSavedSecret: 'Gespeichertes Geheimnis behalten',
   preview: 'Vorschau',
   light: 'Heller Modus',
   dark: 'Dunkler Modus',

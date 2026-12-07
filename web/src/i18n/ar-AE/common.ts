@@ -70,6 +70,8 @@ export default {
   select: 'اختر',
   selectFile: 'اختر ملفاً',
   optional: 'اختياري',
+  changeSecret: 'تغيير',
+  keepSavedSecret: 'الإبقاء على السر المحفوظ',
   preview: 'معاينة',
   light: 'الوضع الفاتح',
   dark: 'الوضع الداكن',

@@ -16,6 +16,7 @@
 
 import { Button, Input, Space, Typography } from 'antd';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export type SavedSecretValue = string | undefined;
 
@@ -40,6 +41,7 @@ export default function SavedSecretInput({
   hasSavedSecret = false,
   placeholder,
 }: SavedSecretInputProps) {
+  const { t } = useTranslation('common');
   const [changing, setChanging] = useState(!hasSavedSecret || value !== undefined);
 
   if (hasSavedSecret && !changing) {
@@ -53,7 +55,7 @@ export default function SavedSecretInput({
             onChange?.('');
           }}
         >
-          Change
+          {t('changeSecret', { defaultValue: 'Change' })}
         </Button>
       </Space.Compact>
     );
@@ -75,7 +77,7 @@ export default function SavedSecretInput({
             onChange?.(undefined);
           }}
         >
-          Keep saved secret
+          {t('keepSavedSecret', { defaultValue: 'Keep saved secret' })}
         </Typography.Link>
       )}
     </Space>
