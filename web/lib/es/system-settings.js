@@ -1,21 +1,21 @@
-import { j as e, h as Wt, k as Jt } from "./vendor.js";
-import { App as ye, Form as o, Spin as ve, Switch as pe, Select as G, Input as w, Alert as ot, Divider as et, Space as X, Button as z, InputNumber as fe, Modal as be, Skeleton as bs, Descriptions as Ve, Steps as Vs, Tag as me, Table as Ue, Typography as Ie, Collapse as Gt, Drawer as Zt, Tabs as kt, Radio as Ge, Popconfirm as Xt, Tooltip as Xe, Card as ue, Row as Qe, Col as Oe, Checkbox as pt, Empty as Ze, AutoComplete as At, Upload as ks, Tree as vs, Menu as _s, Timeline as ws, Segmented as ct, Statistic as nt, Progress as Ss, Result as Cs } from "antd";
+import { j as e, h as Jt, k as Gt } from "./vendor.js";
+import { App as ye, Form as o, Spin as ve, Switch as pe, Select as G, Input as S, Alert as ot, Divider as et, Space as X, Button as z, InputNumber as fe, Modal as be, Skeleton as Vs, Descriptions as Ve, Steps as ks, Tag as me, Table as Ue, Typography as Ie, Collapse as Zt, Drawer as Xt, Tabs as vt, Radio as Ge, Popconfirm as Qt, Tooltip as Xe, Card as ue, Row as Qe, Col as Oe, Checkbox as ft, Empty as Ze, AutoComplete as Et, Upload as vs, Tree as _s, Menu as Ss, Timeline as ws, Segmented as mt, Statistic as nt, Progress as Cs, Result as Ts } from "antd";
 import { useTranslation as te } from "react-i18next";
-import { useState as x, useEffect as De, useMemo as ge, useCallback as Se, Suspense as vt, lazy as _t, useRef as Ts } from "react";
-import { useRequest as S } from "ahooks";
-import { SaveOutlined as Ye, ReloadOutlined as Pe, LoadingOutlined as Fs, CheckCircleTwoTone as Is, ClearOutlined as As, StarFilled as Es, CheckCircleOutlined as Et, StarOutlined as Ls, EditOutlined as Be, CopyOutlined as Qt, DeleteOutlined as qe, BugOutlined as Yt, TagsOutlined as zs, PlusOutlined as He, ThunderboltOutlined as Lt, ToolOutlined as jt, SettingOutlined as Os, FileTextOutlined as rt, EyeOutlined as es, UploadOutlined as zt, UnorderedListOutlined as ts, CalendarOutlined as Rs, UndoOutlined as bt, ArrowLeftOutlined as wt, FolderOutlined as ss, FileOutlined as ls, FileAddOutlined as Ps, FolderAddOutlined as Ns, SearchOutlined as Ms, DownloadOutlined as Ds, ApartmentOutlined as Us, WarningOutlined as qs, DashboardOutlined as $s, MessageOutlined as Bs, SendOutlined as Hs, CloseCircleOutlined as as, AlignLeftOutlined as is, CodeOutlined as ns, PlayCircleOutlined as Ks } from "@ant-design/icons";
+import { useState as x, useEffect as De, useMemo as ge, useCallback as we, Suspense as _t, lazy as St, useRef as Fs } from "react";
+import { useRequest as w } from "ahooks";
+import { SaveOutlined as Ye, ReloadOutlined as Pe, LoadingOutlined as Is, CheckCircleTwoTone as As, ClearOutlined as Es, StarFilled as Ls, CheckCircleOutlined as Lt, StarOutlined as zs, EditOutlined as Be, CopyOutlined as Yt, DeleteOutlined as qe, BugOutlined as es, TagsOutlined as Os, PlusOutlined as He, ThunderboltOutlined as zt, ToolOutlined as bt, SettingOutlined as Rs, FileTextOutlined as rt, EyeOutlined as ts, UploadOutlined as Ot, UnorderedListOutlined as ss, CalendarOutlined as Ps, UndoOutlined as Vt, ArrowLeftOutlined as wt, FolderOutlined as ls, FileOutlined as as, FileAddOutlined as Ns, FolderAddOutlined as Ms, SearchOutlined as Ds, DownloadOutlined as Us, ApartmentOutlined as qs, WarningOutlined as $s, DashboardOutlined as Bs, MessageOutlined as Hs, SendOutlined as Ks, CloseCircleOutlined as is, AlignLeftOutlined as ns, CodeOutlined as os, PlayCircleOutlined as Ws } from "@ant-design/icons";
 import { a as V } from "./index.js";
-import { g as Ot, d as Ws, k as os, l as tt } from "./base.js";
-import { i as je, e as Js, c as Ke, g as rs, L as St, J as Gs } from "./components.js";
-import ds from "react-quill-new";
-import { b as Ct, u as Zs, a as Tt } from "./contexts.js";
-import { useNavigate as Me, useLocation as Xs, useParams as mt, useSearchParams as us } from "react-router-dom";
-import { l as Qs, c as Ys, u as el, d as tl, g as sl, b as ll, e as al, f as il, r as nl } from "./system.js";
-import { l as ol, b as rl } from "./authorization.js";
-import { createStyles as Ft } from "antd-style";
-import dl from "classnames";
-import dt from "@uiw/react-json-view";
-const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9-]*[A-Za-z0-9])(:[0-9]+)?(\/[\w\-._~:/?#[\]@!$&'()*+,;=]*)*$/, ul = {
+import { S as dt, i as je, e as Js, c as Ke, g as rs, L as Ct, J as Gs } from "./components.js";
+import { g as Rt, d as Zs, k as ds, l as tt } from "./base.js";
+import us from "react-quill-new";
+import { b as Tt, u as Xs, a as Ft } from "./contexts.js";
+import { useNavigate as Me, useLocation as Qs, useParams as pt, useSearchParams as cs } from "react-router-dom";
+import { l as Ys, c as el, u as tl, d as sl, g as ll, b as al, e as il, f as nl, r as ol } from "./system.js";
+import { l as rl, b as dl } from "./authorization.js";
+import { createStyles as It } from "antd-style";
+import ul from "classnames";
+import ut from "@uiw/react-json-view";
+const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9-]*[A-Za-z0-9])(:[0-9]+)?(\/[\w\-._~:/?#[\]@!$&'()*+,;=]*)*$/, cl = {
   github: {
     email_field: "email",
     username_field: "login",
@@ -91,23 +91,23 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
     },
     scope: ""
   }
-}, cl = ({ initialData: s, onRefresh: t }) => {
-  const { message: a } = ye.useApp(), { t: l } = te("system"), { t: i } = te("common"), [n] = o.useForm(), [r, m] = x((s == null ? void 0 : s.provider) || "custom"), [u, d] = x((s == null ? void 0 : s.provider) === "custom" || (s == null ? void 0 : s.provider) === "autoDiscover"), [p, j] = x((s == null ? void 0 : s.enabled) || !1), [h, C] = x((s == null ? void 0 : s.auto_create_user) || !1), { loading: A, data: $, refresh: _ } = S(V.system.getOauthSettings, {
+}, ml = ({ initialData: s, onRefresh: t }) => {
+  const { message: a } = ye.useApp(), { t: l } = te("system"), { t: n } = te("common"), [i] = o.useForm(), [d, m] = x((s == null ? void 0 : s.provider) || "custom"), [u, r] = x((s == null ? void 0 : s.provider) === "custom" || (s == null ? void 0 : s.provider) === "autoDiscover"), [p, j] = x((s == null ? void 0 : s.enabled) || !1), [g, C] = x((s == null ? void 0 : s.auto_create_user) || !1), { loading: A, data: $, refresh: _ } = w(V.system.getOauthSettings, {
     manual: !!s,
     onSuccess: (O) => {
-      n.setFieldsValue(O), m(O.provider), d(O.provider === "custom" || O.provider === "autoDiscover"), j(O.enabled), C(O.auto_create_user);
+      i.setFieldsValue(O), m(O.provider), r(O.provider === "custom" || O.provider === "autoDiscover"), j(O.enabled), C(O.auto_create_user);
     },
     onError: (O) => {
       a.error(l("settings.fetchFailed", { defaultValue: "Failed to fetch settings" })), console.error("Failed to get OAuth settings", O);
     }
   });
   De(() => {
-    s && (n.setFieldsValue(s), m(s.provider), d(s.provider === "custom" || s.provider === "autoDiscover"), j(s.enabled), C(s.auto_create_user));
-  }, [s, n]);
+    s && (i.setFieldsValue(s), m(s.provider), r(s.provider === "custom" || s.provider === "autoDiscover"), j(s.enabled), C(s.auto_create_user));
+  }, [s, i]);
   const q = (O) => {
-    m(O), d(O === "custom" || O === "autoDiscover");
-    const P = ul[O];
-    P && n.setFieldsValue({
+    m(O), r(O === "custom" || O === "autoDiscover");
+    const P = cl[O];
+    P && i.setFieldsValue({
       auth_endpoint: P.endpoints.auth_endpoint,
       token_endpoint: P.endpoints.token_endpoint,
       userinfo_endpoint: P.endpoints.userinfo_endpoint,
@@ -126,7 +126,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
     j(O);
   }, U = (O) => {
     C(O);
-  }, { loading: f, run: B } = S(V.system.updateOauthSettings, {
+  }, { loading: f, run: B } = w(V.system.updateOauthSettings, {
     manual: !0,
     onSuccess: () => {
       a.success(l("settings.updateSuccess", { defaultValue: "Settings updated successfully" })), t ? t() : _();
@@ -138,9 +138,9 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
     B(O);
   }, W = () => {
     t ? t() : _();
-  }, { loading: ne, run: se } = S(async ({ redirect_uri: O, ...P }) => {
+  }, { loading: ne, run: se } = w(async ({ redirect_uri: O, ...P }) => {
     let Y;
-    return O ? Y = new URL(O) : Y = new URL(window.location.origin), Y.pathname = Ot("/system/settings/oauth/test-callback"), Y.searchParams.set("provider", r), V.system.testOauthConnection({ redirect_uri: Y.toString(), ...P });
+    return O ? Y = new URL(O) : Y = new URL(window.location.origin), Y.pathname = Rt("/system/settings/oauth/test-callback"), Y.searchParams.set("provider", d), V.system.testOauthConnection({ redirect_uri: Y.toString(), ...P });
   }, {
     manual: !0,
     onSuccess: ({ url: O }) => {
@@ -149,11 +149,11 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
     onError: (O) => {
       a.error(l("settings.oauth.testConnection.failed", { defaultValue: "Failed to test connection: {{error}}", error: O.message })), console.error("Failed to test OAuth connection", O);
     }
-  }), H = () => r === "custom";
+  }), H = () => d === "custom";
   return /* @__PURE__ */ e.jsx(ve, { spinning: A, children: /* @__PURE__ */ e.jsxs(
     o,
     {
-      form: n,
+      form: i,
       layout: "vertical",
       onFinish: E,
       initialValues: s || $,
@@ -197,10 +197,10 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             label: l("settings.oauth.displayName.label", { defaultValue: "Display Name" }),
             tooltip: l("settings.oauth.displayName.tooltip", { defaultValue: "The name displayed on the login button for this provider." }),
             children: /* @__PURE__ */ e.jsx(
-              w,
+              S,
               {
                 disabled: !p,
-                placeholder: r !== "custom" ? l(`settings.oauth.provider.options.${r}`, { defaultValue: r }) : ""
+                placeholder: d !== "custom" ? l(`settings.oauth.provider.options.${d}`, { defaultValue: d }) : ""
               }
             )
           }
@@ -217,7 +217,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
                 message: l("settings.oauth.iconUrl.invalidUrl", { defaultValue: "Please enter a valid URL." })
               }
             ],
-            children: /* @__PURE__ */ e.jsx(w, { disabled: !p, placeholder: "https://example.com/icon.png" })
+            children: /* @__PURE__ */ e.jsx(S, { disabled: !p, placeholder: "https://example.com/icon.png" })
           }
         ),
         /* @__PURE__ */ e.jsx(
@@ -232,7 +232,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
                 message: l("settings.oauth.clientId.required", { defaultValue: "Client ID is required." })
               }
             ],
-            children: /* @__PURE__ */ e.jsx(w, { disabled: !p })
+            children: /* @__PURE__ */ e.jsx(S, { disabled: !p })
           }
         ),
         /* @__PURE__ */ e.jsx(
@@ -241,13 +241,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             name: "client_secret",
             label: l("settings.oauth.clientSecret.label", { defaultValue: "Client Secret" }),
             tooltip: l("settings.oauth.clientSecret.tooltip", { defaultValue: "The Client Secret provided by the OAuth provider. This will be stored encrypted." }),
-            rules: [
-              {
-                required: p,
-                message: l("settings.oauth.clientSecret.required", { defaultValue: "Client Secret is required." })
-              }
-            ],
-            children: /* @__PURE__ */ e.jsx(w.Password, { disabled: !p, autoComplete: "new-password", visibilityToggle: !1, placeholder: l("settings.oauth.clientSecret.unchanged", { defaultValue: "Leave blank to keep unchanged" }) })
+            children: /* @__PURE__ */ e.jsx(dt, { disabled: !p, hasSavedSecret: !0 })
           }
         ),
         H() && /* @__PURE__ */ e.jsx(
@@ -258,7 +252,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             tooltip: l("settings.oauth.authEndpoint.tooltip", { defaultValue: "The authorization endpoint URL of the OAuth provider." }),
             rules: [
               {
-                required: p && r === "custom",
+                required: p && d === "custom",
                 message: l("settings.oauth.authEndpoint.required", { defaultValue: "Authorization Endpoint is required." })
               },
               {
@@ -266,14 +260,14 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
                 message: l("settings.oauth.authEndpoint.invalidUrl", { defaultValue: "Please enter a valid URL." })
               }
             ],
-            children: /* @__PURE__ */ e.jsx(w, { disabled: !p })
+            children: /* @__PURE__ */ e.jsx(S, { disabled: !p })
           }
         ),
         /* @__PURE__ */ e.jsx(
           o.Item,
           {
             name: "wellknown_endpoint",
-            hidden: r !== "autoDiscover",
+            hidden: d !== "autoDiscover",
             label: l("settings.oauth.wellknownEndpoint.label", { defaultValue: "Wellknown Endpoint" }),
             tooltip: l("settings.oauth.wellknownEndpoint.tooltip", { defaultValue: "The wellknown endpoint URL of the OAuth provider." }),
             rules: [
@@ -282,11 +276,11 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
                 message: l("settings.oauth.wellknownEndpoint.invalidUrl", { defaultValue: "Please enter a valid URL." })
               },
               {
-                required: p && r === "autoDiscover",
+                required: p && d === "autoDiscover",
                 message: l("settings.oauth.wellknownEndpoint.required", { defaultValue: "Wellknown Endpoint is required." })
               }
             ],
-            children: /* @__PURE__ */ e.jsx(w, { disabled: !p })
+            children: /* @__PURE__ */ e.jsx(S, { disabled: !p })
           }
         ),
         H() && /* @__PURE__ */ e.jsx(
@@ -297,7 +291,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             tooltip: l("settings.oauth.tokenEndpoint.tooltip", { defaultValue: "The token endpoint URL of the OAuth provider." }),
             rules: [
               {
-                required: p && r === "custom",
+                required: p && d === "custom",
                 message: l("settings.oauth.tokenEndpoint.required", { defaultValue: "Token Endpoint is required." })
               },
               {
@@ -305,7 +299,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
                 message: l("settings.oauth.tokenEndpoint.invalidUrl", { defaultValue: "Please enter a valid URL." })
               }
             ],
-            children: /* @__PURE__ */ e.jsx(w, { disabled: !p })
+            children: /* @__PURE__ */ e.jsx(S, { disabled: !p })
           }
         ),
         H() && /* @__PURE__ */ e.jsx(
@@ -316,7 +310,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             tooltip: l("settings.oauth.userInfoEndpoint.tooltip", { defaultValue: "The user information endpoint URL of the OAuth provider." }),
             rules: [
               {
-                required: p && r === "custom",
+                required: p && d === "custom",
                 message: l("settings.oauth.userInfoEndpoint.required", { defaultValue: "User Info Endpoint is required." })
               },
               {
@@ -324,7 +318,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
                 message: l("settings.oauth.userInfoEndpoint.invalidUrl", { defaultValue: "Please enter a valid URL." })
               }
             ],
-            children: /* @__PURE__ */ e.jsx(w, { disabled: !p })
+            children: /* @__PURE__ */ e.jsx(S, { disabled: !p })
           }
         ),
         /* @__PURE__ */ e.jsx(
@@ -339,7 +333,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
                 message: l("settings.oauth.scope.required", { defaultValue: "Scope is required." })
               }
             ],
-            children: /* @__PURE__ */ e.jsx(w, { disabled: !p })
+            children: /* @__PURE__ */ e.jsx(S, { disabled: !p })
           }
         ),
         /* @__PURE__ */ e.jsx(
@@ -352,7 +346,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
               pattern: We,
               message: l("settings.oauth.redirectUri.invalidUrl", { defaultValue: "Please enter a valid URL." })
             } : { required: !1 }],
-            children: /* @__PURE__ */ e.jsx(w, { disabled: !p, placeholder: `http://${window.location.host}${Ot(`/login?provider=settings.${r}`)}` })
+            children: /* @__PURE__ */ e.jsx(S, { disabled: !p, placeholder: `http://${window.location.host}${Rt(`/login?provider=settings.${d}`)}` })
           }
         ),
         /* @__PURE__ */ e.jsx(
@@ -373,11 +367,11 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             tooltip: l("settings.oauth.defaultRole.tooltip", { defaultValue: "The default role to assign to new users created via OAuth. Enter role ID." }),
             rules: [
               {
-                required: p && h,
+                required: p && g,
                 message: l("settings.oauth.defaultRole.required", { defaultValue: "Default Role is required when auto create user is enabled." })
               }
             ],
-            children: /* @__PURE__ */ e.jsx(w, { disabled: !p || !h })
+            children: /* @__PURE__ */ e.jsx(S, { disabled: !p || !g })
           }
         ),
         /* @__PURE__ */ e.jsx(
@@ -465,7 +459,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             name: "email_field",
             label: l("settings.oauth.fieldMapping.emailField.label", { defaultValue: "Email Field" }),
             tooltip: l("settings.oauth.fieldMapping.emailField.tooltip", { defaultValue: "The field name in the user info response that contains the user email. (e.g., email)" }),
-            children: /* @__PURE__ */ e.jsx(w, { placeholder: "email", disabled: !p || !u })
+            children: /* @__PURE__ */ e.jsx(S, { placeholder: "email", disabled: !p || !u })
           }
         ),
         /* @__PURE__ */ e.jsx(
@@ -474,7 +468,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             name: "username_field",
             label: l("settings.oauth.fieldMapping.usernameField.label", { defaultValue: "Username Field" }),
             tooltip: l("settings.oauth.fieldMapping.usernameField.tooltip", { defaultValue: "The field name in the user info response that contains the username. (e.g., login, sub)" }),
-            children: /* @__PURE__ */ e.jsx(w, { placeholder: "login", autoComplete: "off", disabled: !p || !u })
+            children: /* @__PURE__ */ e.jsx(S, { placeholder: "login", autoComplete: "off", disabled: !p || !u })
           }
         ),
         /* @__PURE__ */ e.jsx(
@@ -483,7 +477,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             name: "full_name_field",
             label: l("settings.oauth.fieldMapping.fullNameField.label", { defaultValue: "Full Name Field" }),
             tooltip: l("settings.oauth.fieldMapping.fullNameField.tooltip", { defaultValue: "The field name in the user info response that contains the user's full name. (e.g., name)" }),
-            children: /* @__PURE__ */ e.jsx(w, { placeholder: "name", disabled: !p || !u })
+            children: /* @__PURE__ */ e.jsx(S, { placeholder: "name", disabled: !p || !u })
           }
         ),
         /* @__PURE__ */ e.jsx(
@@ -492,7 +486,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             name: "avatar_field",
             label: l("settings.oauth.fieldMapping.avatarField.label", { defaultValue: "Avatar URL Field" }),
             tooltip: l("settings.oauth.fieldMapping.avatarField.tooltip", { defaultValue: "The field name in the user info response that contains the URL to the user's avatar. (e.g., picture, avatar_url)" }),
-            children: /* @__PURE__ */ e.jsx(w, { placeholder: "avatar_url", disabled: !p || !u })
+            children: /* @__PURE__ */ e.jsx(S, { placeholder: "avatar_url", disabled: !p || !u })
           }
         ),
         /* @__PURE__ */ e.jsx(
@@ -501,7 +495,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             name: "role_field",
             label: l("settings.oauth.fieldMapping.roleField.label", { defaultValue: "Role Field" }),
             tooltip: l("settings.oauth.fieldMapping.roleField.tooltip", { defaultValue: "The field name in the user info response that contains the user's role. (Optional)" }),
-            children: /* @__PURE__ */ e.jsx(w, { placeholder: "role", disabled: !p || !u })
+            children: /* @__PURE__ */ e.jsx(S, { placeholder: "role", disabled: !p || !u })
           }
         ),
         /* @__PURE__ */ e.jsx(o.Item, { children: /* @__PURE__ */ e.jsxs(X, { children: [
@@ -512,7 +506,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
               htmlType: "submit",
               loading: f,
               icon: /* @__PURE__ */ e.jsx(Ye, {}),
-              children: i("save", { defaultValue: "Save" })
+              children: n("save", { defaultValue: "Save" })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -520,7 +514,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             {
               loading: ne,
               onClick: async () => {
-                const O = n.getFieldsValue();
+                const O = i.getFieldsValue();
                 se(O);
               },
               children: l("settings.oauth.testConnection.button", { defaultValue: "Test Connection" })
@@ -531,39 +525,39 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             {
               onClick: W,
               icon: /* @__PURE__ */ e.jsx(Pe, {}),
-              children: i("refresh", { defaultValue: "Refresh" })
+              children: n("refresh", { defaultValue: "Refresh" })
             }
           )
         ] }) })
       ]
     }
   ) });
-}, ml = () => {
-  const { message: s } = ye.useApp(), { t } = te("system"), { t: a } = te("common"), [l] = o.useForm(), { loading: i, data: n, refresh: r } = S(V.system.getSecuritySettings, {
+}, pl = () => {
+  const { message: s } = ye.useApp(), { t } = te("system"), { t: a } = te("common"), [l] = o.useForm(), { loading: n, data: i, refresh: d } = w(V.system.getSecuritySettings, {
     onSuccess: (p) => {
       l.setFieldsValue(p);
     },
     onError: (p) => {
       s.error(t("settings.fetchFailed", { defaultValue: "Failed to fetch settings" })), console.error("Failed to get system settings", p);
     }
-  }), { loading: m, run: u } = S(V.system.updateSecuritySettings, {
+  }), { loading: m, run: u } = w(V.system.updateSecuritySettings, {
     manual: !0,
     onSuccess: () => {
-      s.success(t("settings.updateSuccess", { defaultValue: "Settings updated successfully" })), r();
+      s.success(t("settings.updateSuccess", { defaultValue: "Settings updated successfully" })), d();
     },
     onError: (p) => {
       s.error(t("settings.updateFailed", { defaultValue: "Failed to update settings" })), console.error("Failed to update system settings", p);
     }
-  }), d = (p) => {
+  }), r = (p) => {
     u(p);
   };
-  return /* @__PURE__ */ e.jsx(ve, { spinning: i, children: /* @__PURE__ */ e.jsxs(
+  return /* @__PURE__ */ e.jsx(ve, { spinning: n, children: /* @__PURE__ */ e.jsxs(
     o,
     {
       form: l,
       layout: "vertical",
-      onFinish: d,
-      initialValues: n,
+      onFinish: r,
+      initialValues: i,
       children: [
         /* @__PURE__ */ e.jsx(
           o.Item,
@@ -726,7 +720,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
           /* @__PURE__ */ e.jsx(
             z,
             {
-              onClick: () => r(),
+              onClick: () => d(),
               icon: /* @__PURE__ */ e.jsx(Pe, {}),
               children: a("refresh", { defaultValue: "Refresh" })
             }
@@ -735,18 +729,18 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
       ]
     }
   ) });
-}, pl = ({ fetchItems: s, importItems: t, columns: a, ...l }) => {
-  const { message: i } = ye.useApp(), { t: n } = te("system"), [r, m] = x([]), [u, d] = x([]), { run: p, loading: j } = S(s, {
+}, fl = ({ fetchItems: s, importItems: t, columns: a, ...l }) => {
+  const { message: n } = ye.useApp(), { t: i } = te("system"), [d, m] = x([]), [u, r] = x([]), { run: p, loading: j } = w(s, {
     onError: (A) => {
-      i.error(n("settings.ldap.importError", { error: `${A.message}` }));
+      n.error(i("settings.ldap.importError", { error: `${A.message}` }));
     },
     onSuccess: (A) => {
       m(A);
     },
     manual: !0
-  }), { run: h, loading: C } = S(async () => {
+  }), { run: g, loading: C } = w(async () => {
     for (const A of u.filter(($) => {
-      const _ = r.find((q) => q.ldap_dn === $);
+      const _ = d.find((q) => q.ldap_dn === $);
       return !(!_ || _.status === "imported");
     })) {
       const $ = await t([A]);
@@ -761,14 +755,14 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
     manual: !0
   });
   return De(() => {
-    l.visible && (m([]), p(), d([]));
+    l.visible && (m([]), p(), r([]));
   }, [l.visible]), /* @__PURE__ */ e.jsx(
     be,
     {
-      title: n("settings.ldap.importTitle"),
+      title: i("settings.ldap.importTitle"),
       ...l,
       onOk: () => {
-        h();
+        g();
       },
       width: 900,
       confirmLoading: C,
@@ -779,7 +773,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
           rowKey: "ldap_dn",
           rowSelection: {
             onChange: (A) => {
-              d(A);
+              r(A);
             },
             getCheckboxProps: (A) => ({
               disabled: A.status === "imported"
@@ -792,17 +786,17 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
               return A(_, q, Q, U);
             }
           } : $),
-          dataSource: r,
+          dataSource: d,
           pagination: !1,
           scroll: { y: 400, x: "max-content" }
         }
       )
     }
   );
-}, fl = () => {
+}, gl = () => {
   var q, Q, U;
-  const { message: s } = ye.useApp(), { t } = te("system"), [a] = o.useForm(), [l, i] = x(!1), [n, r] = x(null), [m, u] = x(!1), [d, p] = x(!1), [j] = o.useForm(), [h, C] = x(!1);
-  S(V.system.getLdapSettings, {
+  const { message: s } = ye.useApp(), { t } = te("system"), [a] = o.useForm(), [l, n] = x(!1), [i, d] = x(null), [m, u] = x(!1), [r, p] = x(!1), [j] = o.useForm(), [g, C] = x(!1);
+  w(V.system.getLdapSettings, {
     onSuccess: (f) => {
       a.setFieldsValue(f), C(f.enabled);
     },
@@ -810,18 +804,18 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
       s.error(t("settings.ldap.loadError", { defaultValue: "Failed to load LDAP settings: {{error}}", error: `${f.message}` }));
     }
   }), De(() => {
-    r(null);
+    d(null);
   }, [m]);
   const A = async (f) => {
-    i(!0);
+    n(!0);
     try {
       await V.system.updateLdapSettings(f), s.success(t("settings.ldap.saveSuccess", { defaultValue: "LDAP settings saved successfully." }));
     } catch {
       s.error(t("settings.ldap.saveError", { defaultValue: "Failed to save LDAP settings." }));
     } finally {
-      i(!1);
+      n(!1);
     }
-  }, { run: $, loading: _ } = S(async (f) => {
+  }, { run: $, loading: _ } = w(async (f) => {
     const B = await a.validateFields();
     return await V.system.testLdapConnection({
       ...f,
@@ -829,7 +823,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
     });
   }, {
     onSuccess: (f) => {
-      r(f);
+      d(f);
     },
     onError: (f) => {
       s.error(t("settings.ldap.testError", { defaultValue: "LDAP connection test failed: {{error}}", error: `${f.message}` }));
@@ -864,8 +858,8 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             {
               label: t("settings.ldap.serverUrl", { defaultValue: "LDAP Server URL" }),
               name: "server_url",
-              rules: [{ required: h, message: t("settings.ldap.serverUrlRequired", { defaultValue: "LDAP Server URL is required." }) }],
-              children: /* @__PURE__ */ e.jsx(w, { disabled: !h, placeholder: "ldap://ldap.example.com:389" })
+              rules: [{ required: g, message: t("settings.ldap.serverUrlRequired", { defaultValue: "LDAP Server URL is required." }) }],
+              children: /* @__PURE__ */ e.jsx(S, { disabled: !g, placeholder: "ldap://ldap.example.com:389" })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -873,8 +867,8 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             {
               label: t("settings.ldap.bindDn", { defaultValue: "Bind DN" }),
               name: "bind_dn",
-              rules: [{ required: h, message: t("settings.ldap.bindDnRequired", { defaultValue: "Bind DN is required." }) }],
-              children: /* @__PURE__ */ e.jsx(w, { disabled: !h, placeholder: "cn=admin,dc=example,dc=com" })
+              rules: [{ required: g, message: t("settings.ldap.bindDnRequired", { defaultValue: "Bind DN is required." }) }],
+              children: /* @__PURE__ */ e.jsx(S, { disabled: !g, placeholder: "cn=admin,dc=example,dc=com" })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -882,8 +876,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             {
               label: t("settings.ldap.bindPassword", { defaultValue: "Bind Password" }),
               name: "bind_password",
-              rules: [{ required: h, message: t("settings.ldap.bindPasswordRequired", { defaultValue: "Bind Password is required." }) }],
-              children: /* @__PURE__ */ e.jsx(w.Password, { hidden: !0, autoComplete: "new-password" })
+              children: /* @__PURE__ */ e.jsx(dt, { disabled: !g, hasSavedSecret: !0 })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -891,8 +884,8 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             {
               label: t("settings.ldap.baseDn", { defaultValue: "Base DN" }),
               name: "base_dn",
-              rules: [{ required: h, message: t("settings.ldap.baseDnRequired", { defaultValue: "Base DN is required." }) }],
-              children: /* @__PURE__ */ e.jsx(w, { disabled: !h, placeholder: "dc=example,dc=com" })
+              rules: [{ required: g, message: t("settings.ldap.baseDnRequired", { defaultValue: "Base DN is required." }) }],
+              children: /* @__PURE__ */ e.jsx(S, { disabled: !g, placeholder: "dc=example,dc=com" })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -900,7 +893,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             {
               label: t("settings.ldap.userFilter", { defaultValue: "User Filter" }),
               name: "user_filter",
-              children: /* @__PURE__ */ e.jsx(w, { disabled: !h, hidden: !0, autoComplete: "off", placeholder: "(objectClass=person)" })
+              children: /* @__PURE__ */ e.jsx(S, { disabled: !g, hidden: !0, autoComplete: "off", placeholder: "(objectClass=person)" })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -908,8 +901,8 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             {
               label: t("settings.ldap.userAttr", { defaultValue: "User Attribute" }),
               name: "user_attr",
-              rules: [{ required: h, message: t("settings.ldap.userAttrRequired", { defaultValue: "User Attribute is required." }) }],
-              children: /* @__PURE__ */ e.jsx(w, { disabled: !h })
+              rules: [{ required: g, message: t("settings.ldap.userAttrRequired", { defaultValue: "User Attribute is required." }) }],
+              children: /* @__PURE__ */ e.jsx(S, { disabled: !g })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -917,8 +910,8 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             {
               label: t("settings.ldap.emailAttr", { defaultValue: "Email Attribute" }),
               name: "email_attr",
-              rules: [{ required: h, message: t("settings.ldap.emailAttrRequired", { defaultValue: "Email Attribute is required." }) }],
-              children: /* @__PURE__ */ e.jsx(w, { disabled: !h })
+              rules: [{ required: g, message: t("settings.ldap.emailAttrRequired", { defaultValue: "Email Attribute is required." }) }],
+              children: /* @__PURE__ */ e.jsx(S, { disabled: !g })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -926,8 +919,8 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             {
               label: t("settings.ldap.displayNameAttr", { defaultValue: "Display Name Attribute" }),
               name: "display_name_attr",
-              rules: [{ required: h, message: t("settings.ldap.displayNameAttrRequired", { defaultValue: "Display Name Attribute is required." }) }],
-              children: /* @__PURE__ */ e.jsx(w, { disabled: !h })
+              rules: [{ required: g, message: t("settings.ldap.displayNameAttrRequired", { defaultValue: "Display Name Attribute is required." }) }],
+              children: /* @__PURE__ */ e.jsx(S, { disabled: !g })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -935,8 +928,8 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             {
               label: t("settings.ldap.defaultRole", { defaultValue: "Default Role" }),
               name: "default_role",
-              rules: [{ required: h, message: t("settings.ldap.defaultRoleRequired", { defaultValue: "Default Role is required." }) }],
-              children: /* @__PURE__ */ e.jsx(w, { disabled: !h })
+              rules: [{ required: g, message: t("settings.ldap.defaultRoleRequired", { defaultValue: "Default Role is required." }) }],
+              children: /* @__PURE__ */ e.jsx(S, { disabled: !g })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -945,7 +938,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
               name: "timeout",
               label: t("settings.ldap.timeout", { defaultValue: "Timeout" }),
               tooltip: t("settings.ldap.timeoutTooltip", { defaultValue: "Timeout for LDAP connection in seconds" }),
-              children: /* @__PURE__ */ e.jsx(w, { type: "number", defaultValue: 15, disabled: !h })
+              children: /* @__PURE__ */ e.jsx(S, { type: "number", defaultValue: 15, disabled: !g })
             }
           ),
           /* @__PURE__ */ e.jsx(et, { children: t("settings.ldap.tlsDivider", { defaultValue: "TLS Configuration" }) }),
@@ -955,7 +948,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
               label: t("settings.ldap.startTls", { defaultValue: "Use StartTLS" }),
               name: "start_tls",
               valuePropName: "checked",
-              children: /* @__PURE__ */ e.jsx(pe, { disabled: !h })
+              children: /* @__PURE__ */ e.jsx(pe, { disabled: !g })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -964,7 +957,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
               label: t("settings.ldap.insecure", { defaultValue: "Skip TLS Verification (Insecure)" }),
               name: "insecure",
               valuePropName: "checked",
-              children: /* @__PURE__ */ e.jsx(pe, { disabled: !h })
+              children: /* @__PURE__ */ e.jsx(pe, { disabled: !g })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -972,8 +965,8 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             {
               label: t("settings.ldap.caCert", { defaultValue: "CA Certificate" }),
               name: "ca_cert",
-              children: /* @__PURE__ */ e.jsx(w.TextArea, { placeholder: t("settings.ldap.caCertPlaceholder", { defaultValue: `-----BEGIN CERTIFICATE-----
-...` }), disabled: !h })
+              children: /* @__PURE__ */ e.jsx(S.TextArea, { placeholder: t("settings.ldap.caCertPlaceholder", { defaultValue: `-----BEGIN CERTIFICATE-----
+...` }), disabled: !g })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -981,8 +974,8 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             {
               label: t("settings.ldap.clientCert", { defaultValue: "Client Certificate" }),
               name: "client_cert",
-              children: /* @__PURE__ */ e.jsx(w.TextArea, { placeholder: t("settings.ldap.clientCertPlaceholder", { defaultValue: `-----BEGIN CERTIFICATE-----
-...` }), disabled: !h })
+              children: /* @__PURE__ */ e.jsx(S.TextArea, { placeholder: t("settings.ldap.clientCertPlaceholder", { defaultValue: `-----BEGIN CERTIFICATE-----
+...` }), disabled: !g })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -990,8 +983,8 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             {
               label: t("settings.ldap.clientKey", { defaultValue: "Client Key" }),
               name: "client_key",
-              children: /* @__PURE__ */ e.jsx(w.TextArea, { placeholder: t("settings.ldap.clientKeyPlaceholder", { defaultValue: `-----BEGIN PRIVATE KEY-----
-...` }), disabled: !h })
+              children: /* @__PURE__ */ e.jsx(dt, { disabled: !g, hasSavedSecret: !0, placeholder: t("settings.ldap.clientKeyPlaceholder", { defaultValue: `-----BEGIN PRIVATE KEY-----
+...` }) })
             }
           ),
           /* @__PURE__ */ e.jsxs(o.Item, { children: [
@@ -999,7 +992,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             /* @__PURE__ */ e.jsx(je, { permissions: ["system:settings:update"], children: /* @__PURE__ */ e.jsx(
               z,
               {
-                disabled: !h,
+                disabled: !g,
                 style: { marginLeft: 8 },
                 onClick: () => u(!0),
                 children: t("settings.ldap.testConnection", { defaultValue: "Test Connection" })
@@ -1008,7 +1001,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
             /* @__PURE__ */ e.jsx(je, { permissions: ["authorization:user:create"], children: /* @__PURE__ */ e.jsx(
               z,
               {
-                disabled: !h,
+                disabled: !g,
                 style: { marginLeft: 8 },
                 onClick: () => {
                   p(!0);
@@ -1042,7 +1035,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
                     label: t("settings.ldap.test.username", { defaultValue: "LDAP Username" }),
                     name: "username",
                     rules: [{ required: !0, message: t("settings.ldap.test.usernameRequired", { defaultValue: "Please enter LDAP username for testing." }) }],
-                    children: /* @__PURE__ */ e.jsx(w, { disabled: !h })
+                    children: /* @__PURE__ */ e.jsx(S, { disabled: !g })
                   }
                 ),
                 /* @__PURE__ */ e.jsx(
@@ -1051,11 +1044,11 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
                     label: t("settings.ldap.test.password", { defaultValue: "LDAP Password" }),
                     name: "password",
                     rules: [{ required: !0, message: t("settings.ldap.test.passwordRequired", { defaultValue: "Please enter LDAP password for testing." }) }],
-                    children: /* @__PURE__ */ e.jsx(w.Password, { disabled: !h })
+                    children: /* @__PURE__ */ e.jsx(S.Password, { disabled: !g })
                   }
                 ),
                 /* @__PURE__ */ e.jsxs(o.Item, { children: [
-                  /* @__PURE__ */ e.jsx(je, { permissions: ["system:settings:update"], children: /* @__PURE__ */ e.jsx(z, { disabled: !h, type: "primary", htmlType: "submit", children: t("settings.ldap.test.test", { defaultValue: "Test" }) }) }),
+                  /* @__PURE__ */ e.jsx(je, { permissions: ["system:settings:update"], children: /* @__PURE__ */ e.jsx(z, { disabled: !g, type: "primary", htmlType: "submit", children: t("settings.ldap.test.test", { defaultValue: "Test" }) }) }),
                   /* @__PURE__ */ e.jsx(
                     z,
                     {
@@ -1068,19 +1061,19 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
               ]
             }
           ),
-          /* @__PURE__ */ e.jsx(ve, { spinning: _, children: /* @__PURE__ */ e.jsx(bs, { active: _, loading: _, children: n && (n.user ? /* @__PURE__ */ e.jsxs(Ve, { bordered: !0, children: [
-            /* @__PURE__ */ e.jsx(Ve.Item, { label: "Username", span: 3, children: n.user.username }),
-            /* @__PURE__ */ e.jsx(Ve.Item, { label: "Email", span: 3, children: n.user.email }),
-            /* @__PURE__ */ e.jsx(Ve.Item, { label: "FullName", span: 3, children: n.user.full_name }),
-            /* @__PURE__ */ e.jsx(Ve.Item, { label: "CreatedAt", span: 3, children: n.user.created_at }),
-            /* @__PURE__ */ e.jsx(Ve.Item, { label: "UpdatedAt", span: 3, children: n.user.updated_at })
+          /* @__PURE__ */ e.jsx(ve, { spinning: _, children: /* @__PURE__ */ e.jsx(Vs, { active: _, loading: _, children: i && (i.user ? /* @__PURE__ */ e.jsxs(Ve, { bordered: !0, children: [
+            /* @__PURE__ */ e.jsx(Ve.Item, { label: "Username", span: 3, children: i.user.username }),
+            /* @__PURE__ */ e.jsx(Ve.Item, { label: "Email", span: 3, children: i.user.email }),
+            /* @__PURE__ */ e.jsx(Ve.Item, { label: "FullName", span: 3, children: i.user.full_name }),
+            /* @__PURE__ */ e.jsx(Ve.Item, { label: "CreatedAt", span: 3, children: i.user.created_at }),
+            /* @__PURE__ */ e.jsx(Ve.Item, { label: "UpdatedAt", span: 3, children: i.user.updated_at })
           ] }) : /* @__PURE__ */ e.jsx(
-            Vs,
+            ks,
             {
               direction: "vertical",
-              current: (q = n.message) == null ? void 0 : q.findIndex((f) => !f.success),
-              status: (Q = n.message) != null && Q.find((f) => !f.success) ? "error" : "finish",
-              items: (U = n.message) == null ? void 0 : U.map((f) => ({
+              current: (q = i.message) == null ? void 0 : q.findIndex((f) => !f.success),
+              status: (Q = i.message) != null && Q.find((f) => !f.success) ? "error" : "finish",
+              items: (U = i.message) == null ? void 0 : U.map((f) => ({
                 status: f.success ? "finish" : "error",
                 title: f.message
               }))
@@ -1090,9 +1083,9 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
       }
     ),
     /* @__PURE__ */ e.jsx(
-      pl,
+      fl,
       {
-        visible: d,
+        visible: r,
         onCancel: () => p(!1),
         fetchItems: () => V.system.importLdapUsers({}),
         importItems: (f) => V.system.importLdapUsers({ user_dn: f }),
@@ -1109,12 +1102,12 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
           title: t("settings.ldap.importStatus", { defaultValue: "Import Status" }),
           dataIndex: "imported",
           fixed: "right",
-          render: (f, B, E, W) => W ? /* @__PURE__ */ e.jsx(ve, { indicator: /* @__PURE__ */ e.jsx(Fs, { spin: !0 }) }) : f ? /* @__PURE__ */ e.jsx(Is, { twoToneColor: "#52c41a" }) : B.id ? /* @__PURE__ */ e.jsx(me, { color: "blue", children: t("settings.ldap.importTypeBound", { defaultValue: "Bound" }) }) : /* @__PURE__ */ e.jsx(me, { color: "green", children: t("settings.ldap.importTypeNew", { defaultValue: "New" }) })
+          render: (f, B, E, W) => W ? /* @__PURE__ */ e.jsx(ve, { indicator: /* @__PURE__ */ e.jsx(Is, { spin: !0 }) }) : f ? /* @__PURE__ */ e.jsx(As, { twoToneColor: "#52c41a" }) : B.id ? /* @__PURE__ */ e.jsx(me, { color: "blue", children: t("settings.ldap.importTypeBound", { defaultValue: "Bound" }) }) : /* @__PURE__ */ e.jsx(me, { color: "green", children: t("settings.ldap.importTypeNew", { defaultValue: "New" }) })
         }]
       }
     )
   ] });
-}, gl = {
+}, hl = {
   Username: "Account username",
   FullName: "User's full name",
   Email: "Account email address",
@@ -1128,7 +1121,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
   PasswordExpiresAt: "Password expiration time",
   OldEmail: "Email address before the change",
   NewEmail: "Email address after the change"
-}, hl = [
+}, xl = [
   {
     key: "reset_password_template",
     labelKey: "settings.smtp.resetPasswordTemplate",
@@ -1175,7 +1168,7 @@ const We = /^(https?:\/\/)(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*
     fields: ["Username", "FullName", "OldEmail", "NewEmail"]
   }
 ];
-function xl(s) {
+function yl(s) {
   return {
     key: s.key,
     labelKey: s.labelKey,
@@ -1183,18 +1176,18 @@ function xl(s) {
       name: t,
       token: `{{.${t}}}`,
       descriptionKey: `settings.smtp.templateRef.vars.${t}`,
-      description: gl[t]
+      description: hl[t]
     }))
   };
 }
-function yl(s) {
-  const t = hl.map(xl), a = s ? t.find((l) => l.key === s) ?? null : null;
+function jl(s) {
+  const t = xl.map(yl), a = s ? t.find((l) => l.key === s) ?? null : null;
   return {
     current: a,
     others: a ? t.filter((l) => l.key !== a.key) : t
   };
 }
-const jl = {
+const bl = {
   field: "Insert a field value.",
   if: "Render one branch when the condition is true.",
   with: "Use the field as the current value inside the block.",
@@ -1211,7 +1204,7 @@ const jl = {
   len: "Length of the value.",
   printf: "Format a value.",
   urlquery: "Escape a value for a URL query string."
-}, bl = [
+}, Vl = [
   { id: "field", group: "action", example: "{{.FullName}}" },
   { id: "if", group: "action", example: "{{if .FullName}}{{.FullName}}{{else}}{{.Username}}{{end}}" },
   { id: "with", group: "action", example: "{{with .FullName}}Hello {{.}}{{end}}" },
@@ -1228,61 +1221,61 @@ const jl = {
   { id: "len", group: "function", example: "{{len .Code}}" },
   { id: "printf", group: "function", example: '{{printf "%d" .DaysLeft}}' },
   { id: "urlquery", group: "function", example: "{{.Email | urlquery}}" }
-], Vl = bl.map((s) => ({
+], kl = Vl.map((s) => ({
   ...s,
   descriptionKey: `settings.smtp.templateRef.syntax.${s.id}`,
-  description: jl[s.id]
-})), kl = ["action", "comparison", "logic", "function"], vl = {
+  description: bl[s.id]
+})), vl = ["action", "comparison", "logic", "function"], _l = {
   action: "Actions",
   comparison: "Comparisons",
   logic: "Logic",
   function: "Functions"
-}, Rt = {
+}, Pt = {
   padding: 0,
   height: "auto",
   whiteSpace: "normal",
   textAlign: "left",
   fontFamily: "monospace"
-}, _l = ({ open: s, activeKey: t, onClose: a }) => {
+}, Sl = ({ open: s, activeKey: t, onClose: a }) => {
   var j;
-  const { message: l } = ye.useApp(), { t: i } = te("system"), n = ge(() => yl(t), [t]), r = async (h) => {
+  const { message: l } = ye.useApp(), { t: n } = te("system"), i = ge(() => jl(t), [t]), d = async (g) => {
     try {
-      await Ws(h), l.success(i("settings.smtp.templateRef.copied", { defaultValue: "Copied." }));
+      await Zs(g), l.success(n("settings.smtp.templateRef.copied", { defaultValue: "Copied." }));
     } catch {
-      l.error(i("settings.smtp.templateRef.copyFailed", { defaultValue: "Failed to copy." }));
+      l.error(n("settings.smtp.templateRef.copyFailed", { defaultValue: "Failed to copy." }));
     }
-  }, m = (h) => /* @__PURE__ */ e.jsx(X, { direction: "vertical", size: 4, style: { width: "100%" }, children: h.map((C) => /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", flexWrap: "wrap", columnGap: 8, alignItems: "baseline" }, children: [
-    /* @__PURE__ */ e.jsx(z, { type: "link", size: "small", style: Rt, onClick: () => r(C.token), children: C.token }),
-    /* @__PURE__ */ e.jsx(Ie.Text, { type: "secondary", children: i(C.descriptionKey, { defaultValue: C.description }) })
-  ] }, C.name)) }), u = n.others.map((h) => ({
-    key: h.key,
-    label: i(h.labelKey, { defaultValue: h.key }),
-    children: m(h.variables)
-  })), d = /* @__PURE__ */ e.jsxs(X, { direction: "vertical", size: "middle", style: { width: "100%" }, children: [
-    n.current ? /* @__PURE__ */ e.jsxs("div", { children: [
-      /* @__PURE__ */ e.jsx(Ie.Title, { level: 5, style: { marginTop: 0 }, children: i(n.current.labelKey, { defaultValue: n.current.key }) }),
-      m(n.current.variables)
-    ] }) : /* @__PURE__ */ e.jsx(Ie.Paragraph, { type: "secondary", style: { marginBottom: 0 }, children: i("settings.smtp.templateRef.focusHint", { defaultValue: "Focus a template editor to list its variables here." }) }),
+  }, m = (g) => /* @__PURE__ */ e.jsx(X, { direction: "vertical", size: 4, style: { width: "100%" }, children: g.map((C) => /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", flexWrap: "wrap", columnGap: 8, alignItems: "baseline" }, children: [
+    /* @__PURE__ */ e.jsx(z, { type: "link", size: "small", style: Pt, onClick: () => d(C.token), children: C.token }),
+    /* @__PURE__ */ e.jsx(Ie.Text, { type: "secondary", children: n(C.descriptionKey, { defaultValue: C.description }) })
+  ] }, C.name)) }), u = i.others.map((g) => ({
+    key: g.key,
+    label: n(g.labelKey, { defaultValue: g.key }),
+    children: m(g.variables)
+  })), r = /* @__PURE__ */ e.jsxs(X, { direction: "vertical", size: "middle", style: { width: "100%" }, children: [
+    i.current ? /* @__PURE__ */ e.jsxs("div", { children: [
+      /* @__PURE__ */ e.jsx(Ie.Title, { level: 5, style: { marginTop: 0 }, children: n(i.current.labelKey, { defaultValue: i.current.key }) }),
+      m(i.current.variables)
+    ] }) : /* @__PURE__ */ e.jsx(Ie.Paragraph, { type: "secondary", style: { marginBottom: 0 }, children: n("settings.smtp.templateRef.focusHint", { defaultValue: "Focus a template editor to list its variables here." }) }),
     /* @__PURE__ */ e.jsxs("div", { children: [
-      /* @__PURE__ */ e.jsx(Ie.Text, { type: "secondary", children: n.current ? i("settings.smtp.templateRef.otherTemplates", { defaultValue: "Other templates" }) : i("settings.smtp.templateRef.allTemplates", { defaultValue: "All templates" }) }),
-      /* @__PURE__ */ e.jsx(Gt, { items: u, style: { marginTop: 8 } }, ((j = n.current) == null ? void 0 : j.key) ?? "all")
+      /* @__PURE__ */ e.jsx(Ie.Text, { type: "secondary", children: i.current ? n("settings.smtp.templateRef.otherTemplates", { defaultValue: "Other templates" }) : n("settings.smtp.templateRef.allTemplates", { defaultValue: "All templates" }) }),
+      /* @__PURE__ */ e.jsx(Zt, { items: u, style: { marginTop: 8 } }, ((j = i.current) == null ? void 0 : j.key) ?? "all")
     ] })
   ] }), p = /* @__PURE__ */ e.jsxs(X, { direction: "vertical", size: "middle", style: { width: "100%" }, children: [
-    /* @__PURE__ */ e.jsx(Ie.Paragraph, { type: "secondary", style: { marginBottom: 0 }, children: i("settings.smtp.templateRef.syntaxIntro", {
+    /* @__PURE__ */ e.jsx(Ie.Paragraph, { type: "secondary", style: { marginBottom: 0 }, children: n("settings.smtp.templateRef.syntaxIntro", {
       defaultValue: "Templates use Go html/template. HTML in field values is escaped automatically. Custom functions such as upper or trim are not available."
     }) }),
-    kl.map((h) => /* @__PURE__ */ e.jsxs("div", { children: [
-      /* @__PURE__ */ e.jsx(Ie.Text, { strong: !0, children: i(`settings.smtp.templateRef.groups.${h}`, { defaultValue: vl[h] }) }),
-      /* @__PURE__ */ e.jsx(X, { direction: "vertical", size: 8, style: { width: "100%", marginTop: 8 }, children: Vl.filter((C) => C.group === h).map((C) => /* @__PURE__ */ e.jsxs("div", { children: [
-        /* @__PURE__ */ e.jsx(z, { type: "link", size: "small", style: Rt, onClick: () => r(C.example), children: C.example }),
-        /* @__PURE__ */ e.jsx("div", { children: /* @__PURE__ */ e.jsx(Ie.Text, { type: "secondary", children: i(C.descriptionKey, { defaultValue: C.description }) }) })
+    vl.map((g) => /* @__PURE__ */ e.jsxs("div", { children: [
+      /* @__PURE__ */ e.jsx(Ie.Text, { strong: !0, children: n(`settings.smtp.templateRef.groups.${g}`, { defaultValue: _l[g] }) }),
+      /* @__PURE__ */ e.jsx(X, { direction: "vertical", size: 8, style: { width: "100%", marginTop: 8 }, children: kl.filter((C) => C.group === g).map((C) => /* @__PURE__ */ e.jsxs("div", { children: [
+        /* @__PURE__ */ e.jsx(z, { type: "link", size: "small", style: Pt, onClick: () => d(C.example), children: C.example }),
+        /* @__PURE__ */ e.jsx("div", { children: /* @__PURE__ */ e.jsx(Ie.Text, { type: "secondary", children: n(C.descriptionKey, { defaultValue: C.description }) }) })
       ] }, C.id)) })
-    ] }, h))
+    ] }, g))
   ] });
   return /* @__PURE__ */ e.jsx(
-    Zt,
+    Xt,
     {
-      title: i("settings.smtp.templateRef.title", { defaultValue: "Template reference" }),
+      title: n("settings.smtp.templateRef.title", { defaultValue: "Template reference" }),
       open: s,
       onClose: a,
       mask: !1,
@@ -1290,17 +1283,17 @@ const jl = {
       destroyOnHidden: !0,
       getContainer: ".site-layout",
       children: /* @__PURE__ */ e.jsx(
-        kt,
+        vt,
         {
           items: [
             {
               key: "variables",
-              label: i("settings.smtp.templateRef.variables", { defaultValue: "Variables" }),
-              children: d
+              label: n("settings.smtp.templateRef.variables", { defaultValue: "Variables" }),
+              children: r
             },
             {
               key: "syntax",
-              label: i("settings.smtp.templateRef.syntaxTab", { defaultValue: "Syntax" }),
+              label: n("settings.smtp.templateRef.syntaxTab", { defaultValue: "Syntax" }),
               children: p
             }
           ]
@@ -1308,8 +1301,8 @@ const jl = {
       )
     }
   );
-}, wl = ({ onActivate: s, ...t }) => /* @__PURE__ */ e.jsx("div", { onFocusCapture: s, children: /* @__PURE__ */ e.jsx(ds, { theme: "snow", ...t }) }), Sl = () => {
-  const { message: s } = ye.useApp(), { t } = te("system"), { t: a } = te("common"), [l] = o.useForm(), [i, n] = x(null), [r, m] = x(!1), [u] = o.useForm(), [d, p] = x(!1), [j, h] = x(!1), [C, A] = x(null), { data: $ } = S(V.system.getSmtpSettingFields), { loading: _ } = S(V.system.getSmtpSettings, {
+}, wl = ({ onActivate: s, ...t }) => /* @__PURE__ */ e.jsx("div", { onFocusCapture: s, children: /* @__PURE__ */ e.jsx(us, { theme: "snow", ...t }) }), Cl = () => {
+  const { message: s } = ye.useApp(), { t } = te("system"), { t: a } = te("common"), [l] = o.useForm(), [n, i] = x(null), [d, m] = x(!1), [u] = o.useForm(), [r, p] = x(!1), [j, g] = x(!1), [C, A] = x(null), { data: $ } = w(V.system.getSmtpSettingFields), { loading: _ } = w(V.system.getSmtpSettings, {
     onSuccess: (E) => {
       l.setFieldsValue(E), p(E.enabled);
     },
@@ -1318,9 +1311,9 @@ const jl = {
     }
   });
   De(() => {
-    n(null);
-  }, [r]);
-  const { run: q, loading: Q } = S(({ port: E, ...W }) => V.system.updateSmtpSettings({ ...W, port: Number(E) }), {
+    i(null);
+  }, [d]);
+  const { run: q, loading: Q } = w(({ port: E, ...W }) => V.system.updateSmtpSettings({ ...W, port: Number(E) }), {
     manual: !0,
     onSuccess: () => {
       s.success(t("settings.smtp.saveSuccess", { defaultValue: "SMTP settings saved successfully." }));
@@ -1328,7 +1321,7 @@ const jl = {
     onError: (E) => {
       s.error(t("settings.smtp.saveError", { defaultValue: "Failed to save SMTP settings: {{error}}", error: `${E.message}` }));
     }
-  }), { run: U, loading: f } = S(async (E) => {
+  }), { run: U, loading: f } = w(async (E) => {
     const { port: W, ...ne } = await l.validateFields();
     return await V.system.testSmtpConnection({
       ...E,
@@ -1337,7 +1330,7 @@ const jl = {
     });
   }, {
     onSuccess: (E) => {
-      n(E);
+      i(E);
     },
     onError: (E) => {
       s.error(t("settings.smtp.testError", { defaultValue: "SMTP connection test failed: {{error}}", error: `${E.message}` }));
@@ -1346,18 +1339,18 @@ const jl = {
   }), B = (E) => {
     switch (E.value_type) {
       case "number":
-        return /* @__PURE__ */ e.jsx(fe, { style: { width: "100%" }, disabled: !d, min: E.min, max: E.max, step: E.step });
+        return /* @__PURE__ */ e.jsx(fe, { style: { width: "100%" }, disabled: !r, min: E.min, max: E.max, step: E.step });
       case "percentage":
-        return /* @__PURE__ */ e.jsx(fe, { style: { width: "100%" }, disabled: !d, min: 0, max: 100, step: E.step || 0.01, addonAfter: "%" });
+        return /* @__PURE__ */ e.jsx(fe, { style: { width: "100%" }, disabled: !r, min: 0, max: 100, step: E.step || 0.01, addonAfter: "%" });
       case "string_list":
-        return /* @__PURE__ */ e.jsx(G, { mode: "tags", tokenSeparators: [","], disabled: !d });
+        return /* @__PURE__ */ e.jsx(G, { mode: "tags", tokenSeparators: [","], disabled: !r });
       case "enum":
-        return /* @__PURE__ */ e.jsx(G, { disabled: !d, options: E.enum_options || [] });
+        return /* @__PURE__ */ e.jsx(G, { disabled: !r, options: E.enum_options || [] });
       case "rich_text":
-        return /* @__PURE__ */ e.jsx(wl, { readOnly: !d, onActivate: () => A(E.key) });
+        return /* @__PURE__ */ e.jsx(wl, { readOnly: !r, onActivate: () => A(E.key) });
       case "string":
       default:
-        return /* @__PURE__ */ e.jsx(w, { disabled: !d });
+        return /* @__PURE__ */ e.jsx(S, { disabled: !r });
     }
   };
   return /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
@@ -1386,8 +1379,8 @@ const jl = {
             {
               label: t("settings.smtp.host", { defaultValue: "SMTP Host" }),
               name: "host",
-              rules: [{ required: d, message: t("settings.smtp.hostRequired", { defaultValue: "SMTP Host is required." }) }],
-              children: /* @__PURE__ */ e.jsx(w, { disabled: !d, placeholder: "smtp.example.com" })
+              rules: [{ required: r, message: t("settings.smtp.hostRequired", { defaultValue: "SMTP Host is required." }) }],
+              children: /* @__PURE__ */ e.jsx(S, { disabled: !r, placeholder: "smtp.example.com" })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -1395,8 +1388,8 @@ const jl = {
             {
               label: t("settings.smtp.port", { defaultValue: "SMTP Port" }),
               name: "port",
-              rules: [{ required: d, message: t("settings.smtp.portRequired", { defaultValue: "SMTP Port is required." }) }],
-              children: /* @__PURE__ */ e.jsx(w, { type: "number", disabled: !d, placeholder: "587" })
+              rules: [{ required: r, message: t("settings.smtp.portRequired", { defaultValue: "SMTP Port is required." }) }],
+              children: /* @__PURE__ */ e.jsx(S, { type: "number", disabled: !r, placeholder: "587" })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -1404,8 +1397,8 @@ const jl = {
             {
               label: t("settings.smtp.username", { defaultValue: "Username" }),
               name: "username",
-              rules: [{ required: d, message: t("settings.smtp.usernameRequired", { defaultValue: "Username is required." }) }],
-              children: /* @__PURE__ */ e.jsx(w, { disabled: !d, placeholder: "user@example.com", autoComplete: "off" })
+              rules: [{ required: r, message: t("settings.smtp.usernameRequired", { defaultValue: "Username is required." }) }],
+              children: /* @__PURE__ */ e.jsx(S, { disabled: !r, placeholder: "user@example.com", autoComplete: "off" })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -1413,7 +1406,7 @@ const jl = {
             {
               label: t("settings.smtp.password", { defaultValue: "Password" }),
               name: "password",
-              children: /* @__PURE__ */ e.jsx(w.Password, { disabled: !d, autoComplete: "new-password" })
+              children: /* @__PURE__ */ e.jsx(dt, { disabled: !r, hasSavedSecret: !0 })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -1421,8 +1414,8 @@ const jl = {
             {
               label: t("settings.smtp.encryption", { defaultValue: "Encryption" }),
               name: "encryption",
-              rules: [{ required: d, message: t("settings.smtp.encryptionRequired", { defaultValue: "Encryption is required." }) }],
-              children: /* @__PURE__ */ e.jsxs(Ge.Group, { disabled: !d, children: [
+              rules: [{ required: r, message: t("settings.smtp.encryptionRequired", { defaultValue: "Encryption is required." }) }],
+              children: /* @__PURE__ */ e.jsxs(Ge.Group, { disabled: !r, children: [
                 /* @__PURE__ */ e.jsx(Ge.Button, { value: "None", children: t("settings.smtp.encryptionNone", { defaultValue: "None" }) }),
                 /* @__PURE__ */ e.jsx(Ge.Button, { value: "SSL/TLS", children: t("settings.smtp.encryptionSslTls", { defaultValue: "SSL/TLS" }) }),
                 /* @__PURE__ */ e.jsx(Ge.Button, { value: "STARTTLS", children: t("settings.smtp.encryptionStartTls", { defaultValue: "STARTTLS" }) })
@@ -1435,10 +1428,10 @@ const jl = {
               label: t("settings.smtp.fromAddress", { defaultValue: "From Address" }),
               name: "from_address",
               rules: [
-                { required: d, message: t("settings.smtp.fromAddressRequired", { defaultValue: "From Address is required." }) },
+                { required: r, message: t("settings.smtp.fromAddressRequired", { defaultValue: "From Address is required." }) },
                 { type: "email", message: t("settings.smtp.fromAddressInvalid", { defaultValue: "Invalid email address." }) }
               ],
-              children: /* @__PURE__ */ e.jsx(w, { disabled: !d, placeholder: "noreply@example.com" })
+              children: /* @__PURE__ */ e.jsx(S, { disabled: !r, placeholder: "noreply@example.com" })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -1446,7 +1439,7 @@ const jl = {
             {
               label: t("settings.smtp.fromName", { defaultValue: "From Name" }),
               name: "from_name",
-              children: /* @__PURE__ */ e.jsx(w, { disabled: !d, placeholder: t("settings.smtp.fromNamePlaceholder", { defaultValue: "System Notifications" }) })
+              children: /* @__PURE__ */ e.jsx(S, { disabled: !r, placeholder: t("settings.smtp.fromNamePlaceholder", { defaultValue: "System Notifications" }) })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -1460,7 +1453,7 @@ const jl = {
                 {
                   mode: "tags",
                   tokenSeparators: [","],
-                  disabled: !d,
+                  disabled: !r,
                   placeholder: t("settings.smtp.adminEmailsPlaceholder", { defaultValue: "Enter email addresses" })
                 }
               )
@@ -1472,7 +1465,7 @@ const jl = {
               Ie.Link,
               {
                 onClick: (E) => {
-                  E.preventDefault(), h(!0);
+                  E.preventDefault(), g(!0);
                 },
                 children: t("settings.smtp.templateReference", { defaultValue: "Template reference" })
               }
@@ -1494,7 +1487,7 @@ const jl = {
               z,
               {
                 onClick: () => m(!0),
-                disabled: !d || f,
+                disabled: !r || f,
                 loading: f,
                 children: t("settings.smtp.testConnection", { defaultValue: "Test Connection" })
               }
@@ -1507,7 +1500,7 @@ const jl = {
       be,
       {
         title: t("settings.smtp.testConnectionTitle", { defaultValue: "Test SMTP Connection" }),
-        open: r,
+        open: d,
         onCancel: () => m(!1),
         footer: [
           /* @__PURE__ */ e.jsx(z, { onClick: () => m(!1), children: a("cancel", { defaultValue: "Cancel" }) }, "back"),
@@ -1530,49 +1523,49 @@ const jl = {
                     { required: !0, message: t("settings.smtp.testEmailRecipientRequired", { defaultValue: "Recipient email address is required." }) },
                     { type: "email", message: t("settings.smtp.testEmailRecipientInvalid", { defaultValue: "Invalid email address." }) }
                   ],
-                  children: /* @__PURE__ */ e.jsx(w, { placeholder: "test@example.com" })
+                  children: /* @__PURE__ */ e.jsx(S, { placeholder: "test@example.com" })
                 }
               ),
-              i && /* @__PURE__ */ e.jsx(o.Item, { label: t("settings.smtp.testResult", { defaultValue: "Test Result" }), children: i.success ? /* @__PURE__ */ e.jsx("span", { style: { color: "green" }, children: t("settings.smtp.testSuccess", { defaultValue: "Connection successful!" }) }) : /* @__PURE__ */ e.jsx("span", { style: { color: "red" }, children: t("settings.smtp.testFailed", { defaultValue: "Connection failed: {{error}}", error: i.message }) }) })
+              n && /* @__PURE__ */ e.jsx(o.Item, { label: t("settings.smtp.testResult", { defaultValue: "Test Result" }), children: n.success ? /* @__PURE__ */ e.jsx("span", { style: { color: "green" }, children: t("settings.smtp.testSuccess", { defaultValue: "Connection successful!" }) }) : /* @__PURE__ */ e.jsx("span", { style: { color: "red" }, children: t("settings.smtp.testFailed", { defaultValue: "Connection failed: {{error}}", error: n.message }) }) })
             ]
           }
         )
       }
     ),
     /* @__PURE__ */ e.jsx(
-      _l,
+      Sl,
       {
         open: j,
         activeKey: C,
-        onClose: () => h(!1)
+        onClose: () => g(!1)
       }
     )
   ] });
-}, Cl = () => {
-  const { message: s } = ye.useApp(), { t, i18n: a } = te("system"), { t: l } = te("common"), [i] = o.useForm(), { fetchSiteConfig: n, currentOrgId: r } = Ct(), { user: m } = Zs(), u = o.useWatch("enable_multi_org", i), d = o.useWatch("default_organization_id", i), p = ge(() => {
-    var B;
-    const f = (B = m == null ? void 0 : m.organizations) == null ? void 0 : B.find((E) => E.id === r);
-    return f != null && f.name ? `${f.name} (${r})` : r || "";
-  }, [m == null ? void 0 : m.organizations, r]), j = ge(() => {
+}, Tl = () => {
+  const { message: s } = ye.useApp(), { t, i18n: a } = te("system"), { t: l } = te("common"), [n] = o.useForm(), { fetchSiteConfig: i, currentOrgId: d } = Tt(), { user: m } = Xs(), u = o.useWatch("enable_multi_org", n), r = o.useWatch("default_organization_id", n), p = ge(() => {
     var B;
     const f = (B = m == null ? void 0 : m.organizations) == null ? void 0 : B.find((E) => E.id === d);
     return f != null && f.name ? `${f.name} (${d})` : d || "";
-  }, [m == null ? void 0 : m.organizations, d]), { loading: h, data: C, refresh: A } = S(V.system.getSystemBaseSettings, {
+  }, [m == null ? void 0 : m.organizations, d]), j = ge(() => {
+    var B;
+    const f = (B = m == null ? void 0 : m.organizations) == null ? void 0 : B.find((E) => E.id === r);
+    return f != null && f.name ? `${f.name} (${r})` : r || "";
+  }, [m == null ? void 0 : m.organizations, r]), { loading: g, data: C, refresh: A } = w(V.system.getSystemBaseSettings, {
     onSuccess: (f) => {
-      i.setFieldsValue(f);
+      n.setFieldsValue(f);
     },
     onError: (f) => {
       s.error(t("settings.fetchFailed", { defaultValue: "Failed to fetch settings" })), console.error("Failed to get system settings", f);
     }
-  }), { loading: $, run: _ } = S(V.system.updateSystemBaseSettings, {
+  }), { loading: $, run: _ } = w(V.system.updateSystemBaseSettings, {
     manual: !0,
     onSuccess: async () => {
-      s.success(t("settings.updateSuccess", { defaultValue: "Settings updated successfully" })), A(), await n();
+      s.success(t("settings.updateSuccess", { defaultValue: "Settings updated successfully" })), A(), await i();
     },
     onError: (f) => {
       s.error(t("settings.updateFailed", { defaultValue: "Failed to update settings" })), console.error("Failed to update system settings", f);
     }
-  }), { loading: q, run: Q } = S(V.system.clearSiteCache, {
+  }), { loading: q, run: Q } = w(V.system.clearSiteCache, {
     manual: !0,
     onSuccess: () => {
       s.success(
@@ -1585,27 +1578,27 @@ const jl = {
   }), U = (f) => {
     _(f);
   };
-  return /* @__PURE__ */ e.jsx(ve, { spinning: h, children: /* @__PURE__ */ e.jsxs(
+  return /* @__PURE__ */ e.jsx(ve, { spinning: g, children: /* @__PURE__ */ e.jsxs(
     o,
     {
-      form: i,
+      form: n,
       layout: "vertical",
       onFinish: U,
       initialValues: C,
       children: [
-        /* @__PURE__ */ e.jsx(o.Item, { label: t("settings.base.name", { defaultValue: "Name" }), children: /* @__PURE__ */ e.jsx(kt, { items: [{
+        /* @__PURE__ */ e.jsx(o.Item, { label: t("settings.base.name", { defaultValue: "Name" }), children: /* @__PURE__ */ e.jsx(vt, { items: [{
           key: "default",
           label: l("language.default", { defaultValue: "Default" }),
           forceRender: !0,
-          children: /* @__PURE__ */ e.jsx(e.Fragment, { children: /* @__PURE__ */ e.jsx(o.Item, { name: "name", children: /* @__PURE__ */ e.jsx(w, {}) }) })
+          children: /* @__PURE__ */ e.jsx(e.Fragment, { children: /* @__PURE__ */ e.jsx(o.Item, { name: "name", children: /* @__PURE__ */ e.jsx(S, {}) }) })
         }, ...Js.map((f) => ({
           key: f.lang,
           label: a.language !== f.lang ? l(`language.${f.lang}`, { defaultValue: f.label, lang: f.label }) : f.label,
           forceRender: !0,
-          children: /* @__PURE__ */ e.jsx(e.Fragment, { children: /* @__PURE__ */ e.jsx(o.Item, { name: ["name_i18n", f.lang], children: /* @__PURE__ */ e.jsx(w, {}) }) })
+          children: /* @__PURE__ */ e.jsx(e.Fragment, { children: /* @__PURE__ */ e.jsx(o.Item, { name: ["name_i18n", f.lang], children: /* @__PURE__ */ e.jsx(S, {}) }) })
         }))] }) }),
-        /* @__PURE__ */ e.jsx(o.Item, { label: t("settings.base.logo", { defaultValue: "Logo" }), name: "logo", children: /* @__PURE__ */ e.jsx(w, {}) }),
-        /* @__PURE__ */ e.jsx(o.Item, { label: t("settings.base.homePage", { defaultValue: "Home Page" }), name: "home_page", children: /* @__PURE__ */ e.jsx(w, {}) }),
+        /* @__PURE__ */ e.jsx(o.Item, { label: t("settings.base.logo", { defaultValue: "Logo" }), name: "logo", children: /* @__PURE__ */ e.jsx(S, {}) }),
+        /* @__PURE__ */ e.jsx(o.Item, { label: t("settings.base.homePage", { defaultValue: "Home Page" }), name: "home_page", children: /* @__PURE__ */ e.jsx(S, {}) }),
         /* @__PURE__ */ e.jsx(
           o.Item,
           {
@@ -1626,7 +1619,7 @@ const jl = {
             children: /* @__PURE__ */ e.jsx(pe, {})
           }
         ),
-        /* @__PURE__ */ e.jsx(o.Item, { name: "default_organization_id", hidden: !0, children: /* @__PURE__ */ e.jsx(w, {}) }),
+        /* @__PURE__ */ e.jsx(o.Item, { name: "default_organization_id", hidden: !0, children: /* @__PURE__ */ e.jsx(S, {}) }),
         !u && /* @__PURE__ */ e.jsx(
           o.Item,
           {
@@ -1634,7 +1627,7 @@ const jl = {
             tooltip: t("settings.base.defaultOrganizationTooltip", {
               defaultValue: "Used when multi-organization is disabled. Switching multi-organization off sets this to the currently selected organization."
             }),
-            children: /* @__PURE__ */ e.jsx(w, { value: j, disabled: !0 })
+            children: /* @__PURE__ */ e.jsx(S, { value: j, disabled: !0 })
           }
         ),
         u && p && /* @__PURE__ */ e.jsx(
@@ -1644,7 +1637,7 @@ const jl = {
             tooltip: t("settings.base.currentOrganizationTooltip", {
               defaultValue: "If you disable multi-organization, this organization will become the default organization."
             }),
-            children: /* @__PURE__ */ e.jsx(w, { value: p, disabled: !0 })
+            children: /* @__PURE__ */ e.jsx(S, { value: p, disabled: !0 })
           }
         ),
         /* @__PURE__ */ e.jsx(
@@ -1690,7 +1683,7 @@ const jl = {
             }
           ),
           /* @__PURE__ */ e.jsx(je, { permission: "system:settings:update", children: /* @__PURE__ */ e.jsx(
-            Xt,
+            Qt,
             {
               title: t("settings.base.clearSiteCacheConfirm", {
                 defaultValue: "Clear all server-side application caches? Active sessions may need to sign in again."
@@ -1698,14 +1691,14 @@ const jl = {
               okText: l("ok", { defaultValue: "OK" }),
               cancelText: l("cancel", { defaultValue: "Cancel" }),
               onConfirm: () => Q(),
-              children: /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(As, {}), loading: q, children: t("settings.base.clearSiteCache", { defaultValue: "Clear site cache" }) })
+              children: /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(Es, {}), loading: q, children: t("settings.base.clearSiteCache", { defaultValue: "Clear site cache" }) })
             }
           ) })
         ] }) })
       ]
     }
   ) });
-}, { TextArea: Pt } = w, Tl = ({ schema: s, uiSchema: t, name: a, provider: l }) => {
+}, { TextArea: Nt } = S, Fl = ({ schema: s, uiSchema: t, name: a, provider: l, secretEditMode: n }) => {
   const { t: i } = te("ai", { keyPrefix: `models.${l}.form` });
   return /* @__PURE__ */ e.jsx(
     rs,
@@ -1713,140 +1706,142 @@ const jl = {
       name: a,
       schema: s,
       uiSchema: t,
+      secretEditMode: n,
       t: i
     }
   );
-}, Fl = () => {
+}, Il = () => {
   var lt;
-  const { message: s, modal: t } = ye.useApp(), { t: a } = te("ai"), { t: l } = te("common"), i = Me(), { hasPermission: n } = Tt(), r = n("ai:models:update"), [m] = o.useForm(), [u, d] = x(!1), [p, j] = x(!1), [h, C] = x(null), [A, $] = x(""), [_, q] = x(""), [Q, U] = x(!1), [f, B] = x(!1), [E, W] = x(!1), [ne, se] = x([]), [H, O] = x({}), [P, Y] = x({}), [ee, k] = x([]), { loading: b, data: v } = S(
+  const { message: s, modal: t } = ye.useApp(), { t: a } = te("ai"), { t: l } = te("common"), n = Me(), { hasPermission: i } = Ft(), d = i("ai:models:update"), [m] = o.useForm(), [u, r] = x(!1), [p, j] = x(!1), [g, C] = x(null), [A, $] = x(""), [_, q] = x(""), [Q, U] = x(!1), [f, B] = x(!1), [E, W] = x(!1), [ne, se] = x([]), [H, O] = x({}), [P, Y] = x({}), [ee, k] = x([]), { loading: b, data: v } = w(
     () => V.ai.getAiTypeDefinitions(),
     {
       refreshDeps: [],
-      onError: (g) => {
-        s.error(a("models.fetchTypeDefinitionsFailed", { defaultValue: "Failed to fetch AI type definitions" })), console.error("Failed to fetch AI type definitions:", g);
+      onError: (h) => {
+        s.error(a("models.fetchTypeDefinitionsFailed", { defaultValue: "Failed to fetch AI type definitions" })), console.error("Failed to fetch AI type definitions:", h);
       }
     }
-  ), M = ge(() => v == null ? void 0 : v.find((g) => g.provider === _), [v, _]), { loading: J, data: K, refresh: oe } = S(
+  ), M = ge(() => v == null ? void 0 : v.find((h) => h.provider === _), [v, _]), { loading: J, data: K, refresh: oe } = w(
     () => V.ai.listAiModels({ current: 1, page_size: 100, search: A }),
     {
       refreshDeps: [A],
-      onError: (g) => {
-        s.error(a("models.fetchFailed", { defaultValue: "Failed to fetch AI models" })), console.error("Failed to fetch AI models:", g);
+      onError: (h) => {
+        s.error(a("models.fetchFailed", { defaultValue: "Failed to fetch AI models" })), console.error("Failed to fetch AI models:", h);
       }
     }
-  ), { loading: he, run: Ae } = S(
-    ({ config: g, ...N }) => V.ai.createAiModel({ config: g ?? {}, ...N }),
+  ), { loading: he, run: Ae } = w(
+    ({ config: h, ...N }) => V.ai.createAiModel({ config: h ?? {}, ...N }),
     {
       manual: !0,
       onSuccess: () => {
-        s.success(a("models.createSuccess", { defaultValue: "AI model created successfully" })), d(!1), oe();
+        s.success(a("models.createSuccess", { defaultValue: "AI model created successfully" })), r(!1), oe();
       },
-      onError: (g) => {
-        s.error(a("models.createFailed", { defaultValue: "Failed to create AI model" })), console.error("Failed to create AI model:", g);
+      onError: (h) => {
+        s.error(a("models.createFailed", { defaultValue: "Failed to create AI model" })), console.error("Failed to create AI model:", h);
       }
     }
-  ), { loading: Ee, run: Ce } = S(
-    ({ id: g, data: N }) => V.ai.updateAiModel({ id: g }, N),
+  ), { loading: Ee, run: Ce } = w(
+    ({ id: h, data: N }) => V.ai.updateAiModel({ id: h }, N),
     {
       manual: !0,
       onSuccess: () => {
-        s.success(a("models.updateSuccess", { defaultValue: "AI model updated successfully" })), d(!1), oe();
+        s.success(a("models.updateSuccess", { defaultValue: "AI model updated successfully" })), r(!1), oe();
       },
-      onError: (g) => {
-        s.error(a("models.updateFailed", { defaultValue: "Failed to update AI model" })), console.error("Failed to update AI model:", g);
+      onError: (h) => {
+        s.error(a("models.updateFailed", { defaultValue: "Failed to update AI model" })), console.error("Failed to update AI model:", h);
       }
     }
-  ), { runAsync: _e } = S(
-    (g) => V.ai.deleteAiModel({ id: g }),
+  ), { runAsync: _e } = w(
+    (h) => V.ai.deleteAiModel({ id: h }),
     {
       manual: !0,
       onSuccess: () => {
         s.success(a("models.deleteSuccess", { defaultValue: "AI model deleted successfully" })), oe();
       },
-      onError: (g) => {
-        s.error(a("models.deleteFailed", { defaultValue: "Failed to delete AI model" })), console.error("Failed to delete AI model:", g);
+      onError: (h) => {
+        s.error(a("models.deleteFailed", { defaultValue: "Failed to delete AI model" })), console.error("Failed to delete AI model:", h);
       }
     }
-  ), { runAsync: we } = S(
-    (g) => V.ai.testAiModel({ id: g }),
+  ), { runAsync: Se } = w(
+    (h) => V.ai.testAiModel({ id: h }),
     {
       manual: !0,
       onSuccess: () => {
         s.success(a("models.testSuccess", { defaultValue: "AI model connection test successful" }));
       },
-      onError: (g) => {
+      onError: (h) => {
         s.error(a("models.testFailedDetail", {
           defaultValue: "AI model connection test failed: {{error}}",
-          error: g.message
-        })), console.error("Failed to test AI model:", g);
+          error: h.message
+        })), console.error("Failed to test AI model:", h);
       }
     }
-  ), { loading: Le, runAsync: T } = S(
-    (g) => V.ai.testAiModelConfig({
-      provider: g.provider,
-      config: g.config ?? {}
+  ), { loading: Le, runAsync: T } = w(
+    (h) => V.ai.testAiModelConfig({
+      id: (g == null ? void 0 : g.id) || "",
+      provider: h.provider,
+      config: h.config ?? {}
     }),
     {
       manual: !0,
       onSuccess: () => {
         s.success(a("models.testSuccess", { defaultValue: "AI model connection test successful" }));
       },
-      onError: (g) => {
+      onError: (h) => {
         s.error(a("models.testFailedDetail", {
           defaultValue: "AI model connection test failed: {{error}}",
-          error: g.message
-        })), console.error("Failed to test AI model config:", g);
+          error: h.message
+        })), console.error("Failed to test AI model config:", h);
       }
     }
   ), re = async () => {
     try {
-      const g = await m.validateFields();
-      await T(g);
-    } catch (g) {
-      if (g && typeof g == "object" && "errorFields" in g)
+      const h = await m.validateFields();
+      await T(h);
+    } catch (h) {
+      if (h && typeof h == "object" && "errorFields" in h)
         return;
     }
-  }, { runAsync: xe } = S(
-    (g) => V.ai.setDefaultAiModel({ id: g }),
+  }, { runAsync: xe } = w(
+    (h) => V.ai.setDefaultAiModel({ id: h }),
     {
       manual: !0,
       onSuccess: () => {
         s.success(a("models.setDefaultSuccess", { defaultValue: "Default AI model set successfully" })), oe();
       },
-      onError: (g) => {
-        s.error(a("models.setDefaultFailed", { defaultValue: "Failed to set default AI model" })), console.error("Failed to set default AI model:", g);
+      onError: (h) => {
+        s.error(a("models.setDefaultFailed", { defaultValue: "Failed to set default AI model" })), console.error("Failed to set default AI model:", h);
       }
     }
   ), Te = ne.some(
-    (g) => (H[g.key] ?? "") !== (P[g.key] ?? "")
-  ), Ne = (g, N) => a(`models.purposes.${g}.label`, { defaultValue: N || g }), R = async () => {
+    (h) => (H[h.key] ?? "") !== (P[h.key] ?? "")
+  ), Ne = (h, N) => a(`models.purposes.${h}.label`, { defaultValue: N || h }), R = async () => {
     U(!0), B(!0);
     try {
-      const [g, N] = await Promise.all([
+      const [h, N] = await Promise.all([
         V.ai.listAiModelPurposes(),
         V.ai.listAiModels({ current: 1, page_size: 100, search: "" })
       ]), ce = {};
-      for (const at of g)
+      for (const at of h)
         ce[at.key] = at.model_id ?? "";
-      se(g), Y(ce), O(ce), k(N.data ?? []);
-    } catch (g) {
-      s.error(a("models.purposeFetchFailed", { defaultValue: "Failed to load purpose assignments" })), console.error("Failed to load purpose assignments:", g), U(!1);
+      se(h), Y(ce), O(ce), k(N.data ?? []);
+    } catch (h) {
+      s.error(a("models.purposeFetchFailed", { defaultValue: "Failed to load purpose assignments" })), console.error("Failed to load purpose assignments:", h), U(!1);
     } finally {
       B(!1);
     }
   }, D = () => {
     E || U(!1);
   }, de = async () => {
-    const g = ne.filter(
+    const h = ne.filter(
       (N) => (H[N.key] ?? "") !== (P[N.key] ?? "")
     );
-    if (g.length === 0) {
+    if (h.length === 0) {
       U(!1);
       return;
     }
     W(!0);
     try {
-      for (const N of g)
+      for (const N of h)
         await V.ai.setAiModelPurpose({ purpose: N.key }, { model_id: H[N.key] ?? "" });
       s.success(a("models.purposeSaveSuccess", { defaultValue: "Purpose assignments saved" })), U(!1), oe();
     } catch (N) {
@@ -1854,8 +1849,8 @@ const jl = {
     } finally {
       W(!1);
     }
-  }, L = (g) => {
-    const N = g.purposes ?? [];
+  }, L = (h) => {
+    const N = h.purposes ?? [];
     if (N.length > 0) {
       t.warning({
         title: a("models.deleteBlockedTitle", { defaultValue: "This model cannot be deleted" }),
@@ -1866,9 +1861,9 @@ const jl = {
       });
       return;
     }
-    _e(g.id);
+    _e(h.id);
   }, I = () => {
-    d(!1);
+    r(!1);
   }, Z = () => {
     j(!1), window.setTimeout(() => {
       m.resetFields(), C(null), q("");
@@ -1877,31 +1872,31 @@ const jl = {
   De(() => {
     if (!u)
       return;
-    const g = window.setTimeout(() => j(!0), 0);
-    return () => window.clearTimeout(g);
+    const h = window.setTimeout(() => j(!0), 0);
+    return () => window.clearTimeout(h);
   }, [u]);
   const Fe = () => {
-    C(null), q(""), j(!1), m.resetFields(), d(!0);
-  }, y = (g) => {
-    C(g), q(g.provider), j(!1);
-    const N = g.config || {}, ce = {
-      name: g.name,
-      description: g.description,
-      provider: g.provider,
-      is_default: g.is_default,
+    C(null), q(""), j(!1), m.resetFields(), r(!0);
+  }, y = (h) => {
+    C(h), q(h.provider), j(!1);
+    const N = h.config || {}, ce = {
+      name: h.name,
+      description: h.description,
+      provider: h.provider,
+      is_default: h.is_default,
       config: N,
       // Spread config fields to form
-      status: g.status,
-      system_prompt: g.system_prompt ?? "",
-      auto_cache_breakpoint: g.auto_cache_breakpoint ?? !0,
-      max_chat_tokens: g.max_chat_tokens ?? 0,
-      max_chat_iterations: g.max_chat_iterations ?? 0
+      status: h.status,
+      system_prompt: h.system_prompt ?? "",
+      auto_cache_breakpoint: h.auto_cache_breakpoint ?? !0,
+      max_chat_tokens: h.max_chat_tokens ?? 0,
+      max_chat_iterations: h.max_chat_iterations ?? 0
     };
-    m.setFieldsValue(ce), d(!0);
-  }, c = async (g) => {
-    C(null), q(g.provider), j(!1), m.resetFields();
+    m.setFieldsValue(ce), r(!0);
+  }, c = async (h) => {
+    C(null), q(h.provider), j(!1), m.resetFields();
     try {
-      const N = await V.ai.getAiModel({ id: g.id }), ce = { ...N.config || {} };
+      const N = await V.ai.getAiModel({ id: h.id }), ce = { ...N.config || {} };
       "api_key" in ce && (ce.api_key = ""), m.setFieldsValue({
         name: `${N.name} (copy)`,
         description: N.description,
@@ -1913,70 +1908,70 @@ const jl = {
         auto_cache_breakpoint: N.auto_cache_breakpoint ?? !0,
         max_chat_tokens: N.max_chat_tokens ?? 0,
         max_chat_iterations: N.max_chat_iterations ?? 0
-      }), d(!0);
+      }), r(!0);
     } catch {
       s.error(a("models.cloneLoadFailed", { defaultValue: "Failed to load model for clone" }));
     }
-  }, F = (g) => {
-    q(g), m.setFieldValue("config", void 0);
-  }, ae = (g) => {
-    const N = g.config ?? {}, ce = {
-      name: g.name,
-      description: g.description,
-      provider: g.provider,
+  }, F = (h) => {
+    q(h), m.setFieldValue("config", void 0);
+  }, ae = (h) => {
+    const N = h.config ?? {}, ce = {
+      name: h.name,
+      description: h.description,
+      provider: h.provider,
       config: N,
-      is_default: g.is_default,
-      status: g.status,
-      system_prompt: g.system_prompt ?? "",
-      auto_cache_breakpoint: g.auto_cache_breakpoint ?? !0,
-      max_chat_tokens: g.max_chat_tokens ?? 0,
-      max_chat_iterations: g.max_chat_iterations ?? 0
+      is_default: h.is_default,
+      status: h.status,
+      system_prompt: h.system_prompt ?? "",
+      auto_cache_breakpoint: h.auto_cache_breakpoint ?? !0,
+      max_chat_tokens: h.max_chat_tokens ?? 0,
+      max_chat_iterations: h.max_chat_iterations ?? 0
     };
-    h ? Ce({ id: h.id, data: ce }) : Ae(ce);
+    g ? Ce({ id: g.id, data: ce }) : Ae(ce);
   }, le = [
     {
       title: a("models.name", { defaultValue: "Name" }),
       dataIndex: "name",
       key: "name",
-      render: (g, N) => /* @__PURE__ */ e.jsxs(X, { children: [
-        /* @__PURE__ */ e.jsx("span", { children: g }),
-        N.is_default && /* @__PURE__ */ e.jsx(Xe, { title: a("models.defaultModel", { defaultValue: "Default Model" }), children: /* @__PURE__ */ e.jsx(Es, { style: { color: "#faad14" } }) })
+      render: (h, N) => /* @__PURE__ */ e.jsxs(X, { children: [
+        /* @__PURE__ */ e.jsx("span", { children: h }),
+        N.is_default && /* @__PURE__ */ e.jsx(Xe, { title: a("models.defaultModel", { defaultValue: "Default Model" }), children: /* @__PURE__ */ e.jsx(Ls, { style: { color: "#faad14" } }) })
       ] })
     },
     {
       title: a("models.provider", { defaultValue: "Provider" }),
       dataIndex: "provider",
       key: "provider",
-      render: (g) => /* @__PURE__ */ e.jsx(me, { color: "blue", children: g.toUpperCase() })
+      render: (h) => /* @__PURE__ */ e.jsx(me, { color: "blue", children: h.toUpperCase() })
     },
     {
       title: a("models.purposesColumn", { defaultValue: "Purposes" }),
       dataIndex: "purposes",
       key: "purposes",
-      render: (g) => /* @__PURE__ */ e.jsx(X, { size: [4, 4], wrap: !0, children: (g ?? []).map((N) => /* @__PURE__ */ e.jsx(me, { children: Ne(N) }, N)) })
+      render: (h) => /* @__PURE__ */ e.jsx(X, { size: [4, 4], wrap: !0, children: (h ?? []).map((N) => /* @__PURE__ */ e.jsx(me, { children: Ne(N) }, N)) })
     },
     {
       title: a("models.status", { defaultValue: "Status" }),
       dataIndex: "status",
       key: "status",
-      render: (g) => /* @__PURE__ */ e.jsx(me, { color: g === "enabled" ? "green" : "red", children: g === "enabled" ? l("enabled", { defaultValue: "Enabled" }) : l("disabled", { defaultValue: "Disabled" }) })
+      render: (h) => /* @__PURE__ */ e.jsx(me, { color: h === "enabled" ? "green" : "red", children: h === "enabled" ? l("enabled", { defaultValue: "Enabled" }) : l("disabled", { defaultValue: "Disabled" }) })
     },
     {
       title: l("actions", { defaultValue: "Actions" }),
       key: "actions",
       width: 200,
-      render: (g, N) => /* @__PURE__ */ e.jsx(Ke, { actions: [
+      render: (h, N) => /* @__PURE__ */ e.jsx(Ke, { actions: [
         {
           key: "test",
           permission: "ai:models:test",
-          icon: /* @__PURE__ */ e.jsx(Et, {}),
+          icon: /* @__PURE__ */ e.jsx(Lt, {}),
           tooltip: a("models.test", { defaultValue: "Test Connection" }),
-          onClick: async () => we(N.id)
+          onClick: async () => Se(N.id)
         },
         {
           key: "setDefault",
           permission: "ai:models:update",
-          icon: /* @__PURE__ */ e.jsx(Ls, {}),
+          icon: /* @__PURE__ */ e.jsx(zs, {}),
           disabled: N.is_default,
           tooltip: a("models.setDefault", { defaultValue: "Set as Default" }),
           onClick: async () => xe(N.id)
@@ -1991,7 +1986,7 @@ const jl = {
         {
           key: "clone",
           permission: "ai:models:create",
-          icon: /* @__PURE__ */ e.jsx(Qt, {}),
+          icon: /* @__PURE__ */ e.jsx(Yt, {}),
           tooltip: a("models.cloneTooltip", { defaultValue: "Clone as new model (re-enter API key if needed)" }),
           onClick: async () => c(N)
         },
@@ -2005,50 +2000,50 @@ const jl = {
         }
       ] }, "actions")
     }
-  ], ie = ee.find((g) => g.is_default && g.status === "enabled"), $e = [
+  ], ie = ee.find((h) => h.is_default && h.status === "enabled"), $e = [
     {
       title: a("models.purpose", { defaultValue: "Purpose" }),
       dataIndex: "key",
       width: 140,
-      render: (g, N) => Ne(g, N.name)
+      render: (h, N) => Ne(h, N.name)
     },
     {
       title: a("models.purposeDescription", { defaultValue: "Description" }),
       dataIndex: "description",
-      render: (g, N) => a(`models.purposes.${N.key}.description`, { defaultValue: g })
+      render: (h, N) => a(`models.purposes.${N.key}.description`, { defaultValue: h })
     },
     {
       title: a("models.purposeModel", { defaultValue: "Model" }),
       key: "model",
       width: 280,
-      render: (g, N) => {
-        const ce = H[N.key] ?? "", at = ee.some((ze) => ze.id === ce), It = ee.filter((ze) => ze.status === "enabled" || ze.id === ce).map((ze) => ({
+      render: (h, N) => {
+        const ce = H[N.key] ?? "", at = ee.some((ze) => ze.id === ce), At = ee.filter((ze) => ze.status === "enabled" || ze.id === ce).map((ze) => ({
           label: ze.name,
           value: ze.id,
           disabled: ze.status !== "enabled"
         }));
-        ce && !at && It.push({
+        ce && !at && At.push({
           label: N.model_name || ce,
           value: ce,
           disabled: !0
         });
-        const it = ee.find((ze) => ze.id === ce), ys = !!ce && ((it == null ? void 0 : it.status) === "disabled" || !it && N.model_status === "disabled" && ce === N.model_id);
+        const it = ee.find((ze) => ze.id === ce), js = !!ce && ((it == null ? void 0 : it.status) === "disabled" || !it && N.model_status === "disabled" && ce === N.model_id);
         return /* @__PURE__ */ e.jsxs("div", { children: [
           /* @__PURE__ */ e.jsx(
             G,
             {
               allowClear: !0,
               style: { width: "100%" },
-              disabled: !r,
+              disabled: !d,
               placeholder: ie ? a("models.purposePlaceholder", { defaultValue: "Default: {{name}}", name: ie.name }) : a("models.purposeNoDefault", { defaultValue: "Use the default model" }),
               value: ce || void 0,
-              options: It,
+              options: At,
               onChange: (ze) => {
-                O((js) => ({ ...js, [N.key]: ze ?? "" }));
+                O((bs) => ({ ...bs, [N.key]: ze ?? "" }));
               }
             }
           ),
-          ys && /* @__PURE__ */ e.jsx(Ie.Text, { type: "warning", children: a("models.purposeDisabledFallback", {
+          js && /* @__PURE__ */ e.jsx(Ie.Text, { type: "warning", children: a("models.purposeDisabledFallback", {
             defaultValue: "This model is disabled. The purpose is using the default model."
           }) })
         ] });
@@ -2058,11 +2053,11 @@ const jl = {
   return /* @__PURE__ */ e.jsxs("div", { children: [
     /* @__PURE__ */ e.jsx(ue, { style: { marginBottom: 16 }, children: /* @__PURE__ */ e.jsxs(Qe, { justify: "space-between", align: "middle", children: [
       /* @__PURE__ */ e.jsx(Oe, { children: /* @__PURE__ */ e.jsx(
-        w.Search,
+        S.Search,
         {
           placeholder: a("models.searchPlaceholder", { defaultValue: "Search AI models..." }),
           style: { width: 300 },
-          onSearch: (g) => $(g),
+          onSearch: (h) => $(h),
           allowClear: !0
         }
       ) }),
@@ -2070,15 +2065,15 @@ const jl = {
         /* @__PURE__ */ e.jsx(je, { permission: "ai:trace:manage", children: /* @__PURE__ */ e.jsx(
           z,
           {
-            icon: /* @__PURE__ */ e.jsx(Yt, {}),
-            onClick: () => i("/system/settings/ai-trace"),
+            icon: /* @__PURE__ */ e.jsx(es, {}),
+            onClick: () => n("/system/settings/ai-trace"),
             children: a("trace.debug", { defaultValue: "Debug" })
           }
         ) }),
         /* @__PURE__ */ e.jsx(
           z,
           {
-            icon: /* @__PURE__ */ e.jsx(zs, {}),
+            icon: /* @__PURE__ */ e.jsx(Os, {}),
             onClick: R,
             children: a("models.assignPurposes", { defaultValue: "Assign purposes" })
           }
@@ -2116,11 +2111,11 @@ const jl = {
           pageSize: (K == null ? void 0 : K.page_size) || 10,
           showSizeChanger: !0,
           showQuickJumper: !0,
-          showTotal: (g, N) => l("pagination.total", {
-            defaultValue: `${N[0]}-${N[1]} of ${g} items`,
+          showTotal: (h, N) => l("pagination.total", {
+            defaultValue: `${N[0]}-${N[1]} of ${h} items`,
             start: N[0],
             end: N[1],
-            total: g
+            total: h
           })
         }
       }
@@ -2128,7 +2123,7 @@ const jl = {
     /* @__PURE__ */ e.jsx(
       be,
       {
-        title: h ? a("models.edit", { defaultValue: "Edit AI Model" }) : a("models.create", { defaultValue: "Create AI Model" }),
+        title: g ? a("models.edit", { defaultValue: "Edit AI Model" }) : a("models.create", { defaultValue: "Create AI Model" }),
         open: u,
         loading: !p,
         destroyOnHidden: !0,
@@ -2152,7 +2147,7 @@ const jl = {
                     name: "name",
                     label: a("models.name", { defaultValue: "Name" }),
                     rules: [{ required: !0, message: a("models.nameRequired", { defaultValue: "Please enter model name" }) }],
-                    children: /* @__PURE__ */ e.jsx(w, { placeholder: a("models.namePlaceholder", { defaultValue: "Enter model name" }) })
+                    children: /* @__PURE__ */ e.jsx(S, { placeholder: a("models.namePlaceholder", { defaultValue: "Enter model name" }) })
                   }
                 ),
                 /* @__PURE__ */ e.jsx(
@@ -2161,7 +2156,7 @@ const jl = {
                     name: "description",
                     label: a("models.description", { defaultValue: "Description" }),
                     children: /* @__PURE__ */ e.jsx(
-                      Pt,
+                      Nt,
                       {
                         rows: 3,
                         placeholder: a("models.descriptionPlaceholder", { defaultValue: "Enter model description" })
@@ -2182,21 +2177,22 @@ const jl = {
                         placeholder: a("models.providerPlaceholder", { defaultValue: "Select provider" }),
                         onChange: F,
                         value: _,
-                        options: v == null ? void 0 : v.map((g) => ({
-                          label: g.name,
-                          value: g.provider
+                        options: v == null ? void 0 : v.map((h) => ({
+                          label: h.name,
+                          value: h.provider
                         }))
                       }
                     )
                   }
                 ),
                 M && /* @__PURE__ */ e.jsx(
-                  Tl,
+                  Fl,
                   {
                     name: "config",
                     schema: M.config_schema,
                     uiSchema: M.ui_schema,
-                    provider: _
+                    provider: _,
+                    secretEditMode: !!g
                   }
                 ),
                 /* @__PURE__ */ e.jsx(
@@ -2208,7 +2204,7 @@ const jl = {
                       defaultValue: "Optional system prompt prepended to every conversation for this model."
                     }),
                     children: /* @__PURE__ */ e.jsx(
-                      Pt,
+                      Nt,
                       {
                         rows: 4,
                         placeholder: a("models.systemPromptPlaceholder", {
@@ -2264,7 +2260,7 @@ const jl = {
                     children: /* @__PURE__ */ e.jsx(pe, {})
                   }
                 ),
-                /* @__PURE__ */ e.jsx(o.Item, { hidden: !0, name: "status", label: a("models.status", { defaultValue: "Status" }), children: /* @__PURE__ */ e.jsx(w, {}) })
+                /* @__PURE__ */ e.jsx(o.Item, { hidden: !0, name: "status", label: a("models.status", { defaultValue: "Status" }), children: /* @__PURE__ */ e.jsx(S, {}) })
               ] }),
               /* @__PURE__ */ e.jsx(o.Item, { children: /* @__PURE__ */ e.jsxs(X, { children: [
                 /* @__PURE__ */ e.jsx(
@@ -2273,14 +2269,14 @@ const jl = {
                     type: "primary",
                     htmlType: "submit",
                     loading: he || Ee,
-                    children: h ? l("update", { defaultValue: "Update" }) : l("create", { defaultValue: "Create" })
+                    children: g ? l("update", { defaultValue: "Update" }) : l("create", { defaultValue: "Create" })
                   }
                 ),
                 /* @__PURE__ */ e.jsx(
                   z,
                   {
                     htmlType: "button",
-                    icon: /* @__PURE__ */ e.jsx(Et, {}),
+                    icon: /* @__PURE__ */ e.jsx(Lt, {}),
                     loading: Le,
                     onClick: re,
                     children: a("models.test", { defaultValue: "Test Connection" })
@@ -2304,7 +2300,7 @@ const jl = {
         destroyOnHidden: !0,
         footer: [
           /* @__PURE__ */ e.jsx(z, { onClick: D, disabled: E, children: l("cancel", { defaultValue: "Cancel" }) }, "cancel"),
-          r ? /* @__PURE__ */ e.jsx(
+          d ? /* @__PURE__ */ e.jsx(
             z,
             {
               type: "primary",
@@ -2334,7 +2330,7 @@ const jl = {
       }
     )
   ] });
-}, { TextArea: Il } = w, Al = ({ schema: s, uiSchema: t, name: a, type: l }) => {
+}, { TextArea: Al } = S, El = ({ schema: s, uiSchema: t, name: a, type: l, secretEditMode: n }) => {
   const { t: i } = te("system", { keyPrefix: `settings.toolsets.${l}.form` });
   return /* @__PURE__ */ e.jsx(
     rs,
@@ -2342,12 +2338,13 @@ const jl = {
       name: a,
       schema: s,
       uiSchema: t,
+      secretEditMode: n,
       t: i
     }
   );
-}, El = () => {
+}, Ll = () => {
   var y;
-  const { message: s } = ye.useApp(), { t } = te("system"), { t: a } = te("common"), l = Me(), [i] = o.useForm(), [n, r] = x(!1), [m, u] = x(!1), [d, p] = x(null), [j, h] = x(""), [C, A] = x(!1), [$, _] = x(null), [q, Q] = x(""), [U, f] = x(!1), [B, E] = x([]), [W, ne] = x(), [se, H] = x("user"), [O, P] = x(null), { loading: Y, data: ee, refresh: k } = S(
+  const { message: s } = ye.useApp(), { t } = te("system"), { t: a } = te("common"), l = Me(), [n] = o.useForm(), [i, d] = x(!1), [m, u] = x(!1), [r, p] = x(null), [j, g] = x(""), [C, A] = x(!1), [$, _] = x(null), [q, Q] = x(""), [U, f] = x(!1), [B, E] = x([]), [W, ne] = x(), [se, H] = x("user"), [O, P] = x(null), { loading: Y, data: ee, refresh: k } = w(
     () => V.system.listToolSets({
       current: 1,
       page_size: 100,
@@ -2361,7 +2358,7 @@ const jl = {
         s.error(t("settings.toolsets.fetchFailed", { defaultValue: "Failed to fetch toolsets" })), console.error("Failed to fetch toolsets:", c);
       }
     }
-  ), { loading: b, data: v } = S(
+  ), { loading: b, data: v } = w(
     () => V.system.getToolSetTypeDefinitions(),
     {
       refreshDeps: [],
@@ -2370,8 +2367,8 @@ const jl = {
       }
     }
   ), M = ge(() => v == null ? void 0 : v.find((c) => c.tool_set_type === q), [v, q]), J = ge(() => (v ?? []).filter(
-    (c) => c.allow_manual_create || c.tool_set_type === (d == null ? void 0 : d.type)
-  ), [v, d]), { loading: K, run: oe } = S(
+    (c) => c.allow_manual_create || c.tool_set_type === (r == null ? void 0 : r.type)
+  ), [v, r]), { loading: K, run: oe } = w(
     (c) => V.system.createToolSet({
       ...c,
       type: c.type
@@ -2379,13 +2376,13 @@ const jl = {
     {
       manual: !0,
       onSuccess: () => {
-        s.success(t("settings.toolsets.createSuccess", { defaultValue: "toolset created successfully" })), r(!1), k();
+        s.success(t("settings.toolsets.createSuccess", { defaultValue: "toolset created successfully" })), d(!1), k();
       },
       onError: (c) => {
         s.error(t("settings.toolsets.createFailed", { defaultValue: "Failed to create toolset" })), console.error("Failed to create toolset:", c);
       }
     }
-  ), { loading: he, run: Ae } = S(
+  ), { loading: he, run: Ae } = w(
     ({ id: c, data: F }) => V.system.updateToolSet({ id: c }, {
       ...F,
       type: F.type
@@ -2393,13 +2390,13 @@ const jl = {
     {
       manual: !0,
       onSuccess: () => {
-        s.success(t("settings.toolsets.updateSuccess", { defaultValue: "toolset updated successfully" })), r(!1), k();
+        s.success(t("settings.toolsets.updateSuccess", { defaultValue: "toolset updated successfully" })), d(!1), k();
       },
       onError: (c) => {
         s.error(t("settings.toolsets.updateFailed", { defaultValue: "Failed to update toolset" })), console.error("Failed to update toolset:", c);
       }
     }
-  ), { run: Ee } = S(
+  ), { run: Ee } = w(
     (c) => V.system.deleteToolSet({ id: c }),
     {
       manual: !0,
@@ -2410,7 +2407,7 @@ const jl = {
         s.error(t("settings.toolsets.deleteFailed", { defaultValue: "Failed to delete toolset" })), console.error("Failed to delete toolset:", c);
       }
     }
-  ), { runAsync: Ce } = S(
+  ), { runAsync: Ce } = w(
     (c) => V.system.testToolSet({ id: c }),
     {
       manual: !0,
@@ -2424,8 +2421,9 @@ const jl = {
         })), console.error("Failed to test toolset:", c);
       }
     }
-  ), { loading: _e, runAsync: we } = S(
+  ), { loading: _e, runAsync: Se } = w(
     (c) => V.system.testToolSetConfig({
+      id: (r == null ? void 0 : r.id) || "",
       type: c.type,
       config: c.config ?? {}
     }),
@@ -2443,13 +2441,13 @@ const jl = {
     }
   ), Le = async () => {
     try {
-      const c = await i.validateFields();
-      await we(c);
+      const c = await n.validateFields();
+      await Se(c);
     } catch (c) {
       if (c && typeof c == "object" && "errorFields" in c)
         return;
     }
-  }, { loading: T, runAsync: re } = S(
+  }, { loading: T, runAsync: re } = w(
     (c) => V.system.getToolSetTools({ id: c }),
     {
       manual: !0,
@@ -2460,7 +2458,7 @@ const jl = {
         s.error(t("settings.toolsets.fetchToolsFailed", { defaultValue: "Failed to fetch tools" })), console.error("Failed to fetch tools:", c);
       }
     }
-  ), xe = Se(
+  ), xe = we(
     async (c, F) => {
       P(c.id);
       try {
@@ -2476,26 +2474,26 @@ const jl = {
     },
     [t, k]
   ), Te = () => {
-    r(!1);
+    d(!1);
   }, Ne = () => {
     u(!1), window.setTimeout(() => {
-      i.resetFields(), p(null), Q("");
+      n.resetFields(), p(null), Q("");
     }, 0);
   };
   De(() => {
-    if (!n)
+    if (!i)
       return;
     const c = window.setTimeout(() => u(!0), 0);
     return () => window.clearTimeout(c);
-  }, [n]);
+  }, [i]);
   const R = () => {
-    p(null), Q(""), u(!1), i.resetFields(), r(!0);
+    p(null), Q(""), u(!1), n.resetFields(), d(!0);
   }, D = (c) => {
-    p(c), Q(c.type), u(!1), i.setFieldsValue({ ...c }), r(!0);
+    p(c), Q(c.type), u(!1), n.setFieldsValue({ ...c }), d(!0);
   }, de = (c) => {
-    Q(c), i.setFieldValue("config", {});
+    Q(c), n.setFieldValue("config", {});
   }, L = (c) => {
-    d ? Ae({ id: d.id, data: c }) : oe(c);
+    r ? Ae({ id: r.id, data: c }) : oe(c);
   }, I = (c) => {
     Ee(c);
   }, Z = (c) => {
@@ -2556,7 +2554,7 @@ const jl = {
           key: "debug",
           permission: "system:toolsets:test",
           tooltip: t("settings.toolsets.debug", { defaultValue: "Debug Tool" }),
-          icon: /* @__PURE__ */ e.jsx(Yt, {}),
+          icon: /* @__PURE__ */ e.jsx(es, {}),
           disabled: F.status !== "enabled",
           onClick: async () => l(`/system/settings/toolsets/${F.id}/debug`)
         },
@@ -2564,13 +2562,13 @@ const jl = {
           key: "test",
           permission: "system:toolsets:test",
           tooltip: t("settings.toolsets.test", { defaultValue: "Test Connection" }),
-          icon: /* @__PURE__ */ e.jsx(Lt, {}),
+          icon: /* @__PURE__ */ e.jsx(zt, {}),
           disabled: F.status !== "enabled",
           onClick: async () => Ce(F.id)
         },
         {
           key: "viewTools",
-          icon: /* @__PURE__ */ e.jsx(jt, {}),
+          icon: /* @__PURE__ */ e.jsx(bt, {}),
           permission: "system:toolsets:view",
           disabled: F.status !== "enabled",
           tooltip: t("settings.toolsets.viewTools", { defaultValue: "View Tools" }),
@@ -2578,7 +2576,7 @@ const jl = {
         },
         {
           key: "viewConfig",
-          icon: /* @__PURE__ */ e.jsx(Os, {}),
+          icon: /* @__PURE__ */ e.jsx(Rs, {}),
           permission: "system:toolsets:view",
           tooltip: t("settings.toolsets.viewConfig", { defaultValue: "View Configuration" }),
           onClick: async () => Z(F.config),
@@ -2618,11 +2616,11 @@ const jl = {
     /* @__PURE__ */ e.jsx(ue, { style: { marginBottom: 16 }, children: /* @__PURE__ */ e.jsxs(Qe, { justify: "space-between", align: "middle", children: [
       /* @__PURE__ */ e.jsx(Oe, { children: /* @__PURE__ */ e.jsxs(X, { children: [
         /* @__PURE__ */ e.jsx(
-          w.Search,
+          S.Search,
           {
             placeholder: t("settings.toolsets.searchPlaceholder", { defaultValue: "Search toolsets..." }),
             style: { width: 300 },
-            onSearch: (c) => h(c),
+            onSearch: (c) => g(c),
             allowClear: !0
           }
         ),
@@ -2704,8 +2702,8 @@ const jl = {
     /* @__PURE__ */ e.jsx(
       be,
       {
-        title: d ? t("settings.toolsets.edit", { defaultValue: "Edit Toolset" }) : t("settings.toolsets.create", { defaultValue: "Create Toolset" }),
-        open: n,
+        title: r ? t("settings.toolsets.edit", { defaultValue: "Edit Toolset" }) : t("settings.toolsets.create", { defaultValue: "Create Toolset" }),
+        open: i,
         loading: !m,
         destroyOnHidden: !0,
         afterClose: Ne,
@@ -2717,7 +2715,7 @@ const jl = {
         children: /* @__PURE__ */ e.jsxs(
           o,
           {
-            form: i,
+            form: n,
             layout: "vertical",
             onFinish: L,
             autoComplete: "off",
@@ -2729,7 +2727,7 @@ const jl = {
                     name: "name",
                     label: t("settings.toolsets.name", { defaultValue: "Name" }),
                     rules: [{ required: !0, message: t("settings.toolsets.nameRequired", { defaultValue: "Please enter toolset name" }) }],
-                    children: /* @__PURE__ */ e.jsx(w, { placeholder: t("settings.toolsets.namePlaceholder", { defaultValue: "Enter toolset name" }) })
+                    children: /* @__PURE__ */ e.jsx(S, { placeholder: t("settings.toolsets.namePlaceholder", { defaultValue: "Enter toolset name" }) })
                   }
                 ),
                 /* @__PURE__ */ e.jsx(
@@ -2738,7 +2736,7 @@ const jl = {
                     name: "description",
                     label: t("settings.toolsets.description", { defaultValue: "Description" }),
                     children: /* @__PURE__ */ e.jsx(
-                      Il,
+                      Al,
                       {
                         rows: 3,
                         placeholder: t("settings.toolsets.descriptionPlaceholder", { defaultValue: "Enter toolset description" })
@@ -2769,15 +2767,16 @@ const jl = {
                   }
                 ),
                 /* @__PURE__ */ e.jsx(
-                  Al,
+                  El,
                   {
                     name: "config",
                     schema: M == null ? void 0 : M.config_schema,
                     uiSchema: M == null ? void 0 : M.ui_schema,
-                    type: q
+                    type: q,
+                    secretEditMode: !!r
                   }
                 ),
-                /* @__PURE__ */ e.jsx(o.Item, { hidden: !0, name: "status", label: t("settings.toolsets.status", { defaultValue: "Status" }), children: /* @__PURE__ */ e.jsx(w, {}) })
+                /* @__PURE__ */ e.jsx(o.Item, { hidden: !0, name: "status", label: t("settings.toolsets.status", { defaultValue: "Status" }), children: /* @__PURE__ */ e.jsx(S, {}) })
               ] }),
               /* @__PURE__ */ e.jsx(o.Item, { children: /* @__PURE__ */ e.jsxs(X, { children: [
                 /* @__PURE__ */ e.jsx(
@@ -2786,14 +2785,14 @@ const jl = {
                     type: "primary",
                     htmlType: "submit",
                     loading: K || he,
-                    children: d ? a("update", { defaultValue: "Update" }) : a("create", { defaultValue: "Create" })
+                    children: r ? a("update", { defaultValue: "Update" }) : a("create", { defaultValue: "Create" })
                   }
                 ),
                 /* @__PURE__ */ e.jsx(
                   z,
                   {
                     htmlType: "button",
-                    icon: /* @__PURE__ */ e.jsx(Lt, {}),
+                    icon: /* @__PURE__ */ e.jsx(zt, {}),
                     loading: _e,
                     onClick: Le,
                     children: t("settings.toolsets.test", { defaultValue: "Test Connection" })
@@ -2840,7 +2839,7 @@ const jl = {
             {
               style: { marginBottom: 16 },
               title: /* @__PURE__ */ e.jsxs(X, { children: [
-                /* @__PURE__ */ e.jsx(jt, {}),
+                /* @__PURE__ */ e.jsx(bt, {}),
                 /* @__PURE__ */ e.jsx("strong", { children: ((ae = c.function) == null ? void 0 : ae.name) || "Unknown" })
               ] }),
               children: /* @__PURE__ */ e.jsxs(Qe, { gutter: 16, children: [
@@ -2866,67 +2865,67 @@ const jl = {
       }
     )
   ] });
-}, { TextArea: Nt } = w;
-function Ll(s, t) {
-  const a = {}, l = [], i = new Map(t.map((n) => [n.id, n]));
-  for (const n of s) {
-    if (n.toolset_id === "*") {
-      l.push({ toolset_id: n.toolset_id, tool_name: n.tool_name });
+}, { TextArea: Mt } = S;
+function zl(s, t) {
+  const a = {}, l = [], n = new Map(t.map((i) => [i.id, i]));
+  for (const i of s) {
+    if (i.toolset_id === "*") {
+      l.push({ toolset_id: i.toolset_id, tool_name: i.tool_name });
       continue;
     }
-    const r = i.get(n.toolset_id);
-    if (!r) {
-      l.push({ toolset_id: n.toolset_id, tool_name: n.tool_name });
+    const d = n.get(i.toolset_id);
+    if (!d) {
+      l.push({ toolset_id: i.toolset_id, tool_name: i.tool_name });
       continue;
     }
-    const m = (r.tools || []).map((u) => u.name);
-    if (n.tool_name === "*") {
-      a[n.toolset_id] = [...m];
+    const m = (d.tools || []).map((u) => u.name);
+    if (i.tool_name === "*") {
+      a[i.toolset_id] = [...m];
       continue;
     }
-    m.includes(n.tool_name) ? (a[n.toolset_id] || (a[n.toolset_id] = []), a[n.toolset_id].includes(n.tool_name) || a[n.toolset_id].push(n.tool_name)) : l.push({ toolset_id: n.toolset_id, tool_name: n.tool_name });
+    m.includes(i.tool_name) ? (a[i.toolset_id] || (a[i.toolset_id] = []), a[i.toolset_id].includes(i.tool_name) || a[i.toolset_id].push(i.tool_name)) : l.push({ toolset_id: i.toolset_id, tool_name: i.tool_name });
   }
   return { selections: a, extraPatterns: l };
 }
-function zl(s, t) {
+function Ol(s, t) {
   const a = [], l = /* @__PURE__ */ new Set();
-  for (const [i, n] of Object.entries(s))
-    for (const r of n) {
-      const m = `${i}|${r}`;
-      l.has(m) || (l.add(m), a.push({ toolset_id: i, tool_name: r }));
+  for (const [n, i] of Object.entries(s))
+    for (const d of i) {
+      const m = `${n}|${d}`;
+      l.has(m) || (l.add(m), a.push({ toolset_id: n, tool_name: d }));
     }
-  for (const i of t) {
-    const n = i.toolset_id.trim(), r = i.tool_name.trim();
-    if (!n || !r)
+  for (const n of t) {
+    const i = n.toolset_id.trim(), d = n.tool_name.trim();
+    if (!i || !d)
       continue;
-    const m = `${n}|${r}`;
-    l.has(m) || (l.add(m), a.push({ toolset_id: n, tool_name: r }));
+    const m = `${i}|${d}`;
+    l.has(m) || (l.add(m), a.push({ toolset_id: i, tool_name: d }));
   }
   return a;
 }
-function cs(s, t) {
+function ms(s, t) {
   const a = t.trim();
   return !a || s.some((l) => l.value === a) ? s : [...s, { value: a, label: a }];
 }
-function Ol(s, t, a, l) {
-  const n = [{ value: "*", label: l }], r = /* @__PURE__ */ new Set(["*"]), m = (u, d) => {
-    r.has(u) || (r.add(u), n.push({
+function Rl(s, t, a, l) {
+  const i = [{ value: "*", label: l }], d = /* @__PURE__ */ new Set(["*"]), m = (u, r) => {
+    d.has(u) || (d.add(u), i.push({
       value: u,
-      label: d ? `${u} — ${d}` : u
+      label: r ? `${u} — ${r}` : u
     }));
   };
   if (t && t !== "*") {
-    const u = s.find((d) => d.id === t);
-    for (const d of (u == null ? void 0 : u.tools) || [])
-      m(d.name, d.description);
+    const u = s.find((r) => r.id === t);
+    for (const r of (u == null ? void 0 : u.tools) || [])
+      m(r.name, r.description);
   } else
     for (const u of s)
-      for (const d of u.tools || [])
-        m(d.name, d.description);
-  return cs(n, a);
+      for (const r of u.tools || [])
+        m(r.name, r.description);
+  return ms(i, a);
 }
-const Rl = () => {
-  const { message: s } = ye.useApp(), { t } = te("system"), { t: a } = te("common"), l = Me(), { enableSkillToolBinding: i } = Ct(), [n] = o.useForm(), [r, m] = x(""), [u, d] = x(), [p, j] = x("user"), [h, C] = x(!1), [A, $] = x(null), [_, q] = x(null), [Q, U] = x(!1), [f] = o.useForm(), [B, E] = x(!1), [W, ne] = x(null), [se, H] = x([]), [O, P] = x({}), [Y, ee] = x([]), [k, b] = x(!1), v = ge(() => [
+const Pl = () => {
+  const { message: s } = ye.useApp(), { t } = te("system"), { t: a } = te("common"), l = Me(), { enableSkillToolBinding: n } = Tt(), [i] = o.useForm(), [d, m] = x(""), [u, r] = x(), [p, j] = x("user"), [g, C] = x(!1), [A, $] = x(null), [_, q] = x(null), [Q, U] = x(!1), [f] = o.useForm(), [B, E] = x(!1), [W, ne] = x(null), [se, H] = x([]), [O, P] = x({}), [Y, ee] = x([]), [k, b] = x(!1), v = ge(() => [
     {
       value: "*",
       label: t("settings.skills.patternToolsetAll", { defaultValue: "* (all toolsets)" })
@@ -2935,23 +2934,23 @@ const Rl = () => {
       value: y.id,
       label: `${y.name} (${y.id})`
     }))
-  ], [se, t]), M = Se(() => {
+  ], [se, t]), M = we(() => {
     H([]), P({}), ee([]);
-  }, []), { loading: J, data: K, refresh: oe } = S(
+  }, []), { loading: J, data: K, refresh: oe } = w(
     () => V.system.listSkills({
       current: 1,
       page_size: 100,
-      search: r || void 0,
+      search: d || void 0,
       domain: u,
       is_preset: p === "user" ? !1 : void 0
     }),
     {
-      refreshDeps: [r, u, p],
+      refreshDeps: [d, u, p],
       onError: () => {
         s.error(t("settings.skills.fetchFailed", { defaultValue: "Failed to fetch skills" }));
       }
     }
-  ), { data: he = [] } = S(() => V.system.listSkillDomains()), Ae = (K == null ? void 0 : K.data) || [], Ee = (K == null ? void 0 : K.total) || 0, { run: Ce } = S(
+  ), { data: he = [] } = w(() => V.system.listSkillDomains()), Ae = (K == null ? void 0 : K.data) || [], Ee = (K == null ? void 0 : K.total) || 0, { run: Ce } = w(
     (y) => V.system.deleteSkill({ id: y }),
     {
       manual: !0,
@@ -2962,7 +2961,7 @@ const Rl = () => {
         s.error(t("settings.skills.deleteFailed", { defaultValue: "Failed to delete skill" }));
       }
     }
-  ), _e = Se(
+  ), _e = we(
     async (y, c) => {
       ne(y.id);
       try {
@@ -2974,7 +2973,7 @@ const Rl = () => {
       }
     },
     [t, oe]
-  ), { loading: we, run: Le } = S(
+  ), { loading: Se, run: Le } = w(
     (y) => V.system.uploadSkill(y.body, y.file),
     {
       manual: !0,
@@ -2985,7 +2984,7 @@ const Rl = () => {
         s.error(t("settings.skills.uploadFailed", { defaultValue: "Upload failed" }));
       }
     }
-  ), T = Se(
+  ), T = we(
     async (y) => {
       var c;
       b(!0);
@@ -2999,7 +2998,7 @@ const Rl = () => {
           )
         ]), le = ((c = F.data) == null ? void 0 : c.filter((lt) => lt.status === "enabled")) || [];
         H(le);
-        const { selections: ie, extraPatterns: $e } = Ll(ae.data || [], le);
+        const { selections: ie, extraPatterns: $e } = zl(ae.data || [], le);
         P(ie), ee($e);
       } catch {
         s.error(t("settings.skills.aiToolsLoadFailed", { defaultValue: "Failed to load AI tool bindings" })), M();
@@ -3010,8 +3009,8 @@ const Rl = () => {
     [M, t]
   );
   De(() => {
-    !h || !(A != null && A.id) || !i || T(A.id);
-  }, [h, A == null ? void 0 : A.id, i, T]);
+    !g || !(A != null && A.id) || !n || T(A.id);
+  }, [g, A == null ? void 0 : A.id, n, T]);
   const re = (y, c) => {
     P((F) => ({ ...F, [y]: c }));
   }, xe = (y, c, F) => {
@@ -3020,23 +3019,23 @@ const Rl = () => {
       [y]: F ? [...c] : []
     }));
   }, Te = () => {
-    $(null), q(null), n.resetFields(), M(), C(!0);
+    $(null), q(null), i.resetFields(), M(), C(!0);
   }, Ne = (y) => {
-    $(y), q(null), n.setFieldsValue({
+    $(y), q(null), i.setFieldsValue({
       name: y.name,
       description: y.description,
       category: y.category,
       domain: y.domain
     }), M(), C(!0);
   }, R = (y) => {
-    $(null), q(y), n.setFieldsValue({
+    $(null), q(y), i.setFieldsValue({
       name: t("settings.skills.cloneNameDefault", { name: y.name, defaultValue: "{{name}} (copy)" }),
       description: y.description,
       category: y.category,
       domain: y.domain
     }), M(), C(!0);
   }, D = () => {
-    n.validateFields().then(async (y) => {
+    i.validateFields().then(async (y) => {
       E(!0);
       try {
         if (A) {
@@ -3046,8 +3045,8 @@ const Rl = () => {
             category: y.category ?? "",
             domain: y.domain ?? ""
           };
-          if (await V.system.updateSkill({ id: A.id }, c), i) {
-            const F = zl(O, Y);
+          if (await V.system.updateSkill({ id: A.id }, c), n) {
+            const F = Ol(O, Y);
             await V.system.replaceSkillAiToolBindings(
               { id: A.id },
               { bindings: F }
@@ -3062,7 +3061,7 @@ const Rl = () => {
             category: y.category ?? "",
             domain: y.domain ?? ""
           }, { id: F } = await V.system.cloneSkill(c);
-          s.success(t("settings.skills.cloneSuccess", { defaultValue: "Skill cloned" })), C(!1), q(null), n.resetFields(), M(), oe(), F && l(`/system/settings/skills/${F}/edit`);
+          s.success(t("settings.skills.cloneSuccess", { defaultValue: "Skill cloned" })), C(!1), q(null), i.resetFields(), M(), oe(), F && l(`/system/settings/skills/${F}/edit`);
           return;
         } else {
           const c = {
@@ -3074,7 +3073,7 @@ const Rl = () => {
           };
           await V.system.createSkill(c), s.success(t("settings.skills.createSuccess", { defaultValue: "Skill created" }));
         }
-        C(!1), $(null), q(null), n.resetFields(), M(), oe();
+        C(!1), $(null), q(null), i.resetFields(), M(), oe();
       } catch {
         s.error(
           A ? t("settings.skills.updateFailed", { defaultValue: "Failed to update skill" }) : _ ? t("settings.skills.cloneFailed", { defaultValue: "Failed to clone skill" }) : t("settings.skills.createFailed", { defaultValue: "Failed to create skill" })
@@ -3092,7 +3091,7 @@ const Rl = () => {
     }
     const F = f.getFieldValue("category"), ae = f.getFieldValue("domain");
     Le({ body: { category: F, domain: ae }, file: c });
-  }, L = i && A, I = L ? 720 : 560, Z = !A && !_, Fe = [
+  }, L = n && A, I = L ? 720 : 560, Z = !A && !_, Fe = [
     {
       title: t("settings.skills.name", { defaultValue: "Name" }),
       dataIndex: "name",
@@ -3156,7 +3155,7 @@ const Rl = () => {
             },
             {
               key: "view",
-              icon: /* @__PURE__ */ e.jsx(es, {}),
+              icon: /* @__PURE__ */ e.jsx(ts, {}),
               tooltip: t("settings.skills.actionPreview", { defaultValue: "Preview" }),
               onClick: async () => l(`/system/settings/skills/${c.id}/preview`),
               permission: "system:skills:view"
@@ -3173,7 +3172,7 @@ const Rl = () => {
             },
             {
               key: "clone",
-              icon: /* @__PURE__ */ e.jsx(Qt, {}),
+              icon: /* @__PURE__ */ e.jsx(Yt, {}),
               tooltip: t("settings.skills.actionClone", { defaultValue: "Clone" }),
               onClick: async () => R(c),
               permission: "system:skills:create"
@@ -3206,7 +3205,7 @@ const Rl = () => {
     /* @__PURE__ */ e.jsx(ue, { style: { marginBottom: 16 }, children: /* @__PURE__ */ e.jsxs(Qe, { justify: "space-between", align: "middle", children: [
       /* @__PURE__ */ e.jsx(Oe, { children: /* @__PURE__ */ e.jsxs(X, { children: [
         /* @__PURE__ */ e.jsx(
-          w.Search,
+          S.Search,
           {
             placeholder: a("search", { defaultValue: "Search" }),
             allowClear: !0,
@@ -3221,7 +3220,7 @@ const Rl = () => {
             allowClear: !0,
             style: { width: 200 },
             value: u,
-            onChange: d,
+            onChange: r,
             options: he.map((y) => ({ value: y, label: y }))
           }
         ),
@@ -3241,7 +3240,7 @@ const Rl = () => {
       /* @__PURE__ */ e.jsx(Oe, { children: /* @__PURE__ */ e.jsxs(X, { children: [
         /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(Pe, {}), onClick: () => oe(), children: a("refresh", { defaultValue: "Refresh" }) }),
         /* @__PURE__ */ e.jsx(je, { permission: "system:skills:create", children: /* @__PURE__ */ e.jsx(z, { type: "primary", icon: /* @__PURE__ */ e.jsx(He, {}), onClick: Te, children: t("settings.skills.create", { defaultValue: "Create skill" }) }) }),
-        /* @__PURE__ */ e.jsx(je, { permission: "system:skills:create", children: /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(zt, {}), onClick: () => U(!0), children: t("settings.skills.upload", { defaultValue: "Upload skill" }) }) })
+        /* @__PURE__ */ e.jsx(je, { permission: "system:skills:create", children: /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(Ot, {}), onClick: () => U(!0), children: t("settings.skills.upload", { defaultValue: "Upload skill" }) }) })
       ] }) })
     ] }) }),
     /* @__PURE__ */ e.jsxs(ue, { children: [
@@ -3259,7 +3258,7 @@ const Rl = () => {
         be,
         {
           title: A ? t("settings.skills.editSkill", { defaultValue: "Edit skill" }) : _ ? t("settings.skills.cloneSkill", { defaultValue: "Clone skill" }) : t("settings.skills.createSkill", { defaultValue: "Create skill" }),
-          open: h,
+          open: g,
           onOk: D,
           onCancel: () => {
             C(!1), $(null), q(null), M();
@@ -3267,12 +3266,12 @@ const Rl = () => {
           confirmLoading: B,
           width: I,
           getContainer: ".site-layout",
-          children: /* @__PURE__ */ e.jsxs(o, { form: n, layout: "vertical", autoComplete: "off", children: [
-            /* @__PURE__ */ e.jsx(o.Item, { name: "name", label: t("settings.skills.name", { defaultValue: "Name" }), rules: [{ required: !0 }], children: /* @__PURE__ */ e.jsx(w, {}) }),
-            /* @__PURE__ */ e.jsx(o.Item, { name: "description", label: t("settings.skills.description", { defaultValue: "Description" }), children: /* @__PURE__ */ e.jsx(Nt, { rows: 2 }) }),
-            /* @__PURE__ */ e.jsx(o.Item, { name: "category", label: t("settings.skills.category", { defaultValue: "Category" }), children: /* @__PURE__ */ e.jsx(w, {}) }),
+          children: /* @__PURE__ */ e.jsxs(o, { form: i, layout: "vertical", autoComplete: "off", children: [
+            /* @__PURE__ */ e.jsx(o.Item, { name: "name", label: t("settings.skills.name", { defaultValue: "Name" }), rules: [{ required: !0 }], children: /* @__PURE__ */ e.jsx(S, {}) }),
+            /* @__PURE__ */ e.jsx(o.Item, { name: "description", label: t("settings.skills.description", { defaultValue: "Description" }), children: /* @__PURE__ */ e.jsx(Mt, { rows: 2 }) }),
+            /* @__PURE__ */ e.jsx(o.Item, { name: "category", label: t("settings.skills.category", { defaultValue: "Category" }), children: /* @__PURE__ */ e.jsx(S, {}) }),
             /* @__PURE__ */ e.jsx(o.Item, { name: "domain", label: t("settings.skills.domain", { defaultValue: "Domain" }), children: /* @__PURE__ */ e.jsx(G, { allowClear: !0, placeholder: a("optional", { defaultValue: "Optional" }), options: he.map((y) => ({ value: y, label: y })) }) }),
-            Z && /* @__PURE__ */ e.jsx(o.Item, { name: "content", label: t("settings.skills.initialContent", { defaultValue: "Initial SKILL.md content (optional)" }), children: /* @__PURE__ */ e.jsx(Nt, { rows: 6, placeholder: `---
+            Z && /* @__PURE__ */ e.jsx(o.Item, { name: "content", label: t("settings.skills.initialContent", { defaultValue: "Initial SKILL.md content (optional)" }), children: /* @__PURE__ */ e.jsx(Mt, { rows: 6, placeholder: `---
 name: my-skill
 description: ...
 ---
@@ -3292,7 +3291,7 @@ description: ...
                     size: "small",
                     title: /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", alignItems: "center", gap: 8 }, children: [
                       /* @__PURE__ */ e.jsx(
-                        pt,
+                        ft,
                         {
                           checked: ae,
                           indeterminate: le,
@@ -3302,7 +3301,7 @@ description: ...
                       /* @__PURE__ */ e.jsx("span", { children: y.name })
                     ] }),
                     extra: y.description ? /* @__PURE__ */ e.jsx("span", { children: y.description }) : void 0,
-                    children: (y.tools || []).length > 0 ? /* @__PURE__ */ e.jsx(pt.Group, { style: { width: "100%" }, value: F, onChange: (ie) => re(y.id, ie), children: /* @__PURE__ */ e.jsx(X, { direction: "vertical", style: { width: "100%" }, children: (y.tools || []).map((ie) => /* @__PURE__ */ e.jsx(pt, { value: ie.name, children: /* @__PURE__ */ e.jsxs("div", { children: [
+                    children: (y.tools || []).length > 0 ? /* @__PURE__ */ e.jsx(ft.Group, { style: { width: "100%" }, value: F, onChange: (ie) => re(y.id, ie), children: /* @__PURE__ */ e.jsx(X, { direction: "vertical", style: { width: "100%" }, children: (y.tools || []).map((ie) => /* @__PURE__ */ e.jsx(ft, { value: ie.name, children: /* @__PURE__ */ e.jsxs("div", { children: [
                       /* @__PURE__ */ e.jsx("div", { children: ie.name }),
                       ie.description && /* @__PURE__ */ e.jsx("div", { style: { color: "rgba(0,0,0,0.45)", fontSize: 12 }, children: ie.description })
                     ] }) }, ie.name)) }) }) : /* @__PURE__ */ e.jsx(
@@ -3333,13 +3332,13 @@ description: ...
                       },
                       children: [
                         /* @__PURE__ */ e.jsx(
-                          At,
+                          Et,
                           {
                             allowClear: !0,
                             style: { flex: 1, minWidth: 0 },
                             placeholder: t("settings.skills.patternToolsetPlaceholder", { defaultValue: "Toolset ID" }),
                             value: y.toolset_id,
-                            options: cs(v, y.toolset_id),
+                            options: ms(v, y.toolset_id),
                             filterOption: (F, ae) => {
                               const le = ae;
                               return `${(le == null ? void 0 : le.value) ?? ""} ${(le == null ? void 0 : le.label) ?? ""}`.toLowerCase().includes(F.toLowerCase());
@@ -3353,13 +3352,13 @@ description: ...
                           }
                         ),
                         /* @__PURE__ */ e.jsx(
-                          At,
+                          Et,
                           {
                             allowClear: !0,
                             style: { flex: 1, minWidth: 0 },
                             placeholder: t("settings.skills.patternToolNamePlaceholder", { defaultValue: "Tool name" }),
                             value: y.tool_name,
-                            options: Ol(
+                            options: Rl(
                               se,
                               y.toolset_id,
                               y.tool_name,
@@ -3411,29 +3410,29 @@ description: ...
           open: Q,
           onOk: de,
           onCancel: () => U(!1),
-          confirmLoading: we,
+          confirmLoading: Se,
           getContainer: ".site-layout",
           children: /* @__PURE__ */ e.jsxs(o, { form: f, layout: "vertical", children: [
-            /* @__PURE__ */ e.jsx(o.Item, { name: "file", label: t("settings.skills.file", { defaultValue: "File (.md or .zip)" }), rules: [{ required: !0 }], children: /* @__PURE__ */ e.jsx(ks, { maxCount: 1, beforeUpload: () => !1, accept: ".md,.zip", children: /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(zt, {}), children: a("selectFile", { defaultValue: "Select file" }) }) }) }),
-            /* @__PURE__ */ e.jsx(o.Item, { name: "category", label: t("settings.skills.category", { defaultValue: "Category" }), children: /* @__PURE__ */ e.jsx(w, {}) }),
+            /* @__PURE__ */ e.jsx(o.Item, { name: "file", label: t("settings.skills.file", { defaultValue: "File (.md or .zip)" }), rules: [{ required: !0 }], children: /* @__PURE__ */ e.jsx(vs, { maxCount: 1, beforeUpload: () => !1, accept: ".md,.zip", children: /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(Ot, {}), children: a("selectFile", { defaultValue: "Select file" }) }) }) }),
+            /* @__PURE__ */ e.jsx(o.Item, { name: "category", label: t("settings.skills.category", { defaultValue: "Category" }), children: /* @__PURE__ */ e.jsx(S, {}) }),
             /* @__PURE__ */ e.jsx(o.Item, { name: "domain", label: t("settings.skills.domain", { defaultValue: "Domain" }), children: /* @__PURE__ */ e.jsx(G, { allowClear: !0, placeholder: a("optional", { defaultValue: "Optional" }), options: he.map((y) => ({ value: y, label: y })) }) })
           ] })
         }
       )
     ] })
   ] });
-}, Pl = () => {
-  const { message: s } = ye.useApp(), t = Me(), { t: a } = te("system"), { t: l } = te("task"), { t: i } = te("common"), [n] = o.useForm(), { data: r } = S(V.system.listLogStorageBackends), { data: m } = S(V.system.getTaskSettingFields), u = (r ?? []).map((_) => ({
+}, Nl = () => {
+  const { message: s } = ye.useApp(), t = Me(), { t: a } = te("system"), { t: l } = te("task"), { t: n } = te("common"), [i] = o.useForm(), { data: d } = w(V.system.listLogStorageBackends), { data: m } = w(V.system.getTaskSettingFields), u = (d ?? []).map((_) => ({
     value: _.id,
     label: a(`settings.task.logStorage.${_.id}`, { defaultValue: _.name })
-  })), { loading: d, refresh: p } = S(V.system.getTaskSettings, {
+  })), { loading: r, refresh: p } = w(V.system.getTaskSettings, {
     onSuccess: (_) => {
-      _ && n.setFieldsValue(_);
+      _ && i.setFieldsValue(_);
     },
     onError: () => {
       s.error(a("settings.fetchFailed", { defaultValue: "Failed to fetch settings" }));
     }
-  }), { loading: j, run: h } = S(V.system.updateTaskSettings, {
+  }), { loading: j, run: g } = w(V.system.updateTaskSettings, {
     manual: !0,
     onSuccess: () => {
       s.success(a("settings.updateSuccess", { defaultValue: "Settings updated successfully" })), p();
@@ -3442,7 +3441,7 @@ description: ...
       s.error(a("settings.updateFailed", { defaultValue: "Failed to update settings" }));
     }
   }), C = (_) => {
-    h(_);
+    g(_);
   }, A = (_) => {
     switch (_.value_type) {
       case "int":
@@ -3463,15 +3462,15 @@ description: ...
       case "enum":
         return /* @__PURE__ */ e.jsx(G, { options: _.enum_options || [] });
       case "rich_text":
-        return /* @__PURE__ */ e.jsx(ds, { theme: "snow" });
+        return /* @__PURE__ */ e.jsx(us, { theme: "snow" });
       default:
-        return /* @__PURE__ */ e.jsx(w, {});
+        return /* @__PURE__ */ e.jsx(S, {});
     }
   }, $ = (_) => _.value_type === "int" || _.value_type === "number" || _.value_type === "percentage" ? [{ type: "number" }] : [];
-  return /* @__PURE__ */ e.jsx(ve, { spinning: d, children: /* @__PURE__ */ e.jsxs(
+  return /* @__PURE__ */ e.jsx(ve, { spinning: r, children: /* @__PURE__ */ e.jsxs(
     o,
     {
-      form: n,
+      form: i,
       layout: "vertical",
       onFinish: C,
       children: [
@@ -3488,7 +3487,7 @@ description: ...
               {
                 options: u,
                 placeholder: a("settings.task.logStoragePlaceholder", { defaultValue: "Select backend" }),
-                loading: r === void 0
+                loading: d === void 0
               }
             )
           }
@@ -3505,64 +3504,64 @@ description: ...
           _.key
         )),
         /* @__PURE__ */ e.jsx(o.Item, { children: /* @__PURE__ */ e.jsxs(X, { children: [
-          /* @__PURE__ */ e.jsx(z, { type: "primary", htmlType: "submit", loading: j, icon: /* @__PURE__ */ e.jsx(Ye, {}), children: i("save", { defaultValue: "Save" }) }),
-          /* @__PURE__ */ e.jsx(z, { onClick: () => p(), icon: /* @__PURE__ */ e.jsx(Pe, {}), children: i("refresh", { defaultValue: "Refresh" }) }),
-          /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(ts, {}), onClick: () => t("/tasks"), children: l("listTitle", { defaultValue: "Task List" }) }),
-          /* @__PURE__ */ e.jsx(je, { permission: "task:schedule:list", children: /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(Rs, {}), onClick: () => t("/tasks/schedules"), children: l("scheduledTasks", { defaultValue: "Scheduled Tasks" }) }) })
+          /* @__PURE__ */ e.jsx(z, { type: "primary", htmlType: "submit", loading: j, icon: /* @__PURE__ */ e.jsx(Ye, {}), children: n("save", { defaultValue: "Save" }) }),
+          /* @__PURE__ */ e.jsx(z, { onClick: () => p(), icon: /* @__PURE__ */ e.jsx(Pe, {}), children: n("refresh", { defaultValue: "Refresh" }) }),
+          /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(ss, {}), onClick: () => t("/tasks"), children: l("listTitle", { defaultValue: "Task List" }) }),
+          /* @__PURE__ */ e.jsx(je, { permission: "task:schedule:list", children: /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(Ps, {}), onClick: () => t("/tasks/schedules"), children: l("scheduledTasks", { defaultValue: "Scheduled Tasks" }) }) })
         ] }) })
       ]
     }
   ) });
-}, { Text: Mt } = Ie;
-function Nl(s, t) {
+}, { Text: Dt } = Ie;
+function Ml(s, t) {
   return t === "anonymous" ? s("settings.rateLimit.anonymous", { defaultValue: "Anonymous (IP)" }) : t === "user" ? s("settings.rateLimit.user", { defaultValue: "User" }) : t === "service_account" ? s("settings.rateLimit.serviceAccount", { defaultValue: "Service account" }) : t || "";
 }
-function ft(s) {
-  var l, i;
-  const t = (l = s.full_name) == null ? void 0 : l.trim(), a = (i = s.username) == null ? void 0 : i.trim();
+function gt(s) {
+  var l, n;
+  const t = (l = s.full_name) == null ? void 0 : l.trim(), a = (n = s.username) == null ? void 0 : n.trim();
   return t && a && t !== a ? `${t} (${a})` : t || a || s.id;
 }
-function gt(s) {
+function ht(s) {
   var t;
   return ((t = s.name) == null ? void 0 : t.trim()) || s.id;
 }
-const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
+const xt = { marginBottom: 0 }, Dl = ({ onResetSubject: s }) => {
   const { t } = te("system"), { t: a } = te("common"), l = [
     { key: "anonymous", label: t("settings.rateLimit.anonymous", { defaultValue: "Anonymous (IP)" }) },
     { key: "user", label: t("settings.rateLimit.user", { defaultValue: "User" }) },
     { key: "service_account", label: t("settings.rateLimit.serviceAccount", { defaultValue: "Service account" }) }
-  ], i = [
+  ], n = [
     { title: t("settings.rateLimit.subjectType", { defaultValue: "Subject" }), dataIndex: "label", width: 180 },
     {
       title: `${t("settings.rateLimit.rate", { defaultValue: "Rate" })} / ${t("settings.rateLimit.period", { defaultValue: "Period" })}`,
-      render: (n, r) => /* @__PURE__ */ e.jsx(o.Item, { style: ht, children: /* @__PURE__ */ e.jsxs(X.Compact, { children: [
-        /* @__PURE__ */ e.jsx(o.Item, { name: [r.key, "rate"], rules: [{ required: !0 }], noStyle: !0, children: /* @__PURE__ */ e.jsx(fe, { min: 1, style: { width: 88 } }) }),
-        /* @__PURE__ */ e.jsx(o.Item, { name: [r.key, "period"], noStyle: !0, children: /* @__PURE__ */ e.jsx(w, { placeholder: "1m", style: { width: 72 } }) })
+      render: (i, d) => /* @__PURE__ */ e.jsx(o.Item, { style: xt, children: /* @__PURE__ */ e.jsxs(X.Compact, { children: [
+        /* @__PURE__ */ e.jsx(o.Item, { name: [d.key, "rate"], rules: [{ required: !0 }], noStyle: !0, children: /* @__PURE__ */ e.jsx(fe, { min: 1, style: { width: 88 } }) }),
+        /* @__PURE__ */ e.jsx(o.Item, { name: [d.key, "period"], noStyle: !0, children: /* @__PURE__ */ e.jsx(S, { placeholder: "1m", style: { width: 72 } }) })
       ] }) })
     },
     {
       title: t("settings.rateLimit.burst", { defaultValue: "Burst" }),
       width: 120,
-      render: (n, r) => /* @__PURE__ */ e.jsx(o.Item, { name: [r.key, "burst"], style: ht, children: /* @__PURE__ */ e.jsx(fe, { min: 1, style: { width: "100%" } }) })
+      render: (i, d) => /* @__PURE__ */ e.jsx(o.Item, { name: [d.key, "burst"], style: xt, children: /* @__PURE__ */ e.jsx(fe, { min: 1, style: { width: "100%" } }) })
     },
     {
       title: t("settings.rateLimit.quota", { defaultValue: "Quota" }),
       width: 120,
-      render: (n, r) => /* @__PURE__ */ e.jsx(o.Item, { name: [r.key, "quota"], style: ht, children: /* @__PURE__ */ e.jsx(fe, { min: 0, style: { width: "100%" }, placeholder: "0" }) })
+      render: (i, d) => /* @__PURE__ */ e.jsx(o.Item, { name: [d.key, "quota"], style: xt, children: /* @__PURE__ */ e.jsx(fe, { min: 0, style: { width: "100%" }, placeholder: "0" }) })
     },
     {
       title: a("actions", { defaultValue: "Actions" }),
       width: 64,
-      render: (n, r) => /* @__PURE__ */ e.jsx(Ke, { actions: [
+      render: (i, d) => /* @__PURE__ */ e.jsx(Ke, { actions: [
         {
           key: "reset",
           permission: "system:rate_limit:update",
-          icon: /* @__PURE__ */ e.jsx(bt, {}),
+          icon: /* @__PURE__ */ e.jsx(Vt, {}),
           htmlType: "button",
           tooltip: t("settings.rateLimit.resetSubject", { defaultValue: "Reset counters" }),
           confirm: { title: t("settings.rateLimit.resetSubjectConfirm", { defaultValue: "Reset shared-bucket counters for this subject type?" }) },
           onClick: async () => {
-            await (s == null ? void 0 : s(r.key));
+            await (s == null ? void 0 : s(d.key));
           }
         }
       ] })
@@ -3574,44 +3573,44 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
       size: "small",
       pagination: !1,
       rowKey: "key",
-      columns: i,
+      columns: n,
       dataSource: l
     }
   );
-}, Dl = () => {
-  const { message: s } = ye.useApp(), { t } = te("system"), { t: a } = te("common"), { hasPermission: l } = Tt(), i = l("system:rate_limit:update"), [n] = o.useForm(), [r] = o.useForm(), [m, u] = x(!1), [d, p] = x(null), [j, h] = x({ current: 1, page_size: 10 }), [C, A] = x(""), [$, _] = x(""), [q, Q] = x(""), U = o.useWatch("subject_type", r), f = o.useWatch("subject_id", r), { data: B, loading: E, refresh: W } = S(V.system.getRateLimitSettings, {
-    onSuccess: (L) => n.setFieldsValue(L),
+}, Ul = () => {
+  const { message: s } = ye.useApp(), { t } = te("system"), { t: a } = te("common"), { hasPermission: l } = Ft(), n = l("system:rate_limit:update"), [i] = o.useForm(), [d] = o.useForm(), [m, u] = x(!1), [r, p] = x(null), [j, g] = x({ current: 1, page_size: 10 }), [C, A] = x(""), [$, _] = x(""), [q, Q] = x(""), U = o.useWatch("subject_type", d), f = o.useWatch("subject_id", d), { data: B, loading: E, refresh: W } = w(V.system.getRateLimitSettings, {
+    onSuccess: (L) => i.setFieldsValue(L),
     onError: () => s.error(t("settings.fetchFailed", { defaultValue: "Failed to fetch settings" }))
-  }), { loading: ne, run: se } = S(V.system.updateRateLimitSettings, {
+  }), { loading: ne, run: se } = w(V.system.updateRateLimitSettings, {
     manual: !0,
     onSuccess: () => {
       s.success(t("settings.updateSuccess", { defaultValue: "Settings updated successfully" })), W();
     },
     onError: (L) => s.error(L.message || t("settings.updateFailed", { defaultValue: "Failed to update settings" }))
-  }), { data: H, loading: O, refresh: P } = S(
+  }), { data: H, loading: O, refresh: P } = w(
     () => V.system.listRateLimitRules({ current: j.current, page_size: j.page_size, search: C || void 0 }),
     { refreshDeps: [j.current, j.page_size, C] }
-  ), { data: Y, loading: ee } = S(
+  ), { data: Y, loading: ee } = w(
     () => V.authorization.listUsers({ current: 1, page_size: 100 })
-  ), { data: k, loading: b } = S(
+  ), { data: k, loading: b } = w(
     () => V.authorization.listUsers({ current: 1, page_size: 100, keywords: $.trim() }),
     { debounceWait: 300, refreshDeps: [$], ready: $.trim().length > 0 }
-  ), { data: v, loading: M } = S(
+  ), { data: v, loading: M } = w(
     () => V.authorization.getServiceAccounts({ current: 1, page_size: 100 })
-  ), { data: J, loading: K } = S(
+  ), { data: J, loading: K } = w(
     () => V.authorization.getServiceAccounts({ current: 1, page_size: 100, search: q.trim() }),
     { debounceWait: 300, refreshDeps: [q], ready: q.trim().length > 0 }
   ), oe = ge(() => {
     const L = new Set(((Y == null ? void 0 : Y.data) ?? []).map((Z) => Z.id)), I = /* @__PURE__ */ new Set();
     for (const Z of (H == null ? void 0 : H.data) ?? [])
       Z.subject_type === "user" && Z.subject_id && !L.has(Z.subject_id) && I.add(Z.subject_id);
-    return (d == null ? void 0 : d.subject_type) === "user" && d.subject_id && !L.has(d.subject_id) && I.add(d.subject_id), Array.from(I).sort();
-  }, [Y, H, d]), he = ge(() => {
+    return (r == null ? void 0 : r.subject_type) === "user" && r.subject_id && !L.has(r.subject_id) && I.add(r.subject_id), Array.from(I).sort();
+  }, [Y, H, r]), he = ge(() => {
     const L = new Set(((v == null ? void 0 : v.data) ?? []).map((Z) => Z.id)), I = /* @__PURE__ */ new Set();
     for (const Z of (H == null ? void 0 : H.data) ?? [])
       Z.subject_type === "service_account" && Z.subject_id && !L.has(Z.subject_id) && I.add(Z.subject_id);
-    return (d == null ? void 0 : d.subject_type) === "service_account" && d.subject_id && !L.has(d.subject_id) && I.add(d.subject_id), Array.from(I).sort();
-  }, [v, H, d]), { data: Ae } = S(
+    return (r == null ? void 0 : r.subject_type) === "service_account" && r.subject_id && !L.has(r.subject_id) && I.add(r.subject_id), Array.from(I).sort();
+  }, [v, H, r]), { data: Ae } = w(
     async () => (await Promise.all(oe.map(async (I) => {
       try {
         return await V.authorization.getUser({ id: I });
@@ -3621,7 +3620,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
     }))).filter((I) => !!I),
     { ready: oe.length > 0, refreshDeps: [oe.join(`
 `)] }
-  ), { data: Ee } = S(
+  ), { data: Ee } = w(
     async () => (await Promise.all(he.map(async (I) => {
       try {
         return await V.authorization.getServiceAccountById({ id: I });
@@ -3641,18 +3640,18 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
     for (const I of [...(v == null ? void 0 : v.data) ?? [], ...(J == null ? void 0 : J.data) ?? [], ...Ee ?? []])
       L.set(I.id, I);
     return L;
-  }, [v, J, Ee]), we = ge(() => {
-    const I = (($.trim() ? k == null ? void 0 : k.data : Y == null ? void 0 : Y.data) ?? []).map((Z) => ({ value: Z.id, label: ft(Z) }));
+  }, [v, J, Ee]), Se = ge(() => {
+    const I = (($.trim() ? k == null ? void 0 : k.data : Y == null ? void 0 : Y.data) ?? []).map((Z) => ({ value: Z.id, label: gt(Z) }));
     if (U === "user" && f && !I.some((Z) => Z.value === f)) {
       const Z = Ce.get(f);
-      I.unshift({ value: f, label: Z ? ft(Z) : f });
+      I.unshift({ value: f, label: Z ? gt(Z) : f });
     }
     return I;
   }, [$, k, Y, U, f, Ce]), Le = ge(() => {
-    const I = ((q.trim() ? J == null ? void 0 : J.data : v == null ? void 0 : v.data) ?? []).map((Z) => ({ value: Z.id, label: gt(Z) }));
+    const I = ((q.trim() ? J == null ? void 0 : J.data : v == null ? void 0 : v.data) ?? []).map((Z) => ({ value: Z.id, label: ht(Z) }));
     if (U === "service_account" && f && !I.some((Z) => Z.value === f)) {
       const Z = _e.get(f);
-      I.unshift({ value: f, label: Z ? gt(Z) : f });
+      I.unshift({ value: f, label: Z ? ht(Z) : f });
     }
     return I;
   }, [q, J, v, U, f, _e]), T = [
@@ -3661,24 +3660,24 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
     { value: "service_account", label: t("settings.rateLimit.serviceAccount", { defaultValue: "Service account" }) }
   ], re = (L, I) => {
     if (!I)
-      return /* @__PURE__ */ e.jsx(Mt, { type: "secondary", children: t("settings.rateLimit.subjectAll", { defaultValue: "All" }) });
+      return /* @__PURE__ */ e.jsx(Dt, { type: "secondary", children: t("settings.rateLimit.subjectAll", { defaultValue: "All" }) });
     if (L === "user") {
-      const Z = Ce.get(I), Fe = Z ? ft(Z) : I;
+      const Z = Ce.get(I), Fe = Z ? gt(Z) : I;
       return Fe === I ? Fe : /* @__PURE__ */ e.jsx(Xe, { title: I, children: Fe });
     }
     if (L === "service_account") {
-      const Z = _e.get(I), Fe = Z ? gt(Z) : I;
+      const Z = _e.get(I), Fe = Z ? ht(Z) : I;
       return Fe === I ? Fe : /* @__PURE__ */ e.jsx(Xe, { title: I, children: Fe });
     }
     return I;
   }, xe = () => {
-    p(null), r.resetFields(), r.setFieldsValue({ subject_type: "user", period: "1m", enabled: !0, method: "GET", quota: 0 }), u(!0);
+    p(null), d.resetFields(), d.setFieldsValue({ subject_type: "user", period: "1m", enabled: !0, method: "GET", quota: 0 }), u(!0);
   }, Te = (L) => {
-    p(L), r.setFieldsValue(L), u(!0);
-  }, { run: Ne, loading: R } = S(
+    p(L), d.setFieldsValue(L), u(!0);
+  }, { run: Ne, loading: R } = w(
     async (L) => {
       const I = { ...L, subject_id: L.subject_id || "", enabled: L.enabled !== !1 };
-      return d != null && d.id ? V.system.updateRateLimitRule({ id: d.id }, I) : V.system.createRateLimitRule(I);
+      return r != null && r.id ? V.system.updateRateLimitRule({ id: r.id }, I) : V.system.createRateLimitRule(I);
     },
     {
       manual: !0,
@@ -3698,7 +3697,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
       title: t("settings.rateLimit.subjectType", { defaultValue: "Subject" }),
       dataIndex: "subject_type",
       width: 160,
-      render: (L) => Nl(t, L)
+      render: (L) => Ml(t, L)
     },
     {
       title: t("settings.rateLimit.subjectName", { defaultValue: "Subject" }),
@@ -3738,7 +3737,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
         {
           key: "reset",
           permission: "system:rate_limit:update",
-          icon: /* @__PURE__ */ e.jsx(bt, {}),
+          icon: /* @__PURE__ */ e.jsx(Vt, {}),
           tooltip: t("settings.rateLimit.resetRule", { defaultValue: "Reset counters" }),
           confirm: { title: t("settings.rateLimit.resetRuleConfirm", { defaultValue: "Reset counters for this rule?" }) },
           onClick: async () => {
@@ -3763,10 +3762,10 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
         message: t("settings.rateLimit.memoryWarn", { defaultValue: "Cluster mode with in-memory store: limits are per node. Use rate_limit.store=redis for cluster-wide limits." })
       }
     ),
-    /* @__PURE__ */ e.jsxs(o, { form: n, layout: "vertical", onFinish: se, disabled: !i, children: [
+    /* @__PURE__ */ e.jsxs(o, { form: i, layout: "vertical", onFinish: se, disabled: !n, children: [
       /* @__PURE__ */ e.jsxs(X, { wrap: !0, align: "center", style: { marginBottom: 16 }, children: [
         /* @__PURE__ */ e.jsx(o.Item, { name: "enabled", label: t("settings.rateLimit.enabled", { defaultValue: "Enable rate limiting" }), valuePropName: "checked", style: { marginBottom: 0 }, children: /* @__PURE__ */ e.jsx(pe, {}) }),
-        /* @__PURE__ */ e.jsxs(Mt, { type: "secondary", children: [
+        /* @__PURE__ */ e.jsxs(Dt, { type: "secondary", children: [
           t("settings.rateLimit.storeLabel", { defaultValue: "Store" }),
           ": ",
           (B == null ? void 0 : B.store) || "memory",
@@ -3778,7 +3777,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
       ] }),
       /* @__PURE__ */ e.jsx(et, { children: t("settings.rateLimit.defaults", { defaultValue: "Default shared buckets" }) }),
       /* @__PURE__ */ e.jsx(
-        Ml,
+        Dl,
         {
           onResetSubject: (L) => D({
             scope: "subject",
@@ -3792,7 +3791,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
         /* @__PURE__ */ e.jsx(z, { type: "primary", htmlType: "submit", icon: /* @__PURE__ */ e.jsx(Ye, {}), loading: ne, children: a("save", { defaultValue: "Save" }) }),
         /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(Pe, {}), onClick: () => W(), children: a("refresh", { defaultValue: "Refresh" }) }),
         /* @__PURE__ */ e.jsx(
-          Xt,
+          Qt,
           {
             title: t("settings.rateLimit.resetAllConfirm", { defaultValue: "Reset every rate-limit and quota counter? Currently blocked clients will be allowed immediately." }),
             onConfirm: () => D({
@@ -3801,7 +3800,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
               subject_id: "",
               rule_id: ""
             }),
-            children: /* @__PURE__ */ e.jsx(z, { danger: !0, htmlType: "button", icon: /* @__PURE__ */ e.jsx(bt, {}), children: t("settings.rateLimit.resetAll", { defaultValue: "Reset all counters" }) })
+            children: /* @__PURE__ */ e.jsx(z, { danger: !0, htmlType: "button", icon: /* @__PURE__ */ e.jsx(Vt, {}), children: t("settings.rateLimit.resetAll", { defaultValue: "Reset all counters" }) })
           }
         )
       ] }) })
@@ -3809,12 +3808,12 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
     /* @__PURE__ */ e.jsx(et, { children: t("settings.rateLimit.routeRules", { defaultValue: "Route rules" }) }),
     /* @__PURE__ */ e.jsxs(X, { style: { marginBottom: 12 }, children: [
       /* @__PURE__ */ e.jsx(
-        w.Search,
+        S.Search,
         {
           allowClear: !0,
           placeholder: a("search", { defaultValue: "Search" }),
           onSearch: (L) => {
-            A(L), h((I) => ({ ...I, current: 1 }));
+            A(L), g((I) => ({ ...I, current: 1 }));
           },
           style: { width: 240 }
         }
@@ -3833,7 +3832,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
           current: (H == null ? void 0 : H.current) || j.current,
           pageSize: (H == null ? void 0 : H.page_size) || j.page_size,
           total: (H == null ? void 0 : H.total) || 0,
-          onChange: (L, I) => h({ current: L, page_size: I })
+          onChange: (L, I) => g({ current: L, page_size: I })
         }
       }
     ),
@@ -3841,20 +3840,20 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
       be,
       {
         open: m,
-        title: d ? t("settings.rateLimit.editRule", { defaultValue: "Edit rule" }) : t("settings.rateLimit.createRule", { defaultValue: "Create rule" }),
+        title: r ? t("settings.rateLimit.editRule", { defaultValue: "Edit rule" }) : t("settings.rateLimit.createRule", { defaultValue: "Create rule" }),
         onCancel: () => {
           u(!1), _(""), Q("");
         },
-        onOk: () => r.submit(),
+        onOk: () => d.submit(),
         confirmLoading: R,
         destroyOnHidden: !0,
-        children: /* @__PURE__ */ e.jsxs(o, { form: r, layout: "vertical", onFinish: Ne, disabled: !i, children: [
+        children: /* @__PURE__ */ e.jsxs(o, { form: d, layout: "vertical", onFinish: Ne, disabled: !n, children: [
           /* @__PURE__ */ e.jsx(o.Item, { name: "subject_type", label: t("settings.rateLimit.subjectType", { defaultValue: "Subject" }), rules: [{ required: !0 }], children: /* @__PURE__ */ e.jsx(
             G,
             {
               options: T,
               onChange: () => {
-                r.setFieldValue("subject_id", void 0), _(""), Q("");
+                d.setFieldValue("subject_id", void 0), _(""), Q("");
               }
             }
           ) }),
@@ -3872,7 +3871,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
                   filterOption: !1,
                   placeholder: t("settings.rateLimit.selectUser", { defaultValue: "Select a user" }),
                   loading: ee || b,
-                  options: we,
+                  options: Se,
                   onSearch: _,
                   onOpenChange: (L) => {
                     L || _("");
@@ -3892,13 +3891,13 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
                     L || Q("");
                   }
                 }
-              ) : /* @__PURE__ */ e.jsx(w, { placeholder: t("settings.rateLimit.subjectIdHint", { defaultValue: "Empty = all subjects of this type" }) })
+              ) : /* @__PURE__ */ e.jsx(S, { placeholder: t("settings.rateLimit.subjectIdHint", { defaultValue: "Empty = all subjects of this type" }) })
             }
           ),
-          /* @__PURE__ */ e.jsx(o.Item, { name: "method", label: t("settings.rateLimit.method", { defaultValue: "Method" }), children: /* @__PURE__ */ e.jsx(w, { placeholder: "GET" }) }),
-          /* @__PURE__ */ e.jsx(o.Item, { name: "path", label: t("settings.rateLimit.path", { defaultValue: "Path" }), extra: t("settings.rateLimit.pathHint", { defaultValue: "Gin full path, e.g. /api/ai/chat/sessions/:sessionId. Empty = shared bucket." }), children: /* @__PURE__ */ e.jsx(w, {}) }),
+          /* @__PURE__ */ e.jsx(o.Item, { name: "method", label: t("settings.rateLimit.method", { defaultValue: "Method" }), children: /* @__PURE__ */ e.jsx(S, { placeholder: "GET" }) }),
+          /* @__PURE__ */ e.jsx(o.Item, { name: "path", label: t("settings.rateLimit.path", { defaultValue: "Path" }), extra: t("settings.rateLimit.pathHint", { defaultValue: "Gin full path, e.g. /api/ai/chat/sessions/:sessionId. Empty = shared bucket." }), children: /* @__PURE__ */ e.jsx(S, {}) }),
           /* @__PURE__ */ e.jsx(o.Item, { name: "rate", label: t("settings.rateLimit.rate", { defaultValue: "Rate" }), rules: [{ required: !0 }], children: /* @__PURE__ */ e.jsx(fe, { min: 1, style: { width: "100%" } }) }),
-          /* @__PURE__ */ e.jsx(o.Item, { name: "period", label: t("settings.rateLimit.period", { defaultValue: "Period" }), children: /* @__PURE__ */ e.jsx(w, { placeholder: "1m" }) }),
+          /* @__PURE__ */ e.jsx(o.Item, { name: "period", label: t("settings.rateLimit.period", { defaultValue: "Period" }), children: /* @__PURE__ */ e.jsx(S, { placeholder: "1m" }) }),
           /* @__PURE__ */ e.jsx(o.Item, { name: "burst", label: t("settings.rateLimit.burst", { defaultValue: "Burst" }), children: /* @__PURE__ */ e.jsx(fe, { min: 1, style: { width: "100%" } }) }),
           /* @__PURE__ */ e.jsx(o.Item, { name: "quota", label: t("settings.rateLimit.quota", { defaultValue: "Daily quota" }), children: /* @__PURE__ */ e.jsx(fe, { min: 0, style: { width: "100%" } }) }),
           /* @__PURE__ */ e.jsx(
@@ -3916,46 +3915,46 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
       }
     )
   ] });
-}, { TextArea: Ul } = w, ql = /^[-_a-zA-Z0-9.]+$/, $l = () => {
-  const { message: s, modal: t } = ye.useApp(), a = Me(), { t: l, i18n: i } = te("system"), { t: n } = te("common"), r = (k) => {
+}, { TextArea: ql } = S, $l = /^[-_a-zA-Z0-9.]+$/, Bl = () => {
+  const { message: s, modal: t } = ye.useApp(), a = Me(), { t: l, i18n: n } = te("system"), { t: i } = te("common"), d = (k) => {
     if (!k) return "-";
     const b = new Date(k);
-    return Number.isNaN(b.getTime()) ? "-" : b.toLocaleString(i.language, {
+    return Number.isNaN(b.getTime()) ? "-" : b.toLocaleString(n.language, {
       dateStyle: "medium",
       timeStyle: "short"
     });
-  }, [m] = o.useForm(), [u, d] = x(!1), [p, j] = x(null), [h, C] = x(""), [A, $] = x(1), [_, q] = x(10), { loading: Q, data: U, refresh: f } = S(
-    () => Qs({ current: A, page_size: _, search: h }),
+  }, [m] = o.useForm(), [u, r] = x(!1), [p, j] = x(null), [g, C] = x(""), [A, $] = x(1), [_, q] = x(10), { loading: Q, data: U, refresh: f } = w(
+    () => Ys({ current: A, page_size: _, search: g }),
     {
-      refreshDeps: [A, _, h],
+      refreshDeps: [A, _, g],
       onError: (k) => {
         s.error(l("settings.organizations.fetchFailed", { defaultValue: "Failed to fetch organizations" })), console.error("Failed to fetch organizations:", k);
       }
     }
-  ), { loading: B, run: E } = S(
-    (k) => Ys(k),
+  ), { loading: B, run: E } = w(
+    (k) => el(k),
     {
       manual: !0,
       onSuccess: () => {
-        s.success(l("settings.organizations.createSuccess", { defaultValue: "Organization created successfully" })), d(!1), m.resetFields(), j(null), f();
+        s.success(l("settings.organizations.createSuccess", { defaultValue: "Organization created successfully" })), r(!1), m.resetFields(), j(null), f();
       },
       onError: (k) => {
         s.error((k == null ? void 0 : k.err) || l("settings.organizations.createFailed", { defaultValue: "Failed to create organization" }));
       }
     }
-  ), { loading: W, run: ne } = S(
-    ({ id: k, ...b }) => el({ id: k }, b),
+  ), { loading: W, run: ne } = w(
+    ({ id: k, ...b }) => tl({ id: k }, b),
     {
       manual: !0,
       onSuccess: () => {
-        s.success(l("settings.organizations.updateSuccess", { defaultValue: "Organization updated successfully" })), d(!1), m.resetFields(), j(null), f();
+        s.success(l("settings.organizations.updateSuccess", { defaultValue: "Organization updated successfully" })), r(!1), m.resetFields(), j(null), f();
       },
       onError: (k) => {
         s.error((k == null ? void 0 : k.err) || l("settings.organizations.updateFailed", { defaultValue: "Failed to update organization" }));
       }
     }
-  ), { run: se } = S(
-    (k) => tl({ id: k }),
+  ), { run: se } = w(
+    (k) => sl({ id: k }),
     {
       manual: !0,
       onSuccess: () => {
@@ -3966,14 +3965,14 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
       }
     }
   ), H = () => {
-    j(null), m.resetFields(), m.setFieldsValue({ status: "active" }), d(!0);
+    j(null), m.resetFields(), m.setFieldsValue({ status: "active" }), r(!0);
   }, O = (k) => {
     j(k), m.setFieldsValue({
       name: k.name,
       slug: k.slug,
       description: k.description,
       status: k.status
-    }), d(!0);
+    }), r(!0);
   }, P = (k) => {
     t.confirm({
       title: l("settings.organizations.deleteConfirm", { defaultValue: "Delete Organization" }),
@@ -4014,10 +4013,10 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
       dataIndex: "created_at",
       key: "created_at",
       width: 200,
-      render: (k) => r(k)
+      render: (k) => d(k)
     },
     {
-      title: n("actions", { defaultValue: "Actions" }),
+      title: i("actions", { defaultValue: "Actions" }),
       key: "actions",
       render: (k, b) => /* @__PURE__ */ e.jsx(
         Ke,
@@ -4025,7 +4024,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
           actions: [
             {
               key: "view",
-              icon: /* @__PURE__ */ e.jsx(es, {}),
+              icon: /* @__PURE__ */ e.jsx(ts, {}),
               onClick: async () => a(`/system/settings/organizations/${b.id}`),
               permission: "system:organization:view"
             },
@@ -4054,7 +4053,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
         style: { marginBottom: 16 },
         children: /* @__PURE__ */ e.jsxs(Qe, { justify: "space-between", align: "middle", children: [
           /* @__PURE__ */ e.jsx(Oe, { children: /* @__PURE__ */ e.jsx(
-            w.Search,
+            S.Search,
             {
               placeholder: l("settings.organizations.searchPlaceholder", { defaultValue: "Search organizations..." }),
               allowClear: !0,
@@ -4065,7 +4064,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
             }
           ) }),
           /* @__PURE__ */ e.jsx(Oe, { children: /* @__PURE__ */ e.jsxs(X, { children: [
-            /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(Pe, {}), onClick: f, children: n("refresh", { defaultValue: "Refresh" }) }),
+            /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(Pe, {}), onClick: f, children: i("refresh", { defaultValue: "Refresh" }) }),
             /* @__PURE__ */ e.jsx(je, { permission: "system:organization:create", children: /* @__PURE__ */ e.jsx(z, { type: "primary", icon: /* @__PURE__ */ e.jsx(He, {}), onClick: H, children: l("settings.organizations.create", { defaultValue: "Create Organization" }) }) })
           ] }) })
         ] })
@@ -4083,7 +4082,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
           pageSize: _,
           total: (U == null ? void 0 : U.total) || 0,
           showSizeChanger: !0,
-          showTotal: (k, b) => n("pagination.total", {
+          showTotal: (k, b) => i("pagination.total", {
             defaultValue: `${b[0]}-${b[1]} of ${k} items`,
             start: b[0],
             end: b[1],
@@ -4102,7 +4101,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
         open: u,
         onOk: Y,
         onCancel: () => {
-          d(!1), m.resetFields(), j(null);
+          r(!1), m.resetFields(), j(null);
         },
         confirmLoading: B || W,
         width: 600,
@@ -4114,7 +4113,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
               name: "name",
               label: l("settings.organizations.name", { defaultValue: "Name" }),
               rules: [{ required: !0, message: l("settings.organizations.nameRequired", { defaultValue: "Please enter organization name" }) }],
-              children: /* @__PURE__ */ e.jsx(w, {})
+              children: /* @__PURE__ */ e.jsx(S, {})
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -4124,10 +4123,10 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
               label: l("settings.organizations.slug", { defaultValue: "Slug" }),
               tooltip: l("settings.organizations.slugTooltip", { defaultValue: "Optional unique identifier. Only letters, digits, hyphens, underscores, and dots are allowed." }),
               rules: [{
-                pattern: ql,
+                pattern: $l,
                 message: l("settings.organizations.slugInvalid", { defaultValue: "Slug may only contain letters, digits, hyphens, underscores, and dots" })
               }],
-              children: /* @__PURE__ */ e.jsx(w, { placeholder: "my-org" })
+              children: /* @__PURE__ */ e.jsx(S, { placeholder: "my-org" })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -4135,7 +4134,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
             {
               name: "description",
               label: l("settings.organizations.description", { defaultValue: "Description" }),
-              children: /* @__PURE__ */ e.jsx(Ul, { rows: 3 })
+              children: /* @__PURE__ */ e.jsx(ql, { rows: 3 })
             }
           ),
           /* @__PURE__ */ e.jsx(
@@ -4154,155 +4153,155 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
       }
     )
   ] });
-}, Bl = ({
+}, Hl = ({
   transformItems: s = (t) => t
 }) => {
-  const { t } = te("system"), a = Me(), l = Xs(), r = l.hash.replace("#", "") || "base", { enableMultiOrg: m } = Ct(), { hasPermission: u } = Tt(), d = [
+  const { t } = te("system"), a = Me(), l = Qs(), d = l.hash.replace("#", "") || "base", { enableMultiOrg: m } = Tt(), { hasPermission: u } = Ft(), r = [
     {
       key: "base",
       label: t("settings.tabs.base", { defaultValue: "Base Settings" }),
-      children: /* @__PURE__ */ e.jsx(Cl, {}),
+      children: /* @__PURE__ */ e.jsx(Tl, {}),
       hidden: !u("system:settings:update")
     },
     {
       key: "security",
       label: t("settings.tabs.security", { defaultValue: "Security Settings" }),
-      children: /* @__PURE__ */ e.jsx(ml, {}),
+      children: /* @__PURE__ */ e.jsx(pl, {}),
       hidden: !u("system:security:update")
     },
     {
       key: "oauth",
       label: t("settings.tabs.oauth", { defaultValue: "OAuth Settings" }),
-      children: /* @__PURE__ */ e.jsx(cl, {}),
+      children: /* @__PURE__ */ e.jsx(ml, {}),
       hidden: !u("system:settings:update")
     },
     {
       key: "ldap",
       label: t("settings.tabs.ldap", { defaultValue: "LDAP Settings" }),
-      children: /* @__PURE__ */ e.jsx(fl, {}),
+      children: /* @__PURE__ */ e.jsx(gl, {}),
       hidden: !u("system:settings:update")
     },
     {
       key: "smtp",
       label: t("settings.tabs.smtp", { defaultValue: "SMTP Settings" }),
-      children: /* @__PURE__ */ e.jsx(Sl, {}),
+      children: /* @__PURE__ */ e.jsx(Cl, {}),
       hidden: !u("system:settings:update")
     },
     {
       key: "ai-models",
       label: t("settings.tabs.aiModels", { defaultValue: "AI Models" }),
-      children: /* @__PURE__ */ e.jsx(Fl, {}),
+      children: /* @__PURE__ */ e.jsx(Il, {}),
       hidden: !u("ai:models:view")
     },
     {
       key: "ai-toolsets",
       label: t("settings.tabs.toolSets", { defaultValue: "Tool Sets" }),
-      children: /* @__PURE__ */ e.jsx(El, {}),
+      children: /* @__PURE__ */ e.jsx(Ll, {}),
       hidden: !u("system:toolsets:view")
     },
     {
       key: "skills",
       label: t("settings.tabs.skills", { defaultValue: "Skills" }),
-      children: /* @__PURE__ */ e.jsx(Rl, {}),
+      children: /* @__PURE__ */ e.jsx(Pl, {}),
       hidden: !u("system:skills:view")
     },
     {
       key: "task",
       label: t("settings.tabs.task", { defaultValue: "Task Settings" }),
-      children: /* @__PURE__ */ e.jsx(Pl, {}),
+      children: /* @__PURE__ */ e.jsx(Nl, {}),
       hidden: !u("system:settings:update")
     },
     {
       key: "rate-limit",
       label: t("settings.tabs.rateLimit", { defaultValue: "Rate Limit" }),
-      children: /* @__PURE__ */ e.jsx(Dl, {}),
+      children: /* @__PURE__ */ e.jsx(Ul, {}),
       hidden: !u("system:rate_limit:view") && !u("system:rate_limit:update")
     },
     // Only show organization tab if multi-org is enabled
     ...m ? [{
       key: "organizations",
       label: t("settings.tabs.organizations", { defaultValue: "Organizations" }),
-      children: /* @__PURE__ */ e.jsx($l, {}),
+      children: /* @__PURE__ */ e.jsx(Bl, {}),
       hidden: !u("system:organization:view")
     }] : []
   ];
   return /* @__PURE__ */ e.jsx(ue, { title: t("settings.title", { defaultValue: "System Settings" }), children: /* @__PURE__ */ e.jsx(
-    kt,
+    vt,
     {
-      defaultActiveKey: r,
+      defaultActiveKey: d,
       onChange: (p) => {
         a(`${l.pathname}#${p}`);
       },
-      items: s(d.filter((p) => !p.hidden), t)
+      items: s(r.filter((p) => !p.hidden), t)
     }
   ) });
-}, za = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}, Oa = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  default: Bl
-}, Symbol.toStringTag, { value: "Module" })), Hl = () => {
-  var _e, we, Le;
-  const { message: s, modal: t } = ye.useApp(), a = Me(), { id: l } = mt(), { t: i } = te("system"), { t: n } = te("common"), [r] = o.useForm(), [m] = o.useForm(), [u, d] = x(!1), [p, j] = x(!1), [h, C] = x(null), [A, $] = x(""), [_, q] = x(1), [Q, U] = x(10), { data: f, loading: B, refresh: E } = S(
-    () => sl({ id: l }),
+  default: Hl
+}, Symbol.toStringTag, { value: "Module" })), Kl = () => {
+  var _e, Se, Le;
+  const { message: s, modal: t } = ye.useApp(), a = Me(), { id: l } = pt(), { t: n } = te("system"), { t: i } = te("common"), [d] = o.useForm(), [m] = o.useForm(), [u, r] = x(!1), [p, j] = x(!1), [g, C] = x(null), [A, $] = x(""), [_, q] = x(1), [Q, U] = x(10), { data: f, loading: B, refresh: E } = w(
+    () => ll({ id: l }),
     {
       ready: !!l,
       onError: (T) => {
-        s.error(i("settings.organizations.fetchFailed", { defaultValue: "Failed to fetch organization" })), console.error("Failed to fetch organization:", T);
+        s.error(n("settings.organizations.fetchFailed", { defaultValue: "Failed to fetch organization" })), console.error("Failed to fetch organization:", T);
       }
     }
-  ), { data: W, loading: ne, refresh: se } = S(
-    () => ll({ id: l, current: _, page_size: Q, search: A }),
+  ), { data: W, loading: ne, refresh: se } = w(
+    () => al({ id: l, current: _, page_size: Q, search: A }),
     {
       ready: !!l,
       refreshDeps: [l, _, Q, A],
       onError: (T) => {
-        s.error(i("settings.organizations.users.fetchFailed", { defaultValue: "Failed to fetch organization users" })), console.error("Failed to fetch organization users:", T);
+        s.error(n("settings.organizations.users.fetchFailed", { defaultValue: "Failed to fetch organization users" })), console.error("Failed to fetch organization users:", T);
       }
     }
-  ), { data: H, loading: O } = S(
-    () => ol({ current: 1, page_size: 1e3 }),
+  ), { data: H, loading: O } = w(
+    () => rl({ current: 1, page_size: 1e3 }),
     {
       ready: u
     }
-  ), { data: P, loading: Y } = S(
-    () => rl({ organization_id: l, current: 1, page_size: 1e3 }),
+  ), { data: P, loading: Y } = w(
+    () => dl({ organization_id: l, current: 1, page_size: 1e3 }),
     {
       ready: !!l
     }
-  ), { loading: ee, run: k } = S(
-    (T) => al({ id: l }, T),
+  ), { loading: ee, run: k } = w(
+    (T) => il({ id: l }, T),
     {
       manual: !0,
       onSuccess: () => {
-        s.success(i("settings.organizations.users.addSuccess", { defaultValue: "User added to organization successfully" })), d(!1), r.resetFields(), se();
+        s.success(n("settings.organizations.users.addSuccess", { defaultValue: "User added to organization successfully" })), r(!1), d.resetFields(), se();
       },
       onError: (T) => {
-        s.error((T == null ? void 0 : T.err) || i("settings.organizations.users.addFailed", { defaultValue: "Failed to add user to organization" }));
+        s.error((T == null ? void 0 : T.err) || n("settings.organizations.users.addFailed", { defaultValue: "Failed to add user to organization" }));
       }
     }
-  ), { loading: b, run: v } = S(
-    (T) => il({ id: l, user_id: h.id }, T),
+  ), { loading: b, run: v } = w(
+    (T) => nl({ id: l, user_id: g.id }, T),
     {
       manual: !0,
       onSuccess: () => {
-        s.success(i("settings.organizations.users.updateRolesSuccess", { defaultValue: "User roles updated successfully" })), j(!1), m.resetFields(), C(null), se();
+        s.success(n("settings.organizations.users.updateRolesSuccess", { defaultValue: "User roles updated successfully" })), j(!1), m.resetFields(), C(null), se();
       },
       onError: (T) => {
-        s.error((T == null ? void 0 : T.err) || i("settings.organizations.users.updateRolesFailed", { defaultValue: "Failed to update user roles" }));
+        s.error((T == null ? void 0 : T.err) || n("settings.organizations.users.updateRolesFailed", { defaultValue: "Failed to update user roles" }));
       }
     }
-  ), { run: M } = S(
-    (T) => nl({ id: l, user_id: T }),
+  ), { run: M } = w(
+    (T) => ol({ id: l, user_id: T }),
     {
       manual: !0,
       onSuccess: () => {
-        s.success(i("settings.organizations.users.removeSuccess", { defaultValue: "User removed from organization successfully" })), se();
+        s.success(n("settings.organizations.users.removeSuccess", { defaultValue: "User removed from organization successfully" })), se();
       },
       onError: (T) => {
-        s.error((T == null ? void 0 : T.err) || i("settings.organizations.users.removeFailed", { defaultValue: "Failed to remove user from organization" }));
+        s.error((T == null ? void 0 : T.err) || n("settings.organizations.users.removeFailed", { defaultValue: "Failed to remove user from organization" }));
       }
     }
   ), J = () => {
-    d(!0), r.resetFields();
+    r(!0), d.resetFields();
   }, K = (T) => {
     var re;
     C(T), m.setFieldsValue({
@@ -4310,14 +4309,14 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
     }), j(!0);
   }, oe = (T) => {
     t.confirm({
-      title: i("settings.organizations.users.removeConfirm", { defaultValue: "Remove User" }),
-      content: i("settings.organizations.users.removeConfirmContent", {
+      title: n("settings.organizations.users.removeConfirm", { defaultValue: "Remove User" }),
+      content: n("settings.organizations.users.removeConfirmContent", {
         defaultValue: `Are you sure you want to remove user "${T.full_name || T.username}" from this organization? This will also remove all their roles in this organization.`
       }),
       onOk: () => M(T.id)
     });
   }, he = () => {
-    r.validateFields().then((T) => {
+    d.validateFields().then((T) => {
       k(T);
     });
   }, Ae = () => {
@@ -4329,28 +4328,28 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
     return !((re = W == null ? void 0 : W.data) != null && re.some((xe) => xe.id === T.id));
   })) || [], Ce = [
     {
-      title: i("settings.organizations.users.username", { defaultValue: "Username" }),
+      title: n("settings.organizations.users.username", { defaultValue: "Username" }),
       dataIndex: "username",
       key: "username"
     },
     {
-      title: i("settings.organizations.users.email", { defaultValue: "Email" }),
+      title: n("settings.organizations.users.email", { defaultValue: "Email" }),
       dataIndex: "email",
       key: "email"
     },
     {
-      title: i("settings.organizations.users.fullName", { defaultValue: "Full Name" }),
+      title: n("settings.organizations.users.fullName", { defaultValue: "Full Name" }),
       dataIndex: "full_name",
       key: "full_name"
     },
     {
-      title: i("settings.organizations.users.status", { defaultValue: "Status" }),
+      title: n("settings.organizations.users.status", { defaultValue: "Status" }),
       dataIndex: "status",
       key: "status",
-      render: (T) => /* @__PURE__ */ e.jsx(me, { color: T === "active" ? "green" : "default", children: T === "active" ? i("settings.organizations.active", { defaultValue: "Active" }) : T })
+      render: (T) => /* @__PURE__ */ e.jsx(me, { color: T === "active" ? "green" : "default", children: T === "active" ? n("settings.organizations.active", { defaultValue: "Active" }) : T })
     },
     {
-      title: i("settings.organizations.users.roles", { defaultValue: "Roles" }),
+      title: n("settings.organizations.users.roles", { defaultValue: "Roles" }),
       key: "roles",
       render: (T, re) => {
         var xe;
@@ -4358,7 +4357,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
       }
     },
     {
-      title: n("actions", { defaultValue: "Actions" }),
+      title: i("actions", { defaultValue: "Actions" }),
       key: "actions",
       render: (T, re) => /* @__PURE__ */ e.jsx(
         Ke,
@@ -4366,13 +4365,13 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
           actions: [
             {
               key: "edit",
-              label: i("settings.organizations.users.editRoles", { defaultValue: "Edit Roles" }),
+              label: n("settings.organizations.users.editRoles", { defaultValue: "Edit Roles" }),
               icon: /* @__PURE__ */ e.jsx(Be, {}),
               onClick: async () => K(re)
             },
             {
               key: "delete",
-              label: i("settings.organizations.users.remove", { defaultValue: "Remove" }),
+              label: n("settings.organizations.users.remove", { defaultValue: "Remove" }),
               icon: /* @__PURE__ */ e.jsx(qe, {}),
               danger: !0,
               onClick: async () => oe(re)
@@ -4392,38 +4391,38 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
             {
               icon: /* @__PURE__ */ e.jsx(wt, {}),
               onClick: () => a("/system/settings#organizations"),
-              children: n("back", { defaultValue: "Back" })
+              children: i("back", { defaultValue: "Back" })
             }
           ),
           /* @__PURE__ */ e.jsxs("span", { children: [
-            i("settings.organizations.detail", { defaultValue: "Organization Detail" }),
+            n("settings.organizations.detail", { defaultValue: "Organization Detail" }),
             ": ",
             f == null ? void 0 : f.name
           ] })
         ] }),
         extra: /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(Pe, {}), onClick: () => {
           E(), se();
-        }, children: n("refresh", { defaultValue: "Refresh" }) }),
+        }, children: i("refresh", { defaultValue: "Refresh" }) }),
         loading: B,
         children: /* @__PURE__ */ e.jsxs(Ve, { column: 2, bordered: !0, children: [
-          /* @__PURE__ */ e.jsx(Ve.Item, { label: i("settings.organizations.name", { defaultValue: "Name" }), children: f == null ? void 0 : f.name }),
-          /* @__PURE__ */ e.jsx(Ve.Item, { label: i("settings.organizations.slug", { defaultValue: "Slug" }), children: (f == null ? void 0 : f.slug) || "-" }),
-          /* @__PURE__ */ e.jsx(Ve.Item, { label: i("settings.organizations.status", { defaultValue: "Status" }), children: /* @__PURE__ */ e.jsx(me, { color: (f == null ? void 0 : f.status) === "active" ? "green" : "default", children: (f == null ? void 0 : f.status) === "active" ? i("settings.organizations.active", { defaultValue: "Active" }) : i("settings.organizations.disabled", { defaultValue: "Disabled" }) }) }),
-          /* @__PURE__ */ e.jsx(Ve.Item, { label: i("settings.organizations.description", { defaultValue: "Description" }), span: 2, children: (f == null ? void 0 : f.description) || "-" })
+          /* @__PURE__ */ e.jsx(Ve.Item, { label: n("settings.organizations.name", { defaultValue: "Name" }), children: f == null ? void 0 : f.name }),
+          /* @__PURE__ */ e.jsx(Ve.Item, { label: n("settings.organizations.slug", { defaultValue: "Slug" }), children: (f == null ? void 0 : f.slug) || "-" }),
+          /* @__PURE__ */ e.jsx(Ve.Item, { label: n("settings.organizations.status", { defaultValue: "Status" }), children: /* @__PURE__ */ e.jsx(me, { color: (f == null ? void 0 : f.status) === "active" ? "green" : "default", children: (f == null ? void 0 : f.status) === "active" ? n("settings.organizations.active", { defaultValue: "Active" }) : n("settings.organizations.disabled", { defaultValue: "Disabled" }) }) }),
+          /* @__PURE__ */ e.jsx(Ve.Item, { label: n("settings.organizations.description", { defaultValue: "Description" }), span: 2, children: (f == null ? void 0 : f.description) || "-" })
         ] })
       }
     ),
     /* @__PURE__ */ e.jsx(
       ue,
       {
-        title: i("settings.organizations.users.title", { defaultValue: "Organization Users" }),
-        extra: /* @__PURE__ */ e.jsx(z, { type: "primary", icon: /* @__PURE__ */ e.jsx(He, {}), onClick: J, children: i("settings.organizations.users.add", { defaultValue: "Add User" }) }),
+        title: n("settings.organizations.users.title", { defaultValue: "Organization Users" }),
+        extra: /* @__PURE__ */ e.jsx(z, { type: "primary", icon: /* @__PURE__ */ e.jsx(He, {}), onClick: J, children: n("settings.organizations.users.add", { defaultValue: "Add User" }) }),
         style: { marginTop: 16 },
         children: /* @__PURE__ */ e.jsxs(X, { direction: "vertical", style: { width: "100%" }, size: "middle", children: [
           /* @__PURE__ */ e.jsx(
-            w.Search,
+            S.Search,
             {
-              placeholder: i("settings.organizations.users.searchPlaceholder", { defaultValue: "Search users..." }),
+              placeholder: n("settings.organizations.users.searchPlaceholder", { defaultValue: "Search users..." }),
               allowClear: !0,
               onSearch: (T) => {
                 $(T), q(1);
@@ -4443,7 +4442,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
                 pageSize: Q,
                 total: (W == null ? void 0 : W.total) || 0,
                 showSizeChanger: !0,
-                showTotal: (T, [re, xe]) => n("pagination.total", {
+                showTotal: (T, [re, xe]) => i("pagination.total", {
                   defaultValue: "{{start}}-{{end}} of {{total}} items",
                   start: re,
                   end: xe,
@@ -4461,27 +4460,27 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
     /* @__PURE__ */ e.jsx(
       be,
       {
-        title: i("settings.organizations.users.add", { defaultValue: "Add User" }),
+        title: n("settings.organizations.users.add", { defaultValue: "Add User" }),
         open: u,
         onOk: he,
         onCancel: () => {
-          d(!1), r.resetFields();
+          r(!1), d.resetFields();
         },
         confirmLoading: ee,
         width: 600,
         getContainer: ".site-layout",
-        children: /* @__PURE__ */ e.jsxs(o, { form: r, layout: "vertical", children: [
+        children: /* @__PURE__ */ e.jsxs(o, { form: d, layout: "vertical", children: [
           /* @__PURE__ */ e.jsx(
             o.Item,
             {
               name: "user_id",
-              label: i("settings.organizations.users.user", { defaultValue: "User" }),
-              rules: [{ required: !0, message: i("settings.organizations.users.userRequired", { defaultValue: "Please select a user" }) }],
+              label: n("settings.organizations.users.user", { defaultValue: "User" }),
+              rules: [{ required: !0, message: n("settings.organizations.users.userRequired", { defaultValue: "Please select a user" }) }],
               children: /* @__PURE__ */ e.jsx(
                 G,
                 {
                   showSearch: !0,
-                  placeholder: i("settings.organizations.users.selectUser", { defaultValue: "Select a user" }),
+                  placeholder: n("settings.organizations.users.selectUser", { defaultValue: "Select a user" }),
                   loading: O,
                   filterOption: (T, re) => ((re == null ? void 0 : re.label) ?? "").toLowerCase().includes(T.toLowerCase()),
                   options: Ee.map((T) => ({
@@ -4496,14 +4495,14 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
             o.Item,
             {
               name: "role_ids",
-              label: i("settings.organizations.users.roles", { defaultValue: "Roles" }),
+              label: n("settings.organizations.users.roles", { defaultValue: "Roles" }),
               children: /* @__PURE__ */ e.jsx(
                 G,
                 {
                   mode: "multiple",
-                  placeholder: i("settings.organizations.users.selectRoles", { defaultValue: "Select roles (optional)" }),
+                  placeholder: n("settings.organizations.users.selectRoles", { defaultValue: "Select roles (optional)" }),
                   loading: Y,
-                  options: ((we = P == null ? void 0 : P.data) == null ? void 0 : we.map((T) => ({
+                  options: ((Se = P == null ? void 0 : P.data) == null ? void 0 : Se.map((T) => ({
                     label: T.name,
                     value: T.id
                   }))) || []
@@ -4517,7 +4516,7 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
     /* @__PURE__ */ e.jsx(
       be,
       {
-        title: i("settings.organizations.users.editRoles", { defaultValue: "Edit Roles" }),
+        title: n("settings.organizations.users.editRoles", { defaultValue: "Edit Roles" }),
         open: p,
         onOk: Ae,
         onCancel: () => {
@@ -4530,11 +4529,11 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
           /* @__PURE__ */ e.jsx(
             o.Item,
             {
-              label: i("settings.organizations.users.user", { defaultValue: "User" }),
+              label: n("settings.organizations.users.user", { defaultValue: "User" }),
               children: /* @__PURE__ */ e.jsx(
-                w,
+                S,
                 {
-                  value: (h == null ? void 0 : h.full_name) || (h == null ? void 0 : h.username),
+                  value: (g == null ? void 0 : g.full_name) || (g == null ? void 0 : g.username),
                   disabled: !0
                 }
               )
@@ -4544,12 +4543,12 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
             o.Item,
             {
               name: "role_ids",
-              label: i("settings.organizations.users.roles", { defaultValue: "Roles" }),
+              label: n("settings.organizations.users.roles", { defaultValue: "Roles" }),
               children: /* @__PURE__ */ e.jsx(
                 G,
                 {
                   mode: "multiple",
-                  placeholder: i("settings.organizations.users.selectRoles", { defaultValue: "Select roles" }),
+                  placeholder: n("settings.organizations.users.selectRoles", { defaultValue: "Select roles" }),
                   loading: Y,
                   options: ((Le = P == null ? void 0 : P.data) == null ? void 0 : Le.map((T) => ({
                     label: T.name,
@@ -4563,10 +4562,10 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
       }
     )
   ] });
-}, Oa = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}, Ra = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  default: Hl
-}, Symbol.toStringTag, { value: "Module" })), Kl = _t(() => import("./markdown-viewer.js")), Wl = Ft(({ css: s }) => ({
+  default: Kl
+}, Symbol.toStringTag, { value: "Module" })), Wl = St(() => import("./markdown-viewer.js")), Jl = It(({ css: s }) => ({
   fileTree: s`
     .ant-tree-node-content-wrapper{
       padding-inline: 0px;
@@ -4587,63 +4586,63 @@ const ht = { marginBottom: 0 }, Ml = ({ onResetSubject: s }) => {
       min-width: 0;
     }
     `
-})), { TextArea: Dt } = w, Jl = (s) => s.toLowerCase().endsWith(".md");
-function ms(s) {
+})), { TextArea: Ut } = S, Gl = (s) => s.toLowerCase().endsWith(".md");
+function ps(s) {
   return s.map((t) => {
     var a;
     return {
       key: t.path,
       title: t.name,
       isLeaf: !t.is_dir,
-      icon: t.is_dir ? /* @__PURE__ */ e.jsx(ss, {}) : /* @__PURE__ */ e.jsx(ls, {}),
-      children: (a = t.children) != null && a.length ? ms(t.children) : void 0
+      icon: t.is_dir ? /* @__PURE__ */ e.jsx(ls, {}) : /* @__PURE__ */ e.jsx(as, {}),
+      children: (a = t.children) != null && a.length ? ps(t.children) : void 0
     };
   });
 }
-function xt(s) {
+function yt(s) {
   return s.includes("/") ? s.replace(/\/[^/]+$/, "") : "";
 }
-const Gl = () => {
-  const { message: s, modal: t } = ye.useApp(), { styles: a } = Wl(), { id: l } = mt(), i = Me(), { t: n } = te("system"), [r, m] = x(null), [u, d] = x(null), [p, j] = x(!1), [h, C] = x(""), [A, $] = x(!1), [_, q] = x([]), [Q, U] = x(!1), [f, B] = x(!1), [E, W] = x(""), [ne] = o.useForm(), [se, H] = x(null), [O, P] = x(null), [Y, ee] = x(""), [k] = o.useForm(), { data: b } = S(
+const Zl = () => {
+  const { message: s, modal: t } = ye.useApp(), { styles: a } = Jl(), { id: l } = pt(), n = Me(), { t: i } = te("system"), [d, m] = x(null), [u, r] = x(null), [p, j] = x(!1), [g, C] = x(""), [A, $] = x(!1), [_, q] = x([]), [Q, U] = x(!1), [f, B] = x(!1), [E, W] = x(""), [ne] = o.useForm(), [se, H] = x(null), [O, P] = x(null), [Y, ee] = x(""), [k] = o.useForm(), { data: b } = w(
     () => l ? V.system.getSkill({ id: l }) : Promise.reject(new Error("No id")),
     { refreshDeps: [l], ready: !!l }
-  ), { data: v, loading: M, refresh: J } = S(
+  ), { data: v, loading: M, refresh: J } = w(
     () => l ? V.system.listSkillFilesTree({ id: l }) : Promise.reject(new Error("No id")),
     {
       refreshDeps: [l],
       ready: !!l,
       onSuccess: (R) => {
-        if (!r) {
+        if (!d) {
           for (const D of R)
             if (!D.is_dir && D.name === "SKILL.md") {
-              d(D.path), m(D.path), j(!1);
+              r(D.path), m(D.path), j(!1);
               return;
             }
           for (const D of R)
             if (!D.is_dir && D.name === "SKILLS.md") {
-              d(D.path), m(D.path), j(!1);
+              r(D.path), m(D.path), j(!1);
               return;
             }
         }
       }
     }
-  ), K = !!(b != null && b.is_preset), oe = ge(() => ms(v || []), [v]), he = p && u ? u : r ? xt(r) : "", { loading: Ae } = S(() => !l || !r ? Promise.reject(new Error("No id or selected file")) : V.system.getSkillFile({ id: l, path: r || "" }), {
-    refreshDeps: [l, r],
-    ready: !!l && !!r,
+  ), K = !!(b != null && b.is_preset), oe = ge(() => ps(v || []), [v]), he = p && u ? u : d ? yt(d) : "", { loading: Ae } = w(() => !l || !d ? Promise.reject(new Error("No id or selected file")) : V.system.getSkillFile({ id: l, path: d || "" }), {
+    refreshDeps: [l, d],
+    ready: !!l && !!d,
     onSuccess: (R) => {
       C(R.data);
     },
     onBefore: () => {
       C("");
     },
-    onError: () => s.error(n("settings.skills.editor.failedToLoadFile", { defaultValue: "Failed to load file" }))
+    onError: () => s.error(i("settings.skills.editor.failedToLoadFile", { defaultValue: "Failed to load file" }))
   }), Ee = () => {
-    !l || !r || K || V.system.putSkillFile({ id: l, path: r }, h).then(() => {
-      s.success(n("settings.skills.editor.saved", { defaultValue: "Saved" })), $(!1);
-    }).catch(() => s.error(n("settings.skills.editor.failedToSave", { defaultValue: "Failed to save" })));
+    !l || !d || K || V.system.putSkillFile({ id: l, path: d }, g).then(() => {
+      s.success(i("settings.skills.editor.saved", { defaultValue: "Saved" })), $(!1);
+    }).catch(() => s.error(i("settings.skills.editor.failedToSave", { defaultValue: "Failed to save" })));
   }, Ce = (R, D) => {
     const de = String(D.node.key), L = !D.node.isLeaf;
-    d(de), j(L), D.node.isLeaf ? m(de) : m(null);
+    r(de), j(L), D.node.isLeaf ? m(de) : m(null);
   }, _e = (R) => {
     R.event.preventDefault(), H({
       path: String(R.node.key),
@@ -4651,13 +4650,13 @@ const Gl = () => {
       x: R.event.clientX,
       y: R.event.clientY
     });
-  }, we = Se(() => H(null), []), Le = Se(
+  }, Se = we(() => H(null), []), Le = we(
     (R) => {
       if (!l || !se || K) return;
       const { path: D, isDir: de } = se;
-      switch (we(), R) {
+      switch (Se(), R) {
         case "open":
-          m(D), d(D), j(!1);
+          m(D), r(D), j(!1);
           break;
         case "rename": {
           const L = D.includes("/") ? D.split("/").pop() : D;
@@ -4666,87 +4665,87 @@ const Gl = () => {
         }
         case "delete":
           t.confirm({
-            title: n("settings.skills.editor.deleteConfirm", { defaultValue: "Delete?" }),
-            content: de ? n("settings.skills.editor.deleteConfirmContentDir", { path: D, defaultValue: `Delete ${D}? This will remove the folder and all its contents.` }) : n("settings.skills.editor.deleteConfirmContent", { path: D, defaultValue: `Delete ${D}?` }),
+            title: i("settings.skills.editor.deleteConfirm", { defaultValue: "Delete?" }),
+            content: de ? i("settings.skills.editor.deleteConfirmContentDir", { path: D, defaultValue: `Delete ${D}? This will remove the folder and all its contents.` }) : i("settings.skills.editor.deleteConfirmContent", { path: D, defaultValue: `Delete ${D}?` }),
             onOk: () => V.system.deleteSkillPath({ id: l, path: D }).then(() => {
-              s.success(n("settings.skills.editor.deleted", { defaultValue: "Deleted" })), r === D && (m(null), C("")), u === D && (d(null), j(!1)), J();
-            }).catch(() => s.error(n("settings.skills.editor.failedToDelete", { defaultValue: "Failed to delete" })))
+              s.success(i("settings.skills.editor.deleted", { defaultValue: "Deleted" })), d === D && (m(null), C("")), u === D && (r(null), j(!1)), J();
+            }).catch(() => s.error(i("settings.skills.editor.failedToDelete", { defaultValue: "Failed to delete" })))
           });
           break;
         case "newFile":
-          d(D), j(de), U(!0);
+          r(D), j(de), U(!0);
           break;
         case "newDir":
-          d(D), j(de), B(!0);
+          r(D), j(de), B(!0);
           break;
       }
     },
-    [l, se, we, J, r, u, k, n, K]
+    [l, se, Se, J, d, u, k, i, K]
   ), T = () => {
     if (!l || !O || K) return;
     const R = (k.getFieldValue("name") ?? Y).trim();
     if (!R) {
-      s.error(n("settings.skills.editor.nameRequired", { defaultValue: "Name is required" }));
+      s.error(i("settings.skills.editor.nameRequired", { defaultValue: "Name is required" }));
       return;
     }
     if (!O.isDir && !/\.(md|txt)$/i.test(R)) {
-      s.error(n("settings.skills.editor.fileNameExtension", { defaultValue: "File name must end with .md or .txt" }));
+      s.error(i("settings.skills.editor.fileNameExtension", { defaultValue: "File name must end with .md or .txt" }));
       return;
     }
-    const D = xt(O.path), de = D ? `${D}/${R}` : R;
+    const D = yt(O.path), de = D ? `${D}/${R}` : R;
     if (de === O.path) {
       P(null);
       return;
     }
     V.system.moveSkillPath({ id: l }, { from_path: O.path, to_path: de }).then(() => {
-      s.success(n("settings.skills.editor.renamed", { defaultValue: "Renamed" })), r === O.path && m(de), u === O.path && d(de), P(null), J();
-    }).catch(() => s.error(n("settings.skills.editor.failedToRename", { defaultValue: "Failed to rename" })));
+      s.success(i("settings.skills.editor.renamed", { defaultValue: "Renamed" })), d === O.path && m(de), u === O.path && r(de), P(null), J();
+    }).catch(() => s.error(i("settings.skills.editor.failedToRename", { defaultValue: "Failed to rename" })));
   }, re = (R) => {
     if (!l || K) return;
     const D = String(R.dragNode.key), de = String(R.dragNode.title);
     let L;
     if (R.dropToGap) {
-      const I = xt(String(R.node.key));
+      const I = yt(String(R.node.key));
       L = I ? `${I}/${de}` : de;
     } else
       L = `${R.node.key}/${de}`;
     L !== D && V.system.moveSkillPath({ id: l }, { from_path: D, to_path: L }).then(() => {
-      s.success(n("settings.skills.editor.moved", { defaultValue: "Moved" })), r === D && m(L), u === D && d(L), J();
-    }).catch(() => s.error(n("settings.skills.editor.failedToMove", { defaultValue: "Failed to move" })));
+      s.success(i("settings.skills.editor.moved", { defaultValue: "Moved" })), d === D && m(L), u === D && r(L), J();
+    }).catch(() => s.error(i("settings.skills.editor.failedToMove", { defaultValue: "Failed to move" })));
   }, xe = () => {
     const R = E.trim();
     if (!R || !l || K) return;
     const D = he ? `${he}/${R}` : R;
     if (!/\.(md|txt)$/i.test(R)) {
-      s.error(n("settings.skills.editor.onlyMdTxtAllowed", { defaultValue: "Only .md and .txt files are allowed" }));
+      s.error(i("settings.skills.editor.onlyMdTxtAllowed", { defaultValue: "Only .md and .txt files are allowed" }));
       return;
     }
     V.system.putSkillFile({ id: l, path: D }, "").then(() => {
-      s.success(n("settings.skills.editor.fileCreated", { defaultValue: "File created" })), U(!1), W(""), J(), m(D), C("");
-    }).catch(() => s.error(n("settings.skills.editor.failedToCreateFile", { defaultValue: "Failed to create file" })));
+      s.success(i("settings.skills.editor.fileCreated", { defaultValue: "File created" })), U(!1), W(""), J(), m(D), C("");
+    }).catch(() => s.error(i("settings.skills.editor.failedToCreateFile", { defaultValue: "Failed to create file" })));
   }, Te = () => {
     var de;
     const R = (de = ne.getFieldValue("name")) == null ? void 0 : de.trim();
     if (!R || !l || K) return;
     const D = he ? `${he}/${R}` : R;
     V.system.createSkillDir({ id: l }, { path: D }).then(() => {
-      s.success(n("settings.skills.editor.folderCreated", { defaultValue: "Folder created" })), B(!1), ne.resetFields(), J();
-    }).catch(() => s.error(n("settings.skills.editor.failedToCreateFolder", { defaultValue: "Failed to create folder" })));
+      s.success(i("settings.skills.editor.folderCreated", { defaultValue: "Folder created" })), B(!1), ne.resetFields(), J();
+    }).catch(() => s.error(i("settings.skills.editor.failedToCreateFolder", { defaultValue: "Failed to create folder" })));
   }, Ne = () => {
-    const R = u || r;
+    const R = u || d;
     !l || !R || K || t.confirm({
-      title: n("settings.skills.editor.deleteConfirm", { defaultValue: "Delete?" }),
-      content: n("settings.skills.editor.deleteConfirmContent", { path: R, defaultValue: `Delete ${R}?` }),
+      title: i("settings.skills.editor.deleteConfirm", { defaultValue: "Delete?" }),
+      content: i("settings.skills.editor.deleteConfirmContent", { path: R, defaultValue: `Delete ${R}?` }),
       onOk: () => V.system.deleteSkillPath({ id: l, path: R }).then(() => {
-        s.success(n("settings.skills.editor.deleted", { defaultValue: "Deleted" })), r === R && (m(null), C("")), u === R && (d(null), j(!1)), J();
-      }).catch(() => s.error(n("settings.skills.editor.failedToDelete", { defaultValue: "Failed to delete" })))
+        s.success(i("settings.skills.editor.deleted", { defaultValue: "Deleted" })), d === R && (m(null), C("")), u === R && (r(null), j(!1)), J();
+      }).catch(() => s.error(i("settings.skills.editor.failedToDelete", { defaultValue: "Failed to delete" })))
     });
   };
   return l ? /* @__PURE__ */ e.jsxs(
     ue,
     {
-      title: (b == null ? void 0 : b.name) ?? n("settings.skills.editor.skill", { defaultValue: "Skill" }),
-      extra: /* @__PURE__ */ e.jsx(z, { type: "link", onClick: () => i("/system/settings#skills"), children: n("settings.skills.editor.backToSkills", { defaultValue: "Back to Skills" }) }),
+      title: (b == null ? void 0 : b.name) ?? i("settings.skills.editor.skill", { defaultValue: "Skill" }),
+      extra: /* @__PURE__ */ e.jsx(z, { type: "link", onClick: () => n("/system/settings#skills"), children: i("settings.skills.editor.backToSkills", { defaultValue: "Back to Skills" }) }),
       style: { height: "100%", display: "flex", flexDirection: "column", minHeight: "calc(100vh - 160px)" },
       styles: {
         body: { flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }
@@ -4758,7 +4757,7 @@ const Gl = () => {
             type: "info",
             showIcon: !0,
             style: { marginBottom: 12 },
-            message: n("settings.skills.editor.presetReadOnly", {
+            message: i("settings.skills.editor.presetReadOnly", {
               defaultValue: "This is a built-in skill. Files are read-only; use Preview to view content."
             })
           }
@@ -4766,11 +4765,11 @@ const Gl = () => {
         /* @__PURE__ */ e.jsxs("div", { style: { display: "flex", gap: 16, flex: 1, minHeight: 0 }, children: [
           /* @__PURE__ */ e.jsxs("div", { style: { width: 260, border: "1px solid #d9d9d9", borderRadius: 8, padding: 8, display: "flex", flexDirection: "column", minHeight: 0 }, children: [
             /* @__PURE__ */ e.jsxs(X, { style: { marginBottom: 8, flexShrink: 0 }, children: [
-              /* @__PURE__ */ e.jsx(z, { size: "small", icon: /* @__PURE__ */ e.jsx(He, {}), disabled: K, onClick: () => U(!0), children: n("settings.skills.editor.file", { defaultValue: "File" }) }),
-              /* @__PURE__ */ e.jsx(z, { size: "small", icon: /* @__PURE__ */ e.jsx(ss, {}), disabled: K, onClick: () => B(!0), children: n("settings.skills.editor.folder", { defaultValue: "Folder" }) })
+              /* @__PURE__ */ e.jsx(z, { size: "small", icon: /* @__PURE__ */ e.jsx(He, {}), disabled: K, onClick: () => U(!0), children: i("settings.skills.editor.file", { defaultValue: "File" }) }),
+              /* @__PURE__ */ e.jsx(z, { size: "small", icon: /* @__PURE__ */ e.jsx(ls, {}), disabled: K, onClick: () => B(!0), children: i("settings.skills.editor.folder", { defaultValue: "Folder" }) })
             ] }),
-            M ? /* @__PURE__ */ e.jsx("div", { children: n("settings.skills.editor.loading", { defaultValue: "Loading..." }) }) : /* @__PURE__ */ e.jsx("div", { style: { flex: 1, minHeight: 0, overflow: "auto" }, children: /* @__PURE__ */ e.jsx(
-              vs,
+            M ? /* @__PURE__ */ e.jsx("div", { children: i("settings.skills.editor.loading", { defaultValue: "Loading..." }) }) : /* @__PURE__ */ e.jsx("div", { style: { flex: 1, minHeight: 0, overflow: "auto" }, children: /* @__PURE__ */ e.jsx(
+              _s,
               {
                 showIcon: !0,
                 blockNode: !0,
@@ -4787,17 +4786,17 @@ const Gl = () => {
             ) })
           ] }),
           /* @__PURE__ */ e.jsxs("div", { style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", minHeight: 0 }, children: [
-            r && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
+            d && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
               /* @__PURE__ */ e.jsxs(X, { style: { marginBottom: 8, flexShrink: 0 }, children: [
-                /* @__PURE__ */ e.jsx("span", { children: r }),
-                /* @__PURE__ */ e.jsx(z, { type: "primary", icon: /* @__PURE__ */ e.jsx(Ye, {}), disabled: K || !A, onClick: Ee, children: n("settings.skills.editor.save", { defaultValue: "Save" }) }),
-                /* @__PURE__ */ e.jsx(z, { danger: !0, icon: /* @__PURE__ */ e.jsx(qe, {}), disabled: K, onClick: Ne, children: n("settings.skills.editor.delete", { defaultValue: "Delete" }) })
+                /* @__PURE__ */ e.jsx("span", { children: d }),
+                /* @__PURE__ */ e.jsx(z, { type: "primary", icon: /* @__PURE__ */ e.jsx(Ye, {}), disabled: K || !A, onClick: Ee, children: i("settings.skills.editor.save", { defaultValue: "Save" }) }),
+                /* @__PURE__ */ e.jsx(z, { danger: !0, icon: /* @__PURE__ */ e.jsx(qe, {}), disabled: K, onClick: Ne, children: i("settings.skills.editor.delete", { defaultValue: "Delete" }) })
               ] }),
-              /* @__PURE__ */ e.jsx(ve, { spinning: Ae, wrapperClassName: dl(a.editorSpin, "ez-editor-spin"), children: Jl(r) ? /* @__PURE__ */ e.jsxs("div", { style: { flex: 1, minHeight: 0, minWidth: 0, display: "flex", gap: 16 }, children: [
+              /* @__PURE__ */ e.jsx(ve, { spinning: Ae, wrapperClassName: ul(a.editorSpin, "ez-editor-spin"), children: Gl(d) ? /* @__PURE__ */ e.jsxs("div", { style: { flex: 1, minHeight: 0, minWidth: 0, display: "flex", gap: 16 }, children: [
                 /* @__PURE__ */ e.jsx("div", { style: { flex: 1, minHeight: 0, minWidth: 0, display: "flex", flexDirection: "column" }, children: /* @__PURE__ */ e.jsx(
-                  Dt,
+                  Ut,
                   {
-                    value: h,
+                    value: g,
                     readOnly: K,
                     onChange: (R) => {
                       C(R.target.value), $(!0);
@@ -4806,11 +4805,11 @@ const Gl = () => {
                     spellCheck: !1
                   }
                 ) }),
-                /* @__PURE__ */ e.jsx("div", { style: { flex: 1, minHeight: 0, minWidth: 0, overflow: "auto", border: "1px solid #d9d9d9", borderRadius: 8, padding: 12 }, children: /* @__PURE__ */ e.jsx(vt, { fallback: /* @__PURE__ */ e.jsx(St, {}), children: /* @__PURE__ */ e.jsx(Kl, { content: os(h) }) }) })
+                /* @__PURE__ */ e.jsx("div", { style: { flex: 1, minHeight: 0, minWidth: 0, overflow: "auto", border: "1px solid #d9d9d9", borderRadius: 8, padding: 12 }, children: /* @__PURE__ */ e.jsx(_t, { fallback: /* @__PURE__ */ e.jsx(Ct, {}), children: /* @__PURE__ */ e.jsx(Wl, { content: ds(g) }) }) })
               ] }) : /* @__PURE__ */ e.jsx(
-                Dt,
+                Ut,
                 {
-                  value: h,
+                  value: g,
                   readOnly: K,
                   onChange: (R) => {
                     C(R.target.value), $(!0);
@@ -4820,7 +4819,7 @@ const Gl = () => {
                 }
               ) })
             ] }),
-            !r && /* @__PURE__ */ e.jsx("div", { style: { color: "#999" }, children: n("settings.skills.editor.selectFileToEdit", { defaultValue: "Select a file to edit" }) })
+            !d && /* @__PURE__ */ e.jsx("div", { style: { color: "#999" }, children: i("settings.skills.editor.selectFileToEdit", { defaultValue: "Select a file to edit" }) })
           ] })
         ] }),
         se && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
@@ -4828,44 +4827,44 @@ const Gl = () => {
             "div",
             {
               style: { position: "fixed", inset: 0, zIndex: 999 },
-              onClick: we,
+              onClick: Se,
               onContextMenu: (R) => R.preventDefault(),
               "aria-hidden": !0
             }
           ),
           /* @__PURE__ */ e.jsx("div", { style: { position: "fixed", left: se.x, top: se.y, zIndex: 1e3 }, children: /* @__PURE__ */ e.jsx(
-            _s,
+            Ss,
             {
               selectable: !1,
               items: [
-                ...se.isDir ? [] : [{ key: "open", icon: /* @__PURE__ */ e.jsx(ls, {}), label: n("settings.skills.editor.open", { defaultValue: "Open" }) }],
-                { key: "rename", icon: /* @__PURE__ */ e.jsx(Be, {}), label: n("settings.skills.editor.rename", { defaultValue: "Rename" }) },
-                { key: "delete", icon: /* @__PURE__ */ e.jsx(qe, {}), label: n("settings.skills.editor.delete", { defaultValue: "Delete" }), danger: !0 },
-                { key: "newFile", icon: /* @__PURE__ */ e.jsx(Ps, {}), label: n("settings.skills.editor.newFile", { defaultValue: "New file" }) },
-                { key: "newDir", icon: /* @__PURE__ */ e.jsx(Ns, {}), label: n("settings.skills.editor.newFolder", { defaultValue: "New folder" }) }
+                ...se.isDir ? [] : [{ key: "open", icon: /* @__PURE__ */ e.jsx(as, {}), label: i("settings.skills.editor.open", { defaultValue: "Open" }) }],
+                { key: "rename", icon: /* @__PURE__ */ e.jsx(Be, {}), label: i("settings.skills.editor.rename", { defaultValue: "Rename" }) },
+                { key: "delete", icon: /* @__PURE__ */ e.jsx(qe, {}), label: i("settings.skills.editor.delete", { defaultValue: "Delete" }), danger: !0 },
+                { key: "newFile", icon: /* @__PURE__ */ e.jsx(Ns, {}), label: i("settings.skills.editor.newFile", { defaultValue: "New file" }) },
+                { key: "newDir", icon: /* @__PURE__ */ e.jsx(Ms, {}), label: i("settings.skills.editor.newFolder", { defaultValue: "New folder" }) }
               ],
               onClick: ({ key: R }) => Le(R)
             }
           ) })
         ] }),
-        /* @__PURE__ */ e.jsx(be, { getContainer: ".site-layout", title: n("settings.skills.editor.newFileTitle", { defaultValue: "New file" }), open: Q, onOk: xe, onCancel: () => {
+        /* @__PURE__ */ e.jsx(be, { getContainer: ".site-layout", title: i("settings.skills.editor.newFileTitle", { defaultValue: "New file" }), open: Q, onOk: xe, onCancel: () => {
           U(!1), W("");
-        }, okText: n("settings.skills.editor.create", { defaultValue: "Create" }), children: /* @__PURE__ */ e.jsx(w, { placeholder: n("settings.skills.editor.placeholderNewFile", { defaultValue: "filename.md or filename.txt" }), value: E, onChange: (R) => W(R.target.value) }) }),
-        /* @__PURE__ */ e.jsx(be, { getContainer: ".site-layout", title: n("settings.skills.editor.newFolderTitle", { defaultValue: "New folder" }), open: f, onOk: () => ne.validateFields().then(Te), onCancel: () => B(!1), okText: n("settings.skills.editor.create", { defaultValue: "Create" }), children: /* @__PURE__ */ e.jsx(o, { form: ne, layout: "vertical", children: /* @__PURE__ */ e.jsx(o.Item, { name: "name", label: n("settings.skills.editor.folderName", { defaultValue: "Folder name" }), rules: [{ required: !0 }], children: /* @__PURE__ */ e.jsx(w, { placeholder: n("settings.skills.editor.placeholderFolder", { defaultValue: "folder-name" }) }) }) }) }),
+        }, okText: i("settings.skills.editor.create", { defaultValue: "Create" }), children: /* @__PURE__ */ e.jsx(S, { placeholder: i("settings.skills.editor.placeholderNewFile", { defaultValue: "filename.md or filename.txt" }), value: E, onChange: (R) => W(R.target.value) }) }),
+        /* @__PURE__ */ e.jsx(be, { getContainer: ".site-layout", title: i("settings.skills.editor.newFolderTitle", { defaultValue: "New folder" }), open: f, onOk: () => ne.validateFields().then(Te), onCancel: () => B(!1), okText: i("settings.skills.editor.create", { defaultValue: "Create" }), children: /* @__PURE__ */ e.jsx(o, { form: ne, layout: "vertical", children: /* @__PURE__ */ e.jsx(o.Item, { name: "name", label: i("settings.skills.editor.folderName", { defaultValue: "Folder name" }), rules: [{ required: !0 }], children: /* @__PURE__ */ e.jsx(S, { placeholder: i("settings.skills.editor.placeholderFolder", { defaultValue: "folder-name" }) }) }) }) }),
         /* @__PURE__ */ e.jsx(
           be,
           {
-            title: n("settings.skills.editor.renameTitle", { defaultValue: "Rename" }),
+            title: i("settings.skills.editor.renameTitle", { defaultValue: "Rename" }),
             open: !!O,
             onOk: T,
             onCancel: () => P(null),
-            okText: n("settings.skills.editor.rename", { defaultValue: "Rename" }),
+            okText: i("settings.skills.editor.rename", { defaultValue: "Rename" }),
             destroyOnHidden: !0,
             getContainer: ".site-layout",
-            children: /* @__PURE__ */ e.jsx(o, { form: k, layout: "vertical", onValuesChange: (R, D) => ee(D.name ?? ""), children: /* @__PURE__ */ e.jsx(o.Item, { name: "name", label: O != null && O.isDir ? n("settings.skills.editor.folderName", { defaultValue: "Folder name" }) : n("settings.skills.editor.fileName", { defaultValue: "File name" }), rules: [{ required: !0 }], children: /* @__PURE__ */ e.jsx(
-              w,
+            children: /* @__PURE__ */ e.jsx(o, { form: k, layout: "vertical", onValuesChange: (R, D) => ee(D.name ?? ""), children: /* @__PURE__ */ e.jsx(o.Item, { name: "name", label: O != null && O.isDir ? i("settings.skills.editor.folderName", { defaultValue: "Folder name" }) : i("settings.skills.editor.fileName", { defaultValue: "File name" }), rules: [{ required: !0 }], children: /* @__PURE__ */ e.jsx(
+              S,
               {
-                placeholder: O != null && O.isDir ? n("settings.skills.editor.placeholderFolder", { defaultValue: "folder-name" }) : n("settings.skills.editor.placeholderFileName", { defaultValue: "name.md" }),
+                placeholder: O != null && O.isDir ? i("settings.skills.editor.placeholderFolder", { defaultValue: "folder-name" }) : i("settings.skills.editor.placeholderFileName", { defaultValue: "name.md" }),
                 onPressEnter: () => T()
               }
             ) }) })
@@ -4874,14 +4873,14 @@ const Gl = () => {
       ]
     }
   ) : null;
-}, Ra = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}, Pa = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  default: Gl
-}, Symbol.toStringTag, { value: "Module" })), Zl = _t(() => import("./markdown-viewer.js")), Xl = () => {
-  const { message: s } = ye.useApp(), { id: t } = mt(), a = Me(), { t: l } = te("system"), { data: i, loading: n } = S(
+  default: Zl
+}, Symbol.toStringTag, { value: "Module" })), Xl = St(() => import("./markdown-viewer.js")), Ql = () => {
+  const { message: s } = ye.useApp(), { id: t } = pt(), a = Me(), { t: l } = te("system"), { data: n, loading: i } = w(
     () => t ? V.system.getSkill({ id: t }) : Promise.reject(new Error("No id")),
     { refreshDeps: [t], ready: !!t }
-  ), { data: r, loading: m, mutate: u } = S(
+  ), { data: d, loading: m, mutate: u } = w(
     () => t ? V.system.previewSkill({ id: t }) : Promise.reject(new Error("No id")),
     {
       refreshDeps: [t],
@@ -4889,37 +4888,37 @@ const Gl = () => {
       onError: () => s.error(l("settings.skills.previewFailed", { defaultValue: "Failed to load preview" })),
       onBefore: () => u()
     }
-  ), d = ge(() => r == null ? void 0 : r.map((j) => ({
+  ), r = ge(() => d == null ? void 0 : d.map((j) => ({
     key: j.file_name,
     label: j.file_name,
-    children: /* @__PURE__ */ e.jsx(vt, { fallback: /* @__PURE__ */ e.jsx(St, {}), children: /* @__PURE__ */ e.jsx(Zl, { content: os(j.content) }) })
-  })), [r]);
+    children: /* @__PURE__ */ e.jsx(_t, { fallback: /* @__PURE__ */ e.jsx(Ct, {}), children: /* @__PURE__ */ e.jsx(Xl, { content: ds(j.content) }) })
+  })), [d]);
   if (!t) return null;
-  const p = n || m;
+  const p = i || m;
   return /* @__PURE__ */ e.jsx(ve, { spinning: p, children: /* @__PURE__ */ e.jsx(
     ue,
     {
-      title: (i == null ? void 0 : i.name) ?? l("settings.skills.editor.previewTitle", { defaultValue: "Skill Preview" }),
+      title: (n == null ? void 0 : n.name) ?? l("settings.skills.editor.previewTitle", { defaultValue: "Skill Preview" }),
       extra: /* @__PURE__ */ e.jsx(z, { type: "link", onClick: () => a("/system/settings#skills"), children: l("settings.skills.editor.backToSkills", { defaultValue: "Back to Skills" }) }),
-      tabList: d
+      tabList: r
     }
   ) });
-}, Pa = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}, Na = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  default: Xl
-}, Symbol.toStringTag, { value: "Module" })), { Text: ke, Title: Ql } = Ie, Vt = ["agent", "llm", "tool"], Ut = {
-  llm_request: { color: "blue", icon: /* @__PURE__ */ e.jsx(Hs, {}) },
-  llm_response: { color: "green", icon: /* @__PURE__ */ e.jsx(Bs, {}) },
-  token_usage: { color: "purple", icon: /* @__PURE__ */ e.jsx($s, {}) },
-  tool_call: { color: "orange", icon: /* @__PURE__ */ e.jsx(jt, {}) },
+  default: Ql
+}, Symbol.toStringTag, { value: "Module" })), { Text: ke, Title: Yl } = Ie, kt = ["agent", "llm", "tool"], qt = {
+  llm_request: { color: "blue", icon: /* @__PURE__ */ e.jsx(Ks, {}) },
+  llm_response: { color: "green", icon: /* @__PURE__ */ e.jsx(Hs, {}) },
+  token_usage: { color: "purple", icon: /* @__PURE__ */ e.jsx(Bs, {}) },
+  tool_call: { color: "orange", icon: /* @__PURE__ */ e.jsx(bt, {}) },
   tool_result: { color: "cyan", icon: /* @__PURE__ */ e.jsx(rt, {}) },
-  error: { color: "red", icon: /* @__PURE__ */ e.jsx(qs, {}) },
+  error: { color: "red", icon: /* @__PURE__ */ e.jsx($s, {}) },
   summary: { color: "geekblue", icon: /* @__PURE__ */ e.jsx(rt, {}) }
-}, qt = {
+}, $t = {
   agent: "#1677ff",
   llm: "#52c41a",
   tool: "#fa8c16"
-}, Yl = {
+}, ea = {
   llm_request: "#1677ff",
   llm_response: "#52c41a",
   tool_call: "#fa8c16",
@@ -4927,7 +4926,7 @@ const Gl = () => {
   token_usage: "#722ed1",
   error: "#ff4d4f",
   summary: "#2f54eb"
-}, ps = Ft(({ css: s }) => ({
+}, fs = It(({ css: s }) => ({
   rawToggleWrap: s`
   position: relative;
   .json-block-mode-toggle{
@@ -4940,7 +4939,7 @@ const Gl = () => {
     right: 20px;
     z-index: 2;
   `
-})), fs = Ft(({ token: s, css: t }) => ({
+})), gs = It(({ token: s, css: t }) => ({
   sequenceWrap: t`
     overflow-x: auto;
     padding: 8px 4px 16px;
@@ -5122,40 +5121,40 @@ const Gl = () => {
     font-size: 12px;
   `
 }));
-function gs(s) {
+function hs(s) {
   const { parsed: t, isJSON: a } = tt(s);
   return a && typeof t == "object" && t !== null ? { text: s, value: t } : { text: s };
 }
-function $t(s) {
+function Bt(s) {
   if (typeof s == "string") return { text: s };
   const t = JSON.stringify(s, null, 2);
   return typeof s == "object" && s !== null ? { text: t, value: s } : { text: t };
 }
-function ea(s) {
+function ta(s) {
   const t = s.map((l) => {
-    const { parsed: i, isJSON: n } = tt(l.content);
+    const { parsed: n, isJSON: i } = tt(l.content);
     return {
       event: l,
-      isJSON: n,
-      parsed: i,
+      isJSON: i,
+      parsed: n,
       display: {
         text: l.content,
-        value: n && typeof i == "object" && i !== null ? i : void 0
+        value: i && typeof n == "object" && n !== null ? n : void 0
       }
     };
   });
   let a = null;
   for (const l of t) {
-    const i = l.event.event_type;
-    if (i === "llm_request") {
+    const n = l.event.event_type;
+    if (n === "llm_request") {
       a = l;
       continue;
     }
-    if (i !== "llm_response") continue;
-    const n = l.display.value;
-    if (n && ("raw_request" in n || "raw_response" in n)) {
-      const { raw_request: r, raw_response: m, ...u } = n;
-      l.display = { text: JSON.stringify(u, null, 2), value: u }, r !== void 0 && a && (a.rawRequest = $t(r)), m !== void 0 && (l.rawResponse = $t(m));
+    if (n !== "llm_response") continue;
+    const i = l.display.value;
+    if (i && ("raw_request" in i || "raw_response" in i)) {
+      const { raw_request: d, raw_response: m, ...u } = i;
+      l.display = { text: JSON.stringify(u, null, 2), value: u }, d !== void 0 && a && (a.rawRequest = Bt(d)), m !== void 0 && (l.rawResponse = Bt(m));
     }
     a = null;
   }
@@ -5164,19 +5163,19 @@ function ea(s) {
 const st = ({ children: s, fallback: t }) => {
   const [a, l] = x(!1);
   return De(() => {
-    let i = 0;
-    const n = window.requestAnimationFrame(() => {
-      i = window.requestAnimationFrame(() => l(!0));
+    let n = 0;
+    const i = window.requestAnimationFrame(() => {
+      n = window.requestAnimationFrame(() => l(!0));
     });
     return () => {
-      window.cancelAnimationFrame(n), window.cancelAnimationFrame(i);
+      window.cancelAnimationFrame(i), window.cancelAnimationFrame(n);
     };
   }, []), a ? /* @__PURE__ */ e.jsx(e.Fragment, { children: s }) : /* @__PURE__ */ e.jsx(e.Fragment, { children: t ?? /* @__PURE__ */ e.jsx("div", { style: { textAlign: "center", padding: "16px 0" }, children: /* @__PURE__ */ e.jsx(ve, { size: "small" }) }) });
 }, Re = ({
   payload: s,
   maxHeight: t
 }) => {
-  const [a, l] = x("raw"), i = /* @__PURE__ */ e.jsx(
+  const [a, l] = x("raw"), n = /* @__PURE__ */ e.jsx(
     "pre",
     {
       style: {
@@ -5197,19 +5196,19 @@ const st = ({ children: s, fallback: t }) => {
   );
   return s.value ? /* @__PURE__ */ e.jsxs("div", { style: { position: "relative" }, children: [
     /* @__PURE__ */ e.jsx("div", { className: "json-block-mode-toggle", style: { position: "absolute", top: 6, right: 6, zIndex: 2 }, children: /* @__PURE__ */ e.jsx(
-      ct,
+      mt,
       {
         size: "small",
         value: a,
-        onChange: (n) => l(n),
+        onChange: (i) => l(i),
         options: [
-          { value: "raw", icon: /* @__PURE__ */ e.jsx(is, {}), title: "Raw" },
-          { value: "json", icon: /* @__PURE__ */ e.jsx(ns, {}), title: "JSON" }
+          { value: "raw", icon: /* @__PURE__ */ e.jsx(ns, {}), title: "Raw" },
+          { value: "json", icon: /* @__PURE__ */ e.jsx(os, {}), title: "JSON" }
         ]
       }
     ) }),
     a === "json" ? /* @__PURE__ */ e.jsx(st, { children: /* @__PURE__ */ e.jsx(
-      dt,
+      ut,
       {
         style: {
           background: "var(--ant-color-bg-container)",
@@ -5224,50 +5223,50 @@ const st = ({ children: s, fallback: t }) => {
         },
         value: s.value
       }
-    ) }) : i
-  ] }) : i;
+    ) }) : n
+  ] }) : n;
 };
-function ta(s) {
+function sa(s) {
   return s.cache_read_tokens != null || s.cache_write_tokens != null;
 }
-function hs(s, t) {
+function xs(s, t) {
   return s <= 0 || t <= 0 ? 0 : Math.min(100, Math.round(t / s * 1e3) / 10);
 }
-function sa(s) {
+function la(s) {
   if (!s || s.total_tokens == null) return "";
   const t = s.total_tokens.toLocaleString();
-  return s.cache_read_tokens == null || s.prompt_tokens <= 0 || s.cache_read_tokens <= 0 ? ` · ${t}` : ` · ${t} · cache ${hs(s.prompt_tokens, s.cache_read_tokens)}%`;
+  return s.cache_read_tokens == null || s.prompt_tokens <= 0 || s.cache_read_tokens <= 0 ? ` · ${t}` : ` · ${t} · cache ${xs(s.prompt_tokens, s.cache_read_tokens)}%`;
 }
-const yt = "#ff4d4f";
-function xs(s, t) {
+const jt = "#ff4d4f";
+function ys(s, t) {
   if (!t || !s) return !1;
   if (typeof s.ok == "boolean") return !s.ok;
   const a = (s.result || "").trim();
   return a ? !!(a === "tool call failed" || /^unknown tool:/i.test(a) || /^tool .+ failed:/i.test(a)) : !1;
 }
-const la = ({
+const aa = ({
   entry: s,
   t,
   maxHeight: a
 }) => {
-  const { styles: l } = fs();
+  const { styles: l } = gs();
   if (!s.isJSON)
     return /* @__PURE__ */ e.jsx(Re, { payload: s.display, maxHeight: a });
-  const i = s.parsed, n = ta(i), r = i.cache_read_tokens ?? 0, m = i.cache_write_tokens ?? 0, u = hs(i.prompt_tokens, r), d = [
-    { key: "prompt", label: t("trace.promptTokens", { defaultValue: "Prompt Tokens" }), value: i.prompt_tokens },
-    { key: "completion", label: t("trace.completionTokens", { defaultValue: "Completion Tokens" }), value: i.completion_tokens },
-    { key: "total", label: t("trace.totalTokens", { defaultValue: "Total Tokens" }), value: i.total_tokens },
-    { key: "active", label: t("trace.activeTokens", { defaultValue: "Active Tokens" }), value: i.active_tokens }
+  const n = s.parsed, i = sa(n), d = n.cache_read_tokens ?? 0, m = n.cache_write_tokens ?? 0, u = xs(n.prompt_tokens, d), r = [
+    { key: "prompt", label: t("trace.promptTokens", { defaultValue: "Prompt Tokens" }), value: n.prompt_tokens },
+    { key: "completion", label: t("trace.completionTokens", { defaultValue: "Completion Tokens" }), value: n.completion_tokens },
+    { key: "total", label: t("trace.totalTokens", { defaultValue: "Total Tokens" }), value: n.total_tokens },
+    { key: "active", label: t("trace.activeTokens", { defaultValue: "Active Tokens" }), value: n.active_tokens }
   ];
   return /* @__PURE__ */ e.jsxs("div", { className: l.tokenPanel, style: { maxHeight: a }, children: [
-    /* @__PURE__ */ e.jsx("div", { className: l.tokenGrid, children: d.map((p) => p.value !== void 0 ? /* @__PURE__ */ e.jsx("div", { className: l.tokenStat, children: /* @__PURE__ */ e.jsx(nt, { title: p.label, value: p.value, groupSeparator: "," }) }, p.key) : null) }),
-    n && /* @__PURE__ */ e.jsxs("div", { children: [
+    /* @__PURE__ */ e.jsx("div", { className: l.tokenGrid, children: r.map((p) => p.value !== void 0 ? /* @__PURE__ */ e.jsx("div", { className: l.tokenStat, children: /* @__PURE__ */ e.jsx(nt, { title: p.label, value: p.value, groupSeparator: "," }) }, p.key) : null) }),
+    i && /* @__PURE__ */ e.jsxs("div", { children: [
       /* @__PURE__ */ e.jsxs("div", { className: l.tokenGrid, children: [
         /* @__PURE__ */ e.jsx("div", { className: l.tokenStat, children: /* @__PURE__ */ e.jsx(
           nt,
           {
             title: t("trace.cacheReadTokens", { defaultValue: "Cache read" }),
-            value: r,
+            value: d,
             groupSeparator: ","
           }
         ) }),
@@ -5290,7 +5289,7 @@ const la = ({
         ) })
       ] }),
       /* @__PURE__ */ e.jsx(
-        Ss,
+        Cs,
         {
           percent: u,
           showInfo: !1,
@@ -5303,13 +5302,13 @@ const la = ({
       }) })
     ] })
   ] });
-}, aa = ({
+}, ia = ({
   entry: s,
   t,
   maxHeight: a
 }) => {
-  const l = s.isJSON ? s.parsed : null, i = ge(
-    () => l != null && l.arguments ? gs(l.arguments) : null,
+  const l = s.isJSON ? s.parsed : null, n = ge(
+    () => l != null && l.arguments ? hs(l.arguments) : null,
     [l]
   );
   return l ? /* @__PURE__ */ e.jsxs("div", { children: [
@@ -5328,26 +5327,26 @@ const la = ({
       ] }),
       /* @__PURE__ */ e.jsx(me, { color: "blue", children: l.tool })
     ] }),
-    i && /* @__PURE__ */ e.jsxs("div", { children: [
+    n && /* @__PURE__ */ e.jsxs("div", { children: [
       /* @__PURE__ */ e.jsxs(ke, { strong: !0, children: [
         t("trace.arguments", { defaultValue: "Arguments" }),
         ":"
       ] }),
-      /* @__PURE__ */ e.jsx(Re, { payload: i, maxHeight: a })
+      /* @__PURE__ */ e.jsx(Re, { payload: n, maxHeight: a })
     ] })
   ] }) : /* @__PURE__ */ e.jsx(Re, { payload: s.display, maxHeight: a });
-}, ia = ({
+}, na = ({
   entry: s,
   t,
   maxHeight: a
 }) => {
-  const l = s.isJSON ? s.parsed : null, i = ge(
-    () => l != null && l.result ? gs(l.result) : null,
+  const l = s.isJSON ? s.parsed : null, n = ge(
+    () => l != null && l.result ? hs(l.result) : null,
     [l]
   );
   if (!l)
     return /* @__PURE__ */ e.jsx(Re, { payload: s.display, maxHeight: a });
-  const n = xs(l, !0);
+  const i = ys(l, !0);
   return /* @__PURE__ */ e.jsxs("div", { children: [
     l.tool_call_id && /* @__PURE__ */ e.jsxs("div", { style: { marginBottom: 8, maxHeight: a, overflow: "auto" }, children: [
       /* @__PURE__ */ e.jsxs(ke, { strong: !0, children: [
@@ -5357,39 +5356,39 @@ const la = ({
       ] }),
       /* @__PURE__ */ e.jsx(ke, { code: !0, children: l.tool_call_id })
     ] }),
-    (typeof l.ok == "boolean" || n) && /* @__PURE__ */ e.jsxs("div", { style: { marginBottom: 8 }, children: [
+    (typeof l.ok == "boolean" || i) && /* @__PURE__ */ e.jsxs("div", { style: { marginBottom: 8 }, children: [
       /* @__PURE__ */ e.jsxs(ke, { strong: !0, children: [
         t("trace.status", { defaultValue: "Status" }),
         ": "
       ] }),
-      /* @__PURE__ */ e.jsx(me, { color: n ? "error" : "success", children: n ? t("trace.failed", { defaultValue: "Failed" }) : t("trace.succeeded", { defaultValue: "Succeeded" }) })
+      /* @__PURE__ */ e.jsx(me, { color: i ? "error" : "success", children: i ? t("trace.failed", { defaultValue: "Failed" }) : t("trace.succeeded", { defaultValue: "Succeeded" }) })
     ] }),
-    i && /* @__PURE__ */ e.jsxs("div", { style: { overflow: "auto" }, children: [
+    n && /* @__PURE__ */ e.jsxs("div", { style: { overflow: "auto" }, children: [
       /* @__PURE__ */ e.jsxs(ke, { strong: !0, children: [
         t("trace.result", { defaultValue: "Result" }),
         ":"
       ] }),
-      /* @__PURE__ */ e.jsx(Re, { payload: i, maxHeight: a })
+      /* @__PURE__ */ e.jsx(Re, { payload: n, maxHeight: a })
     ] })
   ] });
-}, ut = { verticalAlign: "-2px" }, na = ({ entry: s, t, maxHeight: a }) => {
-  const [l, i] = x("request"), { styles: n } = ps({ isRaw: l === "raw" });
-  return s.rawRequest ? /* @__PURE__ */ e.jsxs("div", { className: n.rawToggleWrap, children: [
-    /* @__PURE__ */ e.jsx("div", { className: n.rawToggleHeader, children: /* @__PURE__ */ e.jsx(
-      ct,
+}, ct = { verticalAlign: "-2px" }, oa = ({ entry: s, t, maxHeight: a }) => {
+  const [l, n] = x("request"), { styles: i } = fs({ isRaw: l === "raw" });
+  return s.rawRequest ? /* @__PURE__ */ e.jsxs("div", { className: i.rawToggleWrap, children: [
+    /* @__PURE__ */ e.jsx("div", { className: i.rawToggleHeader, children: /* @__PURE__ */ e.jsx(
+      mt,
       {
         size: "small",
         value: l,
-        onChange: (r) => i(r),
+        onChange: (d) => n(d),
         options: [
           {
             value: "request",
-            icon: /* @__PURE__ */ e.jsx(Wt, { style: ut }),
+            icon: /* @__PURE__ */ e.jsx(Jt, { style: ct }),
             title: t("trace.request", { defaultValue: "Request" })
           },
           {
             value: "raw",
-            icon: /* @__PURE__ */ e.jsx(Jt, { style: ut }),
+            icon: /* @__PURE__ */ e.jsx(Gt, { style: ct }),
             title: t("trace.rawRequest", { defaultValue: "Raw Request" })
           }
         ]
@@ -5397,24 +5396,24 @@ const la = ({
     ) }),
     l === "raw" ? /* @__PURE__ */ e.jsx(st, { children: /* @__PURE__ */ e.jsx(Re, { payload: s.rawRequest, maxHeight: a }) }) : /* @__PURE__ */ e.jsx(Re, { payload: s.display, maxHeight: a })
   ] }) : /* @__PURE__ */ e.jsx(Re, { payload: s.display, maxHeight: a });
-}, oa = ({ entry: s, t, maxHeight: a }) => {
-  const [l, i] = x("response"), { styles: n } = ps({ isRaw: l === "raw" });
-  return s.rawResponse ? /* @__PURE__ */ e.jsxs("div", { className: n.rawToggleWrap, children: [
-    /* @__PURE__ */ e.jsx("div", { className: n.rawToggleHeader, children: /* @__PURE__ */ e.jsx(
-      ct,
+}, ra = ({ entry: s, t, maxHeight: a }) => {
+  const [l, n] = x("response"), { styles: i } = fs({ isRaw: l === "raw" });
+  return s.rawResponse ? /* @__PURE__ */ e.jsxs("div", { className: i.rawToggleWrap, children: [
+    /* @__PURE__ */ e.jsx("div", { className: i.rawToggleHeader, children: /* @__PURE__ */ e.jsx(
+      mt,
       {
         size: "small",
         value: l,
-        onChange: (r) => i(r),
+        onChange: (d) => n(d),
         options: [
           {
             value: "response",
-            icon: /* @__PURE__ */ e.jsx(Wt, { style: ut }),
+            icon: /* @__PURE__ */ e.jsx(Jt, { style: ct }),
             title: t("trace.response", { defaultValue: "Response" })
           },
           {
             value: "raw",
-            icon: /* @__PURE__ */ e.jsx(Jt, { style: ut }),
+            icon: /* @__PURE__ */ e.jsx(Gt, { style: ct }),
             title: t("trace.rawResponse", { defaultValue: "Raw Response" })
           }
         ]
@@ -5422,19 +5421,19 @@ const la = ({
     ) }),
     l === "raw" ? /* @__PURE__ */ e.jsx(st, { children: /* @__PURE__ */ e.jsx(Re, { payload: s.rawResponse, maxHeight: a }) }) : /* @__PURE__ */ e.jsx(Re, { payload: s.display, maxHeight: a })
   ] }) : /* @__PURE__ */ e.jsx(Re, { payload: s.display, maxHeight: a });
-}, Bt = ({ entry: s, t, maxHeight: a }) => {
+}, Ht = ({ entry: s, t, maxHeight: a }) => {
   const { event: l } = s;
   switch (l.event_type) {
     case "llm_request":
-      return /* @__PURE__ */ e.jsx(na, { entry: s, t, maxHeight: a });
-    case "llm_response":
       return /* @__PURE__ */ e.jsx(oa, { entry: s, t, maxHeight: a });
+    case "llm_response":
+      return /* @__PURE__ */ e.jsx(ra, { entry: s, t, maxHeight: a });
     case "token_usage":
-      return /* @__PURE__ */ e.jsx(la, { entry: s, t, maxHeight: a });
-    case "tool_call":
       return /* @__PURE__ */ e.jsx(aa, { entry: s, t, maxHeight: a });
-    case "tool_result":
+    case "tool_call":
       return /* @__PURE__ */ e.jsx(ia, { entry: s, t, maxHeight: a });
+    case "tool_result":
+      return /* @__PURE__ */ e.jsx(na, { entry: s, t, maxHeight: a });
     case "error":
       return /* @__PURE__ */ e.jsx(
         "pre",
@@ -5459,32 +5458,32 @@ const la = ({
       return /* @__PURE__ */ e.jsx(Re, { payload: s.display, maxHeight: a });
   }
 };
-function Ht(s) {
-  return Vt.indexOf(s);
+function Kt(s) {
+  return kt.indexOf(s);
 }
-function Kt(s, t) {
+function Wt(s, t) {
   return s > 0 ? ` (${t("trace.durationMs", {
     ms: s,
     defaultValue: `${s}ms`
   })})` : "";
 }
-function ra(s, t) {
+function da(s, t) {
   const a = /* @__PURE__ */ new Map();
-  for (const i of s) {
-    if (i.event.event_type !== "tool_call" || !i.isJSON) continue;
-    const n = i.parsed;
-    n.tool_call_id && n.tool && a.set(n.tool_call_id, n.tool);
+  for (const n of s) {
+    if (n.event.event_type !== "tool_call" || !n.isJSON) continue;
+    const i = n.parsed;
+    i.tool_call_id && i.tool && a.set(i.tool_call_id, i.tool);
   }
   const l = t("trace.failed", { defaultValue: "Failed" });
-  return s.map((i, n) => {
-    const { event: r } = i, m = t(`trace.eventTypes.${r.event_type}`, {
-      defaultValue: r.event_type
-    }), u = Yl[r.event_type] || "#8c8c8c";
-    switch (r.event_type) {
+  return s.map((n, i) => {
+    const { event: d } = n, m = t(`trace.eventTypes.${d.event_type}`, {
+      defaultValue: d.event_type
+    }), u = ea[d.event_type] || "#8c8c8c";
+    switch (d.event_type) {
       case "llm_request":
         return {
-          id: r.id,
-          entry: i,
+          id: d.id,
+          entry: n,
           from: "agent",
           to: "llm",
           label: m,
@@ -5493,19 +5492,19 @@ function ra(s, t) {
         };
       case "llm_response":
         return {
-          id: r.id,
-          entry: i,
+          id: d.id,
+          entry: n,
           from: "llm",
           to: "agent",
-          label: `${m}${Kt(r.duration_ms, t)}`,
+          label: `${m}${Wt(d.duration_ms, t)}`,
           kind: "return",
           color: u
         };
       case "tool_call": {
-        const d = i.isJSON ? i.parsed : null, p = (d == null ? void 0 : d.tool) || m;
+        const r = n.isJSON ? n.parsed : null, p = (r == null ? void 0 : r.tool) || m;
         return {
-          id: r.id,
-          entry: i,
+          id: d.id,
+          entry: n,
           from: "agent",
           to: "tool",
           label: p,
@@ -5514,22 +5513,22 @@ function ra(s, t) {
         };
       }
       case "tool_result": {
-        const d = i.isJSON ? i.parsed : null, p = xs(d, i.isJSON), j = (d == null ? void 0 : d.tool_call_id) && a.get(d.tool_call_id) || "", h = j ? `${m}: ${j}` : m;
+        const r = n.isJSON ? n.parsed : null, p = ys(r, n.isJSON), j = (r == null ? void 0 : r.tool_call_id) && a.get(r.tool_call_id) || "", g = j ? `${m}: ${j}` : m;
         return {
-          id: r.id,
-          entry: i,
+          id: d.id,
+          entry: n,
           from: "tool",
           to: "agent",
-          label: p ? `${h} · ${l}` : h,
+          label: p ? `${g} · ${l}` : g,
           kind: "return",
-          color: p ? yt : u,
+          color: p ? jt : u,
           failed: p
         };
       }
       case "summary":
         return {
-          id: r.id,
-          entry: i,
+          id: d.id,
+          entry: n,
           from: "agent",
           to: "llm",
           label: m,
@@ -5537,10 +5536,10 @@ function ra(s, t) {
           color: u
         };
       case "token_usage": {
-        const d = i.isJSON ? i.parsed : null, p = sa(d);
+        const r = n.isJSON ? n.parsed : null, p = la(r);
         return {
-          id: r.id,
-          entry: i,
+          id: d.id,
+          entry: n,
           from: "agent",
           to: "agent",
           label: `${m}${p}`,
@@ -5549,31 +5548,31 @@ function ra(s, t) {
         };
       }
       case "error": {
-        const d = n > 0 ? s[n - 1].event : void 0, p = (d == null ? void 0 : d.event_type) === "llm_request", j = `${m}${Kt(r.duration_ms, t)} · ${l}`;
+        const r = i > 0 ? s[i - 1].event : void 0, p = (r == null ? void 0 : r.event_type) === "llm_request", j = `${m}${Wt(d.duration_ms, t)} · ${l}`;
         return p ? {
-          id: r.id,
-          entry: i,
+          id: d.id,
+          entry: n,
           from: "llm",
           to: "agent",
           label: j,
           kind: "return",
-          color: yt,
+          color: jt,
           failed: !0
         } : {
-          id: r.id,
-          entry: i,
+          id: d.id,
+          entry: n,
           from: "agent",
           to: "agent",
           label: j,
           kind: "note",
-          color: yt,
+          color: jt,
           failed: !0
         };
       }
       default:
         return {
-          id: r.id,
-          entry: i,
+          id: d.id,
+          entry: n,
           from: "agent",
           to: "agent",
           label: m,
@@ -5583,16 +5582,16 @@ function ra(s, t) {
     }
   });
 }
-const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r, cx: m }) => {
-  const u = Ht(s), d = Ht(t), p = (Math.min(u, d) + 0.5) * (100 / 3), j = (Math.max(u, d) + 0.5) * (100 / 3), h = j - p, C = d > u, A = i === "return";
-  return /* @__PURE__ */ e.jsxs("div", { className: r.arrowTrack, children: [
+const ua = ({ from: s, to: t, label: a, color: l, kind: n, failed: i, styles: d, cx: m }) => {
+  const u = Kt(s), r = Kt(t), p = (Math.min(u, r) + 0.5) * (100 / 3), j = (Math.max(u, r) + 0.5) * (100 / 3), g = j - p, C = r > u, A = n === "return";
+  return /* @__PURE__ */ e.jsxs("div", { className: d.arrowTrack, children: [
     /* @__PURE__ */ e.jsx(
       "div",
       {
-        className: r.arrowLine,
+        className: d.arrowLine,
         style: {
           left: `${p}%`,
-          width: `${h}%`,
+          width: `${g}%`,
           borderTopColor: l,
           borderTopStyle: A ? "dashed" : "solid"
         }
@@ -5601,7 +5600,7 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
     /* @__PURE__ */ e.jsx(
       "div",
       {
-        className: r.arrowHead,
+        className: d.arrowHead,
         style: C ? {
           left: `calc(${j}% - 2px)`,
           borderLeft: `8px solid ${l}`
@@ -5614,76 +5613,76 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
     /* @__PURE__ */ e.jsxs(
       "div",
       {
-        className: m(r.arrowLabel, n && r.arrowLabelFailed),
+        className: m(d.arrowLabel, i && d.arrowLabelFailed),
         style: { color: l, borderColor: l },
         title: a,
         children: [
-          n && /* @__PURE__ */ e.jsx(as, { className: r.failIcon }),
+          i && /* @__PURE__ */ e.jsx(is, { className: d.failIcon }),
           /* @__PURE__ */ e.jsx("span", { children: a })
         ]
       }
     )
   ] });
-}, ua = ({ entries: s, t, selectedId: a, onSelect: l }) => {
-  const { styles: i, cx: n } = fs(), r = ge(
-    () => ra(s, t),
+}, ca = ({ entries: s, t, selectedId: a, onSelect: l }) => {
+  const { styles: n, cx: i } = gs(), d = ge(
+    () => da(s, t),
     [s, t]
   ), m = (u) => t(`trace.actors.${u}`, {
     defaultValue: u === "agent" ? "Agent" : u === "llm" ? "LLM" : "Tool"
   });
-  return r.length === 0 ? /* @__PURE__ */ e.jsx(
+  return d.length === 0 ? /* @__PURE__ */ e.jsx(
     Ze,
     {
       description: t("trace.noEvents", {
         defaultValue: "No trace events found for this trace ID"
       })
     }
-  ) : /* @__PURE__ */ e.jsx("div", { className: i.sequenceWrap, children: /* @__PURE__ */ e.jsxs("div", { className: i.sequenceInner, children: [
-    /* @__PURE__ */ e.jsx("div", { className: i.actorHeader, children: Vt.map((u) => /* @__PURE__ */ e.jsx(
+  ) : /* @__PURE__ */ e.jsx("div", { className: n.sequenceWrap, children: /* @__PURE__ */ e.jsxs("div", { className: n.sequenceInner, children: [
+    /* @__PURE__ */ e.jsx("div", { className: n.actorHeader, children: kt.map((u) => /* @__PURE__ */ e.jsx(
       "div",
       {
-        className: i.actorBox,
-        style: { borderColor: qt[u], color: qt[u] },
+        className: n.actorBox,
+        style: { borderColor: $t[u], color: $t[u] },
         children: m(u)
       },
       u
     )) }),
-    /* @__PURE__ */ e.jsxs("div", { className: i.messageList, children: [
-      /* @__PURE__ */ e.jsx("div", { className: i.lifelineBg, children: Vt.map((u) => /* @__PURE__ */ e.jsx("div", { className: i.lifeline }, u)) }),
-      r.map((u) => /* @__PURE__ */ e.jsxs(
+    /* @__PURE__ */ e.jsxs("div", { className: n.messageList, children: [
+      /* @__PURE__ */ e.jsx("div", { className: n.lifelineBg, children: kt.map((u) => /* @__PURE__ */ e.jsx("div", { className: n.lifeline }, u)) }),
+      d.map((u) => /* @__PURE__ */ e.jsxs(
         "div",
         {
           role: "button",
           tabIndex: 0,
-          className: n(
-            i.messageRow,
-            a === u.id && i.messageRowActive
+          className: i(
+            n.messageRow,
+            a === u.id && n.messageRowActive
           ),
           onClick: () => l(u.entry),
-          onKeyDown: (d) => {
-            (d.key === "Enter" || d.key === " ") && (d.preventDefault(), l(u.entry));
+          onKeyDown: (r) => {
+            (r.key === "Enter" || r.key === " ") && (r.preventDefault(), l(u.entry));
           },
           children: [
-            /* @__PURE__ */ e.jsxs("span", { className: i.stepMeta, children: [
+            /* @__PURE__ */ e.jsxs("span", { className: n.stepMeta, children: [
               "#",
               u.entry.event.step_order
             ] }),
             u.kind === "note" ? /* @__PURE__ */ e.jsxs(
               "div",
               {
-                className: n(
-                  i.noteBox,
-                  u.failed && i.noteBoxFailed
+                className: i(
+                  n.noteBox,
+                  u.failed && n.noteBoxFailed
                 ),
                 style: { borderColor: u.color, color: u.color },
                 title: u.label,
                 children: [
-                  u.failed && /* @__PURE__ */ e.jsx(as, { className: i.failIcon }),
+                  u.failed && /* @__PURE__ */ e.jsx(is, { className: n.failIcon }),
                   /* @__PURE__ */ e.jsx("span", { children: u.label })
                 ]
               }
             ) : /* @__PURE__ */ e.jsx(
-              da,
+              ua,
               {
                 from: u.from,
                 to: u.to,
@@ -5691,8 +5690,8 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
                 color: u.color,
                 kind: u.kind,
                 failed: u.failed,
-                styles: i,
-                cx: n
+                styles: n,
+                cx: i
               }
             )
           ]
@@ -5701,14 +5700,14 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
       ))
     ] })
   ] }) });
-}, ca = () => {
-  const { message: s, modal: t } = ye.useApp(), { t: a } = te("ai"), l = Me(), [i, n] = us(), [r, m] = x(""), [u, d] = x(""), [p, j] = x("sequence"), [h, C] = x(
+}, ma = () => {
+  const { message: s, modal: t } = ye.useApp(), { t: a } = te("ai"), l = Me(), [n, i] = cs(), [d, m] = x(""), [u, r] = x(""), [p, j] = x("sequence"), [g, C] = x(
     null
   ), {
     data: A,
     loading: $,
     refresh: _
-  } = S(() => V.ai.getAiTraceStatus(), {
+  } = w(() => V.ai.getAiTraceStatus(), {
     onError: () => {
       s.error(
         a("trace.statusFetchFailed", {
@@ -5716,7 +5715,7 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
         })
       );
     }
-  }), q = (A == null ? void 0 : A.enabled) ?? !1, { loading: Q, run: U } = S(
+  }), q = (A == null ? void 0 : A.enabled) ?? !1, { loading: Q, run: U } = w(
     (b) => V.ai.toggleAiTrace({ enabled: b }),
     {
       manual: !0,
@@ -5727,7 +5726,7 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
           }) : a("trace.disableSuccess", {
             defaultValue: "AI debug tracing disabled"
           })
-        ), _(), v || d("");
+        ), _(), v || r("");
       },
       onError: () => {
         s.error(
@@ -5741,7 +5740,7 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
     data: f,
     loading: B,
     run: E
-  } = S(
+  } = w(
     (b) => V.ai.getAiTraceEvents({ trace_id: b }),
     {
       manual: !0,
@@ -5753,31 +5752,31 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
         );
       }
     }
-  ), W = Se(
+  ), W = we(
     (b) => {
-      d(b), C(null), E(b);
+      r(b), C(null), E(b);
     },
     [E]
-  ), ne = Ts(!1);
+  ), ne = Fs(!1);
   De(() => {
     var M, J;
     if (ne.current) return;
     ne.current = !0;
-    const b = (M = i.get("trace_id")) == null ? void 0 : M.trim();
+    const b = (M = n.get("trace_id")) == null ? void 0 : M.trim();
     b && (m(b), W(b));
-    const v = (J = i.get("view")) == null ? void 0 : J.trim();
+    const v = (J = n.get("view")) == null ? void 0 : J.trim();
     v && j(v);
-  }, [i, W, j]);
-  const se = Se(() => {
-    const b = r.trim();
-    b && (n(
+  }, [n, W, j]);
+  const se = we(() => {
+    const b = d.trim();
+    b && (i(
       (v) => {
         const M = new URLSearchParams(v);
         return M.set("trace_id", b), M;
       },
       { replace: !0 }
     ), W(b));
-  }, [r, W, n]), H = Se(
+  }, [d, W, i]), H = we(
     (b) => {
       const v = b ? a("trace.enableConfirm", {
         defaultValue: "Enable AI debug tracing? This will record detailed AI interaction data."
@@ -5791,7 +5790,7 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
       });
     },
     [a, U, t]
-  ), O = Se(async () => {
+  ), O = we(async () => {
     if (u)
       try {
         const b = await fetch(
@@ -5812,13 +5811,13 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
           })
         );
       }
-  }, [u, a]), P = ge(() => f ?? [], [f]), Y = ge(() => ea(P), [P]);
+  }, [u, a]), P = ge(() => f ?? [], [f]), Y = ge(() => ta(P), [P]);
   De(() => {
     C(null);
   }, [u, p]);
   const ee = ge(
     () => Y.map((b) => {
-      const { event: v } = b, M = Ut[v.event_type] || {
+      const { event: v } = b, M = qt[v.event_type] || {
         color: "gray",
         icon: /* @__PURE__ */ e.jsx(rt, {})
       }, J = a(`trace.eventTypes.${v.event_type}`, {
@@ -5829,7 +5828,7 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
         dot: M.icon,
         color: M.color,
         children: /* @__PURE__ */ e.jsx(
-          Gt,
+          Zt,
           {
             size: "small",
             defaultActiveKey: [v.id],
@@ -5851,7 +5850,7 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
                   ] }),
                   /* @__PURE__ */ e.jsx(ke, { type: "secondary", style: { fontSize: 12 }, children: new Date(v.created_at).toLocaleString() })
                 ] }),
-                children: /* @__PURE__ */ e.jsx(st, { children: /* @__PURE__ */ e.jsx(Bt, { entry: b, t: a, maxHeight: 400 }) })
+                children: /* @__PURE__ */ e.jsx(st, { children: /* @__PURE__ */ e.jsx(Ht, { entry: b, t: a, maxHeight: 400 }) })
               }
             ]
           }
@@ -5859,7 +5858,7 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
       };
     }),
     [Y, a]
-  ), k = h ? Ut[h.event.event_type] : null;
+  ), k = g ? qt[g.event.event_type] : null;
   return /* @__PURE__ */ e.jsxs("div", { children: [
     /* @__PURE__ */ e.jsx(ue, { style: { marginBottom: 16 }, children: /* @__PURE__ */ e.jsxs(
       "div",
@@ -5879,7 +5878,7 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
                 children: a("trace.back", { defaultValue: "Back" })
               }
             ),
-            /* @__PURE__ */ e.jsx(Ql, { level: 4, style: { margin: 0 }, children: a("trace.title", { defaultValue: "AI Trace Viewer" }) })
+            /* @__PURE__ */ e.jsx(Yl, { level: 4, style: { margin: 0 }, children: a("trace.title", { defaultValue: "AI Trace Viewer" }) })
           ] }),
           /* @__PURE__ */ e.jsxs(X, { children: [
             /* @__PURE__ */ e.jsx(ke, { children: q ? a("trace.debugEnabled", {
@@ -5901,20 +5900,20 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
     ) }),
     /* @__PURE__ */ e.jsx(ue, { style: { marginBottom: 16 }, children: /* @__PURE__ */ e.jsxs(X.Compact, { style: { width: "100%" }, children: [
       /* @__PURE__ */ e.jsx(
-        w,
+        S,
         {
           placeholder: a("trace.traceIdPlaceholder", {
             defaultValue: "Enter trace ID to search"
           }),
-          value: r,
+          value: d,
           onChange: (b) => m(b.target.value),
           onPressEnter: se,
-          prefix: /* @__PURE__ */ e.jsx(Ms, {}),
+          prefix: /* @__PURE__ */ e.jsx(Ds, {}),
           allowClear: !0
         }
       ),
       /* @__PURE__ */ e.jsx(z, { type: "primary", onClick: se, loading: B, children: a("trace.search", { defaultValue: "Search" }) }),
-      u && P.length > 0 && /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(Ds, {}), onClick: O, children: a("trace.download", { defaultValue: "Download" }) })
+      u && P.length > 0 && /* @__PURE__ */ e.jsx(z, { icon: /* @__PURE__ */ e.jsx(Us, {}), onClick: O, children: a("trace.download", { defaultValue: "Download" }) })
     ] }) }),
     B ? /* @__PURE__ */ e.jsx(ue, { children: /* @__PURE__ */ e.jsx("div", { style: { textAlign: "center", padding: 40 }, children: /* @__PURE__ */ e.jsx(ve, { size: "large" }) }) }) : u && P.length === 0 ? /* @__PURE__ */ e.jsx(ue, { children: /* @__PURE__ */ e.jsx(
       Ze,
@@ -5927,11 +5926,11 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
       ue,
       {
         title: /* @__PURE__ */ e.jsx(
-          ct,
+          mt,
           {
             value: p,
             onChange: (b) => {
-              j(b), n(
+              j(b), i(
                 (v) => {
                   const M = new URLSearchParams(v);
                   return M.set("view", b), M;
@@ -5945,49 +5944,49 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
                   defaultValue: "Sequence"
                 }),
                 value: "sequence",
-                icon: /* @__PURE__ */ e.jsx(Us, {})
+                icon: /* @__PURE__ */ e.jsx(qs, {})
               },
               {
                 label: a("trace.viewTimeline", {
                   defaultValue: "Timeline"
                 }),
                 value: "timeline",
-                icon: /* @__PURE__ */ e.jsx(ts, {})
+                icon: /* @__PURE__ */ e.jsx(ss, {})
               }
             ]
           }
         ),
         children: p === "sequence" ? /* @__PURE__ */ e.jsx(
-          ua,
+          ca,
           {
             entries: Y,
             t: a,
-            selectedId: h == null ? void 0 : h.event.id,
+            selectedId: g == null ? void 0 : g.event.id,
             onSelect: C
           }
         ) : /* @__PURE__ */ e.jsx(ws, { items: ee })
       }
     ) : null,
     /* @__PURE__ */ e.jsx(
-      Zt,
+      Xt,
       {
-        title: h ? /* @__PURE__ */ e.jsxs(X, { children: [
-          /* @__PURE__ */ e.jsx(me, { color: (k == null ? void 0 : k.color) || "default", children: a(`trace.eventTypes.${h.event.event_type}`, {
-            defaultValue: h.event.event_type
+        title: g ? /* @__PURE__ */ e.jsxs(X, { children: [
+          /* @__PURE__ */ e.jsx(me, { color: (k == null ? void 0 : k.color) || "default", children: a(`trace.eventTypes.${g.event.event_type}`, {
+            defaultValue: g.event.event_type
           }) }),
           /* @__PURE__ */ e.jsxs(ke, { type: "secondary", children: [
             "#",
-            h.event.step_order
+            g.event.step_order
           ] }),
-          h.event.duration_ms > 0 && /* @__PURE__ */ e.jsxs(ke, { type: "secondary", children: [
+          g.event.duration_ms > 0 && /* @__PURE__ */ e.jsxs(ke, { type: "secondary", children: [
             a("trace.duration", { defaultValue: "Duration" }),
             ":",
             " ",
-            h.event.duration_ms,
+            g.event.duration_ms,
             "ms"
           ] })
         ] }) : null,
-        open: p === "sequence" && !!h,
+        open: p === "sequence" && !!g,
         onClose: () => C(null),
         width: 800,
         getContainer: ".site-layout",
@@ -5995,28 +5994,28 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
           body: { paddingRight: 0 },
           wrapper: { maxWidth: "100%" }
         },
-        children: h && /* @__PURE__ */ e.jsx(st, { children: /* @__PURE__ */ e.jsx(Bt, { entry: h, t: a }) }, h.event.id)
+        children: g && /* @__PURE__ */ e.jsx(st, { children: /* @__PURE__ */ e.jsx(Ht, { entry: g, t: a }) }, g.event.id)
       }
     )
   ] });
-}, Na = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}, Ma = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  default: ca
-}, Symbol.toStringTag, { value: "Module" })), { Text: Je, Title: ma } = Ie, pa = _t(
+  default: ma
+}, Symbol.toStringTag, { value: "Module" })), { Text: Je, Title: pa } = Ie, fa = St(
   () => Promise.all([
     import("@uiw/react-codemirror"),
     import("@codemirror/lang-json")
   ]).then(([{ default: s }, { json: t }]) => {
     const a = [t()];
-    return { default: (i) => /* @__PURE__ */ e.jsx(s, { ...i, extensions: a }) };
+    return { default: (n) => /* @__PURE__ */ e.jsx(s, { ...n, extensions: a }) };
   })
-), fa = ({
+), ga = ({
   content: s,
   maxHeight: t = 400
 }) => {
   const { parsed: a, isJSON: l } = tt(s);
   return l ? /* @__PURE__ */ e.jsx(
-    dt,
+    ut,
     {
       style: {
         background: "var(--ant-color-bg-container)",
@@ -6050,20 +6049,20 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
       children: s
     }
   );
-}, ga = () => {
+}, ha = () => {
   var k;
-  const { message: s } = ye.useApp(), { t } = te("system"), { t: a } = te("common"), l = Me(), { id: i } = mt(), [n, r] = x(void 0), [m, u] = x("schema"), [d, p] = x({}), [j, h] = x("{}"), [C, A] = x(null), [$, _] = x(null), { loading: q, data: Q } = S(
-    () => V.system.getToolSet({ id: i }),
+  const { message: s } = ye.useApp(), { t } = te("system"), { t: a } = te("common"), l = Me(), { id: n } = pt(), [i, d] = x(void 0), [m, u] = x("schema"), [r, p] = x({}), [j, g] = x("{}"), [C, A] = x(null), [$, _] = x(null), { loading: q, data: Q } = w(
+    () => V.system.getToolSet({ id: n }),
     {
-      ready: !!i,
+      ready: !!n,
       onError: () => {
         s.error(t("settings.toolsets.fetchFailed", { defaultValue: "Failed to fetch toolset" }));
       }
     }
-  ), { loading: U, data: f } = S(
-    () => V.system.getToolSetTools({ id: i }),
+  ), { loading: U, data: f } = w(
+    () => V.system.getToolSetTools({ id: n }),
     {
-      ready: !!i,
+      ready: !!n,
       onError: () => {
         s.error(t("settings.toolsets.fetchToolsFailed", { defaultValue: "Failed to fetch tools" }));
       }
@@ -6071,10 +6070,10 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
   ), B = f == null ? void 0 : f.find(
     (b) => {
       var v;
-      return ((v = b.function) == null ? void 0 : v.name) === n;
+      return ((v = b.function) == null ? void 0 : v.name) === i;
     }
-  ), { loading: E, run: W } = S(
-    (b, v) => V.system.callTool({ id: i }, { name: b, parameters: v }),
+  ), { loading: E, run: W } = w(
+    (b, v) => V.system.callTool({ id: n }, { name: b, parameters: v }),
     {
       manual: !0,
       onSuccess: (b) => {
@@ -6086,21 +6085,21 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
         s.error(v), A(null);
       }
     }
-  ), ne = Se((b) => {
-    r(b), p({}), h("{}"), A(null), _(null);
-  }, []), se = Se(() => {
+  ), ne = we((b) => {
+    d(b), p({}), g("{}"), A(null), _(null);
+  }, []), se = we(() => {
     if (m === "schema")
-      h(JSON.stringify(d, null, 2)), u("code");
+      g(JSON.stringify(r, null, 2)), u("code");
     else {
       const { parsed: b, isJSON: v } = tt(j);
       v && (p(b), _(null)), u("schema");
     }
-  }, [m, d, j]), H = Se((b) => {
-    h(b);
+  }, [m, r, j]), H = we((b) => {
+    g(b);
     const { parsed: v, isJSON: M } = tt(b);
     M ? (p(v), _(null)) : _(t("settings.toolsets.invalidJSON", { defaultValue: "Invalid JSON" }));
-  }, [t]), O = Se(() => {
-    if (!n) {
+  }, [t]), O = we(() => {
+    if (!i) {
       s.warning(t("settings.toolsets.selectToolFirst", { defaultValue: "Please select a tool first" }));
       return;
     }
@@ -6112,9 +6111,9 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
       }
       b = j;
     } else
-      b = JSON.stringify(d);
-    A(null), W(n, b);
-  }, [n, m, d, j, $, W, t]), P = Q, Y = (P == null ? void 0 : P.status) === "enabled" ? "green" : "red", ee = (P == null ? void 0 : P.status) === "enabled" ? a("enabled", { defaultValue: "Enabled" }) : a("disabled", { defaultValue: "Disabled" });
+      b = JSON.stringify(r);
+    A(null), W(i, b);
+  }, [i, m, r, j, $, W, t]), P = Q, Y = (P == null ? void 0 : P.status) === "enabled" ? "green" : "red", ee = (P == null ? void 0 : P.status) === "enabled" ? a("enabled", { defaultValue: "Enabled" }) : a("disabled", { defaultValue: "Disabled" });
   return /* @__PURE__ */ e.jsxs("div", { children: [
     /* @__PURE__ */ e.jsx(ue, { style: { marginBottom: 16 }, children: /* @__PURE__ */ e.jsx("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" }, children: /* @__PURE__ */ e.jsxs(X, { children: [
       /* @__PURE__ */ e.jsx(
@@ -6125,7 +6124,7 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
           children: t("settings.toolsets.backToList", { defaultValue: "Back" })
         }
       ),
-      /* @__PURE__ */ e.jsx(ma, { level: 4, style: { margin: 0 }, children: t("settings.toolsets.debugTitle", { defaultValue: "Tool Debug" }) })
+      /* @__PURE__ */ e.jsx(pa, { level: 4, style: { margin: 0 }, children: t("settings.toolsets.debugTitle", { defaultValue: "Tool Debug" }) })
     ] }) }) }),
     /* @__PURE__ */ e.jsx(ue, { style: { marginBottom: 16 }, loading: q, children: P && /* @__PURE__ */ e.jsxs(Ve, { column: 2, size: "small", children: [
       /* @__PURE__ */ e.jsx(Ve.Item, { label: t("settings.toolsets.name", { defaultValue: "Name" }), children: /* @__PURE__ */ e.jsx(Je, { strong: !0, children: P.name }) }),
@@ -6141,7 +6140,7 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
           {
             style: { width: "100%" },
             placeholder: t("settings.toolsets.selectToolPlaceholder", { defaultValue: "Select a tool to debug" }),
-            value: n,
+            value: i,
             onChange: ne,
             optionLabelProp: "label",
             children: (f ?? []).map((b) => {
@@ -6174,7 +6173,7 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
                 z,
                 {
                   size: "small",
-                  icon: m === "schema" ? /* @__PURE__ */ e.jsx(ns, {}) : /* @__PURE__ */ e.jsx(is, {}),
+                  icon: m === "schema" ? /* @__PURE__ */ e.jsx(os, {}) : /* @__PURE__ */ e.jsx(ns, {}),
                   onClick: se
                 }
               )
@@ -6185,16 +6184,16 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
           Gs,
           {
             schema: B.function.parameters,
-            value: d,
+            value: r,
             onChange: p
           }
         ) : /* @__PURE__ */ e.jsx(Je, { type: "secondary", children: t("settings.toolsets.noParameters", { defaultValue: "This tool has no parameters" }) }) : /* @__PURE__ */ e.jsxs("div", { children: [
           /* @__PURE__ */ e.jsx(
-            vt,
+            _t,
             {
               fallback: /* @__PURE__ */ e.jsx("div", { style: { height: 200, display: "flex", alignItems: "center", justifyContent: "center" }, children: /* @__PURE__ */ e.jsx(ve, {}) }),
               children: /* @__PURE__ */ e.jsx(
-                pa,
+                fa,
                 {
                   value: j,
                   height: "200px",
@@ -6211,33 +6210,33 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
         z,
         {
           type: "primary",
-          icon: /* @__PURE__ */ e.jsx(Ks, {}),
+          icon: /* @__PURE__ */ e.jsx(Ws, {}),
           loading: E,
-          disabled: !n,
+          disabled: !i,
           onClick: O,
           children: t("settings.toolsets.callTool", { defaultValue: "Run" })
         }
       ) }),
       C !== null && /* @__PURE__ */ e.jsxs("div", { children: [
         /* @__PURE__ */ e.jsx("div", { style: { marginBottom: 8 }, children: /* @__PURE__ */ e.jsx(Je, { strong: !0, children: t("settings.toolsets.result", { defaultValue: "Result" }) }) }),
-        /* @__PURE__ */ e.jsx(fa, { content: C, maxHeight: 300 })
+        /* @__PURE__ */ e.jsx(ga, { content: C, maxHeight: 300 })
       ] })
     ] })
   ] });
-}, Ma = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}, Da = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  default: ga
-}, Symbol.toStringTag, { value: "Module" })), ha = () => {
-  const { t: s } = te("system"), [t] = us(), a = t.get("provider"), l = t.get("code"), i = t.get("state"), [n, r] = x(null), [m, u] = x(null), [d, p] = x(null);
-  return S(async () => {
-    if (!l || !i || !a)
+  default: ha
+}, Symbol.toStringTag, { value: "Module" })), xa = () => {
+  const { t: s } = te("system"), [t] = cs(), a = t.get("provider"), l = t.get("code"), n = t.get("state"), [i, d] = x(null), [m, u] = x(null), [r, p] = x(null);
+  return w(async () => {
+    if (!l || !n || !a)
       throw new Error(s("settings.oauth.testConnection.missingRequiredParameters", { defaultValue: "Missing required parameters" }));
-    const j = await V.system.testOauthCallback({ code: l, state: i, provider: a });
+    const j = await V.system.testOauthCallback({ code: l, state: n, provider: a });
     if (!j.user_info)
       throw new Error(s("settings.oauth.testConnection.responseUserInfoIsNull", { defaultValue: "response user_info is null" }));
     if (!j.user)
       throw new Error(s("settings.oauth.testConnection.responseUserIsNull", { defaultValue: "response user is null" }));
-    r(j.user), u(j.user_info);
+    d(j.user), u(j.user_info);
   }, {
     onSuccess: () => {
       p({
@@ -6252,28 +6251,28 @@ const da = ({ from: s, to: t, label: a, color: l, kind: i, failed: n, styles: r,
         error: j.message
       });
     }
-  }), d ? /* @__PURE__ */ e.jsx("div", { children: /* @__PURE__ */ e.jsx(
-    Cs,
+  }), r ? /* @__PURE__ */ e.jsx("div", { children: /* @__PURE__ */ e.jsx(
+    Ts,
     {
-      status: d.status,
-      title: d.message,
-      subTitle: d.error,
-      extra: /* @__PURE__ */ e.jsxs(X, { style: { display: !m || !n ? "none" : "inline-block", textAlign: "left" }, direction: "vertical", children: [
-        /* @__PURE__ */ e.jsx(ue, { title: s("settings.oauth.testConnection.oauthUserInfo", { defaultValue: "OAuth User Info" }), children: /* @__PURE__ */ e.jsx(dt, { value: m || {} }) }),
-        /* @__PURE__ */ e.jsx(ue, { title: s("settings.oauth.testConnection.loginUserInfo", { defaultValue: "Login User Info" }), style: { marginTop: 16 }, children: /* @__PURE__ */ e.jsx(dt, { value: n || {} }) })
+      status: r.status,
+      title: r.message,
+      subTitle: r.error,
+      extra: /* @__PURE__ */ e.jsxs(X, { style: { display: !m || !i ? "none" : "inline-block", textAlign: "left" }, direction: "vertical", children: [
+        /* @__PURE__ */ e.jsx(ue, { title: s("settings.oauth.testConnection.oauthUserInfo", { defaultValue: "OAuth User Info" }), children: /* @__PURE__ */ e.jsx(ut, { value: m || {} }) }),
+        /* @__PURE__ */ e.jsx(ue, { title: s("settings.oauth.testConnection.loginUserInfo", { defaultValue: "Login User Info" }), style: { marginTop: 16 }, children: /* @__PURE__ */ e.jsx(ut, { value: i || {} }) })
       ] })
     }
-  ) }) : /* @__PURE__ */ e.jsx(St, {});
-}, Da = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+  ) }) : /* @__PURE__ */ e.jsx(Ct, {});
+}, Ua = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  default: ha
+  default: xa
 }, Symbol.toStringTag, { value: "Module" }));
 export {
-  Na as A,
-  Oa as O,
-  Ra as S,
-  Ma as T,
-  Pa as a,
-  Da as b,
-  za as i
+  Ma as A,
+  Ra as O,
+  Pa as S,
+  Da as T,
+  Na as a,
+  Ua as b,
+  Oa as i
 };

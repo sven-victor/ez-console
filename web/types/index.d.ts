@@ -555,7 +555,7 @@ export declare const api: {
     getSmtpSettings(options?: {
         [key: string]: any;
     }): Promise<API.SMTPSettings>;
-    updateSmtpSettings(body: API.SMTPSettings, options?: {
+    updateSmtpSettings(body: API.SMTPSettingsRequest, options?: {
         [key: string]: any;
     }): Promise<API.SMTPSettings>;
     getSmtpSettingFields(options?: {
@@ -1127,6 +1127,7 @@ export declare namespace API {
         SkillTool,
         SkillTreeNode,
         SMTPSettings,
+        SMTPSettingsRequest,
         SMTPTestRequest,
         SMTPTestResponse,
         StatementEntry,
@@ -2205,6 +2206,7 @@ export declare function JsonSchemaConfigFormItem(props: JsonSchemaConfigFormItem
 export declare interface JsonSchemaConfigFormItemProps extends FormItemProps {
     schema: RJSFSchema;
     uiSchema?: Record<string, unknown>;
+    secretEditMode?: boolean;
     t?: TFunction;
 }
 
@@ -2218,6 +2220,8 @@ export declare interface JsonSchemaConfigFormProps {
     /** Optional UI schema for layout hints */
     uiSchema?: Record<string, unknown>;
     disabled?: boolean;
+    /** When true, password fields use Change UX and are omitted until replaced. */
+    secretEditMode?: boolean;
     formRef?: default_2.Ref<JsonSchemaConfigFormRef>;
     t?: TFunction;
 }
@@ -3944,6 +3948,28 @@ export declare interface SMTPSettings {
     username: string;
 }
 
+export declare interface SMTPSettingsRequest {
+    activation_template: string;
+    admin_emails: string[];
+    email_change_code_template: string;
+    email_change_notice_template: string;
+    enabled: boolean;
+    /** None, SSL/TLS, STARTTLS */
+    encryption: string;
+    from_address: string;
+    from_name: string;
+    host: string;
+    inactive_lock_template: string;
+    login_failure_lock_template: string;
+    mfa_code_template: string;
+    mfa_disabled_template: string;
+    password: string;
+    password_expiry_template: string;
+    port: number;
+    reset_password_template: string;
+    username: string;
+}
+
 export declare interface SMTPTestRequest {
     activation_template: string;
     admin_emails: string[];
@@ -4114,6 +4140,7 @@ export declare interface terminateSessionParams {
 
 export declare interface TestAIModelConfigRequest {
     config: Record<string, any>;
+    id: string;
     provider: AIModelProvider;
 }
 
@@ -4129,6 +4156,7 @@ export declare interface TestOAuthCallbackResponse {
 
 export declare interface TestToolSetConfigRequest {
     config?: Record<string, any>;
+    id: string;
     type: ToolSetType;
 }
 

@@ -196,6 +196,8 @@ const e = {
   select: "Välj",
   selectFile: "Välj fil",
   optional: "Valfritt",
+  changeSecret: "Ändra",
+  keepSavedSecret: "Behåll sparad hemlighet",
   preview: "Förhandsgranska",
   light: "Ljust läge",
   dark: "Mörkt läge",

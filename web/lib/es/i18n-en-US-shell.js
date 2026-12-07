@@ -198,6 +198,8 @@ const e = {
   view: "View",
   selectFile: "Select file",
   optional: "Optional",
+  changeSecret: "Change",
+  keepSavedSecret: "Keep saved secret",
   preview: "Preview",
   light: "Light Mode",
   dark: "Dark Mode",
