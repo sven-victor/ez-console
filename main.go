@@ -17,7 +17,7 @@ package main
 import "github.com/sven-victor/ez-console/cmd"
 
 // @title		EZ Console API
-// @version	v1.19.5
+// @version	v1.20.0
 func main() {
 	cmd.Execute()
 }
