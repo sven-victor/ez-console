@@ -306,10 +306,14 @@ export const RemoteSelectWidget: Widget = (props) => {
   const [keyword, setKeyword] = useState("");
   const labelCacheRef = useRef<Map<string, React.ReactNode>>(new Map());
   const openRef = useRef(false);
-  const remoteRequest = useMemo(
-    () => buildRemoteRequest(source, formValues, keyword),
-    [source, formValues, keyword],
-  );
+  const recordId = (props.registry?.formContext as { recordId?: string } | undefined)?.recordId;
+  const remoteRequest = useMemo(() => {
+    const request = buildRemoteRequest(source, formValues, keyword);
+    if (recordId && request.data) {
+      request.data = { ...request.data, id: recordId };
+    }
+    return request;
+  }, [source, formValues, keyword, recordId]);
   const requestKey = `${source.type ?? ""}:${source.method ?? ""}:${source.url ?? ""}:${JSON.stringify(remoteRequest.data ?? remoteRequest.params)}`;
   const cacheMs = typeof source.cache_ttl === "number" ? source.cache_ttl * 1000 : 0;
   const freshFor = cacheMs > 0 ? cacheMs : -1;

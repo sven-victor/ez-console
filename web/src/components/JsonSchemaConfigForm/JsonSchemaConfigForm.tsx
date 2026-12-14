@@ -160,6 +160,8 @@ export interface JsonSchemaConfigFormProps {
   disabled?: boolean;
   /** When true, password fields use Change UX and are omitted until replaced. */
   secretEditMode?: boolean;
+  /** Saved record id. Remote option requests reuse its stored secrets when password fields are omitted. */
+  recordId?: string;
   formRef?: React.Ref<JsonSchemaConfigFormRef>;
   t?: TFunction;
 }
@@ -543,37 +545,35 @@ const getLocalizer = (language: string) => {
  * Renders a form from a JSON Schema. Use inside Ant Design Form with
  * Form.Item name={['config']} so value/onChange are provided by the parent form.
  */
+function isPasswordSchema(prop: unknown): boolean {
+  if (!prop || typeof prop !== 'object' || Array.isArray(prop)) {
+    return false;
+  }
+  const schema = prop as Record<string, unknown>;
+  return schema.format === 'password' || schema.type === 'password';
+}
+
 function relaxPasswordRequired(schema: RJSFSchema | undefined): RJSFSchema | undefined {
   if (!schema || typeof schema !== 'object') {
     return schema;
   }
   const clone = JSON.parse(JSON.stringify(schema)) as RJSFSchema;
-  const walk = (node: Record<string, unknown>) => {
-    const properties = node.properties as Record<string, Record<string, unknown>> | undefined;
-    const required = node.required as string[] | undefined;
-    if (properties && Array.isArray(required)) {
-      node.required = required.filter((name) => {
-        const prop = properties[name];
-        return !(prop && (prop.format === 'password' || prop.type === 'password'));
-      });
+  const walk = (node: unknown) => {
+    if (!node || typeof node !== 'object') {
+      return;
     }
-    if (properties) {
-      Object.values(properties).forEach((prop) => {
-        if (prop && typeof prop === 'object') {
-          walk(prop);
-        }
-      });
+    if (Array.isArray(node)) {
+      node.forEach(walk);
+      return;
     }
-    const defs = (node.$defs || node.definitions) as Record<string, Record<string, unknown>> | undefined;
-    if (defs) {
-      Object.values(defs).forEach((prop) => {
-        if (prop && typeof prop === 'object') {
-          walk(prop);
-        }
-      });
+    const record = node as Record<string, unknown>;
+    const properties = record.properties as Record<string, unknown> | undefined;
+    if (properties && Array.isArray(record.required)) {
+      record.required = (record.required as string[]).filter((name) => !isPasswordSchema(properties[name]));
     }
+    Object.values(record).forEach(walk);
   };
-  walk(clone as Record<string, unknown>);
+  walk(clone);
   return clone;
 }
 
@@ -584,6 +584,7 @@ export const JsonSchemaConfigForm: React.FC<JsonSchemaConfigFormProps> = ({
   uiSchema,
   disabled = false,
   secretEditMode = false,
+  recordId,
   formRef,
   t,
 }) => {
@@ -648,6 +649,7 @@ export const JsonSchemaConfigForm: React.FC<JsonSchemaConfigFormProps> = ({
   const formContext = useMemo(() => ({
     descriptionLocation: 'tooltip' as const,
     secretEditMode,
+    recordId,
     getFormValues: () => formValuesRef.current,
     subscribeFormValues: (listener: () => void) => {
       formValueListenersRef.current.add(listener);
@@ -655,7 +657,7 @@ export const JsonSchemaConfigForm: React.FC<JsonSchemaConfigFormProps> = ({
         formValueListenersRef.current.delete(listener);
       };
     },
-  }), [secretEditMode]);
+  }), [secretEditMode, recordId]);
 
   const fields = useMemo(() => ({
     objectEditor: I18nObjectField(t),
@@ -696,10 +698,11 @@ export interface JsonSchemaConfigFormItemProps extends FormItemProps {
   schema: RJSFSchema;
   uiSchema?: Record<string, unknown>;
   secretEditMode?: boolean;
+  recordId?: string;
   t?: TFunction;
 }
 
-export const JsonSchemaConfigFormItem = ({ schema, uiSchema, secretEditMode, t, ...props }: JsonSchemaConfigFormItemProps) => {
+export const JsonSchemaConfigFormItem = ({ schema, uiSchema, secretEditMode, recordId, t, ...props }: JsonSchemaConfigFormItemProps) => {
   const formRef = useRef<JsonSchemaConfigFormRef>(null);
   return <AntForm.Item
     noStyle
@@ -710,7 +713,7 @@ export const JsonSchemaConfigFormItem = ({ schema, uiSchema, secretEditMode, t, 
       },
       message: "",
     }]} >
-    <JsonSchemaConfigForm schema={schema} formRef={formRef} uiSchema={uiSchema} secretEditMode={secretEditMode} t={t} />
+    <JsonSchemaConfigForm schema={schema} formRef={formRef} uiSchema={uiSchema} secretEditMode={secretEditMode} recordId={recordId} t={t} />
   </AntForm.Item>;
 }
 
