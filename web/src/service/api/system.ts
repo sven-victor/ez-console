@@ -2,21 +2,6 @@
 /* eslint-disable */
 import { request } from "@/service/client";
 
-/** Test LDAP connection Test LDAP connection POST /api/ldap-settings/test */
-export async function testLdapConnection(
-  body: API.LDAPTestRequest,
-  options?: { [key: string]: any }
-) {
-  return request<API.ResponseModelLDAPTestResponse>("/api/ldap-settings/test", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    data: body,
-    ...(options || {}),
-  });
-}
-
 /** Get audit logs Get all audit logs, supports multiple filtering conditions GET /api/system/audit-logs */
 export async function getAuditLogs(
   params: API.getAuditLogsParams,
@@ -121,6 +106,24 @@ export async function importLdapUsers(
 ) {
   return request<API.ResponseArrayModelUser>(
     "/api/system/ldap-settings/import",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
+      ...(options || {}),
+    }
+  );
+}
+
+/** Test LDAP connection Test LDAP connection POST /api/system/ldap-settings/test */
+export async function testLdapConnection(
+  body: API.LDAPTestRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.ResponseModelLDAPTestResponse>(
+    "/api/system/ldap-settings/test",
     {
       method: "POST",
       headers: {

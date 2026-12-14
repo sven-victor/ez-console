@@ -162,7 +162,7 @@ type LDAPTestRequest struct {
 //	@Param			request	body		LDAPTestRequest	true	"LDAP test request"
 //	@Success		200	{object}	util.Response[model.LDAPTestResponse]
 //	@Failure		500	{object}	util.ErrorResponse
-//	@Router			/api/ldap-settings/test [post]
+//	@Router			/api/system/ldap-settings/test [post]
 func (c *LDAPSettingController) TestLDAPConnection(ctx *gin.Context) {
 	var req LDAPTestRequest
 	if err := ctx.ShouldBindJSON(&req); err != nil {
