@@ -384,9 +384,6 @@ export declare const api: {
     listUserTasks(options?: {
         [key: string]: any;
     }): Promise<API.Task[]>;
-    testLdapConnection(body: API.LDAPTestRequest, options?: {
-        [key: string]: any;
-    }): Promise<API.LDAPTestResponse>;
     getAuditLogs(params: API.getAuditLogsParams, options?: {
         [key: string]: any;
     }): Promise<API.PaginationResponseModelAuditLog>;
@@ -414,6 +411,9 @@ export declare const api: {
     importLdapUsers(body: API.ImportLDAPUsersRequest, options?: {
         [key: string]: any;
     }): Promise<API.User[]>;
+    testLdapConnection(body: API.LDAPTestRequest, options?: {
+        [key: string]: any;
+    }): Promise<API.LDAPTestResponse>;
     getOauthSettings(options?: {
         [key: string]: any;
     }): Promise<API.OAuthSettings>;
@@ -2207,6 +2207,7 @@ export declare interface JsonSchemaConfigFormItemProps extends FormItemProps {
     schema: RJSFSchema;
     uiSchema?: Record<string, unknown>;
     secretEditMode?: boolean;
+    recordId?: string;
     t?: TFunction;
 }
 
@@ -2222,6 +2223,8 @@ export declare interface JsonSchemaConfigFormProps {
     disabled?: boolean;
     /** When true, password fields use Change UX and are omitted until replaced. */
     secretEditMode?: boolean;
+    /** Saved record id. Remote option requests reuse its stored secrets when password fields are omitted. */
+    recordId?: string;
     formRef?: default_2.Ref<JsonSchemaConfigFormRef>;
     t?: TFunction;
 }

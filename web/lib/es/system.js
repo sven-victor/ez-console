@@ -1,15 +1,5 @@
 import { r as e } from "./client.js";
 async function p(t, a) {
-  return e("/api/ldap-settings/test", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    data: t,
-    ...a || {}
-  });
-}
-async function m(t, a) {
   return e(
     "/api/system/audit-logs",
     {
@@ -25,13 +15,13 @@ async function m(t, a) {
     }
   );
 }
-async function c(t) {
+async function m(t) {
   return e("/api/system/base-settings", {
     method: "GET",
     ...t || {}
   });
 }
-async function u(t, a) {
+async function c(t, a) {
   return e("/api/system/base-settings", {
     method: "PUT",
     headers: {
@@ -41,7 +31,7 @@ async function u(t, a) {
     ...a || {}
   });
 }
-async function y(t) {
+async function u(t) {
   return e(
     "/api/system/base-settings/clear-cache",
     {
@@ -50,19 +40,19 @@ async function y(t) {
     }
   );
 }
-async function d(t) {
+async function y(t) {
   return e("/api/system/health", {
     method: "GET",
     ...t || {}
   });
 }
-async function l(t) {
+async function d(t) {
   return e("/api/system/info", {
     method: "GET",
     ...t || {}
   });
 }
-async function h(t) {
+async function l(t) {
   return e(
     "/api/system/ldap-settings",
     {
@@ -71,7 +61,7 @@ async function h(t) {
     }
   );
 }
-async function T(t, a) {
+async function h(t, a) {
   return e("/api/system/ldap-settings", {
     method: "PUT",
     headers: {
@@ -81,9 +71,22 @@ async function T(t, a) {
     ...a || {}
   });
 }
-async function f(t, a) {
+async function T(t, a) {
   return e(
     "/api/system/ldap-settings/import",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      data: t,
+      ...a || {}
+    }
+  );
+}
+async function f(t, a) {
+  return e(
+    "/api/system/ldap-settings/test",
     {
       method: "POST",
       headers: {
@@ -849,7 +852,7 @@ const Ut = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   addUserToOrganization: G,
   callTool: kt,
   checkPasswordComplexity: J,
-  clearSiteCache: y,
+  clearSiteCache: u,
   cloneSkill: ot,
   createOrganization: C,
   createRateLimitRule: b,
@@ -861,8 +864,8 @@ const Ut = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   deleteSkill: V,
   deleteSkillPath: et,
   deleteToolSet: Et,
-  getAuditLogs: m,
-  getLdapSettings: h,
+  getAuditLogs: p,
+  getLdapSettings: l,
   getOauthSettings: g,
   getOrganization: j,
   getRateLimitEffective: B,
@@ -874,16 +877,16 @@ const Ut = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   getSkillFile: tt,
   getSmtpSettingFields: ut,
   getSmtpSettings: mt,
-  getSystemBaseSettings: c,
-  getSystemInfo: l,
+  getSystemBaseSettings: m,
+  getSystemInfo: d,
   getTaskSettingFields: ht,
   getTaskSettings: dt,
   getToolSet: St,
   getToolSetTools: Ot,
   getToolSetTypeDefinitions: Gt,
   getUserOrganizations: L,
-  healthCheck: d,
-  importLdapUsers: f,
+  healthCheck: y,
+  importLdapUsers: T,
   listLogStorageBackends: Tt,
   listOrganizationUsers: q,
   listOrganizations: k,
@@ -900,13 +903,13 @@ const Ut = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   removeUserFromOrganization: z,
   replaceSkillAiToolBindings: X,
   resetRateLimitCounters: A,
-  testLdapConnection: p,
+  testLdapConnection: f,
   testOauthCallback: E,
   testOauthConnection: P,
   testSmtpConnection: yt,
   testToolSet: jt,
   testToolSetConfig: $t,
-  updateLdapSettings: T,
+  updateLdapSettings: h,
   updateOauthSettings: S,
   updateOrganization: O,
   updateRateLimitRule: v,
@@ -915,7 +918,7 @@ const Ut = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   updateSkill: Q,
   updateSkillStatus: it,
   updateSmtpSettings: ct,
-  updateSystemBaseSettings: u,
+  updateSystemBaseSettings: c,
   updateTaskSettings: lt,
   updateToolSet: Pt,
   updateToolSetStatus: Ct,

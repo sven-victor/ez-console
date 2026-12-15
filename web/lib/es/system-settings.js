@@ -2330,8 +2330,8 @@ const bl = {
       }
     )
   ] });
-}, { TextArea: Al } = S, El = ({ schema: s, uiSchema: t, name: a, type: l, secretEditMode: n }) => {
-  const { t: i } = te("system", { keyPrefix: `settings.toolsets.${l}.form` });
+}, { TextArea: Al } = S, El = ({ schema: s, uiSchema: t, name: a, type: l, secretEditMode: n, recordId: i }) => {
+  const { t: d } = te("system", { keyPrefix: `settings.toolsets.${l}.form` });
   return /* @__PURE__ */ e.jsx(
     rs,
     {
@@ -2339,7 +2339,8 @@ const bl = {
       schema: s,
       uiSchema: t,
       secretEditMode: n,
-      t: i
+      recordId: i,
+      t: d
     }
   );
 }, Ll = () => {
@@ -2773,7 +2774,8 @@ const bl = {
                     schema: M == null ? void 0 : M.config_schema,
                     uiSchema: M == null ? void 0 : M.ui_schema,
                     type: q,
-                    secretEditMode: !!r
+                    secretEditMode: !!r,
+                    recordId: r == null ? void 0 : r.id
                   }
                 ),
                 /* @__PURE__ */ e.jsx(o.Item, { hidden: !0, name: "status", label: t("settings.toolsets.status", { defaultValue: "Status" }), children: /* @__PURE__ */ e.jsx(S, {}) })

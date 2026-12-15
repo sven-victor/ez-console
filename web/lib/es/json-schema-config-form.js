@@ -1,26 +1,26 @@
 import { j as d } from "./vendor.js";
-import ge, { useState as R, useMemo as _, useRef as F, useCallback as I, useEffect as $, useSyncExternalStore as be, useImperativeHandle as ve } from "react";
-import xe, { Templates as ce } from "@rjsf/antd";
-import { getDefaultRegistry as je } from "@rjsf/core";
-import { customizeValidator as Se } from "@rjsf/validator-ajv8";
-import { createStyles as Oe, useTheme as we } from "antd-style";
-import { Select as H, TreeSelect as te, Space as re, Input as K, Button as Ce, Typography as Te, Tag as Fe, Form as Ee, Spin as Ae } from "antd";
-import Ve from "@uiw/react-codemirror";
-import { json as _e } from "@codemirror/lang-json";
-import Re from "classnames";
-import { isString as ke, isNumber as De } from "lodash-es";
+import ve, { useState as L, useMemo as D, useRef as E, useCallback as P, useEffect as G, useSyncExternalStore as xe, useImperativeHandle as je } from "react";
+import Se, { Templates as ce } from "@rjsf/antd";
+import { getDefaultRegistry as we } from "@rjsf/core";
+import { customizeValidator as Oe } from "@rjsf/validator-ajv8";
+import { createStyles as Ce, useTheme as Te } from "antd-style";
+import { Select as Q, TreeSelect as te, Space as re, Input as Y, Button as Fe, Typography as Ae, Tag as Ee, Form as Ve, Spin as _e } from "antd";
+import Re from "@uiw/react-codemirror";
+import { json as ke } from "@codemirror/lang-json";
+import De from "classnames";
+import { isString as Le, isNumber as Pe } from "lodash-es";
 import { useTranslation as ue } from "react-i18next";
 import ne from "ajv-i18n";
-import { getOptionValueFormat as Le, enumOptionSelectedValue as Pe, enumOptionValueEncoder as Ie, ariaDescribedByIds as N, enumOptionValueDecoder as G, getInputProps as Be } from "@rjsf/utils";
-import { flushSync as Ne } from "react-dom";
-import { useRequest as Me } from "ahooks";
-import { a as $e } from "./index.js";
-import { r as We } from "./client.js";
-import Ge from "axios";
-const Je = {
+import { getOptionValueFormat as Ie, enumOptionSelectedValue as Be, enumOptionValueEncoder as Ne, ariaDescribedByIds as M, enumOptionValueDecoder as J, getInputProps as Me } from "@rjsf/utils";
+import { flushSync as $e } from "react-dom";
+import { useRequest as We } from "ahooks";
+import { a as Ge } from "./index.js";
+import { r as Je } from "./client.js";
+import Ue from "axios";
+const qe = {
   width: "100%"
 };
-function Q({
+function X({
   autofocus: e,
   disabled: t,
   registry: o,
@@ -28,55 +28,55 @@ function Q({
   htmlName: n,
   multiple: s,
   onBlur: i,
-  onChange: a,
+  onChange: l,
   onFocus: c,
-  options: l,
+  options: a,
   placeholder: u,
-  readonly: y,
-  value: p,
-  schema: S
+  readonly: p,
+  value: f,
+  schema: w
 }) {
-  const [h, b] = R(!1), { formContext: g } = o, { readonlyAsDisabled: C = !0 } = g, { enumOptions: v, enumDisabled: x, emptyValue: O } = l, T = Le(l), A = (L) => a(G(L, v, T, O)), k = () => i(r, G(p, v, T, O)), j = () => c(r, G(p, v, T, O)), E = (L, P) => P && ke(P.label) ? P.label.toLowerCase().includes(L.toLowerCase()) : !1, V = Q.getPopupContainerCallback(), w = Pe(p, v, !!s, T, O), m = {
+  const [m, v] = L(!1), { formContext: h } = o, { readonlyAsDisabled: T = !0 } = h, { enumOptions: x, enumDisabled: b, emptyValue: j } = a, C = Ie(a), R = (g) => l(J(g, x, C, j)), k = () => i(r, J(f, x, C, j)), _ = () => c(r, J(f, x, C, j)), F = (g, y) => y && Le(y.label) ? y.label.toLowerCase().includes(g.toLowerCase()) : !1, V = X.getPopupContainerCallback(), S = Be(f, x, !!s, C, j), O = {
     name: n || r
-  }, f = !s && S.default === void 0, D = _(() => {
-    if (Array.isArray(v)) {
-      const L = v.map(
-        ({ value: P, label: W }, ee) => ({
-          disabled: Array.isArray(x) && x.includes(P),
-          key: String(ee),
-          value: Ie(P, ee, T),
-          label: W
+  }, A = !s && w.default === void 0, I = D(() => {
+    if (Array.isArray(x)) {
+      const g = x.map(
+        ({ value: y, label: B }, $) => ({
+          disabled: Array.isArray(b) && b.includes(y),
+          key: String($),
+          value: Ne(y, $, C),
+          label: B
         })
       );
-      return f && L.unshift({ value: "", label: u || "" }), L;
+      return A && g.unshift({ value: "", label: u || "" }), g;
     }
-  }, [x, v, u, f, T]);
+  }, [b, x, u, A, C]);
   return /* @__PURE__ */ d.jsx(
-    H,
+    Q,
     {
-      open: h,
+      open: m,
       autoFocus: e,
-      disabled: t || C && y,
+      disabled: t || T && p,
       getPopupContainer: V,
       id: r,
       mode: s ? "multiple" : void 0,
-      onBlur: y ? void 0 : k,
-      onChange: y ? void 0 : A,
-      onFocus: y ? void 0 : j,
+      onBlur: p ? void 0 : k,
+      onChange: p ? void 0 : R,
+      onFocus: p ? void 0 : _,
       placeholder: u,
-      style: Je,
-      value: w,
+      style: qe,
+      value: S,
       maxTagCount: s ? "responsive" : void 0,
-      ...m,
-      onOpenChange: b,
-      filterOption: E,
-      "aria-describedby": N(r),
-      options: D
+      ...O,
+      onOpenChange: v,
+      filterOption: F,
+      "aria-describedby": M(r),
+      options: I
     }
   );
 }
-Q.getPopupContainerCallback = () => (e) => (e == null ? void 0 : e.parentElement) ?? document.body;
-const Ue = {
+X.getPopupContainerCallback = () => (e) => (e == null ? void 0 : e.parentElement) ?? document.body;
+const ze = {
   width: "100%"
 };
 function de(e) {
@@ -99,18 +99,18 @@ function fe(e, t) {
   }
   return o;
 }
-function qe(e) {
+function Ke(e) {
   const t = /* @__PURE__ */ new Map(), o = (r) => {
-    const n = String(r.value ?? ""), s = r.children ?? [], i = s.length === 0 ? r.disabled || n === "" ? [] : [n] : s.flatMap((a) => o(a));
+    const n = String(r.value ?? ""), s = r.children ?? [], i = s.length === 0 ? r.disabled || n === "" ? [] : [n] : s.flatMap((l) => o(l));
     return n !== "" && t.set(n, i), i;
   };
   return e.forEach(o), t;
 }
 function oe(e, t) {
   const o = /* @__PURE__ */ new Set(), r = [], n = (i) => {
-    const a = t.get(i), c = a === void 0 ? [i] : a;
-    for (const l of c)
-      l !== "" && !o.has(l) && (o.add(l), r.push(l));
+    const l = t.get(i), c = l === void 0 ? [i] : l;
+    for (const a of c)
+      a !== "" && !o.has(a) && (o.add(a), r.push(a));
   }, s = (i) => {
     if (Array.isArray(i)) {
       i.forEach(s);
@@ -128,11 +128,11 @@ function oe(e, t) {
   };
   return s(e), r;
 }
-const ze = (e, t) => {
+const Ye = (e, t) => {
   const o = t.title;
   return typeof o == "string" && o.toLowerCase().includes(e.toLowerCase());
-}, Ke = (e) => e.parentElement ?? document.body;
-function Ye({
+}, He = (e) => e.parentElement ?? document.body;
+function Qe({
   autofocus: e,
   disabled: t,
   registry: o,
@@ -140,18 +140,18 @@ function Ye({
   multiple: n,
   onBlur: s,
   onChange: i,
-  onFocus: a,
+  onFocus: l,
   placeholder: c,
-  readonly: l,
+  readonly: a,
   value: u,
-  schema: y
+  schema: p
 }) {
-  const { formContext: p } = o, { readonlyAsDisabled: S = !0 } = p, h = !!n || y.type === "array", b = _(
-    () => fe(y["x-tree-options"], !h),
-    [y, h]
-  ), g = _(() => qe(b), [b]), C = oe(u, g), v = h ? C : C[0], x = (O) => {
-    const T = oe(O, g);
-    i(h ? T : T[0]);
+  const { formContext: f } = o, { readonlyAsDisabled: w = !0 } = f, m = !!n || p.type === "array", v = D(
+    () => fe(p["x-tree-options"], !m),
+    [p, m]
+  ), h = D(() => Ke(v), [v]), T = oe(u, h), x = m ? T : T[0], b = (j) => {
+    const C = oe(j, h);
+    i(m ? C : C[0]);
   };
   return /* @__PURE__ */ d.jsx(
     te,
@@ -159,112 +159,112 @@ function Ye({
       id: r,
       autoFocus: e,
       allowClear: !0,
-      disabled: t || S && l,
-      getPopupContainer: Ke,
+      disabled: t || w && a,
+      getPopupContainer: He,
       placeholder: c,
       showSearch: !0,
-      style: Ue,
-      treeData: b,
+      style: ze,
+      treeData: v,
       treeDefaultExpandAll: !0,
-      treeCheckable: h || void 0,
-      showCheckedStrategy: h ? te.SHOW_CHILD : void 0,
-      maxTagCount: h ? "responsive" : void 0,
-      value: v,
-      filterTreeNode: ze,
-      onBlur: l ? void 0 : () => s(r, u),
-      onChange: l ? void 0 : x,
-      onFocus: l ? void 0 : () => a(r, u),
-      "aria-describedby": N(r)
+      treeCheckable: m || void 0,
+      showCheckedStrategy: m ? te.SHOW_CHILD : void 0,
+      maxTagCount: m ? "responsive" : void 0,
+      value: x,
+      filterTreeNode: Ye,
+      onBlur: a ? void 0 : () => s(r, u),
+      onChange: a ? void 0 : b,
+      onFocus: a ? void 0 : () => l(r, u),
+      "aria-describedby": M(r)
     }
   );
 }
-function X(e) {
-  const [t, o] = R(e), [r, n] = R(e), s = F(e), i = F(e), a = F(!1);
-  !a.current && e !== r && (n(e), o(e), s.current = e, i.current = e);
-  const c = I((p) => {
-    s.current = p, o(p);
-  }, []), l = I((p, S) => {
-    s.current = p, o(p), !Object.is(p, i.current) && (i.current = p, Ne(() => S(p)));
-  }, []), u = I((p) => {
-    l(s.current, p);
-  }, [l]), y = I((p) => {
-    a.current = p;
+function Z(e) {
+  const [t, o] = L(e), [r, n] = L(e), s = E(e), i = E(e), l = E(!1);
+  !l.current && e !== r && (n(e), o(e), s.current = e, i.current = e);
+  const c = P((f) => {
+    s.current = f, o(f);
+  }, []), a = P((f, w) => {
+    s.current = f, o(f), !Object.is(f, i.current) && (i.current = f, $e(() => w(f)));
+  }, []), u = P((f) => {
+    a(s.current, f);
+  }, [a]), p = P((f) => {
+    l.current = f;
   }, []);
-  return { draft: t, updateDraft: c, flush: l, flushDraft: u, markFocused: y };
+  return { draft: t, updateDraft: c, flush: a, flushDraft: u, markFocused: p };
 }
-function He(e) {
-  const { disabled: t, registry: o, id: r, onBlur: n, onChange: s, onFocus: i, options: a, placeholder: c, readonly: l, value: u } = e, { t: y } = ue("common"), { formContext: p } = o, { readonlyAsDisabled: S = !0, secretEditMode: h = !1 } = p, { type: b, ...g } = Be(e.schema, "password", a, !1), C = a.emptyValue || "", v = u != null && u !== "", [x, O] = R(!h || v), { draft: T, updateDraft: A, flush: k, markFocused: j } = X(x && v ? String(u) : "");
-  if (h && !x)
+function Xe(e) {
+  const { disabled: t, registry: o, id: r, onBlur: n, onChange: s, onFocus: i, options: l, placeholder: c, readonly: a, value: u } = e, { t: p } = ue("common"), { formContext: f } = o, { readonlyAsDisabled: w = !0, secretEditMode: m = !1 } = f, { type: v, ...h } = Me(e.schema, "password", l, !1), T = l.emptyValue || "", x = u != null && u !== "", [b, j] = L(!m || x), { draft: C, updateDraft: R, flush: k, markFocused: _ } = Z(b && x ? String(u) : "");
+  if (m && !b)
     return /* @__PURE__ */ d.jsxs(re.Compact, { style: { width: "100%" }, children: [
       /* @__PURE__ */ d.jsx(
-        K.Password,
+        Y.Password,
         {
           id: r,
           name: r,
           disabled: !0,
           value: "********",
-          "aria-describedby": N(r),
+          "aria-describedby": M(r),
           style: { flex: 1 }
         }
       ),
       /* @__PURE__ */ d.jsx(
-        Ce,
+        Fe,
         {
-          disabled: t || S && l,
+          disabled: t || w && a,
           onClick: () => {
-            O(!0), s(C);
+            j(!0), s(T);
           },
-          children: y("changeSecret", { defaultValue: "Change" })
+          children: p("changeSecret", { defaultValue: "Change" })
         }
       )
     ] });
-  const E = ({ target: m }) => A(m.value === "" ? C : m.value), V = ({ target: m }) => {
-    j(!1);
-    const f = m.value === "" ? C : m.value;
-    k(f, s), n(r, f);
-  }, w = ({ target: m }) => {
-    j(!0), i(r, m.value);
+  const F = ({ target: O }) => R(O.value === "" ? T : O.value), V = ({ target: O }) => {
+    _(!1);
+    const A = O.value === "" ? T : O.value;
+    k(A, s), n(r, A);
+  }, S = ({ target: O }) => {
+    _(!0), i(r, O.value);
   };
   return /* @__PURE__ */ d.jsxs(re, { direction: "vertical", style: { width: "100%" }, size: 4, children: [
     /* @__PURE__ */ d.jsx(
-      K.Password,
+      Y.Password,
       {
-        ...g,
-        disabled: t || S && l,
+        ...h,
+        disabled: t || w && a,
         id: r,
         name: r,
-        onBlur: l ? void 0 : V,
-        onChange: l ? void 0 : E,
-        onFocus: l ? void 0 : w,
+        onBlur: a ? void 0 : V,
+        onChange: a ? void 0 : F,
+        onFocus: a ? void 0 : S,
         placeholder: c,
-        value: typeof T == "string" ? T : "",
-        "aria-describedby": N(r)
+        value: typeof C == "string" ? C : "",
+        "aria-describedby": M(r)
       }
     ),
-    h && /* @__PURE__ */ d.jsx(
-      Te.Link,
+    m && /* @__PURE__ */ d.jsx(
+      Ae.Link,
       {
         onClick: () => {
-          O(!1), s(void 0);
+          j(!1), s(void 0);
         },
-        children: y("keepSavedSecret", { defaultValue: "Keep saved secret" })
+        children: p("keepSavedSecret", { defaultValue: "Keep saved secret" })
       }
     )
   ] });
 }
-function Qe(e) {
+function Ze(e) {
   return e == null || typeof e == "string" && e.trim() === "";
 }
-function Xe(e, t) {
-  return !t || t.length === 0 ? !0 : t.every((o) => !Qe(e[o]));
+function et(e, t) {
+  return !t || t.length === 0 ? !0 : t.every((o) => !Ze(e[o]));
 }
-function Ze(e, t, o) {
+function tt(e, t, o) {
   const r = (e.method || "GET").toUpperCase(), n = e.depends_on ?? [];
   if (!(r !== "GET" && r !== "HEAD" && n.length > 0))
-    return { params: rt(e, o), localFilter: !1 };
+    return { params: ot(e, o), localFilter: !1 };
   const i = {};
-  for (const a of n)
-    Object.prototype.hasOwnProperty.call(t, a) && (i[a] = t[a]);
+  for (const l of n)
+    Object.prototype.hasOwnProperty.call(t, l) && (i[l] = t[l]);
   return {
     data: {
       ...e.params || {},
@@ -274,17 +274,17 @@ function Ze(e, t, o) {
     localFilter: !0
   };
 }
-function et(e) {
+function rt(e) {
   return e ? e instanceof Error ? e.message : typeof e == "object" && e && "err" in e ? String(e.err ?? "") : String(e) : "";
 }
-function tt(e) {
+function nt(e) {
   return Array.isArray(e) ? e : e && typeof e == "object" && Array.isArray(e.data) ? e.data : [];
 }
 function se(e, t, o = "", r = "", n) {
-  const s = t.label_key ? e[t.label_key] : void 0, i = t.value_key ? e[t.value_key] : void 0, a = i != null && String(i) !== "" ? String(i) : r, c = s != null && String(s) !== "" ? String(s) : o || a, l = typeof e.description == "string" ? e.description : "";
-  return { label: n ? n(c, e) : c, value: a, title: l || void 0 };
+  const s = t.label_key ? e[t.label_key] : void 0, i = t.value_key ? e[t.value_key] : void 0, l = i != null && String(i) !== "" ? String(i) : r, c = s != null && String(s) !== "" ? String(s) : o || l, a = typeof e.description == "string" ? e.description : "";
+  return { label: n ? n(c, e) : c, value: l, title: a || void 0 };
 }
-function rt(e, t) {
+function ot(e, t) {
   const o = e.search_key || "search";
   return {
     current: 1,
@@ -294,7 +294,7 @@ function rt(e, t) {
     ...t ? { [o]: t } : {}
   };
 }
-function M(e) {
+function W(e) {
   if (typeof e == "boolean")
     return e;
   if (e === "true")
@@ -302,31 +302,31 @@ function M(e) {
   if (e === "false")
     return !1;
 }
-function nt(e, t) {
-  var i, a;
-  const o = M((i = e.options) == null ? void 0 : i.loadOnOpen);
+function st(e, t) {
+  var i, l;
+  const o = W((i = e.options) == null ? void 0 : i.loadOnOpen);
   if (o !== void 0)
     return o;
-  const r = e.uiSchema, n = M((r == null ? void 0 : r["ui:loadOnOpen"]) ?? (r == null ? void 0 : r["ui:load-on-open"]));
+  const r = e.uiSchema, n = W((r == null ? void 0 : r["ui:loadOnOpen"]) ?? (r == null ? void 0 : r["ui:load-on-open"]));
   if (n !== void 0)
     return n;
-  const s = M((a = e.schema) == null ? void 0 : a["x-ui-load-on-open"]);
-  return s !== void 0 ? s : M(t.load_on_open) ?? !1;
+  const s = W((l = e.schema) == null ? void 0 : l["x-ui-load-on-open"]);
+  return s !== void 0 ? s : W(t.load_on_open) ?? !1;
 }
-function J(e, t) {
+function U(e, t) {
   return t ? (Array.isArray(e) ? e : e == null || e === "" ? [] : [e]).filter((r) => r != null && r !== "").map((r) => String(r)) : e == null || e === "" ? [] : [String(e)];
 }
-async function ot(e, t) {
+async function it(e, t) {
   switch (e.type) {
     case "toolsets": {
       const o = t.params || {};
-      return ((await $e.system.listToolSets(o)).data ?? []).map((n) => se(
+      return ((await Ge.system.listToolSets(o)).data ?? []).map((n) => se(
         n,
         e,
         n.name,
         n.id,
         (s, i) => o.type ? s : /* @__PURE__ */ d.jsxs("span", { children: [
-          /* @__PURE__ */ d.jsx(Fe, { color: "blue", style: { marginInlineEnd: 0 }, children: i.type }),
+          /* @__PURE__ */ d.jsx(Ee, { color: "blue", style: { marginInlineEnd: 0 }, children: i.type }),
           " ",
           s
         ] })
@@ -335,120 +335,121 @@ async function ot(e, t) {
     case "api": {
       if (!e.url)
         return [];
-      const o = e.url.startsWith("/") ? await We(e.url, {
+      const o = e.url.startsWith("/") ? await Je(e.url, {
         method: e.method,
         params: t.params,
         data: t.data
-      }) : (await Ge(e.url, {
+      }) : (await Ue(e.url, {
         params: t.params,
         data: t.data,
         method: e.method
       })).data;
-      return tt(o).map((r) => se(r, e)).filter((r) => r.value !== "");
+      return nt(o).map((r) => se(r, e)).filter((r) => r.value !== "");
     }
     default:
       return [];
   }
 }
-const U = {};
+const q = {};
 function ie() {
   return () => {
   };
 }
-function st(e) {
+function at(e) {
   const t = e == null ? void 0 : e["x-data-source"];
   return t ? [...t.depends_on ?? [], ...t.ready_on ?? []] : [];
 }
-function it(e, t) {
+function lt(e, t) {
   const o = {};
   for (const r of t)
     Object.prototype.hasOwnProperty.call(e, r) && (o[r] = e[r]);
   return o;
 }
-function at(e, t, o) {
+function ct(e, t, o) {
   return o.every((r) => Object.is(e[r], t[r]) && Object.prototype.hasOwnProperty.call(e, r) === Object.prototype.hasOwnProperty.call(t, r));
 }
-function lt(e) {
-  var a;
-  const t = (a = e.registry) == null ? void 0 : a.formContext, o = st(e.schema), r = o.join("\0"), n = F(U), s = () => {
+function ut(e) {
+  var l;
+  const t = (l = e.registry) == null ? void 0 : l.formContext, o = at(e.schema), r = o.join("\0"), n = E(q), s = () => {
     var u;
     if (e.formValues)
       return e.formValues;
     if (!r)
-      return U;
-    const c = ((u = t == null ? void 0 : t.getFormValues) == null ? void 0 : u.call(t)) ?? U, l = it(c, o);
-    return at(n.current, l, o) ? n.current : (n.current = l, l);
+      return q;
+    const c = ((u = t == null ? void 0 : t.getFormValues) == null ? void 0 : u.call(t)) ?? q, a = lt(c, o);
+    return ct(n.current, a, o) ? n.current : (n.current = a, a);
   }, i = e.formValues || !r ? ie : (t == null ? void 0 : t.subscribeFormValues) ?? ie;
-  return be(i, s, s);
+  return xe(i, s, s);
 }
-const Z = (e) => {
-  const { schema: t, value: o, onChange: r, disabled: n, readonly: s, multiple: i, placeholder: a } = e, c = lt(e), l = (t == null ? void 0 : t["x-data-source"]) || {}, u = !!i || (t == null ? void 0 : t.type) === "array", [y, p] = R(""), S = F(/* @__PURE__ */ new Map()), h = F(!1), b = _(
-    () => Ze(l, c, y),
-    [l, c, y]
-  ), g = `${l.type ?? ""}:${l.method ?? ""}:${l.url ?? ""}:${JSON.stringify(b.data ?? b.params)}`, C = typeof l.cache_ttl == "number" ? l.cache_ttl * 1e3 : 0, v = C > 0 ? C : -1, x = (l.type === "toolsets" || l.type === "api") && Xe(c, l.ready_on), O = nt(e, l), { data: T, loading: A, error: k, run: j } = Me(
-    () => ot(l, b),
+const ee = (e) => {
+  var A, I;
+  const { schema: t, value: o, onChange: r, disabled: n, readonly: s, multiple: i, placeholder: l } = e, c = ut(e), a = (t == null ? void 0 : t["x-data-source"]) || {}, u = !!i || (t == null ? void 0 : t.type) === "array", [p, f] = L(""), w = E(/* @__PURE__ */ new Map()), m = E(!1), v = (I = (A = e.registry) == null ? void 0 : A.formContext) == null ? void 0 : I.recordId, h = D(() => {
+    const g = tt(a, c, p);
+    return v && g.data && (g.data = { ...g.data, id: v }), g;
+  }, [a, c, p, v]), T = `${a.type ?? ""}:${a.method ?? ""}:${a.url ?? ""}:${JSON.stringify(h.data ?? h.params)}`, x = typeof a.cache_ttl == "number" ? a.cache_ttl * 1e3 : 0, b = x > 0 ? x : -1, j = (a.type === "toolsets" || a.type === "api") && et(c, a.ready_on), C = st(e, a), { data: R, loading: k, error: _, run: F } = We(
+    () => it(a, h),
     {
-      manual: O,
-      ready: x,
-      refreshDeps: [g],
+      manual: C,
+      ready: j,
+      refreshDeps: [T],
       debounceWait: 300,
-      cacheKey: g,
-      cacheTime: v,
-      staleTime: v
+      cacheKey: T,
+      cacheTime: b,
+      staleTime: b
     }
   );
-  $(() => {
-    !O || !h.current || j();
-  }, [O, g, x, j]);
-  const E = _(() => {
-    const m = /* @__PURE__ */ new Map();
-    for (const f of T ?? [])
-      S.current.set(f.value, f.label || f.value), m.set(f.value, f);
-    for (const f of J(o, u))
-      m.has(f) || m.set(f, { label: S.current.get(f) || f, value: f });
-    return Array.from(m.values());
-  }, [T, o, u]), V = u ? J(o, !0) : J(o, !1)[0], w = x ? et(k) : "";
+  G(() => {
+    !C || !m.current || F();
+  }, [C, T, j, F]);
+  const V = D(() => {
+    const g = /* @__PURE__ */ new Map();
+    for (const y of R ?? [])
+      w.current.set(y.value, y.label || y.value), g.set(y.value, y);
+    for (const y of U(o, u))
+      g.has(y) || g.set(y, { label: w.current.get(y) || y, value: y });
+    return Array.from(g.values());
+  }, [R, o, u]), S = u ? U(o, !0) : U(o, !1)[0], O = j ? rt(_) : "";
   return /* @__PURE__ */ d.jsxs("div", { children: [
     /* @__PURE__ */ d.jsx(
-      H,
+      Q,
       {
         mode: u ? "multiple" : void 0,
         maxTagCount: u ? "responsive" : void 0,
-        maxTagPlaceholder: (m) => `+${m.length}`,
+        maxTagPlaceholder: (g) => `+${g.length}`,
         showSearch: !0,
-        filterOption: b.localFilter ? (m, f) => {
-          const D = m.trim().toLowerCase();
-          if (!D)
+        filterOption: h.localFilter ? (g, y) => {
+          const B = g.trim().toLowerCase();
+          if (!B)
             return !0;
-          const L = String((f == null ? void 0 : f.value) ?? "").toLowerCase(), P = typeof (f == null ? void 0 : f.label) == "string" ? f.label.toLowerCase() : "", W = String((f == null ? void 0 : f.title) ?? "").toLowerCase();
-          return L.includes(D) || P.includes(D) || W.includes(D);
+          const $ = String((y == null ? void 0 : y.value) ?? "").toLowerCase(), ge = typeof (y == null ? void 0 : y.label) == "string" ? y.label.toLowerCase() : "", be = String((y == null ? void 0 : y.title) ?? "").toLowerCase();
+          return $.includes(B) || ge.includes(B) || be.includes(B);
         } : !1,
-        onSearch: b.localFilter ? void 0 : p,
-        onOpenChange: (m) => {
-          if (h.current = m, !m) {
-            p("");
+        onSearch: h.localFilter ? void 0 : f,
+        onOpenChange: (g) => {
+          if (m.current = g, !g) {
+            f("");
             return;
           }
-          O && !A && j();
+          C && !k && F();
         },
-        options: E,
-        value: V,
-        loading: A,
+        options: V,
+        value: S,
+        loading: k,
         disabled: n || s,
-        placeholder: a,
+        placeholder: l,
         allowClear: !0,
-        onChange: (m) => r == null ? void 0 : r(u ? Array.isArray(m) ? m : [] : m),
+        onChange: (g) => r == null ? void 0 : r(u ? Array.isArray(g) ? g : [] : g),
         style: { width: "100%" }
       }
     ),
-    w ? /* @__PURE__ */ d.jsx("div", { style: { color: "#ff4d4f", marginTop: 4 }, children: w }) : null
+    O ? /* @__PURE__ */ d.jsx("div", { style: { color: "#ff4d4f", marginTop: 4 }, children: O }) : null
   ] });
 };
-Z.displayName = "RemoteSelectWidget";
+ee.displayName = "RemoteSelectWidget";
 const me = (e) => {
   var t;
   return /* @__PURE__ */ d.jsx(
-    Z,
+    ee,
     {
       ...e,
       schema: {
@@ -462,31 +463,31 @@ const me = (e) => {
   );
 };
 me.displayName = "ToolsetsSelectWidget";
-const { BaseInputTemplate: ct } = ce, ut = { width: "100%" };
-function Y(e, t) {
+const { BaseInputTemplate: dt } = ce, ft = { width: "100%" };
+function H(e, t) {
   return e === "" ? t : e;
 }
-function dt(e) {
-  const { value: t, onChange: o, onBlur: r, onFocus: n, options: s } = e, { draft: i, updateDraft: a, flushDraft: c, markFocused: l } = X(t), u = ({ target: h }) => {
-    a(Y(h.value, s.emptyValue));
-  }, y = (h, b) => {
-    l(!1), c(o), r(h, b);
-  }, p = (h, b) => {
-    l(!0), n(h, b);
-  }, S = ct;
-  return S ? /* @__PURE__ */ d.jsx(
-    S,
+function mt(e) {
+  const { value: t, onChange: o, onBlur: r, onFocus: n, options: s } = e, { draft: i, updateDraft: l, flushDraft: c, markFocused: a } = Z(t), u = ({ target: m }) => {
+    l(H(m.value, s.emptyValue));
+  }, p = (m, v) => {
+    a(!1), c(o), r(m, v);
+  }, f = (m, v) => {
+    a(!0), n(m, v);
+  }, w = dt;
+  return w ? /* @__PURE__ */ d.jsx(
+    w,
     {
       ...e,
       value: i,
       onChangeOverride: u,
-      onChange: (h) => a(h),
-      onBlur: y,
-      onFocus: p
+      onChange: (m) => l(m),
+      onBlur: p,
+      onFocus: f
     }
   ) : null;
 }
-function ft({
+function pt({
   disabled: e,
   registry: t,
   id: o,
@@ -494,44 +495,44 @@ function ft({
   onBlur: n,
   onChange: s,
   onFocus: i,
-  options: a,
+  options: l,
   placeholder: c,
-  readonly: l,
+  readonly: a,
   value: u
 }) {
-  const { readonlyAsDisabled: y = !0 } = t.formContext, { draft: p, updateDraft: S, flush: h, markFocused: b } = X(u ?? ""), g = ({ target: x }) => {
-    S(Y(x.value, a.emptyValue));
-  }, C = ({ target: x }) => {
-    b(!1);
-    const O = Y(x.value, a.emptyValue);
-    h(O, s), n(o, O);
-  }, v = ({ target: x }) => {
-    b(!0), i(o, x.value);
+  const { readonlyAsDisabled: p = !0 } = t.formContext, { draft: f, updateDraft: w, flush: m, markFocused: v } = Z(u ?? ""), h = ({ target: b }) => {
+    w(H(b.value, l.emptyValue));
+  }, T = ({ target: b }) => {
+    v(!1);
+    const j = H(b.value, l.emptyValue);
+    m(j, s), n(o, j);
+  }, x = ({ target: b }) => {
+    v(!0), i(o, b.value);
   };
   return /* @__PURE__ */ d.jsx(
-    K.TextArea,
+    Y.TextArea,
     {
-      disabled: e || y && l,
+      disabled: e || p && a,
       id: o,
       name: r || o,
-      onBlur: l ? void 0 : C,
-      onChange: l ? void 0 : g,
-      onFocus: l ? void 0 : v,
+      onBlur: a ? void 0 : T,
+      onChange: a ? void 0 : h,
+      onFocus: a ? void 0 : x,
       placeholder: c,
-      rows: a.rows || 4,
-      style: ut,
-      value: typeof p == "string" ? p : "",
-      "aria-describedby": N(o)
+      rows: l.rows || 4,
+      style: ft,
+      value: typeof f == "string" ? f : "",
+      "aria-describedby": M(o)
     }
   );
 }
-const { FieldTemplate: q } = ce, B = 4, pe = je().fields.LayoutGridField;
+const { FieldTemplate: z } = ce, N = 4, pe = we().fields.LayoutGridField;
 function he(e) {
   var r;
   const t = e == null ? void 0 : e["ui:layoutGrid"], o = (r = t == null ? void 0 : t["ui:row"]) == null ? void 0 : r.children;
   return Array.isArray(o) ? o : null;
 }
-function mt(e, t) {
+function ht(e, t) {
   const o = e ?? {}, r = o["ui:layoutGrid"] ?? {}, n = r["ui:row"] ?? {};
   return {
     ...o,
@@ -544,32 +545,32 @@ function mt(e, t) {
     }
   };
 }
-function pt({ total: e, ...t }) {
-  const [o, r] = R(() => Math.min(B, e)), [n, s] = R(e);
-  n !== e && (s(e), r(Math.min(B, e)));
-  const i = n === e ? o : Math.min(B, e);
-  $(() => {
+function yt({ total: e, ...t }) {
+  const [o, r] = L(() => Math.min(N, e)), [n, s] = L(e);
+  n !== e && (s(e), r(Math.min(N, e)));
+  const i = n === e ? o : Math.min(N, e);
+  G(() => {
     if (i >= e)
       return;
     const c = window.setTimeout(() => {
-      r((l) => Math.min(l + B, e));
+      r((a) => Math.min(a + N, e));
     }, 0);
     return () => window.clearTimeout(c);
   }, [i, e]);
-  const a = _(
-    () => mt(t.uiSchema, (he(t.uiSchema) ?? []).slice(0, i)),
+  const l = D(
+    () => ht(t.uiSchema, (he(t.uiSchema) ?? []).slice(0, i)),
     [t.uiSchema, i]
   );
   return /* @__PURE__ */ d.jsxs(d.Fragment, { children: [
-    /* @__PURE__ */ d.jsx(pe, { ...t, uiSchema: a }),
-    i < e ? /* @__PURE__ */ d.jsx("div", { style: { textAlign: "center", padding: 8 }, children: /* @__PURE__ */ d.jsx(Ae, { size: "small" }) }) : null
+    /* @__PURE__ */ d.jsx(pe, { ...t, uiSchema: l }),
+    i < e ? /* @__PURE__ */ d.jsx("div", { style: { textAlign: "center", padding: 8 }, children: /* @__PURE__ */ d.jsx(_e, { size: "small" }) }) : null
   ] });
 }
-function ht(e) {
+function gt(e) {
   const t = he(e.uiSchema);
-  return !t || t.length <= B ? /* @__PURE__ */ d.jsx(pe, { ...e }) : /* @__PURE__ */ d.jsx(pt, { ...e, total: t.length });
+  return !t || t.length <= N ? /* @__PURE__ */ d.jsx(pe, { ...e }) : /* @__PURE__ */ d.jsx(yt, { ...e, total: t.length });
 }
-const yt = 2, gt = 300, bt = Oe(({ css: e }) => ({
+const bt = 2, vt = 300, xt = Ce(({ css: e }) => ({
   jsonSchemaForm: e`
       .ant-form-item-control-input-content>#root {
         border-width: 0;
@@ -601,11 +602,11 @@ const yt = 2, gt = 300, bt = Oe(({ css: e }) => ({
       }
     `
 }));
-function z(e) {
+function K(e) {
   if (e == null)
     return "";
   try {
-    return JSON.stringify(e, null, yt);
+    return JSON.stringify(e, null, bt);
   } catch {
     return "";
   }
@@ -619,43 +620,43 @@ function ae(e) {
       return;
     }
 }
-function vt({ t: e, ...t }) {
-  const { isDarkMode: o } = we(), { formData: r, schema: n, onChange: s, disabled: i, id: a, required: c, name: l, fieldPathId: u } = t, y = Array.isArray(n.examples) ? n.examples : [], p = F(void 0), S = F(!1), h = F(void 0), b = F(!1), g = F(void 0), C = F(s), v = F(u.path);
-  C.current = s, v.current = u.path;
-  const [x, O] = R(() => z(r)), [T, A] = R(null), k = ye(t.fieldPathId.path), j = I(() => {
-    g.current && (clearTimeout(g.current), g.current = void 0), b.current && (b.current = !1, S.current = !0, p.current = h.current, C.current(h.current, v.current));
+function jt({ t: e, ...t }) {
+  const { isDarkMode: o } = Te(), { formData: r, schema: n, onChange: s, disabled: i, id: l, required: c, name: a, fieldPathId: u } = t, p = Array.isArray(n.examples) ? n.examples : [], f = E(void 0), w = E(!1), m = E(void 0), v = E(!1), h = E(void 0), T = E(s), x = E(u.path);
+  T.current = s, x.current = u.path;
+  const [b, j] = L(() => K(r)), [C, R] = L(null), k = ye(t.fieldPathId.path), _ = P(() => {
+    h.current && (clearTimeout(h.current), h.current = void 0), v.current && (v.current = !1, w.current = !0, f.current = m.current, T.current(m.current, x.current));
   }, []);
-  $(() => () => j(), [j]), $(() => {
-    if (S.current) {
-      S.current = !1;
+  G(() => () => _(), [_]), G(() => {
+    if (w.current) {
+      w.current = !1;
       return;
     }
-    p.current !== r && (p.current = r, O(z(r)), A(null));
+    f.current !== r && (f.current = r, j(K(r)), R(null));
   }, [r]);
-  const E = I(
-    (w) => {
-      O(w);
-      const m = ae(w);
-      if (m === void 0 && w.trim() !== "") {
-        A("Invalid JSON"), b.current = !1, g.current && (clearTimeout(g.current), g.current = void 0);
+  const F = P(
+    (S) => {
+      j(S);
+      const O = ae(S);
+      if (O === void 0 && S.trim() !== "") {
+        R("Invalid JSON"), v.current = !1, h.current && (clearTimeout(h.current), h.current = void 0);
         return;
       }
-      A(null), h.current = m, b.current = !0, g.current && clearTimeout(g.current), g.current = setTimeout(j, gt);
+      R(null), m.current = O, v.current = !0, h.current && clearTimeout(h.current), h.current = setTimeout(_, vt);
     },
-    [j]
-  ), V = I(
-    (w) => {
-      const m = y[w];
-      if (m === void 0) return;
-      let f = typeof m == "string" ? ae(m) : m;
-      f && typeof f == "object" && !Array.isArray(f) && "value" in f && f.value !== void 0 && (f = f.value);
-      const D = z(f);
-      O(D), A(null), g.current && (clearTimeout(g.current), g.current = void 0), b.current = !1, p.current = f, S.current = !0, s(f, u.path);
+    [_]
+  ), V = P(
+    (S) => {
+      const O = p[S];
+      if (O === void 0) return;
+      let A = typeof O == "string" ? ae(O) : O;
+      A && typeof A == "object" && !Array.isArray(A) && "value" in A && A.value !== void 0 && (A = A.value);
+      const I = K(A);
+      j(I), R(null), h.current && (clearTimeout(h.current), h.current = void 0), v.current = !1, f.current = A, w.current = !0, s(A, u.path);
     },
-    [s, y, u]
+    [s, p, u]
   );
-  return /* @__PURE__ */ d.jsxs("div", { id: a, style: { position: "relative" }, children: [
-    y.length > 0 && /* @__PURE__ */ d.jsx(
+  return /* @__PURE__ */ d.jsxs("div", { id: l, style: { position: "relative" }, children: [
+    p.length > 0 && /* @__PURE__ */ d.jsx(
       "div",
       {
         style: {
@@ -665,40 +666,40 @@ function vt({ t: e, ...t }) {
           zIndex: 10
         },
         children: /* @__PURE__ */ d.jsx(
-          H,
+          Q,
           {
             placeholder: "Load example…",
             allowClear: !0,
             style: { minWidth: 160 },
             disabled: i,
-            options: y.map((w, m) => ({
-              label: typeof w == "object" && w !== null && "title" in w ? String(w.title) : `Example ${m + 1}`,
-              value: m
+            options: p.map((S, O) => ({
+              label: typeof S == "object" && S !== null && "title" in S ? String(S.title) : `Example ${O + 1}`,
+              value: O
             })),
-            onChange: (w) => w != null && V(w)
+            onChange: (S) => S != null && V(S)
           }
         )
       }
     ),
-    /* @__PURE__ */ d.jsx("div", { className: "ant-form-item-label", children: /* @__PURE__ */ d.jsx("label", { className: c ? "ant-form-item-required" : "ant-form-item-optional", children: k ? e == null ? void 0 : e(`${k}.label`, { defaultValue: n.title || l }) : n.title || l }) }),
+    /* @__PURE__ */ d.jsx("div", { className: "ant-form-item-label", children: /* @__PURE__ */ d.jsx("label", { className: c ? "ant-form-item-required" : "ant-form-item-optional", children: k ? e == null ? void 0 : e(`${k}.label`, { defaultValue: n.title || a }) : n.title || a }) }),
     /* @__PURE__ */ d.jsx(
-      Ve,
+      Re,
       {
-        value: x,
+        value: b,
         height: "200px",
         theme: o ? "dark" : "light",
-        extensions: [_e()],
-        onChange: E,
-        onBlur: j,
+        extensions: [ke()],
+        onChange: F,
+        onBlur: _,
         editable: !i,
         basicSetup: { lineNumbers: !0, foldGutter: !0 }
       }
     ),
-    T && /* @__PURE__ */ d.jsx("div", { className: "ant-form-item-additional", children: /* @__PURE__ */ d.jsx("div", { className: "ant-form-item-explain ant-form-item-explain-connected", children: /* @__PURE__ */ d.jsx("div", { className: "ant-form-item-explain-error", children: /* @__PURE__ */ d.jsx("div", { id: "root_args__error", children: /* @__PURE__ */ d.jsx("div", { children: T }) }) }) }) })
+    C && /* @__PURE__ */ d.jsx("div", { className: "ant-form-item-additional", children: /* @__PURE__ */ d.jsx("div", { className: "ant-form-item-explain ant-form-item-explain-connected", children: /* @__PURE__ */ d.jsx("div", { className: "ant-form-item-explain-error", children: /* @__PURE__ */ d.jsx("div", { id: "root_args__error", children: /* @__PURE__ */ d.jsx("div", { children: C }) }) }) }) })
   ] });
 }
-const xt = (e) => (t) => /* @__PURE__ */ d.jsx(vt, { ...t, t: e });
-function jt(e) {
+const St = (e) => (t) => /* @__PURE__ */ d.jsx(jt, { ...t, t: e });
+function wt(e) {
   const t = e.$defs || e.definitions || {};
   function o(n) {
     if (!n.startsWith("#/$defs/") && !n.startsWith("#/definitions/"))
@@ -717,19 +718,19 @@ function jt(e) {
       i.startsWith("x-ui-") && (s[`ui:${i.slice(5)}`] = n[i]);
     }), n["x-hidden"] && (s["ui:widget"] = "hidden"), n["x-disabled"] && (s["ui:disabled"] = !0), n.type === "object") {
       if (n.properties)
-        for (const [i, a] of Object.entries(n.properties)) {
-          const c = r(a);
+        for (const [i, l] of Object.entries(n.properties)) {
+          const c = r(l);
           Object.keys(c).length > 0 && (s[i] = c);
         }
       n.dependencies && Object.keys(n.dependencies).forEach((i) => {
-        const a = n.dependencies[i];
-        a.properties ? Object.keys(a.properties).forEach((c) => {
-          const l = r(a.properties[c]);
-          Object.keys(l).length > 0 && (s[i] = l);
-        }) : a.oneOf && a.oneOf.forEach((c) => {
-          c.properties && Object.keys(c.properties).forEach((l) => {
-            const u = r(c.properties[l]);
-            s[l] = u;
+        const l = n.dependencies[i];
+        l.properties ? Object.keys(l.properties).forEach((c) => {
+          const a = r(l.properties[c]);
+          Object.keys(a).length > 0 && (s[i] = a);
+        }) : l.oneOf && l.oneOf.forEach((c) => {
+          c.properties && Object.keys(c.properties).forEach((a) => {
+            const u = r(c.properties[a]);
+            s[a] = u;
           });
         });
       });
@@ -751,23 +752,23 @@ function jt(e) {
   }
   return r(e);
 }
-const ye = (e) => e.filter((t) => !De(t)).join("."), St = (e) => ({ uiSchema: t, label: o, ...r }) => {
-  if (!q) return null;
+const ye = (e) => e.filter((t) => !Pe(t)).join("."), Ot = (e) => ({ uiSchema: t, label: o, ...r }) => {
+  if (!z) return null;
   const n = ye(r.fieldPathId.path);
-  if (!e || !n) return /* @__PURE__ */ d.jsx(q, { ...r, label: o, uiSchema: t });
+  if (!e || !n) return /* @__PURE__ */ d.jsx(z, { ...r, label: o, uiSchema: t });
   const s = t == null ? void 0 : t["ui:placeholder"], i = () => {
-    var a, c, l, u;
-    if ((a = r.description) != null && a.props)
+    var l, c, a, u;
+    if ((l = r.description) != null && l.props)
       return /* @__PURE__ */ d.jsx(
         r.registry.templates.DescriptionFieldTemplate,
         {
           ...(c = r.description) == null ? void 0 : c.props,
-          description: e == null ? void 0 : e(`${n}.description`, { defaultValue: (u = (l = r.description) == null ? void 0 : l.props) == null ? void 0 : u.description })
+          description: e == null ? void 0 : e(`${n}.description`, { defaultValue: (u = (a = r.description) == null ? void 0 : a.props) == null ? void 0 : u.description })
         }
       );
   };
   return /* @__PURE__ */ d.jsx(
-    q,
+    z,
     {
       ...r,
       label: e == null ? void 0 : e(`${n}.label`, { defaultValue: o }),
@@ -778,122 +779,127 @@ const ye = (e) => e.filter((t) => !De(t)).join("."), St = (e) => ({ uiSchema: t,
       }
     }
   );
-}, Ot = {}, le = {}, wt = {
-  remoteSelect: Z,
+}, Ct = {}, le = {}, Tt = {
+  remoteSelect: ee,
   toolsetsSelect: me,
-  select: Q,
-  treeSelect: Ye,
-  password: He,
-  TextareaWidget: ft
-}, Ct = (e) => {
+  select: X,
+  treeSelect: Qe,
+  password: Xe,
+  TextareaWidget: pt
+}, Ft = (e) => {
   const t = e.split("-")[0];
   return ne[e] || ne[t];
 };
-function Tt(e) {
+function At(e) {
+  if (!e || typeof e != "object" || Array.isArray(e))
+    return !1;
+  const t = e;
+  return t.format === "password" || t.type === "password";
+}
+function Et(e) {
   if (!e || typeof e != "object")
     return e;
   const t = JSON.parse(JSON.stringify(e)), o = (r) => {
-    const n = r.properties, s = r.required;
-    n && Array.isArray(s) && (r.required = s.filter((a) => {
-      const c = n[a];
-      return !(c && (c.format === "password" || c.type === "password"));
-    })), n && Object.values(n).forEach((a) => {
-      a && typeof a == "object" && o(a);
-    });
-    const i = r.$defs || r.definitions;
-    i && Object.values(i).forEach((a) => {
-      a && typeof a == "object" && o(a);
-    });
+    if (!r || typeof r != "object")
+      return;
+    if (Array.isArray(r)) {
+      r.forEach(o);
+      return;
+    }
+    const n = r, s = n.properties;
+    s && Array.isArray(n.required) && (n.required = n.required.filter((i) => !At(s[i]))), Object.values(n).forEach(o);
   };
   return o(t), t;
 }
-const Ft = ({
+const Vt = ({
   schema: e,
   value: t,
   onChange: o,
   uiSchema: r,
   disabled: n = !1,
   secretEditMode: s = !1,
-  formRef: i,
-  t: a
+  recordId: i,
+  formRef: l,
+  t: c
 }) => {
-  const { styles: c } = bt(), l = F(t ?? le), u = F(/* @__PURE__ */ new Set()), y = F(t), [p, S] = R(t), [h, b] = R(0);
-  t !== y.current && (y.current = t, l.current = t ?? le, S(t), b((j) => j + 1));
-  const { i18n: g } = ue(), C = _(() => Se({}, Ct(g.language)), [g.language]), v = _(
-    () => (s ? Tt(e) : e) || Ot,
+  const { styles: a } = xt(), u = E(t ?? le), p = E(/* @__PURE__ */ new Set()), f = E(t), [w, m] = L(t), [v, h] = L(0);
+  t !== f.current && (f.current = t, u.current = t ?? le, m(t), h((F) => F + 1));
+  const { i18n: T } = ue(), x = D(() => Oe({}, Ft(T.language)), [T.language]), b = D(
+    () => (s ? Et(e) : e) || Ct,
     [e, s]
-  ), x = ge.useMemo(() => v ? {
-    ...jt(v) || {},
+  ), j = ve.useMemo(() => b ? {
+    ...wt(b) || {},
     ...r || {}
-  } : {}, [v, r]);
-  ve(i, () => ({
-    validate: (j) => {
-      const E = C.validateFormData(j, v, void 0, void 0, x);
-      return E.errors.filter((V) => V.name !== "additionalProperties").length > 0 ? (console.error(E.errors), Promise.reject(E.errors[0].message)) : Promise.resolve();
+  } : {}, [b, r]);
+  je(l, () => ({
+    validate: (F) => {
+      const V = x.validateFormData(F, b, void 0, void 0, j);
+      return V.errors.filter((S) => S.name !== "additionalProperties").length > 0 ? (console.error(V.errors), Promise.reject(V.errors[0].message)) : Promise.resolve();
     }
-  }), [v, C, x]);
-  const O = I(
-    ({ formData: j }) => {
-      const E = j ?? {};
-      y.current = E, l.current = E, u.current.forEach((V) => V()), o == null || o(E);
+  }), [b, x, j]);
+  const C = P(
+    ({ formData: F }) => {
+      const V = F ?? {};
+      f.current = V, u.current = V, p.current.forEach((S) => S()), o == null || o(V);
     },
     [o]
-  ), T = _(() => ({
+  ), R = D(() => ({
     descriptionLocation: "tooltip",
     secretEditMode: s,
-    getFormValues: () => l.current,
-    subscribeFormValues: (j) => (u.current.add(j), () => {
-      u.current.delete(j);
+    recordId: i,
+    getFormValues: () => u.current,
+    subscribeFormValues: (F) => (p.current.add(F), () => {
+      p.current.delete(F);
     })
-  }), [s]), A = _(() => ({
-    objectEditor: xt(a),
-    LayoutGridField: ht
-  }), [a]), k = _(() => ({
-    FieldTemplate: St(a),
-    BaseInputTemplate: dt
-  }), [a]);
+  }), [s, i]), k = D(() => ({
+    objectEditor: St(c),
+    LayoutGridField: gt
+  }), [c]), _ = D(() => ({
+    FieldTemplate: Ot(c),
+    BaseInputTemplate: mt
+  }), [c]);
   return /* @__PURE__ */ d.jsx(
-    xe,
+    Se,
     {
       tagName: "div",
-      className: Re(c.jsonSchemaForm, "json-schema-config-form"),
-      schema: v,
-      initialFormData: p,
-      onChange: O,
-      validator: C,
-      uiSchema: x || {},
+      className: De(a.jsonSchemaForm, "json-schema-config-form"),
+      schema: b,
+      initialFormData: w,
+      onChange: C,
+      validator: x,
+      uiSchema: j || {},
       disabled: n,
       showErrorList: !1,
       liveValidate: "onBlur",
       liveOmit: "onBlur",
       autoComplete: "off",
-      fields: A,
-      widgets: wt,
-      templates: k,
-      formContext: T
+      fields: k,
+      widgets: Tt,
+      templates: _,
+      formContext: R
     },
-    h
+    v
   );
-}, zt = ({ schema: e, uiSchema: t, secretEditMode: o, t: r, ...n }) => {
-  const s = F(null);
+}, Ht = ({ schema: e, uiSchema: t, secretEditMode: o, recordId: r, t: n, ...s }) => {
+  const i = E(null);
   return /* @__PURE__ */ d.jsx(
-    Ee.Item,
+    Ve.Item,
     {
       noStyle: !0,
-      ...n,
+      ...s,
       rules: [{
-        validator: (i, a) => {
-          var c;
-          return (c = s.current) == null ? void 0 : c.validate(a);
+        validator: (l, c) => {
+          var a;
+          return (a = i.current) == null ? void 0 : a.validate(c);
         },
         message: ""
       }],
-      children: /* @__PURE__ */ d.jsx(Ft, { schema: e, formRef: s, uiSchema: t, secretEditMode: o, t: r })
+      children: /* @__PURE__ */ d.jsx(Vt, { schema: e, formRef: i, uiSchema: t, secretEditMode: o, recordId: r, t: n })
     }
   );
 };
 export {
-  Ft as JsonSchemaConfigForm,
-  zt as JsonSchemaConfigFormItem,
-  jt as buildUiSchema
+  Vt as JsonSchemaConfigForm,
+  Ht as JsonSchemaConfigFormItem,
+  wt as buildUiSchema
 };

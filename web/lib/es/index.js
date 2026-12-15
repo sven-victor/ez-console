@@ -2,8 +2,8 @@ import { a as qe } from "./ai.js";
 import { a as ce } from "./authorization.js";
 import { e as de, g as he, t as Qe } from "./base.js";
 import { i as Ye } from "./inbox.js";
-import { a as q } from "./system.js";
 import { o as ue } from "./oauth.js";
+import { a as q } from "./system.js";
 import { t as pe } from "./tasks.js";
 import { j as e, a as Ze, b as Je, s as We, c as Xe, f as Pe, e as et, d as tt, g as Q, z as nt } from "./vendor.js";
 import { QueryClient as st, QueryClientProvider as it } from "react-query";
@@ -303,8 +303,8 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
   authorization: ce,
   base: de,
   inbox: Ye,
-  system: q,
   oauth: ue,
+  system: q,
   tasks: pe
 }, { Header: yn, Content: wn, Footer: jn, Sider: bn } = Y, vn = Kt(({ token: s, css: l }) => ({
   layout: l`
