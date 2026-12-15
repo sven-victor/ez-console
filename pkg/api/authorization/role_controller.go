@@ -261,6 +261,8 @@ func (c *RoleController) UpdateRole(ctx *gin.Context) {
 			}
 
 			cache.PublishInvalidate(ctx, cache.CacheNameRoles, id)
+			// AI tool permissions on the role are snapshotted into every MCP server.
+			cache.InvalidateAllMCPServers(ctx)
 
 			util.RespondWithSuccess(ctx, http.StatusOK, role)
 			return nil
@@ -312,6 +314,7 @@ func (c *RoleController) DeleteRole(ctx *gin.Context) {
 			}
 
 			cache.PublishInvalidate(ctx, cache.CacheNameRoles, id)
+			cache.InvalidateAllMCPServers(ctx)
 
 			util.RespondWithMessage(ctx, "Role deleted successfully")
 			return nil

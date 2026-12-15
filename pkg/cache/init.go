@@ -3,6 +3,7 @@ package cache
 import (
 	"context"
 	"encoding/json"
+	"sync"
 	"time"
 
 	"github.com/sven-victor/ez-console/pkg/config"
@@ -32,6 +33,9 @@ const (
 	CacheNameOrganizations   = "organizations"
 	CacheNameServiceAccounts = "service_accounts"
 	CacheNameRateLimitRules  = "rate_limit_rules"
+	// CacheNameMCPServers is the per-account MCP server snapshot (authorized tools).
+	// Key: service account ID or user ID. Key "*" clears every entry.
+	CacheNameMCPServers = "mcp_servers"
 )
 
 // Global cache instances, initialised by Init.
@@ -67,10 +71,42 @@ var (
 	RateLimitRules *TypedCache[[]model.RateLimitRule]
 )
 
+// logicalCache is a process-local cache that supports keyed invalidation and
+// the site-wide Clear/GC hooks.
+type logicalCache interface {
+	CacheInterface
+	InvalidateByKey(ctx context.Context, key string)
+}
+
 // logicalNameToCache maps the logical cache name used in invalidation events
-// to the concrete typed cache instance so that the EventBus subscriber can
-// perform targeted invalidation by key.
-var logicalNameToCache = map[string]interface{ InvalidateByKey(ctx context.Context, key string) }{}
+// to the concrete cache instance so that the EventBus subscriber can perform
+// targeted invalidation by key.
+var (
+	logicalNameMu         sync.RWMutex
+	logicalNameToCache    = map[string]logicalCache{}
+	externalLogicalCaches = map[string]logicalCache{}
+)
+
+// RegisterLogicalCache makes a cache created outside Init addressable by
+// PublishInvalidate and keeps it registered across later Init calls.
+// The cache must already be registered for Clear/GC, or it is registered here
+// under "logical:<name>".
+func RegisterLogicalCache(name string, c logicalCache) {
+	if name == "" || c == nil {
+		return
+	}
+	logicalNameMu.Lock()
+	defer logicalNameMu.Unlock()
+	if logicalNameToCache == nil {
+		logicalNameToCache = map[string]logicalCache{}
+	}
+	if externalLogicalCaches == nil {
+		externalLogicalCaches = map[string]logicalCache{}
+	}
+	logicalNameToCache[name] = c
+	externalLogicalCaches[name] = c
+	RegisterCache("logical:"+name, c)
+}
 
 // invalidatePublishHook, when set, is called after a local cache invalidation
 // so the caller can broadcast a cache.invalidate event to other cluster nodes.
@@ -121,7 +157,8 @@ func Init(_ *config.CacheConfig, _ DBSessionFunc) error {
 	ServiceAccounts = NewTypedCache[CachedServiceAccount]("sa:", serviceAccountCacheTTL, nil, defaultGCInterval)
 	RateLimitRules = NewTypedCache[[]model.RateLimitRule]("rl_rules:", rateLimitRulesCacheTTL, nil, defaultGCInterval)
 
-	logicalNameToCache = map[string]interface{ InvalidateByKey(ctx context.Context, key string) }{
+	logicalNameMu.Lock()
+	logicalNameToCache = map[string]logicalCache{
 		CacheNameSessions:        Sessions,
 		CacheNameRoles:           Roles,
 		CacheNameSettings:        Settings,
@@ -130,17 +167,46 @@ func Init(_ *config.CacheConfig, _ DBSessionFunc) error {
 		CacheNameServiceAccounts: ServiceAccounts,
 		CacheNameRateLimitRules:  RateLimitRules,
 	}
+	externalNames := make([]string, 0, len(externalLogicalCaches))
+	externalCaches := make([]logicalCache, 0, len(externalLogicalCaches))
+	for name, c := range externalLogicalCaches {
+		logicalNameToCache[name] = c
+		externalNames = append(externalNames, name)
+		externalCaches = append(externalCaches, c)
+	}
+	logicalNameMu.Unlock()
+	// ResetCacheRegistry above dropped caches registered before Init.
+	for i, c := range externalCaches {
+		RegisterCache("logical:"+externalNames[i], c)
+	}
 	return nil
 }
 
 // InvalidateByKey deletes a single key from the named logical cache.
 // key == "*" clears the entire cache.
 func InvalidateByKey(ctx context.Context, cacheName, key string) {
+	logicalNameMu.RLock()
 	c, ok := logicalNameToCache[cacheName]
+	logicalNameMu.RUnlock()
 	if !ok {
 		return
 	}
 	c.InvalidateByKey(ctx, key)
+}
+
+// InvalidateMCPServer drops one account's cached MCP server on every node.
+// accountID is the service account ID or the user ID used as the cache key.
+func InvalidateMCPServer(ctx context.Context, accountID string) {
+	if accountID == "" {
+		return
+	}
+	PublishInvalidate(ctx, CacheNameMCPServers, accountID)
+}
+
+// InvalidateAllMCPServers drops every cached MCP server on every node.
+// Role permission changes affect every account that already snapshotted tools.
+func InvalidateAllMCPServers(ctx context.Context) {
+	PublishInvalidate(ctx, CacheNameMCPServers, "*")
 }
 
 // HandleCacheInvalidateEvent is the EventBus subscriber for "cache.invalidate"

@@ -20,4 +20,7 @@ type CachedServiceAccount struct {
 // ServiceAccounts cache and broadcasts the invalidation to all cluster nodes.
 func InvalidateServiceAccount(ctx context.Context, serviceAccountID string) {
 	PublishInvalidate(ctx, CacheNameServiceAccounts, serviceAccountID)
+	// Role, policy, status, and delete changes all go through this helper.
+	// The MCP server snapshots tools for this account and must be rebuilt.
+	InvalidateMCPServer(ctx, serviceAccountID)
 }

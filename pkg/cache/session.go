@@ -124,6 +124,8 @@ func InvalidateUserSessions(ctx context.Context, tx *gorm.DB, userID string) {
 	for _, s := range sessions {
 		PublishInvalidate(ctx, CacheNameSessions, s.Token)
 	}
+	// MCP servers for interactive users are keyed by user ID.
+	InvalidateMCPServer(ctx, userID)
 }
 
 // InvalidateAndDisableUserSessions invalidates cache entries and marks all DB

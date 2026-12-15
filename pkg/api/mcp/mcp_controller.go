@@ -17,31 +17,50 @@ package mcpapi
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-kit/log/level"
-	"github.com/hashicorp/golang-lru/v2/expirable"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/spf13/viper"
+	"github.com/sven-victor/ez-console/pkg/cache"
 	"github.com/sven-victor/ez-console/pkg/service"
 	"github.com/sven-victor/ez-console/pkg/util"
 	"github.com/sven-victor/ez-utils/log"
 )
 
+const mcpServerCacheTTL = 10 * time.Minute
+
+// mcpServerCache holds one MCP server per account. The server freezes the
+// authorized tool list, so permission changes must invalidate the account key.
+var (
+	mcpServerCache     *cache.TypedCache[*mcp.Server]
+	mcpServerCacheOnce sync.Once
+)
+
+func getMCPServerCache() *cache.TypedCache[*mcp.Server] {
+	mcpServerCacheOnce.Do(func() {
+		mcpServerCache = cache.NewTypedCache[*mcp.Server]("mcp_server:", mcpServerCacheTTL, nil, time.Minute)
+		cache.RegisterLogicalCache(cache.CacheNameMCPServers, mcpServerCache)
+	})
+	return mcpServerCache
+}
+
 // MCPController handles MCP protocol endpoints
 type MCPController struct {
 	service     *service.Service
 	handler     *mcp.StreamableHTTPHandler
-	serverCache *expirable.LRU[string, *mcp.Server]
+	serverCache *cache.TypedCache[*mcp.Server]
 }
 
 // NewMCPController creates a new MCP controller
 func NewMCPController(svc *service.Service) *MCPController {
 	serviceName := viper.GetString("service_name")
 	version := viper.GetString("service.version")
-	mcpServerCache := expirable.NewLRU[string, *mcp.Server](32, nil, time.Minute*10)
+	servers := getMCPServerCache()
 	handler := mcp.NewStreamableHTTPHandler(func(r *http.Request) *mcp.Server {
 		logger := log.GetContextLogger(r.Context())
 		ctx, ok := r.Context().(*gin.Context)
@@ -63,35 +82,38 @@ func NewMCPController(svc *service.Service) *MCPController {
 			return nil
 		}
 
-		server, ok := mcpServerCache.Get(accountID)
-		if !ok {
+		server, err := servers.Get(r.Context(), accountID)
+		if errors.Is(err, cache.ErrCacheMiss) {
 			server = mcp.NewServer(&mcp.Implementation{Name: serviceName, Version: version}, nil)
-			toolSets, err := svc.GetAuthorizedToolSets(ctx, organizationID)
-			if err != nil {
-				level.Error(logger).Log("msg", "Failed to get tool sets", "error", err)
+			toolSets, toolSetErr := svc.GetAuthorizedToolSets(ctx, organizationID)
+			if toolSetErr != nil {
+				level.Error(logger).Log("msg", "Failed to get tool sets", "error", toolSetErr)
 				return nil
-			} else {
-				tools, err := toolSets.GetTools(ctx)
-				if err != nil {
-					level.Error(logger).Log("msg", "Failed to get tools", "error", err)
-				}
-				for _, tool := range tools {
-					mcp.AddTool[json.RawMessage, any](server, &mcp.Tool{
-						Name:        tool.Function.Name,
-						Description: tool.Function.Description,
-						InputSchema: tool.Function.Parameters,
-					}, func(ctx context.Context, request *mcp.CallToolRequest, input json.RawMessage) (*mcp.CallToolResult, any, error) {
-						result, err := toolSets.CallTool(ctx, tool.Function.Name, string(input))
-						if err != nil {
-							return nil, nil, err
-						}
-
-						return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: result}}}, nil, nil
-					})
-				}
 			}
+			tools, toolsErr := toolSets.GetTools(ctx)
+			if toolsErr != nil {
+				level.Error(logger).Log("msg", "Failed to get tools", "error", toolsErr)
+			}
+			for _, tool := range tools {
+				mcp.AddTool[json.RawMessage, any](server, &mcp.Tool{
+					Name:        tool.Function.Name,
+					Description: tool.Function.Description,
+					InputSchema: tool.Function.Parameters,
+				}, func(ctx context.Context, request *mcp.CallToolRequest, input json.RawMessage) (*mcp.CallToolResult, any, error) {
+					result, callErr := toolSets.CallTool(ctx, tool.Function.Name, string(input))
+					if callErr != nil {
+						return nil, nil, callErr
+					}
 
-			mcpServerCache.Add(accountID, server)
+					return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: result}}}, nil, nil
+				})
+			}
+			if setErr := servers.Set(r.Context(), accountID, server); setErr != nil {
+				level.Error(logger).Log("msg", "Failed to cache MCP server", "error", setErr)
+			}
+		} else if err != nil {
+			level.Error(logger).Log("msg", "Failed to load MCP server cache", "error", err)
+			return nil
 		}
 		return server
 	}, &mcp.StreamableHTTPOptions{Stateless: true})
@@ -99,7 +121,7 @@ func NewMCPController(svc *service.Service) *MCPController {
 	return &MCPController{
 		service:     svc,
 		handler:     handler,
-		serverCache: mcpServerCache,
+		serverCache: servers,
 	}
 }
 
