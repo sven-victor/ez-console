@@ -90,17 +90,17 @@ func NewMCPController(svc *service.Service) *MCPController {
 				level.Error(logger).Log("msg", "Failed to get tool sets", "error", toolSetErr)
 				return nil
 			}
-			tools, toolsErr := toolSets.GetTools(ctx)
+			tools, toolsErr := exposeMCPTools(ctx, toolSets)
 			if toolsErr != nil {
-				level.Error(logger).Log("msg", "Failed to get tools", "error", toolsErr)
+				level.Error(logger).Log("msg", "Failed to expose MCP tools", "error", toolsErr)
 			}
 			for _, tool := range tools {
 				mcp.AddTool[json.RawMessage, any](server, &mcp.Tool{
-					Name:        tool.Function.Name,
-					Description: tool.Function.Description,
-					InputSchema: tool.Function.Parameters,
+					Name:        tool.Name,
+					Description: tool.Description,
+					InputSchema: tool.InputSchema,
 				}, func(ctx context.Context, request *mcp.CallToolRequest, input json.RawMessage) (*mcp.CallToolResult, any, error) {
-					result, callErr := toolSets.CallTool(ctx, tool.Function.Name, string(input))
+					result, callErr := callExposedMCPTool(ctx, toolSets, tool.Name, input)
 					if callErr != nil {
 						return nil, nil, callErr
 					}

@@ -315,10 +315,11 @@ func (m *MCPToolSet) Call(ctx context.Context, name string, parameters string) (
 	if !ok {
 		return "", fmt.Errorf("tool %s not found", name)
 	}
-	var input json.RawMessage
-	if err := json.Unmarshal([]byte(parameters), &input); err != nil {
-		return "", fmt.Errorf("failed to unmarshal parameters: %w", err)
+	forwarded, err := forwardMCPToolArguments(remoteMCPInputSchema(client.Specs(), name), parameters)
+	if err != nil {
+		return "", err
 	}
+	input := json.RawMessage(forwarded)
 	result, err := toolHandler(ctx, tool.Call{
 		ID:    uuid.New().String(),
 		Name:  name,
@@ -345,6 +346,125 @@ func (m *MCPToolSet) Call(ctx context.Context, name string, parameters string) (
 	return strings.Join(parts, "\n"), nil
 }
 
+// mcpReceivedToolsetIDParam is the routing field this console injects when it
+// exposes tools at /api/mcp. A nested console puts that schema under args so
+// the outer console can add its own toolset_id beside it.
+const mcpReceivedToolsetIDParam = "toolset_id"
+
+const mcpWrappedArgsParam = "args"
+
+// presentMCPToolParameters wraps a remote schema that already defines toolset_id.
+// The original schema becomes the args property. Other schemas are unchanged.
+func presentMCPToolParameters(schema any) any {
+	if !schemaDefinesToolsetID(schema) {
+		return schema
+	}
+	return map[string]any{
+		"type": "object",
+		"properties": map[string]any{
+			mcpWrappedArgsParam: schema,
+		},
+		"required":             []string{mcpWrappedArgsParam},
+		"additionalProperties": false,
+	}
+}
+
+// forwardMCPToolArguments returns the JSON object to send to the remote tool.
+// Wrapped tools send the inner args object, which still contains the remote toolset_id.
+func forwardMCPToolArguments(remoteSchema any, parameters string) (string, error) {
+	if !schemaDefinesToolsetID(remoteSchema) {
+		return parameters, nil
+	}
+	var obj map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(parameters), &obj); err != nil {
+		return "", fmt.Errorf("invalid tool arguments: %w", err)
+	}
+	raw, ok := obj[mcpWrappedArgsParam]
+	if !ok || len(strings.TrimSpace(string(raw))) == 0 || string(raw) == "null" {
+		return "", fmt.Errorf("%s is required", mcpWrappedArgsParam)
+	}
+	var probe any
+	if err := json.Unmarshal(raw, &probe); err != nil {
+		return "", fmt.Errorf("%s must be a JSON object", mcpWrappedArgsParam)
+	}
+	if _, ok := probe.(map[string]any); !ok {
+		return "", fmt.Errorf("%s must be a JSON object", mcpWrappedArgsParam)
+	}
+	return string(raw), nil
+}
+
+func remoteMCPInputSchema(specs []tool.Spec, name string) any {
+	for _, spec := range specs {
+		if spec.Name == name {
+			return spec.InputSchema
+		}
+	}
+	return nil
+}
+
+func schemaDefinesToolsetID(schema any) bool {
+	obj, ok := schemaObject(schema)
+	if !ok {
+		return false
+	}
+	return schemaObjectDefinesToolsetID(obj)
+}
+
+func schemaObjectDefinesToolsetID(obj map[string]any) bool {
+	if props, ok := anyMap(obj["properties"]); ok {
+		if _, exists := props[mcpReceivedToolsetIDParam]; exists {
+			return true
+		}
+	}
+	for _, key := range []string{"oneOf", "anyOf", "allOf"} {
+		branches, ok := obj[key].([]any)
+		if !ok {
+			continue
+		}
+		for _, branch := range branches {
+			if nested, ok := anyMap(branch); ok && schemaObjectDefinesToolsetID(nested) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func schemaObject(schema any) (map[string]any, bool) {
+	switch value := schema.(type) {
+	case nil:
+		return nil, false
+	case map[string]any:
+		return value, true
+	case json.RawMessage:
+		return unmarshalSchemaObject(value)
+	case []byte:
+		return unmarshalSchemaObject(value)
+	default:
+		raw, err := json.Marshal(value)
+		if err != nil {
+			return nil, false
+		}
+		return unmarshalSchemaObject(raw)
+	}
+}
+
+func unmarshalSchemaObject(raw []byte) (map[string]any, bool) {
+	if len(strings.TrimSpace(string(raw))) == 0 || string(raw) == "null" {
+		return nil, false
+	}
+	var obj map[string]any
+	if err := json.Unmarshal(raw, &obj); err != nil {
+		return nil, false
+	}
+	return obj, obj != nil
+}
+
+func anyMap(value any) (map[string]any, bool) {
+	typed, ok := value.(map[string]any)
+	return typed, ok
+}
+
 // ListTools lists available tools from the MCP server
 func (m *MCPToolSet) ListTools(ctx context.Context) ([]openai.Tool, error) {
 	client, err := m.dialClient()
@@ -360,7 +480,7 @@ func (m *MCPToolSet) ListTools(ctx context.Context) ([]openai.Tool, error) {
 			Function: &openai.FunctionDefinition{
 				Name:        mcpTool.Name,
 				Description: mcpTool.Description,
-				Parameters:  mcpTool.InputSchema,
+				Parameters:  presentMCPToolParameters(mcpTool.InputSchema),
 			},
 		}
 		openaiTools = append(openaiTools, openaiTool)
@@ -462,13 +582,13 @@ func (f *MCPToolSetFactory) GetConfigSchema() (*jsonschema.Schema, map[string]an
 			}
 			approvalDef.Extras["x-ui-widget"] = "remoteSelect"
 			approvalDef.Extras["x-data-source"] = map[string]any{
-				"type":       "api",
-				"url":        "/api/system/toolsets/tools/preview",
-				"method":     "POST",
-				"label_key":  "name",
-				"value_key":  "name",
-				"body_key":   "config",
-				"depends_on": []string{"endpoint", "protocol", "auth_type", "username", "password", "token", "args"},
+				"type":         "api",
+				"url":          "/api/system/toolsets/tools/preview",
+				"method":       "POST",
+				"label_key":    "name",
+				"value_key":    "name",
+				"body_key":     "config",
+				"depends_on":   []string{"endpoint", "protocol", "auth_type", "username", "password", "token", "args"},
 				"ready_on":     []string{"endpoint"},
 				"params":       map[string]any{"type": "mcp"},
 				"cache":        false,

@@ -93,6 +93,95 @@ func TestMCPToolSetFactoryCreateToolSetArgs(t *testing.T) {
 	}
 }
 
+func TestPresentMCPToolParametersWrapsToolsetID(t *testing.T) {
+	t.Parallel()
+
+	plain := map[string]any{
+		"type": "object",
+		"properties": map[string]any{
+			"seconds": map[string]any{"type": "integer"},
+		},
+		"required": []any{"seconds"},
+	}
+	if _, wrapped := presentMCPToolParameters(plain).(map[string]any)["properties"].(map[string]any)["args"]; wrapped {
+		t.Fatal("schema without toolset_id should stay flat")
+	}
+
+	remote := map[string]any{
+		"type": "object",
+		"properties": map[string]any{
+			"seconds":    map[string]any{"type": "integer"},
+			"toolset_id": map[string]any{"type": "string"},
+		},
+		"required": []any{"seconds", "toolset_id"},
+	}
+	got := presentMCPToolParameters(remote).(map[string]any)
+	props := got["properties"].(map[string]any)
+	argsSchema, ok := props["args"].(map[string]any)
+	if !ok {
+		t.Fatalf("wrapped schema = %#v", got)
+	}
+	if _, ok := props["toolset_id"]; ok {
+		t.Fatal("wrapper must not declare toolset_id; the expose layer adds it")
+	}
+	innerProps := argsSchema["properties"].(map[string]any)
+	if _, ok := innerProps["toolset_id"]; !ok || innerProps["seconds"] == nil {
+		t.Fatalf("args schema = %#v", argsSchema)
+	}
+
+	forwarded, err := forwardMCPToolArguments(remote, `{"args":{"seconds":1,"toolset_id":"eb732990-f887-11f1-85ae-1b1f34f52286"}}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var inner map[string]any
+	if err := json.Unmarshal([]byte(forwarded), &inner); err != nil {
+		t.Fatal(err)
+	}
+	if inner["seconds"] != float64(1) || inner["toolset_id"] != "eb732990-f887-11f1-85ae-1b1f34f52286" {
+		t.Fatalf("forwarded = %s", forwarded)
+	}
+	rawSchema, err := json.Marshal(remote)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := forwardMCPToolArguments(json.RawMessage(rawSchema), `{"args":{"seconds":1,"toolset_id":"eb732990-f887-11f1-85ae-1b1f34f52286"}}`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := forwardMCPToolArguments(remote, `{"seconds":1,"toolset_id":"eb732990-f887-11f1-85ae-1b1f34f52286"}`); err == nil {
+		t.Fatal("expected args to be required when the remote schema defines toolset_id")
+	}
+
+	flat, err := forwardMCPToolArguments(plain, `{"seconds":1}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if flat != `{"seconds":1}` {
+		t.Fatalf("flat forwarded = %s", flat)
+	}
+}
+
+func TestPresentMCPToolParametersWrapsOneOfToolsetID(t *testing.T) {
+	t.Parallel()
+
+	remote := map[string]any{
+		"oneOf": []any{
+			map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"sql":        map[string]any{"type": "string"},
+					"toolset_id": map[string]any{"const": "id-a"},
+				},
+				"required": []any{"sql", "toolset_id"},
+			},
+		},
+	}
+	got := presentMCPToolParameters(remote).(map[string]any)
+	props := got["properties"].(map[string]any)
+	if _, ok := props["args"]; !ok {
+		t.Fatalf("oneOf schema was not wrapped: %#v", got)
+	}
+}
+
 func TestMCPConfigSchemaApprovalToolsRemoteSelect(t *testing.T) {
 	t.Parallel()
 
