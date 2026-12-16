@@ -495,6 +495,18 @@ func (s *aiChatService) CreateChatCompletionWithoutToolSets(ctx context.Context,
 	return responseMessages, nil
 }
 
+// withSkillLoaderToolSet returns a copy of the authorized toolsets plus the get_skill_content toolset.
+// The cached map from ori is left unchanged so concurrent chat paths can read it.
+func withSkillLoaderToolSet(ctx context.Context, ori toolset.ToolSetsProvider, loader *ai.SkillLoader) (toolset.ToolSets, error) {
+	ts, err := ori(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return ts.Merge(toolset.ToolSets{
+		ai.SkillLoaderToolSetKey: ai.NewSkillLoaderChatToolSet(loader),
+	}), nil
+}
+
 // mergeAIChatClientOptions builds shared chat options for Exchange and ExchangeStream: cached authorized toolsets,
 // optional get_skill_content toolset, progressive refresh when skill–tool binding is enabled, model limits, trace hooks, SkillLoader,
 // and the HITL catalog built from those toolsets. Toolset load and catalog errors are returned to the caller.
@@ -519,15 +531,7 @@ func (s *aiChatService) mergeAIChatClientOptions(ctx context.Context, organizati
 	allOptions = append(allOptions, ai.WithChatHITLCatalog(cat))
 	if skillLoader != nil && skillLoader.HasSkills() {
 		skillLoaderOptions = ai.WithChatToolSetsProviderChan(func(ctx context.Context, oriProvider toolset.ToolSetsProvider) (toolset.ToolSets, error) {
-			ts, err := oriProvider(ctx)
-			if err != nil {
-				return nil, err
-			}
-			if ts == nil {
-				ts = make(toolset.ToolSets)
-			}
-			ts[ai.SkillLoaderToolSetKey] = ai.NewSkillLoaderChatToolSet(skillLoader)
-			return ts, nil
+			return withSkillLoaderToolSet(ctx, oriProvider, skillLoader)
 		})
 	}
 	if enableSkillToolBinding && skillLoader != nil {

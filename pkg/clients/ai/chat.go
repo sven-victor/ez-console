@@ -142,17 +142,12 @@ func WithChatAppendToolSetsProvider(factory func(ctx context.Context) (toolset.T
 			if err != nil {
 				return nil, err
 			}
-			if originalToolSets == nil {
-				originalToolSets = make(toolset.ToolSets)
-			}
 			appendToolSets, err := factory(ctx)
 			if err != nil {
 				return nil, err
 			}
-			for k, v := range appendToolSets {
-				originalToolSets[k] = v
-			}
-			return originalToolSets, nil
+			// Copy before adding keys. originalToolSets may be the cached map shared with tool execution.
+			return originalToolSets.Merge(appendToolSets), nil
 		}
 	}
 }

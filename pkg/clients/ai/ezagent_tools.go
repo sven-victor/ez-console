@@ -64,7 +64,8 @@ func (r *toolSetsRegistry) load() (toolset.ToolSets, error) {
 		ts = make(toolset.ToolSets)
 	}
 	if len(r.clientTools) > 0 {
-		ts[clientToolSetKey] = NewClientToolsProxy(r.clientTools)
+		// Copy before adding the client-tool entry. ts may be a cached map also read by display-title loading.
+		ts = ts.Merge(toolset.ToolSets{clientToolSetKey: NewClientToolsProxy(r.clientTools)})
 	}
 	return ts, nil
 }

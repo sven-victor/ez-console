@@ -138,6 +138,20 @@ func AllowsManualCreate(toolSetType ToolSetType) bool {
 
 type ToolSets map[string]ToolSet
 
+// Merge returns a new map with every entry from t, then extra.
+// Keys in extra replace keys in t. Neither receiver is modified, so callers
+// can add entries to a shared or cached ToolSets value without a concurrent map write.
+func (t ToolSets) Merge(extra ToolSets) ToolSets {
+	out := make(ToolSets, len(t)+len(extra))
+	for k, v := range t {
+		out[k] = v
+	}
+	for k, v := range extra {
+		out[k] = v
+	}
+	return out
+}
+
 func (t ToolSets) keys() []string {
 	keys := make([]string, 0, len(t))
 	for idx := range t {
