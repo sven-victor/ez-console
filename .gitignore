@@ -74,3 +74,4 @@ __debug_bin*
 
 /skills/
 docs/
+.worktrees/
