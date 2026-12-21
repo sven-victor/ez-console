@@ -244,6 +244,14 @@ export interface AuditLogDetail {
   request: any;
 }
 
+export interface authorizationRequestView {
+  client_id: string;
+  client_name: string;
+  redirect_uri: string;
+  resource: string;
+  scope: string;
+}
+
 export interface callToolParams {
   /** Toolset ID */
   id: string;
@@ -339,6 +347,16 @@ export interface ConfirmCurrentUserEmailRequest {
   code?: string;
   email: string;
   token?: string;
+}
+
+export interface consentRequest {
+  approve: boolean;
+  organization_id: string;
+  request_id: string;
+}
+
+export interface consentResponse {
+  redirect_to: string;
 }
 
 export interface CreateAIModelRequest {
@@ -653,6 +671,11 @@ export interface getLdapUsersParams {
 export interface getLoginUrlParams {
   /** Provider */
   provider: string;
+}
+
+export interface getMCPOAuthAuthorizationRequestParams {
+  /** Authorization request ID */
+  request_id: string;
 }
 
 export interface getOrganizationParams {
@@ -1695,6 +1718,20 @@ export interface ResponseAuthorizationapiTokenResponse {
 export interface ResponseInboxapiInboxUnreadCount {
   code: string;
   data: InboxUnreadCount;
+  err: string;
+  trace_id: string;
+}
+
+export interface ResponseMcpapiAuthorizationRequestView {
+  code: string;
+  data: authorizationRequestView;
+  err: string;
+  trace_id: string;
+}
+
+export interface ResponseMcpapiConsentResponse {
+  code: string;
+  data: consentResponse;
   err: string;
   trace_id: string;
 }

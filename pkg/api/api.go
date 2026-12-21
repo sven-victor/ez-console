@@ -21,12 +21,13 @@ import (
 	aiapi "github.com/sven-victor/ez-console/pkg/api/ai"
 	authorizationapi "github.com/sven-victor/ez-console/pkg/api/authorization"
 	fileapi "github.com/sven-victor/ez-console/pkg/api/files"
+	inboxapi "github.com/sven-victor/ez-console/pkg/api/inbox"
 	mcpapi "github.com/sven-victor/ez-console/pkg/api/mcp"
 	statisticsapi "github.com/sven-victor/ez-console/pkg/api/statistics"
 	systemapi "github.com/sven-victor/ez-console/pkg/api/system"
 	taskapi "github.com/sven-victor/ez-console/pkg/api/task"
-	inboxapi "github.com/sven-victor/ez-console/pkg/api/inbox"
 	"github.com/sven-victor/ez-console/pkg/middleware"
+	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/service"
 )
 
@@ -65,6 +66,12 @@ var controllers = []ControllerGenerator{
 
 // RegisterControllers registers all API controllers to the routing engine.
 func RegisterControllers(ctx context.Context, router *gin.Engine, svc *service.Service) {
+	if svc != nil && svc.MCPOAuthService != nil {
+		middleware.RegisterMCPAccessTokenLookup(func(ctx context.Context, raw string) (*model.MCPOAuthToken, error) {
+			return svc.MCPOAuthService.LookupAccessToken(ctx, raw)
+		})
+	}
+
 	api := router.Group("/api")
 	api.Use(middleware.AuthenticationMiddleware())
 	api.Use(middleware.RateLimitMiddleware())

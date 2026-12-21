@@ -17,15 +17,16 @@ package middleware
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
 	"github.com/gin-gonic/gin"
+	"github.com/stretchr/testify/require"
 	"github.com/sven-victor/ez-console/pkg/config"
 	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/ratelimit"
-	"github.com/stretchr/testify/require"
 )
 
 func setupRateLimitEngine(t *testing.T, lim *ratelimit.Limiter) *gin.Engine {
@@ -46,6 +47,7 @@ func setupRateLimitEngine(t *testing.T, lim *ratelimit.Limiter) *gin.Engine {
 	api.Use(RateLimitMiddleware())
 	api.GET("/system/health", func(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"ok": true}) })
 	api.GET("/ping", func(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"ok": true}) })
+	api.POST("/mcp/oauth/register", func(c *gin.Context) { c.JSON(http.StatusCreated, gin.H{"client_id": "mcp-test"}) })
 	return r
 }
 
@@ -112,4 +114,74 @@ func TestRateLimitMiddlewareUserVsSA(t *testing.T) {
 	require.Equal(t, http.StatusOK, doReq(r, http.MethodGet, "/api/ping", map[string]string{"X-Test-User": "u1"}).Code)
 	require.Equal(t, http.StatusTooManyRequests, doReq(r, http.MethodGet, "/api/ping", map[string]string{"X-Test-User": "u1"}).Code)
 	require.Equal(t, http.StatusOK, doReq(r, http.MethodGet, "/api/ping", map[string]string{"X-Test-SA": "sa1"}).Code)
+}
+
+func TestRateLimitMiddlewareMCPOAuthRegisterUsesOAuthJSON(t *testing.T) {
+	ratelimit.ResetCodeRulesForTest()
+	t.Cleanup(ratelimit.ResetCodeRulesForTest)
+	enabled := true
+	lim := ratelimit.NewLimiter(ratelimit.NewMemoryStore(), config.RateLimitConfig{Enabled: &enabled}, func(context.Context) ([]model.RateLimitRule, error) {
+		return []model.RateLimitRule{{
+			SubjectType: model.RateLimitSubjectAnonymous,
+			Rate:        1, Period: "1m", Burst: 1, Enabled: true, Source: model.RateLimitSourceDB,
+		}}, nil
+	}, func(context.Context) bool { return true })
+	r := setupRateLimitEngine(t, lim)
+
+	require.Equal(t, http.StatusCreated, doReq(r, http.MethodPost, "/api/mcp/oauth/register", nil).Code)
+	w := doReq(r, http.MethodPost, "/api/mcp/oauth/register", nil)
+	require.Equal(t, http.StatusTooManyRequests, w.Code)
+	var body map[string]any
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &body))
+	require.Equal(t, "temporarily_unavailable", body["error"])
+	require.Equal(t, "Rate limit exceeded", body["error_description"])
+	_, hasCode := body["code"]
+	require.False(t, hasCode)
+	_, hasErr := body["err"]
+	require.False(t, hasErr)
+
+	// Other /api routes keep the console envelope.
+	ping := doReq(r, http.MethodGet, "/api/ping", nil)
+	require.Equal(t, http.StatusTooManyRequests, ping.Code)
+	var pingBody struct {
+		Code string `json:"code"`
+	}
+	require.NoError(t, json.Unmarshal(ping.Body.Bytes(), &pingBody))
+	require.Equal(t, "E4291", pingBody.Code)
+}
+
+type failingRateLimitStore struct{}
+
+func (failingRateLimitStore) Allow(context.Context, string, ratelimit.Limit) (ratelimit.Result, error) {
+	return ratelimit.Result{}, errors.New("rate limit store down")
+}
+
+func (failingRateLimitStore) Reset(context.Context, ratelimit.ResetSpec) (int, error) {
+	return 0, errors.New("rate limit store down")
+}
+
+func TestRateLimitMiddlewareMCPOAuthRegisterUnavailableUsesOAuthJSON(t *testing.T) {
+	ratelimit.ResetCodeRulesForTest()
+	t.Cleanup(ratelimit.ResetCodeRulesForTest)
+	enabled := true
+	failOpen := false
+	lim := ratelimit.NewLimiter(failingRateLimitStore{}, config.RateLimitConfig{Enabled: &enabled, FailOpen: &failOpen}, nil, func(context.Context) bool { return true })
+	r := setupRateLimitEngine(t, lim)
+
+	w := doReq(r, http.MethodPost, "/api/mcp/oauth/register", nil)
+	require.Equal(t, http.StatusInternalServerError, w.Code)
+	var body map[string]any
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &body))
+	require.Equal(t, "server_error", body["error"])
+	require.Equal(t, "Rate limiter unavailable", body["error_description"])
+	_, hasCode := body["code"]
+	require.False(t, hasCode)
+
+	ping := doReq(r, http.MethodGet, "/api/ping", nil)
+	require.Equal(t, http.StatusInternalServerError, ping.Code)
+	var pingBody struct {
+		Code string `json:"code"`
+	}
+	require.NoError(t, json.Unmarshal(ping.Body.Bytes(), &pingBody))
+	require.Equal(t, "E5001", pingBody.Code)
 }

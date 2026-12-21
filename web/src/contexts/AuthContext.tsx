@@ -171,7 +171,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, []);
 
   const logout = () => {
-    api.authorization.logout();
+    // Password change invalidates the current session. A 401 from logout must
+    // not send the browser to /login, or the consent page would lose stay-on-page login.
+    api.authorization.logout({ skipErrorHandler: true });
     setAuthToken(null); // Use unified token setting function
     setUser(null);
   };

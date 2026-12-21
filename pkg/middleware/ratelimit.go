@@ -15,6 +15,7 @@
 package middleware
 
 import (
+	"net/http"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -74,7 +75,7 @@ func RateLimitMiddleware() gin.HandlerFunc {
 		ident := identityFromContext(c)
 		dec, err := l.Allow(c.Request.Context(), ident, method, path)
 		if err != nil {
-			util.RespondWithError(c, util.NewErrorMessage("E5001", "Rate limiter unavailable", err))
+			respondRateLimitUnavailable(c, path, err)
 			c.Abort()
 			return
 		}
@@ -86,12 +87,48 @@ func RateLimitMiddleware() gin.HandlerFunc {
 				msg = "Quota exceeded"
 				code = "E4292"
 			}
-			util.RespondWithError(c, util.NewErrorMessage(code, msg))
+			respondRateLimited(c, path, code, msg)
 			c.Abort()
 			return
 		}
 		c.Next()
 	}
+}
+
+// mcpOAuthProtocolPaths are public MCP OAuth endpoints that must return
+// standard OAuth JSON. Consent stays on the console {code,err} envelope.
+var mcpOAuthProtocolPaths = map[string]struct{}{
+	"/api/mcp/oauth/register": {},
+	"/api/mcp/oauth/token":    {},
+	"/api/mcp/oauth/revoke":   {},
+}
+
+func usesMCPOAuthJSON(path string) bool {
+	_, ok := mcpOAuthProtocolPaths[path]
+	return ok
+}
+
+func writeMCPOAuthError(c *gin.Context, status int, code, description string) {
+	c.JSON(status, gin.H{
+		"error":             code,
+		"error_description": description,
+	})
+}
+
+func respondRateLimited(c *gin.Context, path, consoleCode, msg string) {
+	if usesMCPOAuthJSON(path) {
+		writeMCPOAuthError(c, http.StatusTooManyRequests, "temporarily_unavailable", msg)
+		return
+	}
+	util.RespondWithError(c, util.NewErrorMessage(consoleCode, msg))
+}
+
+func respondRateLimitUnavailable(c *gin.Context, path string, err error) {
+	if usesMCPOAuthJSON(path) {
+		writeMCPOAuthError(c, http.StatusInternalServerError, "server_error", "Rate limiter unavailable")
+		return
+	}
+	util.RespondWithError(c, util.NewErrorMessage("E5001", "Rate limiter unavailable", err))
 }
 
 func identityFromContext(c *gin.Context) ratelimit.Identity {

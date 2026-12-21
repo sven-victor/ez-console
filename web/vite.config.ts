@@ -56,6 +56,10 @@ const baseConfig: UserConfig = {
         target: 'http://localhost:8080',
         changeOrigin: true,
       },
+      '/.well-known': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
     },
   },
   build: {

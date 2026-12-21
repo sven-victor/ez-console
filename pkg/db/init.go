@@ -60,6 +60,8 @@ var migrateModels = []interface{}{
 	&model.ScheduledJobState{},
 	&model.InboxMessage{},
 	&model.RateLimitRule{},
+	&model.MCPOAuthClient{},
+	&model.MCPOAuthToken{},
 }
 
 func RegisterModels(models ...interface{}) {

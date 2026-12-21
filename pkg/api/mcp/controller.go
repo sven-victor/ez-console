@@ -24,12 +24,14 @@ import (
 // Controller combines all MCP controllers
 type Controller struct {
 	*MCPController
+	*MCPOAuthController
 }
 
 // NewController creates a new MCP controller
 func NewController(svc *service.Service) *Controller {
 	return &Controller{
-		MCPController: NewMCPController(svc),
+		MCPController:      NewMCPController(svc),
+		MCPOAuthController: NewMCPOAuthController(svc),
 	}
 }
 
@@ -37,4 +39,5 @@ func NewController(svc *service.Service) *Controller {
 func (c *Controller) RegisterRoutes(ctx context.Context, router *gin.RouterGroup) {
 	// Register MCP routes
 	c.MCPController.RegisterRoutes(router)
+	c.MCPOAuthController.RegisterRoutes(router)
 }

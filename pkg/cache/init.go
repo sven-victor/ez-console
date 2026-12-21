@@ -33,8 +33,9 @@ const (
 	CacheNameOrganizations   = "organizations"
 	CacheNameServiceAccounts = "service_accounts"
 	CacheNameRateLimitRules  = "rate_limit_rules"
-	// CacheNameMCPServers is the per-account MCP server snapshot (authorized tools).
-	// Key: service account ID or user ID. Key "*" clears every entry.
+	// CacheNameMCPServers is the per-account, per-organization MCP server snapshot
+	// (authorized tools). Key: "<accountID>:<organizationID>". Invalidating an
+	// account ID drops every organization entry for that account. Key "*" clears every entry.
 	CacheNameMCPServers = "mcp_servers"
 )
 
@@ -194,8 +195,10 @@ func InvalidateByKey(ctx context.Context, cacheName, key string) {
 	c.InvalidateByKey(ctx, key)
 }
 
-// InvalidateMCPServer drops one account's cached MCP server on every node.
-// accountID is the service account ID or the user ID used as the cache key.
+// InvalidateMCPServer drops one account's cached MCP servers on every node.
+// accountID is the service account ID or the user ID. Organization-specific
+// cache keys are "<accountID>:<organizationID>", so account invalidation must
+// drop every organization entry for that account.
 func InvalidateMCPServer(ctx context.Context, accountID string) {
 	if accountID == "" {
 		return

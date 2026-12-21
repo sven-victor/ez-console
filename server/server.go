@@ -44,6 +44,7 @@ import (
 
 	"github.com/sven-victor/ez-console/pkg/api"
 	authorizationapi "github.com/sven-victor/ez-console/pkg/api/authorization"
+	mcpapi "github.com/sven-victor/ez-console/pkg/api/mcp"
 	"github.com/sven-victor/ez-console/pkg/cache"
 	clientsldap "github.com/sven-victor/ez-console/pkg/clients/ldap"
 	"github.com/sven-victor/ez-console/pkg/config"
@@ -486,6 +487,7 @@ func newServer(ctx context.Context, serviceName string, engineOptions []withEngi
 
 	// Setup API routes
 	api.RegisterControllers(ctx, engine, svc)
+	mcpapi.RegisterWellKnownRoutes(engine)
 	var routePaths []string
 	for _, r := range engine.Routes() {
 		routePaths = append(routePaths, r.Path)

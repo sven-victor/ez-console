@@ -40,6 +40,7 @@ type Service struct {
 	OrganizationService
 	TaskSchedulerService
 	RateLimitService
+	MCPOAuthService
 	BaseService
 }
 
@@ -106,6 +107,7 @@ func NewService(ctx context.Context, opts ...ServiceOption) *Service {
 		SystemService:         options.systemServiceFactory(ctx, base),
 		TaskSchedulerService:  options.taskSchedulerServiceFactory(ctx, base),
 		UserService:           options.userServiceFactory(ctx, base),
+		MCPOAuthService:       NewMCPOAuthService(),
 	}
 
 	limiter, err := initRateLimiter(cfg, settingService)

@@ -189,6 +189,21 @@ func (c *TypedCache[T]) InvalidateByKey(ctx context.Context, key string) {
 	_ = c.Delete(ctx, key)
 }
 
+// DeleteByPrefix removes every L1 key that starts with prefix. L2 is not scanned.
+func (c *TypedCache[T]) DeleteByPrefix(prefix string) {
+	if prefix == "" {
+		return
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for key := range c.data {
+		if strings.HasPrefix(key, prefix) {
+			delete(c.data, key)
+		}
+	}
+	cacheEntries.WithLabelValues(c.metricName).Set(float64(len(c.data)))
+}
+
 func (c *TypedCache[T]) GC() {
 	c.mu.Lock()
 	defer c.mu.Unlock()

@@ -22,6 +22,7 @@ server:
   host: "0.0.0.0"
   port: 8080
   mode: "debug"  # debug or release
+  # root_url: "https://console.example.com"  # public origin; MCP OAuth issuer when set
   read_timeout: 10s
   write_timeout: 10s
   shutdown_timeout: 10s
@@ -263,7 +264,7 @@ tracing:
 --server.host=STRING           # Server host (default: "0.0.0.0")
 --server.port=INT              # Server port (default: 8080)
 --server.mode=STRING           # Server mode: debug|release (default: "release")
---server.root_url=STRING       # Server root URL
+--server.root_url=STRING       # Server root URL; MCP OAuth issuer when set
 --server.read_timeout=DURATION # Read timeout (default: "10s")
 --server.write_timeout=DURATION # Write timeout (default: "10s")
 --server.shutdown_timeout=DURATION # Shutdown timeout (default: "10s")
@@ -471,6 +472,8 @@ For production, run behind a reverse proxy (nginx, Apache) with HTTPS:
 server:
   root_url: "https://your-domain.com"
 ```
+
+When `server.root_url` is set, it is the MCP OAuth issuer (scheme and host, for example `https://your-domain.com`). Discovery documents, authorize redirects, and token `resource` checks use that origin. If `server.root_url` is empty, the issuer is derived from the request scheme and host.
 
 ## System Settings
 

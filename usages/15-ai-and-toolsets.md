@@ -1259,13 +1259,56 @@ Chat production path uses `GetAuthorizedToolSets` plus optional `SkillDrivenTool
 
 ### Console as MCP Server
 
-In addition to the **MCP toolset type** (console as MCP **client**), the console exposes authorized tools as an MCP **server**:
+In addition to the **MCP toolset type** (console as MCP **client**), the console exposes authorized tools as an MCP **server** at **`ANY /api/mcp`** (Streamable HTTP, stateless). Tools are the caller’s RBAC-authorized toolsets for one organization. Implementation: `pkg/api/mcp/mcp_controller.go`.
 
-- Endpoint: **`ANY /api/mcp`** (Streamable HTTP, stateless)
-- Tools = the authenticated user’s **RBAC-authorized** toolsets for the current org
-- Implementation: `pkg/api/mcp/mcp_controller.go`
+This lets external MCP clients call the same tools the chat agent can use (subject to the caller’s credentials and org scope).
 
-This lets external MCP clients call the same tools the chat agent can use (subject to the caller’s token and org scope).
+#### Authentication
+
+`/api/mcp` accepts any of these credentials:
+
+- **MCP OAuth bearer token** issued by this console’s MCP authorization server
+- **Console login JWT** (`Authorization: Bearer <jwt>`)
+- **Service-account Basic Auth**
+
+MCP OAuth access tokens are valid only on `/api/mcp`. They cannot call other `/api` routes. Existing console login OAuth (`/api/oauth/*`) is unchanged.
+
+#### Discovery
+
+MCP clients discover the resource server and authorization server from these public URLs:
+
+- `GET /.well-known/oauth-protected-resource`
+- `GET /.well-known/oauth-protected-resource/api/mcp`
+- `GET /.well-known/oauth-authorization-server`
+- `GET /.well-known/openid-configuration`
+
+The issuer is `server.root_url` when that value is set. Otherwise it is derived from the request scheme and host.
+
+OAuth endpoints:
+
+- Authorize: `GET /api/mcp/oauth/authorize`
+- Token: `POST /api/mcp/oauth/token`
+- Dynamic client registration: `POST /api/mcp/oauth/register`
+- Revoke: `POST /api/mcp/oauth/revoke`
+- Consent UI: `/console/mcp/oauth/authorize`
+
+#### Client registration
+
+Phase 1 supports **CIMD** (Client ID Metadata Documents) and **DCR** (Dynamic Client Registration) only. Clients do not need a pre-registered Client ID or Client Secret. The token endpoint authentication method is `none`.
+
+Connect an MCP client such as MCP Inspector to `http://localhost:<port>/api/mcp` with an empty Client ID and Client Secret. The client registers or presents a CIMD URL, then opens the browser for login and consent at `/console/mcp/oauth/authorize`.
+
+#### Organization resolution
+
+Each `/api/mcp` request is bound to exactly one organization:
+
+1. If `X-Scope-OrgID` is present, use it.
+2. Else if the caller used an MCP OAuth access token, use the organization bound to that token.
+3. Else if multi-org is disabled, use `system_default_organization_id`.
+4. Else if the caller is an organization service account, use that account’s `organization_id`.
+5. Else reject with HTTP 401 and message `Organization not authenticated`.
+
+When `X-Scope-OrgID` is present together with an MCP OAuth token, the header value must equal the token’s organization.
 
 ## Skills System
 

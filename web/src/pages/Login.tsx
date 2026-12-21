@@ -24,6 +24,12 @@ import api from '@/service/api';
 import { ApiError } from '@/service/client';
 import ProfilePassword from '@/components/profile/ProfilePassword';
 import { getURL, maskEmail } from '@/utils';
+import {
+  peekMCPOAuthLoginReturnUrl,
+  saveMCPOAuthLoginReturnUrl,
+  takeMCPOAuthLoginReturnUrl,
+  userNeedsMfaEnrollment,
+} from '@/utils/mcpOAuthLoginReturn';
 import LanguageSwitch, { LanguageConfig } from '@/components/LanguageSwitch';
 import Loading from '@/components/Loading';
 import { useSite } from '@/contexts/SiteContext';
@@ -36,6 +42,8 @@ const { Title } = Typography;
 
 interface LoginProps {
   transformLangConfig?: (langs: LanguageConfig[]) => LanguageConfig[];
+  /** When true, stay on the current page after login instead of navigating home. */
+  stayOnPage?: boolean;
 }
 
 const useStyle = createStyles(({ css, isDarkMode }) => {
@@ -81,14 +89,14 @@ const useStyle = createStyles(({ css, isDarkMode }) => {
     `,
   }
 })
-const Login: React.FC<LoginProps> = ({ transformLangConfig }) => {
+const Login: React.FC<LoginProps> = ({ transformLangConfig, stayOnPage = false }) => {
   const { message } = App.useApp();
 
   const { styles } = useStyle();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const { login, oauthLogin, user: currentUser } = useAuth();
+  const { login, oauthLogin, user: currentUser, updateUser } = useAuth();
   const { t, i18n } = useTranslation();
   const [error, setError] = useState<string | null>(null);
   const [oauthLoading, setOAuthLoading] = useState<{ [key: string]: boolean }>({});
@@ -117,18 +125,40 @@ const Login: React.FC<LoginProps> = ({ transformLangConfig }) => {
     try {
       setLoading(true);
       const res = await handleLogin(values);
+      if (stayOnPage && res) {
+        try {
+          const profile = await api.authorization.getCurrentUser({ skipErrorHandler: true });
+          if (profile) {
+            updateUser(profile);
+          }
+        } catch (refreshError) {
+          console.error('Failed to refresh current user after login:', refreshError);
+        }
+      }
       clearCache()
       await new Promise(resolve => setTimeout(resolve, 100));
-      if (res && res.mfa_enforced && !res.mfa_enabled && location.pathname !== '/profile') {
-        navigate('/profile#mfa');
-      } else {
-        const redirect = searchParams.get('redirect');
-        if (redirect) {
-          window.location.href = redirect;
-        } else if (siteConfig?.home_page) {
-          window.location.href = siteConfig.home_page;
+      if (userNeedsMfaEnrollment(res) && location.pathname !== '/profile') {
+        if (!stayOnPage) {
+          const returnUrl = takeMCPOAuthLoginReturnUrl();
+          if (returnUrl) {
+            window.location.href = returnUrl;
+          } else {
+            navigate('/profile#mfa');
+          }
+        }
+      } else if (!stayOnPage) {
+        const returnUrl = takeMCPOAuthLoginReturnUrl();
+        if (returnUrl) {
+          window.location.href = returnUrl;
         } else {
-          navigate('/');
+          const redirect = searchParams.get('redirect');
+          if (redirect) {
+            window.location.href = redirect;
+          } else if (siteConfig?.home_page) {
+            window.location.href = siteConfig.home_page;
+          } else {
+            navigate('/');
+          }
         }
       }
     } catch (error) {
@@ -139,7 +169,9 @@ const Login: React.FC<LoginProps> = ({ transformLangConfig }) => {
       } else if ((error as { needsMFA?: boolean }).needsMFA) {
         setError(null);
         setPageType('mfa');
-        navigate('/login', { replace: true });
+        if (!stayOnPage) {
+          navigate('/login', { replace: true });
+        }
         setMfaType((error as { mfaType: string }).mfaType);
         setUser((error as { user: API.User }).user || null);
         form.setFieldValue('mfa_token', (error as { mfaToken: string }).mfaToken);
@@ -168,7 +200,9 @@ const Login: React.FC<LoginProps> = ({ transformLangConfig }) => {
         } else {
           setError(t('login.oauthError', { defaultValue: 'OAuth login failed: {{error}}', error: error }));
         }
-        navigate('/login', { replace: true });
+        if (!stayOnPage) {
+          navigate('/login', { replace: true });
+        }
         fetchProviders()
       }
     } finally {
@@ -215,6 +249,9 @@ const Login: React.FC<LoginProps> = ({ transformLangConfig }) => {
   const handleOAuthLogin = async (provider: string) => {
     try {
       setOAuthLoading({ ...oauthLoading, [provider]: true });
+      if (stayOnPage) {
+        saveMCPOAuthLoginReturnUrl(window.location.href);
+      }
       const { url } = await api.oauth.getLoginUrl({ provider }, { headers: { 'X-Base-Path': getURL() } });
       window.location.href = url;
     } catch (error) {
@@ -264,6 +301,14 @@ const Login: React.FC<LoginProps> = ({ transformLangConfig }) => {
   }
 
   if (currentUser && currentUser.status === 'active') {
+    if (stayOnPage) {
+      return null;
+    }
+    const returnUrl = peekMCPOAuthLoginReturnUrl();
+    if (returnUrl) {
+      window.location.href = returnUrl;
+      return <Loading />;
+    }
     const redirect = searchParams.get('redirect');
     if (redirect) {
       window.location.href = redirect;

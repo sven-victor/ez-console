@@ -1,0 +1,460 @@
+/**
+ * Copyright 2025 Sven Victor
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import React, { useEffect, useMemo, useState } from 'react';
+import { Alert, Button, Card, Select, Space, Typography } from 'antd';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import classNames from 'classnames';
+import { createStyles } from 'antd-style';
+import Login from '@/pages/Login';
+import Loading from '@/components/Loading';
+import LanguageSwitch, { LanguageConfig } from '@/components/LanguageSwitch';
+import ThemeSwitch from '@/components/ThemeSwitch';
+import ProfileMFA from '@/components/profile/ProfileMFA';
+import ProfilePassword from '@/components/profile/ProfilePassword';
+import { useAuth } from '@/hooks/useAuth';
+import { useSite } from '@/contexts/SiteContext';
+import api from '@/service/api';
+import { clearMCPOAuthLoginReturnUrl, userNeedsMfaEnrollment } from '@/utils/mcpOAuthLoginReturn';
+import {
+  classifyMCPOAuthLookupFailure,
+  readMCPOAuthApiFailure,
+  userNeedsPasswordChange,
+} from '@/utils/mcpOAuthConsent';
+
+const { Title, Paragraph, Text } = Typography;
+
+interface MCPOAuthAuthorizeProps {
+  transformLangConfig?: (langs: LanguageConfig[]) => LanguageConfig[];
+}
+
+const useStyle = createStyles(({ css, isDarkMode }) => {
+  return {
+    pageContainer: css`
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      ${isDarkMode ? css`
+        background: #424242;
+      ` : css`
+        background: #f0f2f5;
+      `}
+    `,
+    pageCard: css`
+      width: 440px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    `,
+    languageSwitch: css`
+      position: absolute;
+      top: 0;
+      right: 30px;
+    `,
+    themeSwitch: css`
+      position: absolute;
+      top: 0;
+      right: 0;
+    `,
+    title: css`
+      text-align: center;
+      margin-bottom: 20px;
+    `,
+  };
+});
+
+const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConfig }) => {
+  const { styles } = useStyle();
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestId = searchParams.get('request_id') || '';
+  const { user, loading: authLoading, updateUser, logout } = useAuth();
+  const { siteConfig, enableMultiOrg, currentOrgId, loading: siteLoading } = useSite();
+  const [details, setDetails] = useState<API.authorizationRequestView | null>(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileReady, setProfileReady] = useState(false);
+  const [organizationId, setOrganizationId] = useState<string>();
+  const [submitting, setSubmitting] = useState<'approve' | 'deny' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [accountGate, setAccountGate] = useState<'password' | 'mfa' | null>(null);
+
+  const organizations = user?.organizations;
+  const needsPasswordChange = userNeedsPasswordChange(user) || accountGate === 'password';
+  const needsMfaEnrollment = userNeedsMfaEnrollment(user) || accountGate === 'mfa';
+
+  const goToError = () => {
+    navigate('/mcp/oauth/error', { replace: true });
+  };
+
+  const refreshCurrentUser = async () => {
+    const userData = await api.authorization.getCurrentUser({ skipErrorHandler: true });
+    updateUser(userData);
+    return userData;
+  };
+
+  useEffect(() => {
+    if (!requestId) {
+      goToError();
+    }
+  }, [requestId]);
+
+  useEffect(() => {
+    if (user) {
+      clearMCPOAuthLoginReturnUrl();
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (authLoading) {
+      return;
+    }
+    if (!user) {
+      setProfileReady(false);
+      setProfileLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setProfileReady(false);
+    setProfileLoading(true);
+    refreshCurrentUser().catch((err) => {
+      if (cancelled) {
+        return;
+      }
+      const kind = classifyMCPOAuthLookupFailure(err);
+      if (kind === 'unauthenticated') {
+        logout();
+        return;
+      }
+      if (kind === 'password_expired') {
+        setAccountGate('password');
+        return;
+      }
+      if (kind === 'mfa_required') {
+        setAccountGate('mfa');
+      }
+    }).finally(() => {
+      if (!cancelled) {
+        setProfileLoading(false);
+        setProfileReady(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, authLoading]);
+
+  useEffect(() => {
+    if (
+      !requestId
+      || authLoading
+      || profileLoading
+      || !profileReady
+      || !user
+      || needsPasswordChange
+      || needsMfaEnrollment
+    ) {
+      return;
+    }
+    let cancelled = false;
+    setDetailsLoading(true);
+    api.mcp.getMcpoAuthAuthorizationRequest({ request_id: requestId }, {
+      skipErrorHandler: true,
+    }).then((data) => {
+      if (!cancelled) {
+        setDetails(data);
+      }
+    }).catch((err) => {
+      if (cancelled) {
+        return;
+      }
+      const kind = classifyMCPOAuthLookupFailure(err);
+      if (kind === 'password_expired') {
+        setAccountGate('password');
+        return;
+      }
+      if (kind === 'mfa_required') {
+        setAccountGate('mfa');
+        return;
+      }
+      if (kind === 'unauthenticated') {
+        logout();
+        return;
+      }
+      if (kind === 'other') {
+        const failure = readMCPOAuthApiFailure(err);
+        setError(failure.message);
+        return;
+      }
+      goToError();
+    }).finally(() => {
+      if (!cancelled) {
+        setDetailsLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [requestId, user, authLoading, profileLoading, profileReady, needsPasswordChange, needsMfaEnrollment]);
+
+  useEffect(() => {
+    if (!user) {
+      return;
+    }
+    if (!enableMultiOrg) {
+      setOrganizationId(siteConfig?.default_organization_id || currentOrgId || undefined);
+      return;
+    }
+    const orgList = organizations || [];
+    const preferred = currentOrgId && orgList.some((org) => org.id === currentOrgId)
+      ? currentOrgId
+      : orgList[0]?.id;
+    setOrganizationId(preferred);
+  }, [user, enableMultiOrg, siteConfig?.default_organization_id, currentOrgId, organizations]);
+
+  const organizationOptions = useMemo(() => {
+    return (organizations || []).map((org) => ({
+      value: org.id,
+      label: org.name,
+    }));
+  }, [organizations]);
+
+  const submitConsent = async (approve: boolean) => {
+    if (!requestId) {
+      goToError();
+      return;
+    }
+    if (approve && enableMultiOrg && !organizationId) {
+      setError(t('mcpOAuth.organizationRequired', { defaultValue: 'Select an organization to continue.' }));
+      return;
+    }
+    setSubmitting(approve ? 'approve' : 'deny');
+    setError(null);
+    try {
+      const data = await api.mcp.submitMcpoAuthConsent({
+        request_id: requestId,
+        organization_id: organizationId || '',
+        approve,
+      }, {
+        skipErrorHandler: true,
+      });
+      if (!data?.redirect_to) {
+        goToError();
+        return;
+      }
+      window.location.href = data.redirect_to;
+    } catch (err) {
+      const kind = classifyMCPOAuthLookupFailure(err);
+      if (kind === 'invalid_request') {
+        goToError();
+        return;
+      }
+      if (kind === 'password_expired') {
+        setAccountGate('password');
+        return;
+      }
+      if (kind === 'mfa_required') {
+        setAccountGate('mfa');
+        return;
+      }
+      if (kind === 'unauthenticated') {
+        logout();
+        return;
+      }
+      const failure = readMCPOAuthApiFailure(err);
+      setError(t('mcpOAuth.consentFailed', {
+        defaultValue: 'Failed to submit authorization: {{error}}',
+        error: failure.message,
+      }));
+    } finally {
+      setSubmitting(null);
+    }
+  };
+
+  if (!requestId) {
+    return <Loading />;
+  }
+
+  if (authLoading || user === undefined) {
+    return <Loading />;
+  }
+
+  if (!user) {
+    return <Login transformLangConfig={transformLangConfig} stayOnPage />;
+  }
+
+  if (profileLoading || !profileReady) {
+    return <Loading />;
+  }
+
+  if (needsPasswordChange) {
+    return (
+      <div className={classNames(styles.pageContainer, 'mcp-oauth-authorize-page')}>
+        <Card className={classNames(styles.pageCard, 'mcp-oauth-authorize-card')}>
+          <div className={classNames(styles.languageSwitch, 'language-switch')}>
+            <LanguageSwitch transformLangConfig={transformLangConfig} />
+          </div>
+          <div className={classNames(styles.themeSwitch, 'theme-switch')}>
+            <ThemeSwitch />
+          </div>
+          <div className={classNames(styles.title, 'mcp-oauth-authorize-title')}>
+            <Title level={3}>{t('mcpOAuth.passwordTitle', { defaultValue: 'Change your password' })}</Title>
+            <Paragraph>
+              {t('mcpOAuth.passwordRequired', {
+                defaultValue: 'Change your password to continue authorizing this application.',
+              })}
+            </Paragraph>
+          </div>
+          <ProfilePassword
+            onSuccess={() => {
+              // ChangePassword invalidates every session, so the current JWT cannot
+              // refresh the profile. Stay on this consent URL and sign in again.
+              setAccountGate(null);
+              logout();
+            }}
+          />
+        </Card>
+      </div>
+    );
+  }
+
+  if (needsMfaEnrollment) {
+    return (
+      <div className={classNames(styles.pageContainer, 'mcp-oauth-authorize-page')}>
+        <Card className={classNames(styles.pageCard, 'mcp-oauth-authorize-card')}>
+          <div className={classNames(styles.languageSwitch, 'language-switch')}>
+            <LanguageSwitch transformLangConfig={transformLangConfig} />
+          </div>
+          <div className={classNames(styles.themeSwitch, 'theme-switch')}>
+            <ThemeSwitch />
+          </div>
+          <div className={classNames(styles.title, 'mcp-oauth-authorize-title')}>
+            <Title level={3}>{t('mcpOAuth.mfaTitle', { defaultValue: 'Set up multi-factor authentication' })}</Title>
+            <Paragraph>
+              {t('mcpOAuth.mfaRequired', {
+                defaultValue: 'Complete MFA enrollment to continue authorizing this application.',
+              })}
+            </Paragraph>
+          </div>
+          <ProfileMFA
+            user={user}
+            onSuccess={async () => {
+              setAccountGate(null);
+              await refreshCurrentUser();
+            }}
+          />
+        </Card>
+      </div>
+    );
+  }
+
+  if (siteLoading || detailsLoading || (!details && !error)) {
+    return <Loading />;
+  }
+
+  if (!details) {
+    return (
+      <div className={classNames(styles.pageContainer, 'mcp-oauth-authorize-page')}>
+        <Card className={classNames(styles.pageCard, 'mcp-oauth-authorize-card')}>
+          <Alert
+            type="error"
+            showIcon
+            message={error}
+          />
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className={classNames(styles.pageContainer, 'mcp-oauth-authorize-page')}>
+      <Card className={classNames(styles.pageCard, 'mcp-oauth-authorize-card')}>
+        <div className={classNames(styles.languageSwitch, 'language-switch')}>
+          <LanguageSwitch transformLangConfig={transformLangConfig} />
+        </div>
+        <div className={classNames(styles.themeSwitch, 'theme-switch')}>
+          <ThemeSwitch />
+        </div>
+        <div className={classNames(styles.title, 'mcp-oauth-authorize-title')}>
+          <Title level={3}>{t('mcpOAuth.title', { defaultValue: 'Authorize application' })}</Title>
+          <Paragraph>
+            {t('mcpOAuth.subtitle', {
+              defaultValue: '{{client}} wants to access MCP tools for your account.',
+              client: details.client_name || details.client_id,
+            })}
+          </Paragraph>
+        </div>
+        {error && (
+          <Alert
+            type="error"
+            showIcon
+            message={error}
+            style={{ marginBottom: 16 }}
+          />
+        )}
+        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+          <div>
+            <Text type="secondary">{t('mcpOAuth.client', { defaultValue: 'Application' })}</Text>
+            <div>{details.client_name || details.client_id}</div>
+          </div>
+          <div>
+            <Text type="secondary">{t('mcpOAuth.scope', { defaultValue: 'Requested scope' })}</Text>
+            <div>{details.scope || 'mcp'}</div>
+          </div>
+          {details.redirect_uri && (
+            <div>
+              <Text type="secondary">{t('mcpOAuth.redirectUri', { defaultValue: 'Redirect URI' })}</Text>
+              <div>{details.redirect_uri}</div>
+            </div>
+          )}
+          {enableMultiOrg && (
+            <div>
+              <Text type="secondary">{t('mcpOAuth.organization', { defaultValue: 'Organization' })}</Text>
+              <Select
+                style={{ width: '100%', marginTop: 8 }}
+                value={organizationId}
+                options={organizationOptions}
+                onChange={setOrganizationId}
+                placeholder={t('mcpOAuth.organizationPlaceholder', { defaultValue: 'Select an organization' })}
+              />
+            </div>
+          )}
+          <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
+            <Button
+              onClick={() => submitConsent(false)}
+              loading={submitting === 'deny'}
+              disabled={submitting !== null}
+            >
+              {t('mcpOAuth.deny', { defaultValue: 'Deny' })}
+            </Button>
+            <Button
+              type="primary"
+              onClick={() => submitConsent(true)}
+              loading={submitting === 'approve'}
+              disabled={submitting !== null || (enableMultiOrg && !organizationId)}
+            >
+              {t('mcpOAuth.approve', { defaultValue: 'Approve' })}
+            </Button>
+          </Space>
+        </Space>
+      </Card>
+    </div>
+  );
+};
+
+export default MCPOAuthAuthorize;
