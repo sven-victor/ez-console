@@ -1059,6 +1059,45 @@ definitions:
     type: string
     x-enum-varnames:
     - EmptyID
+  mcpapi.authorizationRequestView:
+    properties:
+      client_id:
+        type: string
+      client_name:
+        type: string
+      redirect_uri:
+        type: string
+      resource:
+        type: string
+      scope:
+        type: string
+    required:
+    - client_id
+    - client_name
+    - redirect_uri
+    - resource
+    - scope
+    type: object
+  mcpapi.consentRequest:
+    properties:
+      approve:
+        type: boolean
+      organization_id:
+        type: string
+      request_id:
+        type: string
+    required:
+    - approve
+    - organization_id
+    - request_id
+    type: object
+  mcpapi.consentResponse:
+    properties:
+      redirect_to:
+        type: string
+    required:
+    - redirect_to
+    type: object
   model.AIChatMessage:
     properties:
       content:
@@ -3987,16 +4026,32 @@ definitions:
     - 1000000000
     - 60000000000
     - 3600000000000
+    - -9223372036854775808
+    - 9223372036854775807
     - 1
     - 1000
     - 1000000
     - 1000000000
     - 60000000000
     - 3600000000000
+    - -9223372036854775808
+    - 9223372036854775807
     - 1
     - 1000
     - 1000000
     - 1000000000
+    - 60000000000
+    - 3600000000000
+    - -9223372036854775808
+    - 9223372036854775807
+    - 1
+    - 1000
+    - 1000000
+    - 1000000000
+    - 60000000000
+    - 3600000000000
+    - -9223372036854775808
+    - 9223372036854775807
     - 1
     - 1000
     - 1000000
@@ -4013,16 +4068,32 @@ definitions:
     - Second
     - Minute
     - Hour
+    - minDuration
+    - maxDuration
     - Nanosecond
     - Microsecond
     - Millisecond
     - Second
     - Minute
     - Hour
+    - minDuration
+    - maxDuration
     - Nanosecond
     - Microsecond
     - Millisecond
     - Second
+    - Minute
+    - Hour
+    - minDuration
+    - maxDuration
+    - Nanosecond
+    - Microsecond
+    - Millisecond
+    - Second
+    - Minute
+    - Hour
+    - minDuration
+    - maxDuration
     - Nanosecond
     - Microsecond
     - Millisecond
@@ -4915,6 +4986,38 @@ definitions:
         type: string
       data:
         $ref: '#/definitions/inboxapi.InboxUnreadCount'
+      err:
+        type: string
+      trace_id:
+        type: string
+    required:
+    - code
+    - data
+    - err
+    - trace_id
+    type: object
+  util.Response-mcpapi_authorizationRequestView:
+    properties:
+      code:
+        type: string
+      data:
+        $ref: '#/definitions/mcpapi.authorizationRequestView'
+      err:
+        type: string
+      trace_id:
+        type: string
+    required:
+    - code
+    - data
+    - err
+    - trace_id
+    type: object
+  util.Response-mcpapi_consentResponse:
+    properties:
+      code:
+        type: string
+      data:
+        $ref: '#/definitions/mcpapi.consentResponse'
       err:
         type: string
       trace_id:
@@ -8186,6 +8289,77 @@ paths:
       summary: Inbox unread count
       tags:
       - Inbox
+  /api/mcp/oauth/consent:
+    post:
+      consumes:
+      - application/json
+      description: Approves or denies a pending MCP OAuth authorization request. Requires
+        a console login JWT. Approve requires organization_id.
+      operationId: submitMCPOAuthConsent
+      parameters:
+      - description: Consent decision
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/mcpapi.consentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/util.Response-mcpapi_consentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/util.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/util.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/util.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Submit MCP OAuth consent
+      tags:
+      - MCP/OAuth
+  /api/mcp/oauth/request/{request_id}:
+    get:
+      consumes:
+      - application/json
+      description: Returns the pending MCP OAuth authorization request for the consent
+        page. Requires a console login JWT.
+      operationId: getMCPOAuthAuthorizationRequest
+      parameters:
+      - description: Authorization request ID
+        in: path
+        name: request_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/util.Response-mcpapi_authorizationRequestView'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/util.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/util.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get MCP OAuth authorization request
+      tags:
+      - MCP/OAuth
   /api/oauth/callback:
     post:
       consumes:

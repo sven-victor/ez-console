@@ -86,7 +86,42 @@ func NonAuthentication(c *gin.Context) {
 	level.Debug(logger).Log("msg", "NonAuthentication", "path", c.Request.RequestURI)
 }
 
+func withoutAuthentication(c *gin.Context) bool {
+	ginWithoutAuthentication, ok := c.Get("gin_without_authentication")
+	if !ok {
+		return false
+	}
+	enabled, _ := ginWithoutAuthentication.(bool)
+	return enabled
+}
+
+// isMCPOAuthPublicProtocolRequest reports whether the request targets a public
+// MCP OAuth protocol endpoint. These routes ignore Authorization so a stray
+// console JWT or other credential cannot force the console {code,err} envelope.
+func isMCPOAuthPublicProtocolRequest(c *gin.Context) bool {
+	if c == nil || c.Request == nil || c.Request.URL == nil {
+		return false
+	}
+	switch c.Request.URL.Path {
+	case "/api/mcp/oauth/authorize", "/api/mcp/oauth/register", "/api/mcp/oauth/token", "/api/mcp/oauth/revoke":
+		return true
+	default:
+		return false
+	}
+}
+
+func skipMCPOAuthPublicProtocolAuth(c *gin.Context) bool {
+	if withoutAuthentication(c) && isMCPOAuthPublicProtocolRequest(c) {
+		c.Next()
+		return true
+	}
+	return false
+}
+
 func JWTAuthenticationFunc(c *gin.Context) {
+	if skipMCPOAuthPublicProtocolAuth(c) {
+		return
+	}
 	if authHeader := c.GetHeader("Authorization"); authHeader != "" {
 		before, after, ok := strings.Cut(authHeader, " ")
 		if !ok {
@@ -110,11 +145,9 @@ func JWTAuthenticationFunc(c *gin.Context) {
 		}
 	}
 	if !c.IsAborted() {
-		if ginWithoutAuthentication, ok := c.Get("gin_without_authentication"); ok {
-			if ginWithoutAuthentication.(bool) {
-				c.Next()
-				return
-			}
+		if withoutAuthentication(c) {
+			c.Next()
+			return
 		}
 		util.RespondWithError(c, util.NewErrorMessage("E4011", "Unauthorized"))
 		return
@@ -122,14 +155,24 @@ func JWTAuthenticationFunc(c *gin.Context) {
 }
 
 func DefaultAuthenticationFunc(c *gin.Context) {
+	if skipMCPOAuthPublicProtocolAuth(c) {
+		return
+	}
 	if username, password, ok := c.Request.BasicAuth(); ok {
 		if err := serviceAuthenticationMiddleware(c, username, password); err != nil {
+			if abortMCPAuthIfNeeded(c, err) {
+				return
+			}
 			util.RespondWithError(c, err)
 			return
 		}
 		if !c.IsAborted() {
 			c.Next()
 		}
+		return
+	}
+	if isMCPResourcePath(c) {
+		mcpResourceAuthentication(c)
 		return
 	}
 	JWTAuthenticationFunc(c)

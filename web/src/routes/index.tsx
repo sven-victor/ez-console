@@ -26,6 +26,8 @@ import { LuUserCog, LuUser } from "react-icons/lu";
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
 const Login = lazy(() => import('@/pages/Login'));
 const Activate = lazy(() => import('@/pages/Activate'));
+const MCPOAuthAuthorize = lazy(() => import('@/pages/mcp/MCPOAuthAuthorize'));
+const MCPOAuthError = lazy(() => import('@/pages/mcp/MCPOAuthError'));
 // Temporarily comment out non-existent components, create later
 const Profile = lazy(() => import('@/pages/Profile'));
 const InboxList = lazy(() => import('@/pages/inbox/InboxList'));
@@ -107,6 +109,16 @@ export const getRoutes = ({ transformSettingTabs, transformLangConfig, extraPriv
     {
       path: '/activate',
       element: withSuspense(Activate, { transformLangConfig }),
+      index: true,
+    },
+    {
+      path: '/mcp/oauth/authorize',
+      element: withSuspense(MCPOAuthAuthorize, { transformLangConfig }),
+      index: true,
+    },
+    {
+      path: '/mcp/oauth/error',
+      element: withSuspense(MCPOAuthError),
       index: true,
     },
     ...extraPublicRoutes,

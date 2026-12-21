@@ -27,24 +27,48 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/spf13/viper"
 	"github.com/sven-victor/ez-console/pkg/cache"
+	"github.com/sven-victor/ez-console/pkg/middleware"
 	"github.com/sven-victor/ez-console/pkg/service"
+	"github.com/sven-victor/ez-console/pkg/toolset"
 	"github.com/sven-victor/ez-console/pkg/util"
 	"github.com/sven-victor/ez-utils/log"
 )
 
 const mcpServerCacheTTL = 10 * time.Minute
 
-// mcpServerCache holds one MCP server per account. The server freezes the
-// authorized tool list, so permission changes must invalidate the account key.
+// mcpServerCache holds one MCP server per account and organization. The server
+// freezes the authorized tool list, so permission changes must invalidate the
+// account's organization keys.
 var (
 	mcpServerCache     *cache.TypedCache[*mcp.Server]
 	mcpServerCacheOnce sync.Once
 )
 
+func mcpServerCacheKey(accountID, organizationID string) string {
+	return accountID + ":" + organizationID
+}
+
+// mcpServerLogicalCache invalidates every organization entry for an account ID.
+type mcpServerLogicalCache struct {
+	servers *cache.TypedCache[*mcp.Server]
+}
+
+func (c mcpServerLogicalCache) Clear() { c.servers.Clear() }
+func (c mcpServerLogicalCache) GC()    { c.servers.GC() }
+
+func (c mcpServerLogicalCache) InvalidateByKey(ctx context.Context, key string) {
+	if key == "*" {
+		c.servers.Clear()
+		return
+	}
+	_ = c.servers.Delete(ctx, key)
+	c.servers.DeleteByPrefix(key + ":")
+}
+
 func getMCPServerCache() *cache.TypedCache[*mcp.Server] {
 	mcpServerCacheOnce.Do(func() {
 		mcpServerCache = cache.NewTypedCache[*mcp.Server]("mcp_server:", mcpServerCacheTTL, nil, time.Minute)
-		cache.RegisterLogicalCache(cache.CacheNameMCPServers, mcpServerCache)
+		cache.RegisterLogicalCache(cache.CacheNameMCPServers, mcpServerLogicalCache{servers: mcpServerCache})
 	})
 	return mcpServerCache
 }
@@ -82,10 +106,15 @@ func NewMCPController(svc *service.Service) *MCPController {
 			return nil
 		}
 
-		server, err := servers.Get(r.Context(), accountID)
+		cacheKey := mcpServerCacheKey(accountID, organizationID)
+		server, err := servers.Get(r.Context(), cacheKey)
 		if errors.Is(err, cache.ErrCacheMiss) {
 			server = mcp.NewServer(&mcp.Implementation{Name: serviceName, Version: version}, nil)
-			toolSets, toolSetErr := svc.GetAuthorizedToolSets(ctx, organizationID)
+			var toolSets toolset.ToolSets
+			var toolSetErr error
+			if svc != nil && svc.BaseService != nil {
+				toolSets, toolSetErr = svc.GetAuthorizedToolSets(ctx, organizationID)
+			}
 			if toolSetErr != nil {
 				level.Error(logger).Log("msg", "Failed to get tool sets", "error", toolSetErr)
 				return nil
@@ -108,7 +137,7 @@ func NewMCPController(svc *service.Service) *MCPController {
 					return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: result}}}, nil, nil
 				})
 			}
-			if setErr := servers.Set(r.Context(), accountID, server); setErr != nil {
+			if setErr := servers.Set(r.Context(), cacheKey, server); setErr != nil {
 				level.Error(logger).Log("msg", "Failed to cache MCP server", "error", setErr)
 			}
 		} else if err != nil {
@@ -130,11 +159,20 @@ func (c *MCPController) RegisterRoutes(router *gin.RouterGroup) {
 	mcpGroup := router.Group("/mcp")
 	{
 		mcpGroup.Any("", func(ctx *gin.Context) {
-			organizationID := ctx.GetString("organization_id")
-			if organizationID == "" {
-				util.RespondWithError(ctx, util.NewErrorMessage("E4012", "Organization not authenticated"))
+			if ctx.GetBool(mcpOAuthAuthenticatedKey) && ctx.GetString(mcpOAuthScopeContextKey) != "mcp" {
+				ctx.Header("WWW-Authenticate", middleware.MCPInsufficientScopeChallenge(ctx))
+				util.RespondWithError(ctx, util.NewErrorMessage("E4031", "Insufficient scope"))
 				return
 			}
+			organizationID, err := ResolveMCPOrganization(ctx)
+			if err != nil {
+				if ctx.GetString("user_id") == "" && ctx.GetString("service_account_id") == "" {
+					middleware.WriteMCPUnauthorizedChallenge(ctx)
+				}
+				util.RespondWithError(ctx, err)
+				return
+			}
+			ctx.Set("organization_id", organizationID)
 			c.handler.ServeHTTP(ctx.Writer, ctx.Request.WithContext(ctx))
 		})
 	}

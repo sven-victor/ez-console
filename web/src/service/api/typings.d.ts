@@ -246,6 +246,14 @@ declare global {
       request: any;
     }
   
+    interface authorizationRequestView {
+      client_id: string;
+      client_name: string;
+      redirect_uri: string;
+      resource: string;
+      scope: string;
+    }
+  
     interface callToolParams {
       /** Toolset ID */
       id: string;
@@ -341,6 +349,16 @@ declare global {
       code?: string;
       email: string;
       token?: string;
+    }
+  
+    interface consentRequest {
+      approve: boolean;
+      organization_id: string;
+      request_id: string;
+    }
+  
+    interface consentResponse {
+      redirect_to: string;
     }
   
     interface CreateAIModelRequest {
@@ -655,6 +673,11 @@ declare global {
     interface getLoginUrlParams {
       /** Provider */
       provider: string;
+    }
+  
+    interface getMCPOAuthAuthorizationRequestParams {
+      /** Authorization request ID */
+      request_id: string;
     }
   
     interface getOrganizationParams {
@@ -1697,6 +1720,20 @@ declare global {
     interface ResponseInboxapiInboxUnreadCount {
       code: string;
       data: InboxUnreadCount;
+      err: string;
+      trace_id: string;
+    }
+  
+    interface ResponseMcpapiAuthorizationRequestView {
+      code: string;
+      data: authorizationRequestView;
+      err: string;
+      trace_id: string;
+    }
+  
+    interface ResponseMcpapiConsentResponse {
+      code: string;
+      data: consentResponse;
       err: string;
       trace_id: string;
     }

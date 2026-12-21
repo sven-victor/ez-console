@@ -14,29 +14,41 @@ func TestMCPServerCacheInvalidation(t *testing.T) {
 	ctx := context.Background()
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "0"}, nil)
 
-	if err := ctrl.serverCache.Set(ctx, "sa-1", server); err != nil {
+	if err := ctrl.serverCache.Set(ctx, mcpServerCacheKey("sa-1", "org-a"), server); err != nil {
+		t.Fatal(err)
+	}
+	if err := ctrl.serverCache.Set(ctx, mcpServerCacheKey("sa-1", "org-b"), server); err != nil {
+		t.Fatal(err)
+	}
+	if err := ctrl.serverCache.Set(ctx, mcpServerCacheKey("sa-keep", "org-a"), server); err != nil {
 		t.Fatal(err)
 	}
 	cache.InvalidateMCPServer(ctx, "sa-1")
-	if _, err := ctrl.serverCache.Get(ctx, "sa-1"); !errors.Is(err, cache.ErrCacheMiss) {
+	if _, err := ctrl.serverCache.Get(ctx, mcpServerCacheKey("sa-1", "org-a")); !errors.Is(err, cache.ErrCacheMiss) {
 		t.Fatalf("account invalidation should drop the MCP server, got %v", err)
 	}
+	if _, err := ctrl.serverCache.Get(ctx, mcpServerCacheKey("sa-1", "org-b")); !errors.Is(err, cache.ErrCacheMiss) {
+		t.Fatalf("account invalidation should drop every organization server, got %v", err)
+	}
+	if _, err := ctrl.serverCache.Get(ctx, mcpServerCacheKey("sa-keep", "org-a")); err != nil {
+		t.Fatalf("other account should stay cached, got %v", err)
+	}
 
-	if err := ctrl.serverCache.Set(ctx, "sa-2", server); err != nil {
+	if err := ctrl.serverCache.Set(ctx, mcpServerCacheKey("sa-2", "org-a"), server); err != nil {
 		t.Fatal(err)
 	}
 	cache.InvalidateAllMCPServers(ctx)
-	if _, err := ctrl.serverCache.Get(ctx, "sa-2"); !errors.Is(err, cache.ErrCacheMiss) {
+	if _, err := ctrl.serverCache.Get(ctx, mcpServerCacheKey("sa-2", "org-a")); !errors.Is(err, cache.ErrCacheMiss) {
 		t.Fatalf("full invalidation should drop the MCP server, got %v", err)
 	}
 
-	if err := ctrl.serverCache.Set(ctx, "sa-3", server); err != nil {
+	if err := ctrl.serverCache.Set(ctx, mcpServerCacheKey("sa-3", "org-a"), server); err != nil {
 		t.Fatal(err)
 	}
 	if err := cache.ClearSiteCache(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := ctrl.serverCache.Get(ctx, "sa-3"); !errors.Is(err, cache.ErrCacheMiss) {
+	if _, err := ctrl.serverCache.Get(ctx, mcpServerCacheKey("sa-3", "org-a")); !errors.Is(err, cache.ErrCacheMiss) {
 		t.Fatalf("site cache clear should drop the MCP server, got %v", err)
 	}
 }

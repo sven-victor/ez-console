@@ -20,13 +20,15 @@ import "time"
 type EphemeralTokenPurpose string
 
 const (
-	EphemeralTokenOAuthState     EphemeralTokenPurpose = "oauth_state"
-	EphemeralTokenMFALogin       EphemeralTokenPurpose = "mfa_login"
-	EphemeralTokenMFAEmailSend   EphemeralTokenPurpose = "mfa_email_send"
-	EphemeralTokenMFAActivation  EphemeralTokenPurpose = "mfa_activation"
-	EphemeralTokenMFADisable     EphemeralTokenPurpose = "mfa_disable"
-	EphemeralTokenUserActivation EphemeralTokenPurpose = "user_activation"
-	EphemeralTokenEmailChange    EphemeralTokenPurpose = "email_change"
+	EphemeralTokenOAuthState      EphemeralTokenPurpose = "oauth_state"
+	EphemeralTokenMFALogin        EphemeralTokenPurpose = "mfa_login"
+	EphemeralTokenMFAEmailSend    EphemeralTokenPurpose = "mfa_email_send"
+	EphemeralTokenMFAActivation   EphemeralTokenPurpose = "mfa_activation"
+	EphemeralTokenMFADisable      EphemeralTokenPurpose = "mfa_disable"
+	EphemeralTokenUserActivation  EphemeralTokenPurpose = "user_activation"
+	EphemeralTokenEmailChange     EphemeralTokenPurpose = "email_change"
+	EphemeralTokenMCPOAuthCode    EphemeralTokenPurpose = "mcp_oauth_code"
+	EphemeralTokenMCPOAuthRequest EphemeralTokenPurpose = "mcp_oauth_request"
 )
 
 // EphemeralToken stores short-lived, one-time-use tokens in the database so
