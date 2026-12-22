@@ -18,23 +18,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"testing"
-	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 )
-
-func TestShouldPersistSessionLastActive(t *testing.T) {
-	now := time.Date(2026, 12, 22, 14, 0, 0, 0, time.UTC)
-	if !shouldPersistSessionLastActive(time.Time{}, now) {
-		t.Fatal("zero persisted time must write through")
-	}
-	if shouldPersistSessionLastActive(now.Add(-10*time.Second), now) {
-		t.Fatal("writes inside the persist interval must stay in cache")
-	}
-	if !shouldPersistSessionLastActive(now.Add(-30*time.Second), now) {
-		t.Fatal("writes at the persist interval must reach the database")
-	}
-}
 
 func TestMapClaims(t *testing.T) {
 	claims := jwt.MapClaims{

@@ -17,9 +17,7 @@ type CachedSession struct {
 	SessionID    string    `json:"session_id"`
 	ExpiredAt    time.Time `json:"expired_at"`
 	LastActiveAt time.Time `json:"last_active_at"`
-	// LastActivePersistedAt is the last time last_active_at was written to the database.
-	LastActivePersistedAt time.Time `json:"last_active_persisted_at,omitempty"`
-	IsValid               bool      `json:"is_valid"`
+	IsValid      bool      `json:"is_valid"`
 
 	// User snapshot
 	UserID            string           `json:"user_id"`
@@ -61,11 +59,10 @@ func NewCachedSession(session *model.Session, user *model.User) CachedSession {
 		roleIDs = append(roleIDs, r.ResourceID)
 	}
 	return CachedSession{
-		SessionID:             session.ResourceID,
-		ExpiredAt:             session.ExpiredAt,
-		LastActiveAt:          session.LastActiveAt,
-		LastActivePersistedAt: session.LastActiveAt,
-		IsValid:               session.IsValid,
+		SessionID:    session.ResourceID,
+		ExpiredAt:    session.ExpiredAt,
+		LastActiveAt: session.LastActiveAt,
+		IsValid:      session.IsValid,
 
 		UserID:            user.ResourceID,
 		Username:          user.Username,

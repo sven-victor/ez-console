@@ -43,13 +43,7 @@ type JWTIssuer string
 const (
 	JWTIssuerLogin JWTIssuer = "login"
 	JWTIssuerOAuth JWTIssuer = "oauth"
-
-	sessionLastActivePersistInterval = 30 * time.Second
 )
-
-func shouldPersistSessionLastActive(lastPersisted, now time.Time) bool {
-	return lastPersisted.IsZero() || now.Sub(lastPersisted) >= sessionLastActivePersistInterval
-}
 
 // GenerateToken generates a JWT token
 func GenerateToken(ctx context.Context, issuer JWTIssuer, userID string, username string, expiresIn time.Duration) (string, error) {
@@ -477,14 +471,10 @@ func jwtMiddleware(c *gin.Context, tokenString string) (err error) {
 		user.MFAEnabled = false
 	}
 
-	// --- Update LastActiveAt in cache; persist to DB at a bounded interval ---
+	// --- Update LastActiveAt in cache; the flusher writes it to the database ---
 	now := time.Now()
 	cs.LastActiveAt = now
-	if shouldPersistSessionLastActive(cs.LastActivePersistedAt, now) {
-		if err := db.Session(ctx).Model(&model.Session{}).Where("token = ?", tokenHash).Update("last_active_at", now).Error; err == nil {
-			cs.LastActivePersistedAt = now
-		}
-	}
+	cache.RecordSessionLastActive(tokenHash, now)
 	_ = cache.Sessions.Set(ctx, tokenHash, cs)
 
 	// --- Build a model.Session for context (lightweight, no DB load) ---
@@ -553,6 +543,9 @@ func rebuildSessionCache(ctx context.Context, tokenHash, userID string) (cache.C
 	}
 
 	user.Source = session.Source
+	if pending, ok := cache.PendingSessionLastActive(tokenHash); ok && pending.After(session.LastActiveAt) {
+		session.LastActiveAt = pending
+	}
 
 	cs := cache.NewCachedSession(&session, &user)
 

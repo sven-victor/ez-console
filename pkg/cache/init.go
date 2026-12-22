@@ -147,8 +147,12 @@ func PublishInvalidate(ctx context.Context, cacheName, key string) {
 // caches are pure in-process L1.  Cross-node invalidation is handled via the
 // EventBus (see RegisterCacheInvalidationHandler).
 // Must be called once at startup before any cache access.
-func Init(_ *config.CacheConfig, _ DBSessionFunc) error {
+func Init(_ *config.CacheConfig, session DBSessionFunc) error {
 	ResetCacheRegistry()
+	if session != nil {
+		SetSessionActivityDB(session)
+		StartSessionLastActiveFlusher()
+	}
 
 	Sessions = NewTypedCache[CachedSession]("session:", sessionCacheTTL, nil, defaultGCInterval)
 	Roles = NewTypedCache[model.Role]("role:", roleCacheTTL, nil, defaultGCInterval)
