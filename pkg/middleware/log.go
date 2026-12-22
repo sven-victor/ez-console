@@ -67,6 +67,33 @@ func (h SafeHeader) String() string {
 	return string(bs)
 }
 
+const ginWithoutLogKey = "gin_without_log"
+
+// WithoutLog prepends WithoutLogMiddleware to the router group so Log can skip
+// request/response access logs for matching routes. It must be applied to the
+// group before routes are registered, the same way WithoutAuthentication works.
+func WithoutLog(engine *gin.RouterGroup) *gin.RouterGroup {
+	engine.Handlers = append([]gin.HandlerFunc{WithoutLogMiddleware()}, engine.Handlers...)
+	return engine
+}
+
+// WithoutLogMiddleware marks the current request so Log skips access logs.
+func WithoutLogMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		c.Set(ginWithoutLogKey, true)
+		c.Next()
+	}
+}
+
+func withoutLog(c *gin.Context) bool {
+	ginWithoutLog, ok := c.Get(ginWithoutLogKey)
+	if !ok {
+		return false
+	}
+	enabled, _ := ginWithoutLog.(bool)
+	return enabled
+}
+
 func Log(serviceName string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		start := time.Now()
@@ -80,14 +107,17 @@ func Log(serviceName string) gin.HandlerFunc {
 		ctx, logger := log.NewContextLogger(c.Request.Context(), log.WithTraceId(traceIdStr))
 		c.Request = c.Request.WithContext(ctx)
 
-		level.Info(logger).Log("msg", "HTTP request received.",
-			logs.TopicKey, "request",
-			log.WrapKeyName("httpURI"), c.Request.RequestURI,
-			log.WrapKeyName("httpMethod"), c.Request.Method,
-			log.WrapKeyName("clientIP"), c.ClientIP(),
-			log.WrapKeyName("header"), NewSafeHeader(c.Request.Header),
-			log.WrapKeyName("handlerName"), c.HandlerName(),
-		)
+		skipAccessLog := withoutLog(c)
+		if !skipAccessLog {
+			level.Info(logger).Log("msg", "HTTP request received.",
+				logs.TopicKey, "request",
+				log.WrapKeyName("httpURI"), c.Request.RequestURI,
+				log.WrapKeyName("httpMethod"), c.Request.Method,
+				log.WrapKeyName("clientIP"), c.ClientIP(),
+				log.WrapKeyName("header"), NewSafeHeader(c.Request.Header),
+				log.WrapKeyName("handlerName"), c.HandlerName(),
+			)
+		}
 
 		defer func() {
 			if r := recover(); r != nil {
@@ -103,15 +133,17 @@ func Log(serviceName string) gin.HandlerFunc {
 				}
 				level.Error(logger).Log("msg", fmt.Sprintf("recover from panic situation: - %+v", r), logs.RawKeyName, buf.String())
 			}
-			level.Info(logger).Log("msg", "HTTP response send.",
-				logs.TopicKey, "response",
-				log.WrapKeyName("httpURI"), c.Request.RequestURI,
-				log.WrapKeyName("status"), c.Writer.Status(),
-				log.WrapKeyName("contentType"), c.Writer.Header().Get("Content-Type"),
-				log.WrapKeyName("contentLength"), c.Writer.Size(),
-				log.WrapKeyName("duration"), time.Since(start).String(),
-				log.WrapKeyName("header"), NewSafeHeader(c.Writer.Header()),
-			)
+			if !skipAccessLog {
+				level.Info(logger).Log("msg", "HTTP response send.",
+					logs.TopicKey, "response",
+					log.WrapKeyName("httpURI"), c.Request.RequestURI,
+					log.WrapKeyName("status"), c.Writer.Status(),
+					log.WrapKeyName("contentType"), c.Writer.Header().Get("Content-Type"),
+					log.WrapKeyName("contentLength"), c.Writer.Size(),
+					log.WrapKeyName("duration"), time.Since(start).String(),
+					log.WrapKeyName("header"), NewSafeHeader(c.Writer.Header()),
+				)
+			}
 		}()
 
 		c.Next()

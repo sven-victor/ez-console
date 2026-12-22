@@ -44,6 +44,15 @@ Logs all HTTP requests:
 engine.Use(middleware.Log(serviceName))
 ```
 
+To skip the request/response access logs for a route group, prepend `WithoutLog` the same way as `WithoutAuthentication`. Trace ID, the request context logger, handler logs, and panic recovery logs are still emitted.
+
+```go
+quiet := middleware.WithoutLog(router.Group("/health"))
+quiet.GET("", controller.HealthCheck)
+```
+
+`WithoutLog` must be applied to the group before routes are registered. Attaching `WithoutLogMiddleware()` on a single route after global `Log` does not skip access logs, because `Log` has already run.
+
 ### Delay Middleware
 
 Adds artificial delay (useful for testing):
