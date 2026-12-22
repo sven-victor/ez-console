@@ -59,3 +59,20 @@ func TestEphemeralTokenReplaceAndLatest(t *testing.T) {
 	require.NoError(t, testDB.Model(&model.EphemeralToken{}).Where("subject = ?", "user-1").Count(&leftover).Error)
 	require.Equal(t, int64(0), leftover)
 }
+
+func TestEphemeralTokenGetPayloadDoesNotWrite(t *testing.T) {
+	svc, testDB, ctx := setupTokenService(t)
+	require.NoError(t, svc.Create(ctx, model.EphemeralTokenMCPOAuthRequest, "request-1", `{"client_id":"c"}`, time.Minute))
+
+	var before model.EphemeralToken
+	require.NoError(t, testDB.Where("token_hash = ?", hashToken("request-1")).First(&before).Error)
+
+	payload, err := svc.GetPayload(ctx, "request-1")
+	require.NoError(t, err)
+	require.Equal(t, `{"client_id":"c"}`, payload)
+
+	var after model.EphemeralToken
+	require.NoError(t, testDB.Where("token_hash = ?", hashToken("request-1")).First(&after).Error)
+	require.Equal(t, before.Payload, after.Payload)
+	require.True(t, before.UpdatedAt.Equal(after.UpdatedAt))
+}

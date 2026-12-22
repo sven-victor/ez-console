@@ -43,7 +43,13 @@ type JWTIssuer string
 const (
 	JWTIssuerLogin JWTIssuer = "login"
 	JWTIssuerOAuth JWTIssuer = "oauth"
+
+	sessionLastActivePersistInterval = 30 * time.Second
 )
+
+func shouldPersistSessionLastActive(lastPersisted, now time.Time) bool {
+	return lastPersisted.IsZero() || now.Sub(lastPersisted) >= sessionLastActivePersistInterval
+}
 
 // GenerateToken generates a JWT token
 func GenerateToken(ctx context.Context, issuer JWTIssuer, userID string, username string, expiresIn time.Duration) (string, error) {
@@ -471,11 +477,15 @@ func jwtMiddleware(c *gin.Context, tokenString string) (err error) {
 		user.MFAEnabled = false
 	}
 
-	// --- Update LastActiveAt in cache + DB ---
+	// --- Update LastActiveAt in cache; persist to DB at a bounded interval ---
 	now := time.Now()
 	cs.LastActiveAt = now
+	if shouldPersistSessionLastActive(cs.LastActivePersistedAt, now) {
+		if err := db.Session(ctx).Model(&model.Session{}).Where("token = ?", tokenHash).Update("last_active_at", now).Error; err == nil {
+			cs.LastActivePersistedAt = now
+		}
+	}
 	_ = cache.Sessions.Set(ctx, tokenHash, cs)
-	db.Session(ctx).Model(&model.Session{}).Where("token = ?", tokenHash).Update("last_active_at", now)
 
 	// --- Build a model.Session for context (lightweight, no DB load) ---
 	sessionObj := &model.Session{

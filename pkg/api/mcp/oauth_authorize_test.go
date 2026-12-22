@@ -295,8 +295,14 @@ func TestAuthorizeAndConsent(t *testing.T) {
 	user := env.createUser(t, authorizeTestUserID, "alice", model.UserStatusActive, false, false)
 	token := env.loginJWT(t, user)
 
+	var beforeLookup model.EphemeralToken
+	require.NoError(t, env.db.Where("purpose = ?", model.EphemeralTokenMCPOAuthRequest).Order("id DESC").First(&beforeLookup).Error)
 	lookup := env.get(t, "/api/mcp/oauth/request/"+requestID, token)
 	require.Equal(t, http.StatusOK, lookup.Code, lookup.Body.String())
+	var afterLookup model.EphemeralToken
+	require.NoError(t, env.db.Where("id = ?", beforeLookup.ID).First(&afterLookup).Error)
+	require.Equal(t, beforeLookup.Payload, afterLookup.Payload)
+	require.True(t, beforeLookup.UpdatedAt.Equal(afterLookup.UpdatedAt))
 	var lookupBody map[string]any
 	require.NoError(t, json.Unmarshal(lookup.Body.Bytes(), &lookupBody))
 	require.Equal(t, "0", lookupBody["code"])

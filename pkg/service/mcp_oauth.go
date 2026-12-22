@@ -543,7 +543,7 @@ func (s *mcpOAuthService) RefreshTokens(ctx context.Context, rawRefresh, clientI
 	var lastErr error
 	for attempt := 0; attempt < 8; attempt++ {
 		access, refresh, err := s.refreshTokensOnce(ctx, rawRefresh, clientID, resource)
-		if err == nil || !isSQLiteLockError(err) {
+		if err == nil || !dbdialect.IsLockError(err) {
 			return access, refresh, err
 		}
 		lastErr = err
@@ -610,31 +610,7 @@ func (s *mcpOAuthService) refreshTokensOnce(ctx context.Context, rawRefresh, cli
 }
 
 func (s *mcpOAuthService) withRefreshTx(ctx context.Context, fn func(tx *gorm.DB) error) error {
-	dbConn := s.db(ctx)
-	if dbConn.Dialector.Name() != "sqlite" {
-		return dbConn.Transaction(fn)
-	}
-	return dbConn.Session(&gorm.Session{SkipDefaultTransaction: true}).Connection(func(conn *gorm.DB) error {
-		tx := conn.Session(&gorm.Session{SkipDefaultTransaction: true})
-		if err := tx.Exec("BEGIN IMMEDIATE").Error; err != nil {
-			return err
-		}
-		if err := fn(tx); err != nil {
-			_ = tx.Exec("ROLLBACK").Error
-			return err
-		}
-		return tx.Exec("COMMIT").Error
-	})
-}
-
-func isSQLiteLockError(err error) bool {
-	if err == nil {
-		return false
-	}
-	msg := strings.ToLower(err.Error())
-	return strings.Contains(msg, "database is locked") ||
-		strings.Contains(msg, "database table is locked") ||
-		strings.Contains(msg, "deadlocked")
+	return dbdialect.Transaction(s.db(ctx), fn)
 }
 
 func assertMCPOAuthRefreshUser(ctx context.Context, tx *gorm.DB, userID string) error {
@@ -724,22 +700,14 @@ func (s *mcpOAuthService) GetAuthorizationRequest(ctx context.Context, requestID
 	if err := s.requireEphemeralPurpose(ctx, requestID, model.EphemeralTokenMCPOAuthRequest); err != nil {
 		return nil, err
 	}
-	var pending MCPOAuthPendingRequest
-	err := GetEphemeralTokenService().Mutate(ctx, requestID, func(payload string) (string, bool, error) {
-		parsed, err := parseMCPOAuthPendingRequest(payload)
-		if err != nil {
-			return "", false, err
-		}
-		pending = *parsed
-		return payload, false, nil
-	})
+	payload, err := GetEphemeralTokenService().GetPayload(ctx, requestID)
 	if err != nil {
 		if errors.Is(err, ErrEphemeralTokenInvalidOrUsed) {
 			return nil, ErrMCPOAuthRequestInvalid
 		}
 		return nil, err
 	}
-	return &pending, nil
+	return parseMCPOAuthPendingRequest(payload)
 }
 
 func (s *mcpOAuthService) ConsumeAuthorizationRequest(ctx context.Context, requestID string) (*MCPOAuthPendingRequest, error) {

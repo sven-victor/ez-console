@@ -553,7 +553,7 @@ func (s *taskService) claimNextPending(ctx context.Context) (*model.Task, error)
 
 	// SQLite fallback: transaction + SELECT FOR UPDATE (plain, no SKIP LOCKED).
 	var t model.Task
-	err = dbConn.Transaction(func(tx *gorm.DB) error {
+	err = dbdialect.Transaction(dbConn, func(tx *gorm.DB) error {
 		level.Debug(logger).Log("msg", "Claiming task", "worker_id", s.workerID)
 		res := dbdialect.LockSkipLocked(tx).
 			Where("status = ? AND (not_before IS NULL OR not_before <= ?) AND (not_after IS NULL OR not_after > ?)",

@@ -26,6 +26,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/sven-victor/ez-console/pkg/config"
 	"github.com/sven-victor/ez-console/pkg/db"
+	dbdialect "github.com/sven-victor/ez-console/pkg/db/dialect"
 	"github.com/sven-victor/ez-console/pkg/middleware"
 	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/ratelimit"
@@ -264,7 +265,7 @@ func (c *MCPOAuthController) GetAuthorizationRequest(ctx *gin.Context) {
 	}
 	pending, err := c.service.MCPOAuthService.GetAuthorizationRequest(ctx, ctx.Param("request_id"))
 	if err != nil {
-		util.RespondWithError(ctx, util.NewErrorMessage("E4041", "Authorization request is invalid or expired", err))
+		respondMCPOAuthRequestError(ctx, err)
 		return
 	}
 	util.RespondWithSuccess(ctx, http.StatusOK, authorizationRequestView{
@@ -309,14 +310,14 @@ func (c *MCPOAuthController) Consent(ctx *gin.Context) {
 
 	pending, err := c.service.MCPOAuthService.GetAuthorizationRequest(ctx, req.RequestID)
 	if err != nil {
-		util.RespondWithError(ctx, util.NewErrorMessage("E4041", "Authorization request is invalid or expired", err))
+		respondMCPOAuthRequestError(ctx, err)
 		return
 	}
 
 	issuer := MCPOAuthIssuer(ctx)
 	if !req.Approve {
 		if _, err := c.service.MCPOAuthService.ConsumeAuthorizationRequest(ctx, req.RequestID); err != nil {
-			util.RespondWithError(ctx, util.NewErrorMessage("E4041", "Authorization request is invalid or expired", err))
+			respondMCPOAuthRequestError(ctx, err)
 			return
 		}
 		util.RespondWithSuccess(ctx, http.StatusOK, consentResponse{
@@ -353,7 +354,7 @@ func (c *MCPOAuthController) Consent(ctx *gin.Context) {
 	consumed, err := c.service.MCPOAuthService.ConsumeAuthorizationRequest(ctx, req.RequestID)
 	if err != nil {
 		_, _ = consumeMCPOAuthAuthorizationCode(ctx, code)
-		util.RespondWithError(ctx, util.NewErrorMessage("E4041", "Authorization request is invalid or expired", err))
+		respondMCPOAuthRequestError(ctx, err)
 		return
 	}
 	util.RespondWithSuccess(ctx, http.StatusOK, consentResponse{
@@ -646,6 +647,14 @@ func consumeMCPOAuthAuthorizationCode(ctx *gin.Context, code string) (*service.M
 		return nil, errors.New("authorization code payload is incomplete")
 	}
 	return &payload, nil
+}
+
+func respondMCPOAuthRequestError(ctx *gin.Context, err error) {
+	if dbdialect.IsLockError(err) {
+		util.RespondWithError(ctx, util.NewErrorMessage("E5001", "Database is busy, retry the request", err))
+		return
+	}
+	util.RespondWithError(ctx, util.NewErrorMessage("E4041", "Authorization request is invalid or expired", err))
 }
 
 func mcpOAuthClientRedirect(redirectURI string, params url.Values) string {
