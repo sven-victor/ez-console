@@ -1261,6 +1261,8 @@ Chat production path uses `GetAuthorizedToolSets` plus optional `SkillDrivenTool
 
 In addition to the **MCP toolset type** (console as MCP **client**), the console exposes authorized tools as an MCP **server** at **`ANY /api/mcp`** (Streamable HTTP, stateless). Tools are the caller’s RBAC-authorized toolsets for one organization. Implementation: `pkg/api/mcp/mcp_controller.go`.
 
+The server is dual-era. It accepts protocol versions `2026-07-28`, `2025-11-25`, `2025-06-18`, `2025-03-26`, and `2024-11-05`. Legacy clients (`2025-11-25` and earlier) use the `initialize` handshake. `2026-07-28` clients send the protocol version on each request and may call `server/discover` first.
+
 This lets external MCP clients call the same tools the chat agent can use (subject to the caller’s credentials and org scope).
 
 #### Authentication

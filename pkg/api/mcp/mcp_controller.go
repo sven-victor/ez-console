@@ -48,6 +48,21 @@ func mcpServerCacheKey(accountID, organizationID string) string {
 	return accountID + ":" + organizationID
 }
 
+// mcpGinContextKey carries the Gin context across the MCP SDK handler.
+// SDK v1.9 wraps the request context, so a type assertion to *gin.Context fails.
+type mcpGinContextKey struct{}
+
+func ginContextFromRequest(r *http.Request) (*gin.Context, bool) {
+	if r == nil {
+		return nil, false
+	}
+	if ctx, ok := r.Context().Value(mcpGinContextKey{}).(*gin.Context); ok && ctx != nil {
+		return ctx, true
+	}
+	ctx, ok := r.Context().(*gin.Context)
+	return ctx, ok
+}
+
 // mcpServerLogicalCache invalidates every organization entry for an account ID.
 type mcpServerLogicalCache struct {
 	servers *cache.TypedCache[*mcp.Server]
@@ -87,7 +102,7 @@ func NewMCPController(svc *service.Service) *MCPController {
 	servers := getMCPServerCache()
 	handler := mcp.NewStreamableHTTPHandler(func(r *http.Request) *mcp.Server {
 		logger := log.GetContextLogger(r.Context())
-		ctx, ok := r.Context().(*gin.Context)
+		ctx, ok := ginContextFromRequest(r)
 		if !ok {
 			level.Error(logger).Log("msg", "Failed to get context from request")
 			return nil
@@ -173,7 +188,8 @@ func (c *MCPController) RegisterRoutes(router *gin.RouterGroup) {
 				return
 			}
 			ctx.Set("organization_id", organizationID)
-			c.handler.ServeHTTP(ctx.Writer, ctx.Request.WithContext(ctx))
+			req := ctx.Request.WithContext(context.WithValue(ctx.Request.Context(), mcpGinContextKey{}, ctx))
+			c.handler.ServeHTTP(ctx.Writer, req)
 		})
 	}
 }
