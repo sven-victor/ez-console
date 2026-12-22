@@ -50,7 +50,7 @@ type mcpToolVariant struct {
 // exposeMCPTools lists authorized tools under their logical names.
 // Toolsets that share a logical name collapse into one MCP tool.
 // Identical parameter schemas share one object schema whose toolset_id is an enum.
-// Different schemas become a oneOf, and each branch pins toolset_id with const.
+// Different schemas become an object schema with oneOf, and each branch pins toolset_id with const.
 // Chat keeps the prefixed names from ToolSets.GetTools.
 func exposeMCPTools(ctx context.Context, sets toolset.ToolSets) ([]mcpExposedTool, error) {
 	grouped := map[string][]mcpToolVariant{}
@@ -184,7 +184,8 @@ func mergeMCPToolVariants(name string, variants []mcpToolVariant) (mcpExposedToo
 				"const":       variant.resourceID,
 			}))
 		}
-		schema = map[string]any{"oneOf": branches}
+		// MCP requires every tool input schema to be a JSON Schema object.
+		schema = map[string]any{"type": "object", "oneOf": branches}
 	}
 	return mcpExposedTool{
 		Name:        name,

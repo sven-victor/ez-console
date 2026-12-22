@@ -115,6 +115,9 @@ func TestExposeMCPToolsUsesOneOfWhenSchemasDiffer(t *testing.T) {
 		t.Fatal(err)
 	}
 	query := findExposed(t, exposed, "query")
+	if query.InputSchema["type"] != "object" {
+		t.Fatalf("oneOf schema type = %#v, want object", query.InputSchema["type"])
+	}
 	branches, ok := query.InputSchema["oneOf"].([]any)
 	if !ok || len(branches) != 2 {
 		t.Fatalf("oneOf = %#v", query.InputSchema["oneOf"])
@@ -294,6 +297,37 @@ func TestExposedSchemaIsAcceptedByMCPServer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	registerExposedTools(t, exposed)
+}
+
+func TestOneOfExposedSchemaIsAcceptedByMCPServer(t *testing.T) {
+	sets := toolset.ToolSets{
+		"mcp1": toolset.NewBindingAwareToolSet(fakeToolSet("SQL", "SQL", "now", map[string]any{
+			"type": "object",
+			"properties": map[string]any{
+				"format": map[string]any{"type": "string"},
+			},
+		}), utilsResourceID, "mcp"),
+		"mcp2": toolset.NewBindingAwareToolSet(fakeToolSet("Clock", "Clock", "now", map[string]any{
+			"type": "object",
+			"properties": map[string]any{
+				"timezone": map[string]any{"type": "string"},
+			},
+		}), secondResourceID, "mcp"),
+	}
+	exposed, err := exposeMCPTools(context.Background(), sets)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := findExposed(t, exposed, "now")
+	if _, ok := now.InputSchema["oneOf"]; !ok {
+		t.Fatalf("expected oneOf schema, got %#v", now.InputSchema)
+	}
+	registerExposedTools(t, exposed)
+}
+
+func registerExposedTools(t *testing.T, exposed []mcpExposedTool) {
+	t.Helper()
 	server := mcp.NewServer(&mcp.Implementation{Name: "test", Version: "0"}, nil)
 	for _, tool := range exposed {
 		mcp.AddTool[json.RawMessage, any](server, &mcp.Tool{
