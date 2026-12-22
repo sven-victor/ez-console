@@ -28,6 +28,10 @@ type SessionController struct {
 	service *service.Service
 }
 
+type terminateOtherSessionsRequest struct {
+	IncludeMCP bool `json:"include_mcp"`
+}
+
 // NewSessionController Create session controller
 func NewSessionController(service *service.Service) *SessionController {
 	return &SessionController{service: service}
@@ -48,7 +52,7 @@ func (c *SessionController) RegisterRoutes(router *gin.RouterGroup) {
 // GetUserSessions Get all sessions for the user
 //
 //	@Summary		Get all sessions for the user
-//	@Description	Get all sessions for the user
+//	@Description	Get console login sessions and MCP OAuth grant sessions for the current user
 //	@ID             getUserSessions
 //	@Tags			Authorization/Profile/Sessions
 //	@Accept			json
@@ -133,11 +137,12 @@ func (c *SessionController) TerminateSession(ctx *gin.Context) {
 // TerminateOtherSessions Terminate all sessions except the current one
 //
 //	@Summary		Terminate all sessions except the current one
-//	@Description	Terminate all sessions except the current one
+//	@Description	Terminate all sessions except the current one. Set include_mcp to also revoke MCP grants.
 //	@ID             terminateOtherSessions
 //	@Tags			Authorization/Profile/Sessions
 //	@Accept			json
 //	@Produce		json
+//	@Param			request	body		terminateOtherSessionsRequest	false	"Terminate options"
 //	@Success		200	{object}	util.Response[util.MessageData]
 //	@Failure		500	{object}	util.ErrorResponse
 //	@Router			/api/authorization/profile/sessions/terminate-others [post]
@@ -157,8 +162,16 @@ func (c *SessionController) TerminateOtherSessions(ctx *gin.Context) {
 		return
 	}
 
+	var req terminateOtherSessionsRequest
+	if ctx.Request.ContentLength > 0 {
+		if err := ctx.ShouldBindJSON(&req); err != nil {
+			util.RespondWithError(ctx, util.NewErrorMessage("E4001", "invalid terminate request"))
+			return
+		}
+	}
+
 	// Call service to terminate other sessions
-	err := c.service.TerminateOtherSessions(ctx, user.ResourceID, currentSessionID)
+	err := c.service.TerminateOtherSessions(ctx, user.ResourceID, currentSessionID, req.IncludeMCP)
 	if err != nil {
 		util.RespondWithError(ctx, util.NewError("E5005", err))
 		return

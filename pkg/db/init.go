@@ -23,6 +23,7 @@ import (
 	"github.com/go-kit/log/level"
 	"github.com/sven-victor/ez-console/pkg/cluster"
 	"github.com/sven-victor/ez-console/pkg/model"
+	"github.com/sven-victor/ez-console/pkg/util"
 	"github.com/sven-victor/ez-utils/log"
 	"gorm.io/gorm"
 )
@@ -140,6 +141,10 @@ func MigrateDB(ctx context.Context) error {
 		// Backfill task category for existing rows (added with default "user")
 		if err := tx.Model(&model.Task{}).Where("category = ? OR category IS NULL OR category = ''", "").Update("category", model.TaskCategoryUser).Error; err != nil {
 			return fmt.Errorf("backfill task category: %w", err)
+		}
+
+		if err := backfillMCPSessions(tx); err != nil {
+			return err
 		}
 
 		level.Info(logger).Log("msg", "Database migration completed")
@@ -496,6 +501,41 @@ func seedUsers(tx *gorm.DB) error {
 	}
 	if err := tx.Model(&adminUser).Association("Roles").Replace(&adminRole); err != nil {
 		return err
+	}
+	return nil
+}
+
+func backfillMCPSessions(tx *gorm.DB) error {
+	if err := tx.Model(&model.Session{}).
+		Where("type = ? OR type IS NULL OR type = ''", "").
+		Update("type", model.SessionTypeConsole).Error; err != nil {
+		return fmt.Errorf("backfill console session type: %w", err)
+	}
+
+	var tokens []model.MCPOAuthToken
+	if err := tx.Where("revoked = ? AND (session_id = ? OR session_id IS NULL) AND refresh_expires_at > ?", false, "", time.Now()).
+		Find(&tokens).Error; err != nil {
+		return fmt.Errorf("list legacy MCP tokens: %w", err)
+	}
+	for _, token := range tokens {
+		now := time.Now()
+		session := model.Session{
+			UserID:       token.UserID,
+			Token:        "mcp:" + util.GenerateRandomString(32),
+			UserAgent:    token.ClientID,
+			LastActiveAt: now,
+			ExpiredAt:    token.RefreshExpiresAt,
+			IsValid:      true,
+			Source:       model.UserSourceLocal,
+			Type:         model.SessionTypeMCP,
+		}
+		if err := tx.Create(&session).Error; err != nil {
+			return fmt.Errorf("create MCP session for legacy token: %w", err)
+		}
+		if err := tx.Model(&model.MCPOAuthToken{}).Where("id = ?", token.ID).
+			Update("session_id", session.ResourceID).Error; err != nil {
+			return fmt.Errorf("bind legacy MCP token to session: %w", err)
+		}
 	}
 	return nil
 }

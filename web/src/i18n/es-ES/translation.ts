@@ -164,6 +164,10 @@ export default {
     mfaRequired: 'Complete el registro de MFA para continuar autorizando esta aplicación.',
     passwordTitle: 'Cambie su contraseña',
     passwordRequired: 'Cambie su contraseña para continuar autorizando esta aplicación.',
+    tools: 'Herramientas',
+    toolsLoading: 'Cargando herramientas...',
+    toolsEmpty: 'No hay herramientas disponibles para esta organización.',
+    toolsRequired: 'Seleccione al menos una herramienta.',
   },
   common: {
     save: 'Guardar',

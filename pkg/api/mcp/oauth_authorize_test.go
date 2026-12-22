@@ -42,13 +42,23 @@ import (
 )
 
 const (
-	authorizeTestHost        = "console.example"
-	authorizeTestRedirectURI = "http://127.0.0.1:6274/oauth/callback"
-	authorizeTestChallenge   = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
-	authorizeTestResource    = "http://console.example/api/mcp"
-	authorizeTestOrgID       = "00000000000000000000000000000000"
-	authorizeTestUserID      = "11111111-1111-1111-1111-111111111111"
+	authorizeTestHost           = "console.example"
+	authorizeTestRedirectURI    = "http://127.0.0.1:6274/oauth/callback"
+	authorizeTestChallenge      = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+	authorizeTestResource       = "http://console.example/api/mcp"
+	authorizeTestOrgID          = "00000000000000000000000000000000"
+	authorizeTestUserID         = "11111111-1111-1111-1111-111111111111"
+	authorizeTestUtilsToolSetID = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+	authorizeTestAdminRoleID    = "cccccccc-cccc-cccc-cccc-cccccccccccc"
 )
+
+type authorizeTestBaseService struct {
+	service.SettingService
+	service.EmailService
+	service.GeoIPService
+	service.ToolSetService
+	service.InboxService
+}
 
 type authorizeTestEnv struct {
 	router *gin.Engine
@@ -132,6 +142,7 @@ server:
 		&model.MCPOAuthClient{},
 		&model.MCPOAuthToken{},
 		&model.RoleAIToolPermission{},
+		&model.ToolSet{},
 	))
 
 	settings := stubSettingService{
@@ -151,6 +162,14 @@ server:
 		Status: model.OrganizationStatusActive,
 	}
 	require.NoError(t, gdb.Create(&org).Error)
+	require.NoError(t, gdb.Create(&model.ToolSet{
+		Base:           model.Base{ResourceID: authorizeTestUtilsToolSetID},
+		OrganizationID: authorizeTestOrgID,
+		Name:           "Utils",
+		Type:           "utils",
+		Status:         model.ToolSetStatusEnabled,
+		CreatedBy:      authorizeTestUserID,
+	}).Error)
 
 	oauthSvc := service.MCPOAuthService(service.NewMCPOAuthService())
 	if authorizeTestOAuthServiceWrap != nil {
@@ -159,6 +178,13 @@ server:
 	svc := &service.Service{
 		MCPOAuthService:     oauthSvc,
 		OrganizationService: service.NewOrganizationService(context.Background(), nil),
+		BaseService: authorizeTestBaseService{
+			SettingService: service.NewSettingService(context.Background()),
+			EmailService:   service.NewEmailService(service.NewSettingService(context.Background())),
+			GeoIPService:   service.NewGeoIPService(context.Background()),
+			ToolSetService: service.NewToolSetService(),
+			InboxService:   service.NewInboxService(context.Background()),
+		},
 	}
 	r := gin.New()
 	api := r.Group("/api")
@@ -198,6 +224,54 @@ func (e *authorizeTestEnv) createUser(t *testing.T, id, username, status string,
 	}
 	require.NoError(t, e.db.Create(user).Error)
 	return user
+}
+
+func defaultConsentTools() []map[string]any {
+	return []map[string]any{
+		{"toolset_id": authorizeTestUtilsToolSetID, "tool_name": "now"},
+		{"toolset_id": authorizeTestUtilsToolSetID, "tool_name": "sleep"},
+		{"toolset_id": authorizeTestUtilsToolSetID, "tool_name": "random_string"},
+	}
+}
+
+func (e *authorizeTestEnv) ensureConsentAccess(t *testing.T, user *model.User) {
+	t.Helper()
+	var loaded model.User
+	require.NoError(t, e.db.Preload("Roles").Where("resource_id = ?", user.ResourceID).First(&loaded).Error)
+	for _, role := range loaded.Roles {
+		if role.Name == "admin" {
+			return
+		}
+	}
+	if len(loaded.Roles) == 0 {
+		role := model.Role{
+			Base:     model.Base{ResourceID: authorizeTestAdminRoleID},
+			Name:     "admin",
+			RoleType: model.RoleTypeSystem,
+		}
+		var existing model.Role
+		if err := e.db.Where("resource_id = ?", authorizeTestAdminRoleID).First(&existing).Error; err != nil {
+			require.NoError(t, e.db.Create(&role).Error)
+			existing = role
+		}
+		require.NoError(t, e.db.Model(user).Association("Roles").Append(&existing))
+		return
+	}
+	for _, role := range loaded.Roles {
+		for _, tool := range defaultConsentTools() {
+			perm := model.RoleAIToolPermission{
+				RoleID:         role.ResourceID,
+				ToolSetID:      tool["toolset_id"].(string),
+				ToolName:       tool["tool_name"].(string),
+				OrganizationID: authorizeTestOrgID,
+			}
+			var existing model.RoleAIToolPermission
+			if err := e.db.Where("role_id = ? AND tool_set_id = ? AND tool_name = ?", perm.RoleID, perm.ToolSetID, perm.ToolName).
+				First(&existing).Error; err != nil {
+				require.NoError(t, e.db.Create(&perm).Error)
+			}
+		}
+	}
 }
 
 func (e *authorizeTestEnv) loginJWT(t *testing.T, user *model.User) string {
@@ -293,6 +367,7 @@ func TestAuthorizeAndConsent(t *testing.T) {
 	require.Contains(t, mismatch.Header().Get("Location"), "/console/mcp/oauth/error")
 
 	user := env.createUser(t, authorizeTestUserID, "alice", model.UserStatusActive, false, false)
+	env.ensureConsentAccess(t, user)
 	token := env.loginJWT(t, user)
 
 	var beforeLookup model.EphemeralToken
@@ -371,6 +446,7 @@ func TestAuthorizeAndConsent(t *testing.T) {
 		"request_id":      approveRequestID,
 		"approve":         true,
 		"organization_id": authorizeTestOrgID,
+		"tools":           defaultConsentTools(),
 	})
 	require.Equal(t, http.StatusOK, okConsent.Code, okConsent.Body.String())
 	var okBody map[string]any
@@ -423,6 +499,7 @@ func TestConsentMultiOrgSwitchableOrganization(t *testing.T) {
 	// Membership in the other org must not grant consent access; the console
 	// switcher uses role-based organizations, not t_user_organizations.
 	require.NoError(t, env.db.Model(user).Association("Organizations").Append(&otherOrg))
+	env.ensureConsentAccess(t, user)
 
 	clientID := env.registerDCRClient(t)
 	token := env.loginJWT(t, user)
@@ -450,6 +527,7 @@ func TestConsentMultiOrgSwitchableOrganization(t *testing.T) {
 		"request_id":      allowRequestID,
 		"approve":         true,
 		"organization_id": authorizeTestOrgID,
+		"tools":           defaultConsentTools(),
 	})
 	require.Equal(t, http.StatusOK, allowed.Code, allowed.Body.String())
 	var allowedBody map[string]any
@@ -487,6 +565,7 @@ func TestConsentLDAPPasswordExpirySkipped(t *testing.T) {
 		"ldap_dn":             user.LDAPDN,
 		"password_changed_at": user.PasswordChangedAt,
 	}).Error)
+	env.ensureConsentAccess(t, user)
 
 	clientID := env.registerDCRClient(t)
 	token := env.loginJWT(t, user)
@@ -498,6 +577,7 @@ func TestConsentLDAPPasswordExpirySkipped(t *testing.T) {
 		"request_id":      requestID,
 		"approve":         true,
 		"organization_id": authorizeTestOrgID,
+		"tools":           defaultConsentTools(),
 	})
 	require.Equal(t, http.StatusOK, consent.Code, consent.Body.String())
 	var body map[string]any
@@ -522,6 +602,7 @@ func TestConsentOAuthIssuerMFANotRequired(t *testing.T) {
 	})
 
 	user := env.createUser(t, "77777777-7777-7777-7777-777777777777", "oauth-user", model.UserStatusActive, true, false)
+	env.ensureConsentAccess(t, user)
 	clientID := env.registerDCRClient(t)
 	token := env.loginJWTWithIssuer(t, user, middleware.JWTIssuerOAuth)
 	approveReq := env.get(t, authorizeURL(clientID, authorizeTestRedirectURI, "S256"), "")
@@ -532,6 +613,7 @@ func TestConsentOAuthIssuerMFANotRequired(t *testing.T) {
 		"request_id":      requestID,
 		"approve":         true,
 		"organization_id": authorizeTestOrgID,
+		"tools":           defaultConsentTools(),
 	})
 	require.Equal(t, http.StatusOK, consent.Code, consent.Body.String())
 	var body map[string]any
@@ -540,4 +622,49 @@ func TestConsentOAuthIssuerMFANotRequired(t *testing.T) {
 	data, _ := body["data"].(map[string]any)
 	redirectTo, _ := data["redirect_to"].(string)
 	require.Contains(t, redirectTo, "code=")
+}
+
+func TestConsentToolsAndAllowlistValidation(t *testing.T) {
+	env := newAuthorizeTestEnv(t)
+	user := env.createUser(t, authorizeTestUserID, "alice", model.UserStatusActive, false, false)
+	env.ensureConsentAccess(t, user)
+	token := env.loginJWT(t, user)
+	clientID := env.registerDCRClient(t)
+	approveReq := env.get(t, authorizeURL(clientID, authorizeTestRedirectURI, "S256"), "")
+	require.Equal(t, http.StatusFound, approveReq.Code)
+	requestID := requestIDFromAuthorizeRedirect(t, approveReq.Header().Get("Location"))
+
+	toolsResp := env.get(t, "/api/mcp/oauth/request/"+requestID+"/tools?organization_id="+authorizeTestOrgID, token)
+	require.Equal(t, http.StatusOK, toolsResp.Code, toolsResp.Body.String())
+	var toolsBody map[string]any
+	require.NoError(t, json.Unmarshal(toolsResp.Body.Bytes(), &toolsBody))
+	require.Equal(t, "0", toolsBody["code"])
+	data, _ := toolsBody["data"].(map[string]any)
+	toolsets, _ := data["toolsets"].([]any)
+	require.NotEmpty(t, toolsets)
+
+	empty := env.postJSON(t, "/api/mcp/oauth/consent", token, map[string]any{
+		"request_id":      requestID,
+		"approve":         true,
+		"organization_id": authorizeTestOrgID,
+		"tools":           []map[string]any{},
+	})
+	require.Equal(t, http.StatusBadRequest, empty.Code, empty.Body.String())
+	var emptyBody map[string]any
+	require.NoError(t, json.Unmarshal(empty.Body.Bytes(), &emptyBody))
+	require.Equal(t, "E4001", emptyBody["code"])
+	require.Equal(t, "Select at least one tool", emptyBody["err"])
+
+	deniedTool := env.postJSON(t, "/api/mcp/oauth/consent", token, map[string]any{
+		"request_id":      requestID,
+		"approve":         true,
+		"organization_id": authorizeTestOrgID,
+		"tools": []map[string]any{
+			{"toolset_id": authorizeTestUtilsToolSetID, "tool_name": "not-a-real-tool"},
+		},
+	})
+	require.Equal(t, http.StatusBadRequest, deniedTool.Code, deniedTool.Body.String())
+	var deniedBody map[string]any
+	require.NoError(t, json.Unmarshal(deniedTool.Body.Bytes(), &deniedBody))
+	require.Equal(t, "Selected tool is not allowed", deniedBody["err"])
 }

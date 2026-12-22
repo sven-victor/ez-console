@@ -222,6 +222,10 @@ export default {
     terminateAllFailed: 'Error al terminar otras sesiones',
     currentSession: 'Sesión actual',
     noSessions: 'No hay registros de sesiones',
+    type: 'Tipo',
+    typeConsole: 'Consola',
+    typeMCP: 'MCP',
+    includeMCP: 'También terminar las sesiones MCP',
   },
   validation: {
     emailRequired: 'Por favor, introduce tu correo electrónico',

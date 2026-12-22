@@ -192,7 +192,7 @@ func (s *statsService) GetStatistics(ctx context.Context) (Charts, error) {
 	}
 
 	var onlineSessionTotal int64
-	if err := dbConn.Model(&model.Session{}).Where("expired_at > ? and is_valid = ?", time.Now(), true).Count(&onlineSessionTotal).Error; err != nil {
+	if err := dbConn.Model(&model.Session{}).Where("expired_at > ? and is_valid = ? AND (type = ? OR type = '' OR type IS NULL)", time.Now(), true, model.SessionTypeConsole).Count(&onlineSessionTotal).Error; err != nil {
 		return nil, err
 	}
 

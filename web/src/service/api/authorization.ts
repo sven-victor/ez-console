@@ -228,7 +228,7 @@ export async function changePassword(
   );
 }
 
-/** Get all sessions for the user Get all sessions for the user GET /api/authorization/profile/sessions */
+/** Get all sessions for the user Get console login sessions and MCP OAuth grant sessions for the current user GET /api/authorization/profile/sessions */
 export async function getUserSessions(
   params: API.getUserSessionsParams,
   options?: { [key: string]: any }
@@ -265,12 +265,19 @@ export async function terminateSession(
   );
 }
 
-/** Terminate all sessions except the current one Terminate all sessions except the current one POST /api/authorization/profile/sessions/terminate-others */
-export async function terminateOtherSessions(options?: { [key: string]: any }) {
+/** Terminate all sessions except the current one Terminate all sessions except the current one. Set include_mcp to also revoke MCP grants. POST /api/authorization/profile/sessions/terminate-others */
+export async function terminateOtherSessions(
+  body: API.terminateOtherSessionsRequest,
+  options?: { [key: string]: any }
+) {
   return request<API.ResponseUtilMessageData>(
     "/api/authorization/profile/sessions/terminate-others",
     {
       method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      data: body,
       ...(options || {}),
     }
   );

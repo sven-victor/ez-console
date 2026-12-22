@@ -353,10 +353,26 @@ export interface consentRequest {
   approve: boolean;
   organization_id: string;
   request_id: string;
+  tools: MCPOAuthAllowedTool[];
 }
 
 export interface consentResponse {
   redirect_to: string;
+}
+
+export interface consentToolSetView {
+  id: string;
+  name: string;
+  tools: consentToolView[];
+}
+
+export interface consentToolsResponse {
+  toolsets: consentToolSetView[];
+}
+
+export interface consentToolView {
+  description: string;
+  name: string;
 }
 
 export interface CreateAIModelRequest {
@@ -676,6 +692,13 @@ export interface getLoginUrlParams {
 export interface getMCPOAuthAuthorizationRequestParams {
   /** Authorization request ID */
   request_id: string;
+}
+
+export interface getMCPOAuthConsentToolsParams {
+  /** Authorization request ID */
+  request_id: string;
+  /** Organization ID */
+  organization_id?: string;
 }
 
 export interface getOrganizationParams {
@@ -1110,6 +1133,11 @@ export interface LogStorageBackendOption {
 export interface markInboxMessageReadParams {
   /** Message ID (UUID) */
   id: string;
+}
+
+export interface MCPOAuthAllowedTool {
+  tool_name: string;
+  toolset_id: string;
 }
 
 export interface MenuConfig {
@@ -1736,6 +1764,13 @@ export interface ResponseMcpapiConsentResponse {
   trace_id: string;
 }
 
+export interface ResponseMcpapiConsentToolsResponse {
+  code: string;
+  data: consentToolsResponse;
+  err: string;
+  trace_id: string;
+}
+
 export interface ResponseModelAIChatSession {
   code: string;
   data: AIChatSession;
@@ -2251,12 +2286,17 @@ export interface ServiceAccountAccessKey {
 }
 
 export interface SessionInfo {
+  client_name: string;
   created_at: string;
+  expires_at: string;
   id: string;
   ip_address: string;
   is_current: boolean;
   last_active_at: string;
   location: string;
+  organization_id: string;
+  organization_name: string;
+  type: string;
   user_agent: string;
 }
 
@@ -2552,6 +2592,10 @@ export interface TaskSettingResponse {
 }
 
 export type TaskStatus = "pending" | "running" | "success" | "failed" | "cancelled";
+
+export interface terminateOtherSessionsRequest {
+  include_mcp: boolean;
+}
 
 export interface terminateSessionParams {
   /** Session ID */

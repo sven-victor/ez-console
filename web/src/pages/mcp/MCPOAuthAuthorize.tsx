@@ -15,7 +15,7 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Card, Select, Space, Typography } from 'antd';
+import { Alert, Button, Card, Checkbox, Select, Space, Typography } from 'antd';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
@@ -56,7 +56,7 @@ const useStyle = createStyles(({ css, isDarkMode }) => {
       `}
     `,
     pageCard: css`
-      width: 440px;
+      width: 640px;
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.1);
     `,
@@ -90,6 +90,9 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileReady, setProfileReady] = useState(false);
   const [organizationId, setOrganizationId] = useState<string>();
+  const [toolsets, setToolsets] = useState<API.consentToolSetView[]>([]);
+  const [selectedTools, setSelectedTools] = useState<string[]>([]);
+  const [toolsLoading, setToolsLoading] = useState(false);
   const [submitting, setSubmitting] = useState<'approve' | 'deny' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [accountGate, setAccountGate] = useState<'password' | 'mfa' | null>(null);
@@ -227,6 +230,44 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
     setOrganizationId(preferred);
   }, [user, enableMultiOrg, siteConfig?.default_organization_id, currentOrgId, organizations]);
 
+  useEffect(() => {
+    if (!requestId || !user || !organizationId || needsPasswordChange || needsMfaEnrollment) {
+      return;
+    }
+    let cancelled = false;
+    setToolsLoading(true);
+    api.mcp.getMcpoAuthConsentTools({ request_id: requestId, organization_id: organizationId }, {
+      skipErrorHandler: true,
+    }).then((data) => {
+      if (cancelled) {
+        return;
+      }
+      const nextToolsets = data?.toolsets || [];
+      setToolsets(nextToolsets);
+      setSelectedTools(nextToolsets.flatMap((set) => (set.tools || []).map((tool) => `${set.id}:${tool.name}`)));
+    }).catch((err) => {
+      if (cancelled) {
+        return;
+      }
+      const kind = classifyMCPOAuthLookupFailure(err);
+      if (kind === 'unauthenticated') {
+        logout();
+        return;
+      }
+      const failure = readMCPOAuthApiFailure(err);
+      setError(failure.message);
+      setToolsets([]);
+      setSelectedTools([]);
+    }).finally(() => {
+      if (!cancelled) {
+        setToolsLoading(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [requestId, user, organizationId, needsPasswordChange, needsMfaEnrollment]);
+
   const organizationOptions = useMemo(() => {
     return (organizations || []).map((org) => ({
       value: org.id,
@@ -243,6 +284,10 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
       setError(t('mcpOAuth.organizationRequired', { defaultValue: 'Select an organization to continue.' }));
       return;
     }
+    if (approve && selectedTools.length === 0) {
+      setError(t('mcpOAuth.toolsRequired', { defaultValue: 'Select at least one tool.' }));
+      return;
+    }
     setSubmitting(approve ? 'approve' : 'deny');
     setError(null);
     try {
@@ -250,6 +295,10 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
         request_id: requestId,
         organization_id: organizationId || '',
         approve,
+        tools: approve ? selectedTools.map((key) => {
+          const [toolsetId, toolName] = key.split(':');
+          return { toolset_id: toolsetId, tool_name: toolName };
+        }) : [],
       }, {
         skipErrorHandler: true,
       });
@@ -434,6 +483,38 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
               />
             </div>
           )}
+          <div>
+            <Text type="secondary">{t('mcpOAuth.tools', { defaultValue: 'Tools' })}</Text>
+            <div style={{ marginTop: 8, maxHeight: 280, overflow: 'auto' }}>
+              {toolsLoading ? (
+                <Text type="secondary">{t('mcpOAuth.toolsLoading', { defaultValue: 'Loading tools...' })}</Text>
+              ) : toolsets.length === 0 ? (
+                <Text type="secondary">{t('mcpOAuth.toolsEmpty', { defaultValue: 'No tools are available for this organization.' })}</Text>
+              ) : (
+                <Checkbox.Group
+                  style={{ width: '100%' }}
+                  value={selectedTools}
+                  onChange={(values) => setSelectedTools(values as string[])}
+                >
+                  <Space direction="vertical" style={{ width: '100%' }}>
+                    {toolsets.map((set) => (
+                      <div key={set.id}>
+                        <Text strong>{set.name}</Text>
+                        <Space direction="vertical" size={4} style={{ width: '100%', marginTop: 4 }}>
+                          {(set.tools || []).map((tool) => (
+                            <Checkbox key={`${set.id}:${tool.name}`} value={`${set.id}:${tool.name}`}>
+                              {tool.name}
+                              {tool.description ? <Text type="secondary"> — {tool.description}</Text> : null}
+                            </Checkbox>
+                          ))}
+                        </Space>
+                      </div>
+                    ))}
+                  </Space>
+                </Checkbox.Group>
+              )}
+            </div>
+          </div>
           <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
             <Button
               onClick={() => submitConsent(false)}
@@ -446,7 +527,7 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
               type="primary"
               onClick={() => submitConsent(true)}
               loading={submitting === 'approve'}
-              disabled={submitting !== null || (enableMultiOrg && !organizationId)}
+              disabled={submitting !== null || (enableMultiOrg && !organizationId) || selectedTools.length === 0}
             >
               {t('mcpOAuth.approve', { defaultValue: 'Approve' })}
             </Button>

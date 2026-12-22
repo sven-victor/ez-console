@@ -71,6 +71,7 @@ func (c *MCPOAuthController) RegisterRoutes(router *gin.RouterGroup) {
 	public.POST("/revoke", c.Revoke)
 
 	oauth.GET("/request/:request_id", c.GetAuthorizationRequest)
+	oauth.GET("/request/:request_id/tools", c.GetConsentTools)
 	oauth.POST("/consent", c.Consent)
 }
 
@@ -164,9 +165,10 @@ type authorizationRequestView struct {
 }
 
 type consentRequest struct {
-	RequestID      string `json:"request_id" binding:"required"`
-	Approve        bool   `json:"approve"`
-	OrganizationID string `json:"organization_id"`
+	RequestID      string                      `json:"request_id" binding:"required"`
+	Approve        bool                        `json:"approve"`
+	OrganizationID string                      `json:"organization_id"`
+	Tools          []model.MCPOAuthAllowedTool `json:"tools"`
 }
 
 type consentResponse struct {
@@ -277,6 +279,47 @@ func (c *MCPOAuthController) GetAuthorizationRequest(ctx *gin.Context) {
 	})
 }
 
+// GetConsentTools returns the tools the signed-in user may grant for the selected organization.
+//
+//	@Summary		List MCP OAuth consent tools
+//	@Description	Returns the current user's role-allowed tools for the selected organization. Requires a console login JWT.
+//	@ID				getMCPOAuthConsentTools
+//	@Tags			MCP/OAuth
+//	@Accept			json
+//	@Produce		json
+//	@Param			request_id		path		string	true	"Authorization request ID"
+//	@Param			organization_id	query		string	false	"Organization ID"
+//	@Success		200				{object}	util.Response[consentToolsResponse]
+//	@Failure		401				{object}	util.ErrorResponse
+//	@Failure		404				{object}	util.ErrorResponse
+//	@Router			/api/mcp/oauth/request/{request_id}/tools [get]
+//	@Security		ApiKeyAuth
+func (c *MCPOAuthController) GetConsentTools(ctx *gin.Context) {
+	if _, err := c.requireConsentUser(ctx); err != nil {
+		util.RespondWithError(ctx, err)
+		return
+	}
+	if c.service == nil || c.service.MCPOAuthService == nil {
+		util.RespondWithError(ctx, util.NewErrorMessage("E5001", "MCP OAuth service is unavailable"))
+		return
+	}
+	if _, err := c.service.MCPOAuthService.GetAuthorizationRequest(ctx, ctx.Param("request_id")); err != nil {
+		respondMCPOAuthRequestError(ctx, err)
+		return
+	}
+	orgID, err := c.resolveConsentOrganization(ctx, ctx.Query("organization_id"))
+	if err != nil {
+		util.RespondWithError(ctx, err)
+		return
+	}
+	tools, err := c.authorizedConsentTools(ctx, orgID)
+	if err != nil {
+		util.RespondWithError(ctx, err)
+		return
+	}
+	util.RespondWithSuccess(ctx, http.StatusOK, consentToolsResponse{ToolSets: tools})
+}
+
 // Consent records the user's approval or denial of an MCP OAuth authorization request.
 //
 //	@Summary		Submit MCP OAuth consent
@@ -335,6 +378,16 @@ func (c *MCPOAuthController) Consent(ctx *gin.Context) {
 		util.RespondWithError(ctx, err)
 		return
 	}
+	allowed, err := c.authorizedConsentTools(ctx, orgID)
+	if err != nil {
+		util.RespondWithError(ctx, err)
+		return
+	}
+	selected, err := validateConsentTools(req.Tools, flattenConsentTools(allowed))
+	if err != nil {
+		util.RespondWithError(ctx, util.NewErrorMessage("E4001", err.Error()))
+		return
+	}
 	// Create the authorization code before consuming the pending request so a
 	// code-store failure leaves the same request_id retryable. Consume only
 	// after the code exists so a successful issue cannot be replayed.
@@ -346,6 +399,8 @@ func (c *MCPOAuthController) Consent(ctx *gin.Context) {
 		OrganizationID: orgID,
 		Resource:       pending.Resource,
 		Scope:          pending.Scope,
+		ClientName:     pending.ClientName,
+		AllowedTools:   selected,
 	})
 	if err != nil {
 		util.RespondWithError(ctx, util.NewErrorMessage("E5001", "Failed to create authorization code", err))
@@ -486,6 +541,22 @@ func (c *MCPOAuthController) resolveConsentOrganization(ctx *gin.Context, posted
 	return "", util.NewErrorMessage("E4031", "Organization is not available for this user")
 }
 
+var (
+	errSelectAtLeastOneTool   = errors.New("Select at least one tool")
+	errSelectedToolNotAllowed = errors.New("Selected tool is not allowed")
+)
+
+func (c *MCPOAuthController) authorizedConsentTools(ctx *gin.Context, organizationID string) ([]consentToolSetView, error) {
+	if c.service == nil || c.service.BaseService == nil {
+		return nil, util.NewErrorMessage("E5001", "Toolset service is unavailable")
+	}
+	sets, err := c.service.GetAuthorizedToolSets(ctx, organizationID)
+	if err != nil {
+		return nil, util.NewErrorMessage("E5001", "Failed to list authorized tools", err)
+	}
+	return listConsentTools(ctx, sets), nil
+}
+
 func requireActiveOrganization(ctx *gin.Context, orgID string) error {
 	org, err := middleware.LoadOrganization(ctx, orgID)
 	if err != nil {
@@ -563,6 +634,8 @@ func (c *MCPOAuthController) tokenAuthorizationCode(ctx *gin.Context) {
 		OrganizationID: payload.OrganizationID,
 		Resource:       payload.Resource,
 		Scope:          scope,
+		ClientName:     payload.ClientName,
+		AllowedTools:   payload.AllowedTools,
 	})
 	if err != nil {
 		writeOAuthError(ctx, http.StatusInternalServerError, "server_error", "Failed to issue tokens")

@@ -18,6 +18,14 @@ import (
 	"time"
 )
 
+// SessionType identifies whether a session row is a console login or an MCP grant.
+type SessionType string
+
+const (
+	SessionTypeConsole SessionType = "console"
+	SessionTypeMCP     SessionType = "mcp"
+)
+
 // Session represents user session information
 type Session struct {
 	Base
@@ -32,8 +40,19 @@ type Session struct {
 	// TemporaryRoleIDs stores role ResourceIDs for temporary OAuth role mapping.
 	// When non-empty, these roles override the user's persisted roles for
 	// the lifetime of this session only.
-	TemporaryRoleIDs []string   `gorm:"type:text;serializer:json" json:"-"`
-	Source           UserSource `gorm:"size:20;not null;default:local" json:"source"`
+	TemporaryRoleIDs []string    `gorm:"type:text;serializer:json" json:"-"`
+	Source           UserSource  `gorm:"size:20;not null;default:local" json:"source"`
+	Type             SessionType `gorm:"size:20;not null;default:console;index" json:"type"`
+}
+
+// IsConsole reports whether the session is a console login session.
+func (s *Session) IsConsole() bool {
+	return s == nil || s.Type == "" || s.Type == SessionTypeConsole
+}
+
+// IsMCP reports whether the session is an MCP OAuth grant session.
+func (s *Session) IsMCP() bool {
+	return s != nil && s.Type == SessionTypeMCP
 }
 
 // IsExpired checks if the session has expired

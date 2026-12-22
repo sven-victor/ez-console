@@ -46,6 +46,7 @@ func (e *authorizeTestEnv) issueAuthorizationCode(t *testing.T) (clientID, code 
 		created := e.createUser(t, authorizeTestUserID, "alice", model.UserStatusActive, false, false)
 		user = *created
 	}
+	e.ensureConsentAccess(t, &user)
 	token := e.loginJWT(t, &user)
 
 	approveReq := e.get(t, authorizeURL(clientID, authorizeTestRedirectURI, "S256"), "")
@@ -56,6 +57,7 @@ func (e *authorizeTestEnv) issueAuthorizationCode(t *testing.T) (clientID, code 
 		"request_id":      requestID,
 		"approve":         true,
 		"organization_id": authorizeTestOrgID,
+		"tools":           defaultConsentTools(),
 	})
 	require.Equal(t, http.StatusOK, consent.Code, consent.Body.String())
 	var body map[string]any

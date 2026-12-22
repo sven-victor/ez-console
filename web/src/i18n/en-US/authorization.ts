@@ -222,6 +222,10 @@ export default {
     terminateAllFailed: 'Failed to terminate other sessions',
     currentSession: 'Current Session',
     noSessions: 'No session records',
+    type: 'Type',
+    typeConsole: 'Console',
+    typeMCP: 'MCP',
+    includeMCP: 'Also terminate MCP sessions',
   },
   validation: {
     emailRequired: 'Please enter your email',

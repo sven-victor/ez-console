@@ -38,7 +38,7 @@ type SessionService interface {
 	CreateSession(ctx context.Context, user *model.User, token, ipAddress, userAgent string, expiredAt time.Time, temporaryRoleIDs ...string) (*model.Session, error)
 	GetUserSessions(ctx context.Context, userID string, currentSessionID string, language string) ([]SessionInfo, error)
 	TerminateSession(ctx context.Context, sessionID string, currentUserID string) error
-	TerminateOtherSessions(ctx context.Context, userID string, currentSessionID string) error
+	TerminateOtherSessions(ctx context.Context, userID string, currentSessionID string, includeMCP bool) error
 	GetSessionByToken(ctx context.Context, token string) (*model.Session, error)
 	UpdateSessionActivity(ctx context.Context, sessionID string) error
 	GetCurrentSessionID(c *gin.Context) string
@@ -59,20 +59,25 @@ func NewSessionService(_ context.Context, svc BaseService) SessionService {
 
 // SessionInfo session information
 type SessionInfo struct {
-	ID           string    `json:"id"`
-	IPAddress    string    `json:"ip_address"`
-	UserAgent    string    `json:"user_agent"`
-	Location     string    `json:"location"`
-	CreatedAt    time.Time `json:"created_at"`
-	LastActiveAt time.Time `json:"last_active_at"`
-	IsCurrent    bool      `json:"is_current"`
+	ID               string    `json:"id"`
+	Type             string    `json:"type"`
+	IPAddress        string    `json:"ip_address"`
+	UserAgent        string    `json:"user_agent"`
+	Location         string    `json:"location"`
+	ClientName       string    `json:"client_name,omitempty"`
+	OrganizationID   string    `json:"organization_id,omitempty"`
+	OrganizationName string    `json:"organization_name,omitempty"`
+	CreatedAt        time.Time `json:"created_at"`
+	LastActiveAt     time.Time `json:"last_active_at"`
+	ExpiresAt        time.Time `json:"expires_at"`
+	IsCurrent        bool      `json:"is_current"`
 }
 
 // DeleteSession deletes a session record and removes the corresponding cache entry.
 func (s *sessionService) DeleteSession(ctx context.Context, userID, token string) error {
 	tokenHash := safe.NewHash(sha256.New, []byte(token)).HexString(64)
 	cache.PublishInvalidate(ctx, cache.CacheNameSessions, tokenHash)
-	return db.Session(ctx).Where("user_id = ? AND token = ?", userID, tokenHash).Delete(&model.Session{}).Error
+	return db.Session(ctx).Where("user_id = ? AND token = ? AND (type = ? OR type = '' OR type IS NULL)", userID, tokenHash, model.SessionTypeConsole).Delete(&model.Session{}).Error
 }
 
 // CreateSession creates a new session record and populates the session cache.
@@ -88,6 +93,7 @@ func (s *sessionService) CreateSession(ctx context.Context, user *model.User, to
 		ExpiredAt:    expiredAt,
 		IsValid:      true,
 		Source:       user.Source,
+		Type:         model.SessionTypeConsole,
 	}
 
 	if len(temporaryRoleIDs) > 0 {
@@ -121,20 +127,50 @@ func (s *sessionService) GetUserSessions(ctx context.Context, userID string, cur
 			continue
 		}
 
-		location := s.baseService.MustGetLocation(ctx, session.IPAddress, language)
-
-		sessionInfos = append(sessionInfos, SessionInfo{
+		info := SessionInfo{
 			ID:           session.ResourceID,
+			Type:         string(model.SessionTypeConsole),
 			IPAddress:    session.IPAddress,
 			UserAgent:    session.UserAgent,
-			Location:     location,
 			CreatedAt:    session.CreatedAt,
 			LastActiveAt: session.LastActiveAt,
+			ExpiresAt:    session.ExpiredAt,
 			IsCurrent:    session.ResourceID == currentSessionID,
-		})
+		}
+		if session.IsMCP() {
+			info.Type = string(model.SessionTypeMCP)
+			info.IsCurrent = false
+			info.ClientName = session.UserAgent
+			s.fillMCPSessionInfo(ctx, &session, &info)
+		} else {
+			info.Location = s.baseService.MustGetLocation(ctx, session.IPAddress, language)
+		}
+		sessionInfos = append(sessionInfos, info)
 	}
 
 	return sessionInfos, nil
+}
+
+func (s *sessionService) fillMCPSessionInfo(ctx context.Context, session *model.Session, info *SessionInfo) {
+	var token model.MCPOAuthToken
+	err := db.Session(ctx).Where("session_id = ? AND revoked = ?", session.ResourceID, false).
+		Order("id DESC").First(&token).Error
+	if err != nil {
+		return
+	}
+	info.OrganizationID = token.OrganizationID
+	var org model.Organization
+	if err := db.Session(ctx).Where("resource_id = ?", token.OrganizationID).First(&org).Error; err == nil {
+		info.OrganizationName = org.Name
+	}
+	var client model.MCPOAuthClient
+	if err := db.Session(ctx).Where("client_id = ?", token.ClientID).First(&client).Error; err == nil && client.ClientName != "" {
+		info.ClientName = client.ClientName
+		info.UserAgent = client.ClientName
+	} else if info.UserAgent == "" {
+		info.UserAgent = token.ClientID
+		info.ClientName = token.ClientID
+	}
 }
 
 // TerminateSession terminates a specified session and removes its cache entry.
@@ -153,29 +189,64 @@ func (s *sessionService) TerminateSession(ctx context.Context, sessionID string,
 		return fmt.Errorf("failed to terminate session: %w", err)
 	}
 
+	if session.IsMCP() {
+		if err := db.Session(ctx).Model(&model.MCPOAuthToken{}).
+			Where("session_id = ? AND user_id = ?", session.ResourceID, currentUserID).
+			Update("revoked", true).Error; err != nil {
+			return fmt.Errorf("failed to revoke MCP session tokens: %w", err)
+		}
+		cache.InvalidateMCPServer(ctx, currentUserID)
+		return nil
+	}
+
 	cache.PublishInvalidate(ctx, cache.CacheNameSessions, session.Token)
 	return nil
 }
 
 // TerminateOtherSessions terminates all sessions except the current one and
 // removes their cache entries.
-func (s *sessionService) TerminateOtherSessions(ctx context.Context, userID string, currentSessionID string) error {
+func (s *sessionService) TerminateOtherSessions(ctx context.Context, userID string, currentSessionID string, includeMCP bool) error {
+	query := db.Session(ctx).Select("resource_id", "token", "type").
+		Where("user_id = ? AND resource_id != ? AND is_valid = ?", userID, currentSessionID, true)
+	if !includeMCP {
+		query = query.Where("type = ? OR type = '' OR type IS NULL", model.SessionTypeConsole)
+	}
 	var sessions []model.Session
-	if err := db.Session(ctx).Select("token").
-		Where("user_id = ? AND resource_id != ? AND is_valid = ?", userID, currentSessionID, true).
-		Find(&sessions).Error; err != nil {
+	if err := query.Find(&sessions).Error; err != nil {
 		return fmt.Errorf("failed to query other sessions: %w", err)
 	}
 
+	ids := make([]string, 0, len(sessions))
+	mcpIDs := make([]string, 0)
+	for _, sess := range sessions {
+		ids = append(ids, sess.ResourceID)
+		if sess.IsMCP() {
+			mcpIDs = append(mcpIDs, sess.ResourceID)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+
 	result := db.Session(ctx).Model(&model.Session{}).
-		Where("user_id = ? AND resource_id != ? AND is_valid = ?", userID, currentSessionID, true).
+		Where("resource_id IN ?", ids).
 		Updates(map[string]interface{}{"is_valid": false})
 	if result.Error != nil {
 		return fmt.Errorf("failed to terminate other sessions: %w", result.Error)
 	}
 
 	for _, sess := range sessions {
-		cache.PublishInvalidate(ctx, cache.CacheNameSessions, sess.Token)
+		if sess.IsConsole() {
+			cache.PublishInvalidate(ctx, cache.CacheNameSessions, sess.Token)
+		}
+	}
+	if len(mcpIDs) > 0 {
+		if err := db.Session(ctx).Model(&model.MCPOAuthToken{}).
+			Where("user_id = ? AND session_id IN ?", userID, mcpIDs).
+			Update("revoked", true).Error; err != nil {
+			return fmt.Errorf("failed to revoke MCP session tokens: %w", err)
+		}
+		cache.InvalidateMCPServer(ctx, userID)
 	}
 	return nil
 }
@@ -183,7 +254,7 @@ func (s *sessionService) TerminateOtherSessions(ctx context.Context, userID stri
 // GetSessionByToken gets a session by token
 func (s *sessionService) GetSessionByToken(ctx context.Context, token string) (*model.Session, error) {
 	var session model.Session
-	if err := db.Session(ctx).Where("token = ? AND is_valid = ?", token, true).First(&session).Error; err != nil {
+	if err := db.Session(ctx).Where("token = ? AND is_valid = ? AND (type = ? OR type = '' OR type IS NULL)", token, true, model.SessionTypeConsole).First(&session).Error; err != nil {
 		return nil, fmt.Errorf("session not found or invalid: %w", err)
 	}
 

@@ -20,6 +20,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -40,7 +41,7 @@ func newTestMCPOAuthServiceDB(t *testing.T) (MCPOAuthService, *gorm.DB) {
 	t.Helper()
 	testDB, err := gorm.Open(sqlite.Open("file::memory:"), &gorm.Config{})
 	require.NoError(t, err)
-	require.NoError(t, testDB.AutoMigrate(&model.User{}, &model.MCPOAuthClient{}, &model.MCPOAuthToken{}))
+	require.NoError(t, testDB.AutoMigrate(&model.User{}, &model.Session{}, &model.MCPOAuthClient{}, &model.MCPOAuthToken{}))
 	require.NoError(t, testDB.Create(&model.User{
 		Base:     model.Base{ResourceID: "user-1"},
 		Username: "user-1",
@@ -132,8 +133,15 @@ func TestIssueTokensStoresHashesAndExpiry(t *testing.T) {
 	require.Equal(t, "https://console.example/api/mcp", row.Resource)
 	require.Equal(t, "mcp", row.Scope)
 	require.False(t, row.Revoked)
+	require.NotEmpty(t, row.SessionID)
 	require.WithinDuration(t, time.Now().Add(time.Hour), row.ExpiresAt, 5*time.Second)
 	require.WithinDuration(t, time.Now().Add(30*24*time.Hour), row.RefreshExpiresAt, 5*time.Second)
+
+	var session model.Session
+	require.NoError(t, testDB.Where("resource_id = ?", row.SessionID).First(&session).Error)
+	require.Equal(t, model.SessionTypeMCP, session.Type)
+	require.True(t, session.IsValid)
+	require.True(t, strings.HasPrefix(session.Token, "mcp:"))
 
 	sum := sha256.Sum256([]byte(access))
 	require.Equal(t, hex.EncodeToString(sum[:]), row.TokenHash)
@@ -239,7 +247,7 @@ func newConcurrentTestMCPOAuthService(t *testing.T) (MCPOAuthService, *gorm.DB) 
 	sqlDB, err := testDB.DB()
 	require.NoError(t, err)
 	sqlDB.SetMaxOpenConns(4)
-	require.NoError(t, testDB.AutoMigrate(&model.User{}, &model.MCPOAuthClient{}, &model.MCPOAuthToken{}))
+	require.NoError(t, testDB.AutoMigrate(&model.User{}, &model.Session{}, &model.MCPOAuthClient{}, &model.MCPOAuthToken{}))
 	require.NoError(t, testDB.Create(&model.User{
 		Base:     model.Base{ResourceID: "user-1"},
 		Username: "user-1",
@@ -305,6 +313,61 @@ func TestConcurrentRefresh(t *testing.T) {
 	var active int64
 	require.NoError(t, testDB.Model(&model.MCPOAuthToken{}).Where("revoked = ?", false).Count(&active).Error)
 	require.Equal(t, int64(0), active)
+}
+
+func TestRefreshKeepsSameMCPSession(t *testing.T) {
+	svc, testDB := newTestMCPOAuthServiceDB(t)
+	_, refresh, err := svc.IssueTokens(context.Background(), testGrant())
+	require.NoError(t, err)
+
+	var first model.MCPOAuthToken
+	require.NoError(t, testDB.First(&first).Error)
+	require.NotEmpty(t, first.SessionID)
+
+	_, _, err = svc.RefreshTokens(context.Background(), refresh, "client-1", "https://console.example/api/mcp")
+	require.NoError(t, err)
+
+	var next model.MCPOAuthToken
+	require.NoError(t, testDB.Where("revoked = ?", false).First(&next).Error)
+	require.Equal(t, first.SessionID, next.SessionID)
+
+	var sessions int64
+	require.NoError(t, testDB.Model(&model.Session{}).Where("type = ?", model.SessionTypeMCP).Count(&sessions).Error)
+	require.Equal(t, int64(1), sessions)
+}
+
+func TestLookupRejectsTerminatedMCPSession(t *testing.T) {
+	svc, testDB := newTestMCPOAuthServiceDB(t)
+	access, _, err := svc.IssueTokens(context.Background(), testGrant())
+	require.NoError(t, err)
+
+	var row model.MCPOAuthToken
+	require.NoError(t, testDB.First(&row).Error)
+	require.NoError(t, testDB.Model(&model.Session{}).Where("resource_id = ?", row.SessionID).Update("is_valid", false).Error)
+
+	_, err = svc.LookupAccessToken(context.Background(), access)
+	require.Error(t, err)
+}
+
+func TestRefreshReuseRevokesOnlyThatSession(t *testing.T) {
+	svc, testDB := newTestMCPOAuthServiceDB(t)
+	_, refreshA, err := svc.IssueTokens(context.Background(), testGrant())
+	require.NoError(t, err)
+	accessB, _, err := svc.IssueTokens(context.Background(), testGrant())
+	require.NoError(t, err)
+
+	_, _, err = svc.RefreshTokens(context.Background(), refreshA, "client-1", "https://console.example/api/mcp")
+	require.NoError(t, err)
+	_, _, err = svc.RefreshTokens(context.Background(), refreshA, "client-1", "https://console.example/api/mcp")
+	require.Error(t, err)
+
+	got, err := svc.LookupAccessToken(context.Background(), accessB)
+	require.NoError(t, err)
+	require.Equal(t, "user-1", got.UserID)
+
+	var active int64
+	require.NoError(t, testDB.Model(&model.MCPOAuthToken{}).Where("revoked = ?", false).Count(&active).Error)
+	require.Equal(t, int64(1), active)
 }
 
 func TestRefreshTokensRejectsExpiredPassword(t *testing.T) {

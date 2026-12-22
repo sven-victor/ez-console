@@ -31,6 +31,8 @@ const (
 	mcpOAuthScopeContextKey        = "mcp_oauth_scope"
 	mcpOAuthOrganizationContextKey = "mcp_oauth_organization_id"
 	mcpOAuthAuthenticatedKey       = "mcp_oauth_authenticated"
+	mcpOAuthSessionContextKey      = "mcp_oauth_session_id"
+	mcpOAuthAllowedToolsContextKey = "mcp_oauth_allowed_tools"
 )
 
 // MCPAccessTokenLookup looks up a raw MCP OAuth access token.
@@ -89,6 +91,15 @@ func lookupMCPAccessTokenFromDB(ctx context.Context, raw string) (*model.MCPOAut
 	}
 	if row.Revoked || !row.ExpiresAt.After(time.Now()) {
 		return nil, util.NewErrorMessage("E4011", "Invalid token")
+	}
+	if row.SessionID != "" {
+		var session model.Session
+		if err := db.Session(ctx).Where("resource_id = ? AND type = ?", row.SessionID, model.SessionTypeMCP).First(&session).Error; err != nil {
+			return nil, util.NewErrorMessage("E4011", "Invalid token", err)
+		}
+		if !session.IsValid || session.IsExpired() {
+			return nil, util.NewErrorMessage("E4011", "Invalid token")
+		}
 	}
 	return &row, nil
 }
@@ -171,6 +182,8 @@ func acceptMCPAccessToken(c *gin.Context, rec *model.MCPOAuthToken) error {
 	c.Set(mcpOAuthAuthenticatedKey, true)
 	c.Set(mcpOAuthScopeContextKey, rec.Scope)
 	c.Set(mcpOAuthOrganizationContextKey, rec.OrganizationID)
+	c.Set(mcpOAuthSessionContextKey, rec.SessionID)
+	c.Set(mcpOAuthAllowedToolsContextKey, rec.AllowedTools)
 	return nil
 }
 

@@ -88,7 +88,7 @@ func FlushSessionLastActive(ctx context.Context) error {
 
 	err := dialect.Transaction(sessionFn(ctx), func(tx *gorm.DB) error {
 		for tokenHash, at := range snapshot {
-			if err := tx.Model(&model.Session{}).Where("token = ?", tokenHash).Update("last_active_at", at).Error; err != nil {
+			if err := tx.Model(&model.Session{}).Where("token = ? AND (type = ? OR type = '' OR type IS NULL)", tokenHash, model.SessionTypeConsole).Update("last_active_at", at).Error; err != nil {
 				return err
 			}
 		}

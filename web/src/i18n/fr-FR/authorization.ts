@@ -222,6 +222,10 @@ export default {
     terminateAllFailed: 'Échec de la fin des autres sessions',
     currentSession: 'Session actuelle',
     noSessions: 'Aucun enregistrement de session',
+    type: 'Type',
+    typeConsole: 'Console',
+    typeMCP: 'MCP',
+    includeMCP: 'Mettre également fin aux sessions MCP',
   },
   validation: {
     emailRequired: 'Veuillez saisir votre e-mail',

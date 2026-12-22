@@ -168,6 +168,10 @@ export default {
     mfaRequired: '请完成多因素认证注册后再继续授权此应用。',
     passwordTitle: '修改密码',
     passwordRequired: '请先修改密码，然后再继续授权此应用。',
+    tools: '工具',
+    toolsLoading: '正在加载工具...',
+    toolsEmpty: '当前组织没有可用工具。',
+    toolsRequired: '请至少选择一个工具。',
   },
   common: {
     save: '保存',

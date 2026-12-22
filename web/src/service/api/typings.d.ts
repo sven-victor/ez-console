@@ -355,10 +355,26 @@ declare global {
       approve: boolean;
       organization_id: string;
       request_id: string;
+      tools: MCPOAuthAllowedTool[];
     }
   
     interface consentResponse {
       redirect_to: string;
+    }
+  
+    interface consentToolSetView {
+      id: string;
+      name: string;
+      tools: consentToolView[];
+    }
+  
+    interface consentToolsResponse {
+      toolsets: consentToolSetView[];
+    }
+  
+    interface consentToolView {
+      description: string;
+      name: string;
     }
   
     interface CreateAIModelRequest {
@@ -678,6 +694,13 @@ declare global {
     interface getMCPOAuthAuthorizationRequestParams {
       /** Authorization request ID */
       request_id: string;
+    }
+  
+    interface getMCPOAuthConsentToolsParams {
+      /** Authorization request ID */
+      request_id: string;
+      /** Organization ID */
+      organization_id?: string;
     }
   
     interface getOrganizationParams {
@@ -1112,6 +1135,11 @@ declare global {
     interface markInboxMessageReadParams {
       /** Message ID (UUID) */
       id: string;
+    }
+  
+    interface MCPOAuthAllowedTool {
+      tool_name: string;
+      toolset_id: string;
     }
   
     interface MenuConfig {
@@ -1738,6 +1766,13 @@ declare global {
       trace_id: string;
     }
   
+    interface ResponseMcpapiConsentToolsResponse {
+      code: string;
+      data: consentToolsResponse;
+      err: string;
+      trace_id: string;
+    }
+  
     interface ResponseModelAIChatSession {
       code: string;
       data: AIChatSession;
@@ -2253,12 +2288,17 @@ declare global {
     }
   
     interface SessionInfo {
+      client_name: string;
       created_at: string;
+      expires_at: string;
       id: string;
       ip_address: string;
       is_current: boolean;
       last_active_at: string;
       location: string;
+      organization_id: string;
+      organization_name: string;
+      type: string;
       user_agent: string;
     }
   
@@ -2554,6 +2594,10 @@ declare global {
     }
   
     type TaskStatus = "pending" | "running" | "success" | "failed" | "cancelled";
+  
+    interface terminateOtherSessionsRequest {
+      include_mcp: boolean;
+    }
   
     interface terminateSessionParams {
       /** Session ID */

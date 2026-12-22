@@ -78,6 +78,9 @@ type mcpOAuthCIMDPinnedAddrs struct {
 // MCPOAuthGrant is the authorization grant bound to an issued token pair.
 type MCPOAuthGrant struct {
 	UserID, ClientID, OrganizationID, Resource, Scope string
+	SessionID                                         string
+	ClientName                                        string
+	AllowedTools                                      []model.MCPOAuthAllowedTool
 }
 
 // MCPOAuthResolvedClient is the client identity used by authorize and token.
@@ -99,13 +102,15 @@ type MCPOAuthPendingRequest struct {
 
 // MCPOAuthCodePayload is the one-time authorization code binding.
 type MCPOAuthCodePayload struct {
-	UserID         string `json:"user_id"`
-	ClientID       string `json:"client_id"`
-	RedirectURI    string `json:"redirect_uri"`
-	CodeChallenge  string `json:"code_challenge"`
-	OrganizationID string `json:"organization_id"`
-	Resource       string `json:"resource"`
-	Scope          string `json:"scope"`
+	UserID         string                      `json:"user_id"`
+	ClientID       string                      `json:"client_id"`
+	RedirectURI    string                      `json:"redirect_uri"`
+	CodeChallenge  string                      `json:"code_challenge"`
+	OrganizationID string                      `json:"organization_id"`
+	Resource       string                      `json:"resource"`
+	Scope          string                      `json:"scope"`
+	ClientName     string                      `json:"client_name,omitempty"`
+	AllowedTools   []model.MCPOAuthAllowedTool `json:"allowed_tools,omitempty"`
 }
 
 // MCPOAuthService persists dynamically registered MCP OAuth clients and tokens.
@@ -511,8 +516,18 @@ func isMCPOAuthPublicIP(ip net.IP) bool {
 }
 
 func (s *mcpOAuthService) IssueTokens(ctx context.Context, grant MCPOAuthGrant) (string, string, error) {
-	access, refresh, row := newMCPOAuthTokenRow(grant)
-	if err := s.db(ctx).Create(&row).Error; err != nil {
+	var access, refresh string
+	err := dbdialect.Transaction(s.db(ctx), func(tx *gorm.DB) error {
+		sessionID, err := createMCPSession(tx, grant)
+		if err != nil {
+			return err
+		}
+		grant.SessionID = sessionID
+		var row model.MCPOAuthToken
+		access, refresh, row = newMCPOAuthTokenRow(grant)
+		return tx.Create(&row).Error
+	})
+	if err != nil {
 		return "", "", err
 	}
 	return access, refresh, nil
@@ -533,7 +548,49 @@ func (s *mcpOAuthService) LookupAccessToken(ctx context.Context, raw string) (*m
 	if row.Revoked || !row.ExpiresAt.After(time.Now()) {
 		return nil, ErrMCPOAuthTokenInvalid
 	}
+	if err := assertMCPSessionActive(s.db(ctx), row.SessionID); err != nil {
+		return nil, err
+	}
+	if row.SessionID != "" {
+		_ = s.db(ctx).Model(&model.Session{}).Where("resource_id = ?", row.SessionID).Update("last_active_at", time.Now()).Error
+	}
 	return &row, nil
+}
+
+func createMCPSession(tx *gorm.DB, grant MCPOAuthGrant) (string, error) {
+	now := time.Now()
+	userAgent := grant.ClientName
+	if userAgent == "" {
+		userAgent = grant.ClientID
+	}
+	session := model.Session{
+		UserID:       grant.UserID,
+		Token:        "mcp:" + util.GenerateRandomString(32),
+		UserAgent:    userAgent,
+		LastActiveAt: now,
+		ExpiredAt:    now.Add(mcpOAuthRefreshTTL),
+		IsValid:      true,
+		Source:       model.UserSourceLocal,
+		Type:         model.SessionTypeMCP,
+	}
+	if err := tx.Create(&session).Error; err != nil {
+		return "", err
+	}
+	return session.ResourceID, nil
+}
+
+func assertMCPSessionActive(dbConn *gorm.DB, sessionID string) error {
+	if sessionID == "" {
+		return nil
+	}
+	var session model.Session
+	if err := dbConn.Where("resource_id = ? AND type = ?", sessionID, model.SessionTypeMCP).First(&session).Error; err != nil {
+		return ErrMCPOAuthTokenInvalid
+	}
+	if !session.IsValid || session.IsExpired() {
+		return ErrMCPOAuthTokenInvalid
+	}
+	return nil
 }
 
 func (s *mcpOAuthService) RefreshTokens(ctx context.Context, rawRefresh, clientID, resource string) (string, string, error) {
@@ -564,7 +621,7 @@ func (s *mcpOAuthService) refreshTokensOnce(ctx context.Context, rawRefresh, cli
 			return err
 		}
 		if row.Revoked {
-			if err := revokeMCPOAuthGrant(tx, row.UserID, row.ClientID); err != nil {
+			if err := revokeMCPOAuthSession(tx, row); err != nil {
 				return err
 			}
 			reuse = true
@@ -576,6 +633,9 @@ func (s *mcpOAuthService) refreshTokensOnce(ctx context.Context, rawRefresh, cli
 		if !row.RefreshExpiresAt.After(time.Now()) {
 			return ErrMCPOAuthTokenInvalid
 		}
+		if err := assertMCPSessionActive(tx, row.SessionID); err != nil {
+			return err
+		}
 		if err := assertMCPOAuthRefreshUser(ctx, tx, row.UserID); err != nil {
 			return err
 		}
@@ -584,7 +644,7 @@ func (s *mcpOAuthService) refreshTokensOnce(ctx context.Context, rawRefresh, cli
 			return err
 		}
 		if !claimed {
-			if err := revokeMCPOAuthGrant(tx, row.UserID, row.ClientID); err != nil {
+			if err := revokeMCPOAuthSession(tx, row); err != nil {
 				return err
 			}
 			reuse = true
@@ -597,7 +657,17 @@ func (s *mcpOAuthService) refreshTokensOnce(ctx context.Context, rawRefresh, cli
 			OrganizationID: row.OrganizationID,
 			Resource:       row.Resource,
 			Scope:          row.Scope,
+			SessionID:      row.SessionID,
+			AllowedTools:   row.AllowedTools,
 		})
+		if row.SessionID != "" {
+			if err := tx.Model(&model.Session{}).Where("resource_id = ?", row.SessionID).Updates(map[string]any{
+				"expired_at":     next.RefreshExpiresAt,
+				"last_active_at": time.Now(),
+			}).Error; err != nil {
+				return err
+			}
+		}
 		return tx.Create(&next).Error
 	})
 	if err != nil {
@@ -646,9 +716,18 @@ func (s *mcpOAuthService) RevokeToken(ctx context.Context, raw string) error {
 		return nil
 	}
 	hash := hashMCPOAuthSecret(raw)
-	return s.db(ctx).Model(&model.MCPOAuthToken{}).
-		Where("token_hash = ? OR refresh_token_hash = ?", hash, hash).
-		Update("revoked", true).Error
+	var row model.MCPOAuthToken
+	err := s.db(ctx).Where("token_hash = ? OR refresh_token_hash = ?", hash, hash).First(&row).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil
+		}
+		return err
+	}
+	if row.Revoked {
+		return nil
+	}
+	return revokeMCPOAuthSession(s.db(ctx), row)
 }
 
 func newMCPOAuthTokenRow(grant MCPOAuthGrant) (access, refresh string, row model.MCPOAuthToken) {
@@ -665,14 +744,26 @@ func newMCPOAuthTokenRow(grant MCPOAuthGrant) (access, refresh string, row model
 		Scope:            grant.Scope,
 		ExpiresAt:        now.Add(mcpOAuthAccessTTL),
 		RefreshExpiresAt: now.Add(mcpOAuthRefreshTTL),
+		SessionID:        grant.SessionID,
+		AllowedTools:     grant.AllowedTools,
 	}
 	return access, refresh, row
 }
 
-func revokeMCPOAuthGrant(tx *gorm.DB, userID, clientID string) error {
-	return tx.Model(&model.MCPOAuthToken{}).
-		Where("user_id = ? AND client_id = ? AND revoked = ?", userID, clientID, false).
-		Update("revoked", true).Error
+func revokeMCPOAuthSession(tx *gorm.DB, row model.MCPOAuthToken) error {
+	query := tx.Model(&model.MCPOAuthToken{}).Where("revoked = ?", false)
+	if row.SessionID != "" {
+		query = query.Where("session_id = ?", row.SessionID)
+	} else {
+		query = query.Where("user_id = ? AND client_id = ?", row.UserID, row.ClientID)
+	}
+	if err := query.Update("revoked", true).Error; err != nil {
+		return err
+	}
+	if row.SessionID == "" {
+		return nil
+	}
+	return tx.Model(&model.Session{}).Where("resource_id = ?", row.SessionID).Update("is_valid", false).Error
 }
 
 func (s *mcpOAuthService) CreateAuthorizationRequest(ctx context.Context, pending MCPOAuthPendingRequest) (string, error) {

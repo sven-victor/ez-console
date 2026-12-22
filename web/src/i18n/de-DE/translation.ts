@@ -164,6 +164,10 @@ export default {
     mfaRequired: 'Schließen Sie die MFA-Einrichtung ab, um diese Anwendung weiter zu autorisieren.',
     passwordTitle: 'Passwort ändern',
     passwordRequired: 'Ändern Sie Ihr Passwort, um diese Anwendung weiter zu autorisieren.',
+    tools: 'Tools',
+    toolsLoading: 'Tools werden geladen...',
+    toolsEmpty: 'Für diese Organisation sind keine Tools verfügbar.',
+    toolsRequired: 'Wählen Sie mindestens ein Tool aus.',
   },
   common: {
     save: 'Speichern',

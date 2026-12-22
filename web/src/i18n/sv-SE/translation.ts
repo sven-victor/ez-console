@@ -164,6 +164,10 @@ export default {
     mfaRequired: 'Slutför MFA-registreringen för att fortsätta auktorisera den här applikationen.',
     passwordTitle: 'Byt lösenord',
     passwordRequired: 'Byt lösenord för att fortsätta auktorisera den här applikationen.',
+    tools: 'Verktyg',
+    toolsLoading: 'Laddar verktyg...',
+    toolsEmpty: 'Inga verktyg är tillgängliga för den här organisationen.',
+    toolsRequired: 'Välj minst ett verktyg.',
   },
   common: {
     save: 'Spara',

@@ -223,6 +223,7 @@ func TestConsentApproveKeepsRequestWhenCodeCreateFails(t *testing.T) {
 
 	env := newAuthorizeTestEnv(t)
 	user := env.createUser(t, authorizeTestUserID, "alice", model.UserStatusActive, false, false)
+	env.ensureConsentAccess(t, user)
 	token := env.loginJWT(t, user)
 	clientID := env.registerDCRClient(t)
 	approveReq := env.get(t, authorizeURL(clientID, authorizeTestRedirectURI, "S256"), "")
@@ -233,6 +234,7 @@ func TestConsentApproveKeepsRequestWhenCodeCreateFails(t *testing.T) {
 		"request_id":      requestID,
 		"approve":         true,
 		"organization_id": authorizeTestOrgID,
+		"tools":           defaultConsentTools(),
 	})
 	require.Equal(t, http.StatusInternalServerError, failed.Code, failed.Body.String())
 

@@ -120,7 +120,7 @@ func (cs *CachedSession) ToUser(roles []model.Role) model.User {
 // each one from the Sessions cache (L1) and publishes to the EventBus.
 func InvalidateUserSessions(ctx context.Context, tx *gorm.DB, userID string) {
 	var sessions []model.Session
-	tx.Select("token").Where("user_id = ? AND is_valid = ?", userID, true).Find(&sessions)
+	tx.Select("token").Where("user_id = ? AND is_valid = ? AND (type = ? OR type = '' OR type IS NULL)", userID, true, model.SessionTypeConsole).Find(&sessions)
 	for _, s := range sessions {
 		PublishInvalidate(ctx, CacheNameSessions, s.Token)
 	}
@@ -134,4 +134,6 @@ func InvalidateAndDisableUserSessions(ctx context.Context, tx *gorm.DB, userID s
 	InvalidateUserSessions(ctx, tx, userID)
 	tx.Model(&model.Session{}).Where("user_id = ? AND is_valid = ?", userID, true).
 		Update("is_valid", false)
+	tx.Model(&model.MCPOAuthToken{}).Where("user_id = ? AND revoked = ?", userID, false).
+		Update("revoked", true)
 }

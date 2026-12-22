@@ -221,6 +221,10 @@ export default {
     terminateAllFailed: '终止其他会话失败',
     currentSession: '当前会话',
     noSessions: '暂无会话记录',
+    type: '类型',
+    typeConsole: '控制台',
+    typeMCP: 'MCP',
+    includeMCP: '同时下线 MCP 会话',
   },
   validation: {
     emailRequired: '请输入邮箱',

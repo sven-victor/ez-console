@@ -1618,7 +1618,7 @@ const docTemplate = `{
         },
         "/api/authorization/profile/sessions": {
             "get": {
-                "description": "Get all sessions for the user",
+                "description": "Get console login sessions and MCP OAuth grant sessions for the current user",
                 "consumes": [
                     "application/json"
                 ],
@@ -1664,7 +1664,7 @@ const docTemplate = `{
         },
         "/api/authorization/profile/sessions/terminate-others": {
             "post": {
-                "description": "Terminate all sessions except the current one",
+                "description": "Terminate all sessions except the current one. Set include_mcp to also revoke MCP grants.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1676,6 +1676,16 @@ const docTemplate = `{
                 ],
                 "summary": "Terminate all sessions except the current one",
                 "operationId": "terminateOtherSessions",
+                "parameters": [
+                    {
+                        "description": "Terminate options",
+                        "name": "request",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/authorizationapi.terminateOtherSessionsRequest"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -4036,6 +4046,62 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/util.Response-mcpapi_authorizationRequestView"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/util.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/util.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/mcp/oauth/request/{request_id}/tools": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Returns the current user's role-allowed tools for the selected organization. Requires a console login JWT.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "MCP/OAuth"
+                ],
+                "summary": "List MCP OAuth consent tools",
+                "operationId": "getMCPOAuthConsentTools",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authorization request ID",
+                        "name": "request_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Organization ID",
+                        "name": "organization_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/util.Response-mcpapi_consentToolsResponse"
                         }
                     },
                     "401": {
@@ -9132,6 +9198,17 @@ const docTemplate = `{
                 }
             }
         },
+        "authorizationapi.terminateOtherSessionsRequest": {
+            "type": "object",
+            "required": [
+                "include_mcp"
+            ],
+            "properties": {
+                "include_mcp": {
+                    "type": "boolean"
+                }
+            }
+        },
         "github_com_invopop_jsonschema.Schema": {
             "type": "object",
             "required": [
@@ -9556,7 +9633,8 @@ const docTemplate = `{
             "required": [
                 "approve",
                 "organization_id",
-                "request_id"
+                "request_id",
+                "tools"
             ],
             "properties": {
                 "approve": {
@@ -9567,6 +9645,12 @@ const docTemplate = `{
                 },
                 "request_id": {
                     "type": "string"
+                },
+                "tools": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/model.MCPOAuthAllowedTool"
+                    }
                 }
             }
         },
@@ -9578,6 +9662,57 @@ const docTemplate = `{
             "properties": {
                 "redirect_to": {
                     "type": "string"
+                }
+            }
+        },
+        "mcpapi.consentToolSetView": {
+            "type": "object",
+            "required": [
+                "id",
+                "name",
+                "tools"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "tools": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/mcpapi.consentToolView"
+                    }
+                }
+            }
+        },
+        "mcpapi.consentToolView": {
+            "type": "object",
+            "required": [
+                "description",
+                "name"
+            ],
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "mcpapi.consentToolsResponse": {
+            "type": "object",
+            "required": [
+                "toolsets"
+            ],
+            "properties": {
+                "toolsets": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/mcpapi.consentToolSetView"
+                    }
                 }
             }
         },
@@ -10298,6 +10433,21 @@ const docTemplate = `{
                 },
                 "name": {
                     "description": "Display name for UI",
+                    "type": "string"
+                }
+            }
+        },
+        "model.MCPOAuthAllowedTool": {
+            "type": "object",
+            "required": [
+                "tool_name",
+                "toolset_id"
+            ],
+            "properties": {
+                "tool_name": {
+                    "type": "string"
+                },
+                "toolset_id": {
                     "type": "string"
                 }
             }
@@ -12493,16 +12643,27 @@ const docTemplate = `{
         "service.SessionInfo": {
             "type": "object",
             "required": [
+                "client_name",
                 "created_at",
+                "expires_at",
                 "id",
                 "ip_address",
                 "is_current",
                 "last_active_at",
                 "location",
+                "organization_id",
+                "organization_name",
+                "type",
                 "user_agent"
             ],
             "properties": {
+                "client_name": {
+                    "type": "string"
+                },
                 "created_at": {
+                    "type": "string"
+                },
+                "expires_at": {
                     "type": "string"
                 },
                 "id": {
@@ -12518,6 +12679,15 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "location": {
+                    "type": "string"
+                },
+                "organization_id": {
+                    "type": "string"
+                },
+                "organization_name": {
+                    "type": "string"
+                },
+                "type": {
                     "type": "string"
                 },
                 "user_agent": {
@@ -13644,16 +13814,6 @@ const docTemplate = `{
                 1000000000,
                 60000000000,
                 3600000000000,
-                -9223372036854775808,
-                9223372036854775807,
-                1,
-                1000,
-                1000000,
-                1000000000,
-                60000000000,
-                3600000000000,
-                -9223372036854775808,
-                9223372036854775807,
                 1,
                 1000,
                 1000000,
@@ -13686,16 +13846,6 @@ const docTemplate = `{
                 "Second",
                 "Minute",
                 "Hour",
-                "minDuration",
-                "maxDuration",
-                "Nanosecond",
-                "Microsecond",
-                "Millisecond",
-                "Second",
-                "Minute",
-                "Hour",
-                "minDuration",
-                "maxDuration",
                 "Nanosecond",
                 "Microsecond",
                 "Millisecond",
@@ -15025,6 +15175,29 @@ const docTemplate = `{
                 },
                 "data": {
                     "$ref": "#/definitions/mcpapi.consentResponse"
+                },
+                "err": {
+                    "type": "string"
+                },
+                "trace_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "util.Response-mcpapi_consentToolsResponse": {
+            "type": "object",
+            "required": [
+                "code",
+                "data",
+                "err",
+                "trace_id"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "data": {
+                    "$ref": "#/definitions/mcpapi.consentToolsResponse"
                 },
                 "err": {
                     "type": "string"

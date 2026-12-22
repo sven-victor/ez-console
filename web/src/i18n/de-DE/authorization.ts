@@ -222,6 +222,10 @@ export default {
     terminateAllFailed: 'Andere Sitzungen konnten nicht beendet werden',
     currentSession: 'Aktuelle Sitzung',
     noSessions: 'Keine Sitzungsdatensätze',
+    type: 'Typ',
+    typeConsole: 'Konsole',
+    typeMCP: 'MCP',
+    includeMCP: 'MCP-Sitzungen ebenfalls beenden',
   },
   validation: {
     emailRequired: 'Bitte geben Sie Ihre E-Mail-Adresse ein',

@@ -15,10 +15,10 @@
  */
 
 import React, { useState } from 'react';
-import { App, Table, Button, Tag, Popconfirm, Space, Typography, Empty } from 'antd';
+import { App, Table, Button, Tag, Popconfirm, Space, Typography, Empty, Modal, Checkbox } from 'antd';
 import { useTranslation } from 'react-i18next';
 import api from '@/service/api';
-import { GlobalOutlined, ClockCircleOutlined, LaptopOutlined, EnvironmentOutlined } from '@ant-design/icons';
+import { GlobalOutlined, ClockCircleOutlined, LaptopOutlined, EnvironmentOutlined, ApiOutlined } from '@ant-design/icons';
 import { useRequest } from 'ahooks';
 
 const { Text } = Typography;
@@ -31,6 +31,8 @@ const ProfileSessions: React.FC = () => {
   const { t: tCommon } = useTranslation('common');
   const [terminatingId, setTerminatingId] = useState<string | null>(null);
   const [terminatingAll, setTerminatingAll] = useState(false);
+  const [terminateOthersOpen, setTerminateOthersOpen] = useState(false);
+  const [includeMCP, setIncludeMCP] = useState(false);
 
   const { data: sessions = [], loading, run: fetchSessions } = useRequest(() => {
     return api.authorization.getUserSessions({});
@@ -60,7 +62,7 @@ const ProfileSessions: React.FC = () => {
   });
 
   const { run: handleTerminateOtherSessions } = useRequest(() => {
-    return api.authorization.terminateOtherSessions();
+    return api.authorization.terminateOtherSessions({ include_mcp: includeMCP });
   }, {
     onSuccess: () => {
       message.success(t('session.terminateAllSuccess', { defaultValue: 'All other sessions terminated successfully' }));
@@ -71,6 +73,8 @@ const ProfileSessions: React.FC = () => {
     },
     onFinally: () => {
       setTerminatingAll(false);
+      setTerminateOthersOpen(false);
+      setIncludeMCP(false);
     },
     onBefore: () => {
       setTerminatingAll(true);
@@ -79,19 +83,35 @@ const ProfileSessions: React.FC = () => {
   });
   const columns = [
     {
+      title: t('session.type', { defaultValue: 'Type' }),
+      dataIndex: 'type',
+      key: 'type',
+      render: (type: string) => (
+        type === 'mcp' ? (
+          <Tag color="purple">{t('session.typeMCP', { defaultValue: 'MCP' })}</Tag>
+        ) : (
+          <Tag>{t('session.typeConsole', { defaultValue: 'Console' })}</Tag>
+        )
+      ),
+    },
+    {
       title: t('session.device'),
       dataIndex: 'user_agent',
       key: 'device',
       render: (userAgent: string, record: API.SessionInfo) => (
         <Space direction="vertical" size={0}>
           <Space>
-            <LaptopOutlined />
-            <Text strong>{userAgent}</Text>
+            {record.type === 'mcp' ? <ApiOutlined /> : <LaptopOutlined />}
+            <Text strong>{record.client_name || userAgent}</Text>
           </Space>
-          <Space>
-            <EnvironmentOutlined />
-            <Text type="secondary">{record.location}</Text>
-          </Space>
+          {record.type === 'mcp' ? (
+            <Text type="secondary">{record.organization_name || record.organization_id}</Text>
+          ) : (
+            <Space>
+              <EnvironmentOutlined />
+              <Text type="secondary">{record.location}</Text>
+            </Space>
+          )}
         </Space>
       ),
     },
@@ -99,11 +119,15 @@ const ProfileSessions: React.FC = () => {
       title: t('session.ipAddress'),
       dataIndex: 'ip_address',
       key: 'ip_address',
-      render: (ip: string) => (
-        <Space>
-          <GlobalOutlined />
-          <span>{ip}</span>
-        </Space>
+      render: (ip: string, record: API.SessionInfo) => (
+        record.type === 'mcp' ? (
+          <Text type="secondary">-</Text>
+        ) : (
+          <Space>
+            <GlobalOutlined />
+            <span>{ip}</span>
+          </Space>
+        )
       ),
     },
     {
@@ -159,19 +183,16 @@ const ProfileSessions: React.FC = () => {
     <Space direction="vertical" style={{ padding: 8, width: '100%' }}>
       <Space direction="horizontal" style={{ float: 'right' }}>
         {sessions.length > 1 && (
-          <Popconfirm
-            title={t('session.confirmTerminateAll')}
-            onConfirm={handleTerminateOtherSessions}
-            okText={tCommon('confirm')}
-            cancelText={tCommon('cancel')}
+          <Button
+            danger
+            loading={terminatingAll}
+            onClick={() => {
+              setIncludeMCP(false);
+              setTerminateOthersOpen(true);
+            }}
           >
-            <Button
-              danger
-              loading={terminatingAll}
-            >
-              {t('session.terminateOthers')}
-            </Button>
-          </Popconfirm>
+            {t('session.terminateOthers')}
+          </Button>
         )}
         <Button onClick={() => fetchSessions()} loading={loading}>{tCommon('refresh')}</Button>
       </Space>
@@ -186,6 +207,29 @@ const ProfileSessions: React.FC = () => {
           pagination={false}
         />
       )}
+      <Modal
+        title={t('session.terminateOthers')}
+        open={terminateOthersOpen}
+        onCancel={() => {
+          setTerminateOthersOpen(false);
+          setIncludeMCP(false);
+        }}
+        onOk={() => handleTerminateOtherSessions()}
+        confirmLoading={terminatingAll}
+        okText={tCommon('confirm')}
+        cancelText={tCommon('cancel')}
+        okButtonProps={{ danger: true }}
+      >
+        <Space direction="vertical">
+          <span>{t('session.confirmTerminateAll')}</span>
+          <Checkbox
+            checked={includeMCP}
+            onChange={(event) => setIncludeMCP(event.target.checked)}
+          >
+            {t('session.includeMCP', { defaultValue: 'Also terminate MCP sessions' })}
+          </Checkbox>
+        </Space>
+      </Modal>
     </Space>
   );
 };

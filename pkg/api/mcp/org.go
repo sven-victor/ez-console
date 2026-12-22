@@ -26,6 +26,8 @@ const (
 	mcpOAuthScopeContextKey        = "mcp_oauth_scope"
 	mcpOAuthOrganizationContextKey = "mcp_oauth_organization_id"
 	mcpOAuthAuthenticatedKey       = "mcp_oauth_authenticated"
+	mcpOAuthSessionContextKey      = "mcp_oauth_session_id"
+	mcpOAuthAllowedToolsContextKey = "mcp_oauth_allowed_tools"
 )
 
 // ResolveMCPOrganization selects exactly one organization for an /api/mcp request.

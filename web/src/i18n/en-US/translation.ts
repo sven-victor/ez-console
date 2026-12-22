@@ -165,6 +165,10 @@ export default {
     mfaRequired: 'Complete MFA enrollment to continue authorizing this application.',
     passwordTitle: 'Change your password',
     passwordRequired: 'Change your password to continue authorizing this application.',
+    tools: 'Tools',
+    toolsLoading: 'Loading tools...',
+    toolsEmpty: 'No tools are available for this organization.',
+    toolsRequired: 'Select at least one tool.',
   },
   common: {
     save: 'Save',

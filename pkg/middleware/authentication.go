@@ -391,7 +391,7 @@ func jwtMiddleware(c *gin.Context, tokenString string) (err error) {
 	}
 	if time.Now().After(cs.ExpiredAt) {
 		_ = cache.Sessions.Delete(ctx, tokenHash)
-		db.Session(ctx).Model(&model.Session{}).Where("token = ?", tokenHash).Update("is_valid", false)
+		db.Session(ctx).Model(&model.Session{}).Where("token = ? AND (type = ? OR type = '' OR type IS NULL)", tokenHash, model.SessionTypeConsole).Update("is_valid", false)
 		return util.NewErrorMessage("E4011", "Session expired, please login again")
 	}
 	// --- Session idle timeout check (based on last activity, not token issuance) ---
@@ -507,7 +507,7 @@ func jwtMiddleware(c *gin.Context, tokenString string) (err error) {
 // instead of the user's persisted roles.
 func rebuildSessionCache(ctx context.Context, tokenHash, userID string) (cache.CachedSession, error) {
 	var session model.Session
-	if err := db.Session(ctx).Where("token = ? AND is_valid = ?", tokenHash, true).
+	if err := db.Session(ctx).Where("token = ? AND is_valid = ? AND (type = ? OR type = '' OR type IS NULL)", tokenHash, true, model.SessionTypeConsole).
 		First(&session).Error; err != nil {
 		return cache.CachedSession{}, util.NewErrorMessage("E4011", "Session expired, please login again", err)
 	}

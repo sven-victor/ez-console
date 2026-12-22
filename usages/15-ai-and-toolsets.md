@@ -1300,6 +1300,10 @@ Phase 1 supports **CIMD** (Client ID Metadata Documents) and **DCR** (Dynamic Cl
 
 Connect an MCP client such as MCP Inspector to `http://localhost:<port>/api/mcp` with an empty Client ID and Client Secret. The client registers or presents a CIMD URL, then opens the browser for login and consent at `/console/mcp/oauth/authorize`.
 
+Each approval creates a separate MCP grant session. The consent page lists the tools the signed-in user's current roles allow in the selected organization, and every returned tool is selected by default. Approve requires at least one selected tool. After consent, `/api/mcp` exposes only tools that are both on the grant allowlist and still allowed by the user's current roles. Changing the allowlist requires terminating the grant and authorizing again. Tokens issued before this allowlist existed keep the previous role-only behavior.
+
+Profile session management lists console login sessions and MCP grant sessions together. Terminating an MCP session revokes that grant. "Sign out other sessions" asks whether to include MCP sessions; the checkbox starts unchecked.
+
 #### Organization resolution
 
 Each `/api/mcp` request is bound to exactly one organization:

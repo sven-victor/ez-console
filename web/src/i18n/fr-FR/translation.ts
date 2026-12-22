@@ -164,6 +164,10 @@ export default {
     mfaRequired: 'Terminez l\'inscription MFA pour continuer à autoriser cette application.',
     passwordTitle: 'Modifier votre mot de passe',
     passwordRequired: 'Modifiez votre mot de passe pour continuer à autoriser cette application.',
+    tools: 'Outils',
+    toolsLoading: 'Chargement des outils...',
+    toolsEmpty: 'Aucun outil n\'est disponible pour cette organisation.',
+    toolsRequired: 'Sélectionnez au moins un outil.',
   },
   common: {
     save: 'Enregistrer',

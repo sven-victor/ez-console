@@ -222,6 +222,10 @@ export default {
     terminateAllFailed: 'Det gick inte att avsluta andra sessioner',
     currentSession: 'Nuvarande session',
     noSessions: 'Inga sessionsposter',
+    type: 'Typ',
+    typeConsole: 'Konsol',
+    typeMCP: 'MCP',
+    includeMCP: 'Avsluta även MCP-sessioner',
   },
   validation: {
     emailRequired: 'Vänligen ange din e-post',

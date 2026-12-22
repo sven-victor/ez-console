@@ -222,6 +222,10 @@ export default {
     terminateAllFailed: 'فشل إنهاء الجلسات الأخرى',
     currentSession: 'الجلسة الحالية',
     noSessions: 'لا توجد سجلات جلسات',
+    type: 'النوع',
+    typeConsole: 'وحدة التحكم',
+    typeMCP: 'MCP',
+    includeMCP: 'إنهاء جلسات MCP أيضاً',
   },
   validation: {
     emailRequired: 'الرجاء إدخال بريدك الإلكتروني',

@@ -32,3 +32,21 @@ export async function getMcpoAuthAuthorizationRequest(
     }
   );
 }
+
+/** List MCP OAuth consent tools Returns the current user's role-allowed tools for the selected organization. Requires a console login JWT. GET /api/mcp/oauth/request/${param0}/tools */
+export async function getMcpoAuthConsentTools(
+  params: API.getMCPOAuthConsentToolsParams,
+  options?: { [key: string]: any }
+) {
+  const { request_id: param0, ...queryParams } = params;
+  return request<API.ResponseMcpapiConsentToolsResponse>(
+    `/api/mcp/oauth/request/${param0}/tools`,
+    {
+      method: "GET",
+      params: {
+        ...queryParams,
+      },
+      ...(options || {}),
+    }
+  );
+}

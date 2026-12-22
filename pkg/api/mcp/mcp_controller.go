@@ -28,6 +28,7 @@ import (
 	"github.com/spf13/viper"
 	"github.com/sven-victor/ez-console/pkg/cache"
 	"github.com/sven-victor/ez-console/pkg/middleware"
+	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/service"
 	"github.com/sven-victor/ez-console/pkg/toolset"
 	"github.com/sven-victor/ez-console/pkg/util"
@@ -44,8 +45,11 @@ var (
 	mcpServerCacheOnce sync.Once
 )
 
-func mcpServerCacheKey(accountID, organizationID string) string {
-	return accountID + ":" + organizationID
+func mcpServerCacheKey(accountID, organizationID, grantID string) string {
+	if grantID == "" {
+		return accountID + ":" + organizationID
+	}
+	return accountID + ":" + organizationID + ":" + grantID
 }
 
 // mcpGinContextKey carries the Gin context across the MCP SDK handler.
@@ -121,7 +125,8 @@ func NewMCPController(svc *service.Service) *MCPController {
 			return nil
 		}
 
-		cacheKey := mcpServerCacheKey(accountID, organizationID)
+		grantID := ctx.GetString(mcpOAuthSessionContextKey)
+		cacheKey := mcpServerCacheKey(accountID, organizationID, grantID)
 		server, err := servers.Get(r.Context(), cacheKey)
 		if errors.Is(err, cache.ErrCacheMiss) {
 			server = mcp.NewServer(&mcp.Implementation{Name: serviceName, Version: version}, nil)
@@ -133,6 +138,11 @@ func NewMCPController(svc *service.Service) *MCPController {
 			if toolSetErr != nil {
 				level.Error(logger).Log("msg", "Failed to get tool sets", "error", toolSetErr)
 				return nil
+			}
+			if allowed, ok := ctx.Get(mcpOAuthAllowedToolsContextKey); ok {
+				if tools, ok := allowed.([]model.MCPOAuthAllowedTool); ok {
+					toolSets = filterMCPToolSetsByAllowlist(ctx, toolSets, tools)
+				}
 			}
 			tools, toolsErr := exposeMCPTools(ctx, toolSets)
 			if toolsErr != nil {

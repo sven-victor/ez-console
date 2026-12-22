@@ -65,6 +65,7 @@ func (e *authorizeTestEnv) issueMCPAccessToken(t *testing.T) string {
 		user = *created
 	}
 	e.ensureOrgMemberRole(t, &user)
+	e.ensureConsentAccess(t, &user)
 	clientID, code := e.issueAuthorizationCode(t)
 	ok := e.postForm(t, "/api/mcp/oauth/token", tokenForm(
 		clientID, code, authorizeTestVerifier, authorizeTestRedirectURI, authorizeTestResource,
