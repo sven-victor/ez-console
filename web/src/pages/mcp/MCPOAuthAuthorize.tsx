@@ -50,7 +50,6 @@ interface MCPOAuthAuthorizeProps {
 const useStyle = createStyles(({ css, isDarkMode }) => {
   return {
     pageContainer: css`
-      position: relative;
       height: 100vh;
       display: flex;
       justify-content: center;
@@ -62,20 +61,21 @@ const useStyle = createStyles(({ css, isDarkMode }) => {
       `}
     `,
     pageCard: css`
+      position: relative;
       width: 640px;
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.1);
     `,
     cornerControls: css`
       position: absolute;
-      top: 12px;
-      right: 16px;
+      top: 0;
+      right: 0;
       display: flex;
       align-items: center;
-      gap: 8px;
     `,
     title: css`
       text-align: center;
+      margin-top: 28px;
       margin-bottom: 20px;
     `,
   };
@@ -424,14 +424,14 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
   if (needsPasswordChange) {
     return (
       <div className={classNames(styles.pageContainer, 'mcp-oauth-authorize-page')}>
-        <ConsentCornerControls
-          transformLangConfig={transformLangConfig}
-          showOrganizationSwitch={enableMultiOrg}
-          organizationId={organizationId}
-          organizations={organizations}
-          onOrganizationChange={handleOrganizationChange}
-        />
         <Card className={classNames(styles.pageCard, 'mcp-oauth-authorize-card')}>
+          <ConsentCornerControls
+            transformLangConfig={transformLangConfig}
+            showOrganizationSwitch={enableMultiOrg}
+            organizationId={organizationId}
+            organizations={organizations}
+            onOrganizationChange={handleOrganizationChange}
+          />
           <div className={classNames(styles.title, 'mcp-oauth-authorize-title')}>
             <Title level={3}>{t('mcpOAuth.passwordTitle', { defaultValue: 'Change your password' })}</Title>
             <Paragraph>
@@ -456,14 +456,14 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
   if (needsMfaEnrollment) {
     return (
       <div className={classNames(styles.pageContainer, 'mcp-oauth-authorize-page')}>
-        <ConsentCornerControls
-          transformLangConfig={transformLangConfig}
-          showOrganizationSwitch={enableMultiOrg}
-          organizationId={organizationId}
-          organizations={organizations}
-          onOrganizationChange={handleOrganizationChange}
-        />
         <Card className={classNames(styles.pageCard, 'mcp-oauth-authorize-card')}>
+          <ConsentCornerControls
+            transformLangConfig={transformLangConfig}
+            showOrganizationSwitch={enableMultiOrg}
+            organizationId={organizationId}
+            organizations={organizations}
+            onOrganizationChange={handleOrganizationChange}
+          />
           <div className={classNames(styles.title, 'mcp-oauth-authorize-title')}>
             <Title level={3}>{t('mcpOAuth.mfaTitle', { defaultValue: 'Set up multi-factor authentication' })}</Title>
             <Paragraph>
@@ -491,8 +491,8 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
   if (!details) {
     return (
       <div className={classNames(styles.pageContainer, 'mcp-oauth-authorize-page')}>
-        <ConsentCornerControls transformLangConfig={transformLangConfig} />
         <Card className={classNames(styles.pageCard, 'mcp-oauth-authorize-card')}>
+          <ConsentCornerControls transformLangConfig={transformLangConfig} />
           <Alert
             type="error"
             showIcon
@@ -505,14 +505,14 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
 
   return (
     <div className={classNames(styles.pageContainer, 'mcp-oauth-authorize-page')}>
-      <ConsentCornerControls
-        transformLangConfig={transformLangConfig}
-        showOrganizationSwitch={enableMultiOrg}
-        organizationId={organizationId}
-        organizations={organizations}
-        onOrganizationChange={handleOrganizationChange}
-      />
       <Card className={classNames(styles.pageCard, 'mcp-oauth-authorize-card')}>
+        <ConsentCornerControls
+          transformLangConfig={transformLangConfig}
+          showOrganizationSwitch={enableMultiOrg}
+          organizationId={organizationId}
+          organizations={organizations}
+          onOrganizationChange={handleOrganizationChange}
+        />
         <div className={classNames(styles.title, 'mcp-oauth-authorize-title')}>
           <Title level={3}>{t('mcpOAuth.title', { defaultValue: 'Authorize application' })}</Title>
           <Paragraph>
