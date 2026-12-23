@@ -214,7 +214,6 @@ func serviceAuthenticationMiddleware(c *gin.Context, accessKey, secretKey string
 		First(&key).Error; err != nil {
 		return util.NewErrorMessage("E4011", "Invalid authentication token")
 	}
-	db.Session(ctx).Model(key.ServiceAccountAccessKey).Select("LastUsed").Update("LastUsed", time.Now())
 	if key.IsExpired() {
 		return util.NewErrorMessage("E4011", "Authentication token has expired")
 	}
@@ -280,8 +279,9 @@ func serviceAuthenticationMiddleware(c *gin.Context, accessKey, secretKey string
 			PolicyDocument: csa.PolicyDocument,
 		}}, roles...)
 	}
-	// Update the last access time of the service account
-	db.Session(ctx).Model(&model.ServiceAccount{}).Where("resource_id = ?", csa.ResourceID).Select("LastAccess").Update("last_access", time.Now())
+	now := time.Now()
+	cache.RecordDelayedWrite(cache.DelayedWriteSAAccessKeyLastUsed, key.AccessKeyID, now)
+	cache.RecordDelayedWrite(cache.DelayedWriteSALastAccess, csa.ResourceID, now)
 
 	c.Set("service_account", &serviceAccount)
 	c.Set("service_account_id", serviceAccount.ResourceID)
@@ -474,7 +474,7 @@ func jwtMiddleware(c *gin.Context, tokenString string) (err error) {
 	// --- Update LastActiveAt in cache; the flusher writes it to the database ---
 	now := time.Now()
 	cs.LastActiveAt = now
-	cache.RecordSessionLastActive(tokenHash, now)
+	cache.RecordDelayedWrite(cache.DelayedWriteSessionLastActive, cs.SessionID, now)
 	_ = cache.Sessions.Set(ctx, tokenHash, cs)
 
 	// --- Build a model.Session for context (lightweight, no DB load) ---
@@ -543,7 +543,7 @@ func rebuildSessionCache(ctx context.Context, tokenHash, userID string) (cache.C
 	}
 
 	user.Source = session.Source
-	if pending, ok := cache.PendingSessionLastActive(tokenHash); ok && pending.After(session.LastActiveAt) {
+	if pending, ok := cache.PendingDelayedWrite(cache.DelayedWriteSessionLastActive, session.ResourceID); ok && pending.After(session.LastActiveAt) {
 		session.LastActiveAt = pending
 	}
 

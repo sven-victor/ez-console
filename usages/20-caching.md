@@ -12,6 +12,7 @@ For multi-node networking and EventBus setup, see [Distributed Deployment](./19-
 - [Core APIs](#core-apis)
 - [Invalidation](#invalidation)
 - [Auth Hot Path (Sessions & Roles)](#auth-hot-path-sessions--roles)
+- [Delayed Writes](#delayed-writes)
 - [Settings & Organizations](#settings--organizations)
 - [Clear Site Cache API](#clear-site-cache-api)
 - [Configuration](#configuration)
@@ -176,10 +177,63 @@ Authentication middleware (`pkg/middleware/authentication.go`):
 2. `cache.Sessions.Get(ctx, tokenHash)`; on miss → `rebuildSessionCache` from DB → `Set`
 3. Validate `IsValid`, expiry, idle timeout, user status, password expiry, MFA rules
 4. For each role ID on the session → `cache.Roles.GetOrLoad` (DB preload Permissions + AIToolPermissions on miss)
-5. Update `LastActiveAt` in L1 and DB
+5. Update `LastActiveAt` in L1 and record a delayed write for `t_session.last_active_at`
 6. Put `user`, `session`, `roles` into Gin context
 
-Service-account auth uses `cache.ServiceAccounts` similarly (role IDs + policy; roles from `cache.Roles`).
+Service-account auth uses `cache.ServiceAccounts` similarly (role IDs + policy; roles from `cache.Roles`). After a successful Basic Auth, it records delayed writes for `last_used` and `last_access`.
+
+## Delayed Writes
+
+Some timestamps are updated on almost every request, but they are display or idle-tracking fields. Losing a few seconds of freshness is acceptable. Those writes go through the process-local delayed-write cache in `pkg/cache/delayed_write.go` instead of hitting the database on the request path.
+
+This is **not** a substitute for `TypedCache` or `EphemeralTokenService`. Login state, permission changes, revocations, and one-time tokens still write immediately.
+
+### When to use it
+
+Use a delayed-write channel when all of these are true:
+
+- The same row is updated very frequently
+- The stored value is a latest timestamp, or another value that can be merged by keeping the newest record
+- Readers can tolerate up to one flush interval of delay
+- A process crash may drop writes that have not been flushed yet
+
+Do **not** use it for uniqueness, counters that must not skip, or any state that authorization decisions depend on.
+
+### API
+
+```go
+cache.RegisterDelayedWriteChannel(channel, flush)
+cache.RecordDelayedWrite(channel, key, at)
+pending, ok := cache.PendingDelayedWrite(channel, key)
+err := cache.FlushDelayedWrites(ctx)
+```
+
+- `RegisterDelayedWriteChannel` binds a channel name to a batch flush function. Registering the same channel again replaces the flush function and clears that channel's pending map.
+- `RecordDelayedWrite` keeps only the latest timestamp for `(channel, key)`.
+- `PendingDelayedWrite` lets a read path overlay a value that has not been flushed yet.
+- One background goroutine flushes every registered channel every `DelayedWritePersistInterval` (30s). `cache.Init` starts it. Each service registers its own flushers after cache init, for example `RegisterSessionDelayedWriteChannels` and `RegisterServiceAccountDelayedWriteChannels`. Process shutdown calls `StopDelayedWriteFlusher`, which flushes remaining entries.
+
+Each channel flush receives a snapshot `map[key]time`. The generic writer swaps the pending map first, so requests that arrive during a flush go into a new map. If a channel flush fails, that snapshot is merged back and a newer pending value wins. Other channels still flush.
+
+### Built-in channels
+
+| Channel | Key | Column |
+|---------|-----|--------|
+| `session_last_active` | `t_session.resource_id` | `last_active_at` for console and MCP sessions |
+| `sa_access_key_last_used` | `access_key_id` | `t_service_account_access_key.last_used` |
+| `sa_last_access` | service account `resource_id` | `t_service_account.last_access` |
+
+Console JWT auth and MCP OAuth token lookup both record `session_last_active`. Service-account auth records the two SA channels only after the credentials succeed.
+
+Session rebuild, the profile session list, and service-account list/detail reads overlay pending timestamps so the UI does not wait for the next flush.
+
+### Adding a channel
+
+1. Add a `DelayedWriteChannel` constant in `pkg/cache`.
+2. Write a flush function in the matching service file that updates one row per pending key.
+3. Register that channel from the same service file, and call the register function from `NewService`.
+4. Replace the hot-path `UPDATE` with `RecordDelayedWrite`.
+5. If a read API should show the latest value immediately, overlay `PendingDelayedWrite`.
 
 ## Settings & Organizations
 
@@ -242,6 +296,7 @@ Prometheus metrics (`pkg/cache/metrics.go`):
 | **AI toolsets provider** | `toolset.NewCachedToolSetsProvider` — `sync.Once` process-lifetime memoization of a toolset map for one chat options factory, not a TTL cache. |
 | **HTTP static assets** | `Cache-Control` headers for frontend files only. |
 | **Task in-memory queue** | Worker claim buffer; DB remains the authoritative task queue ([Task Management](./17-task-management.md)). |
+| **Delayed-write cache** | Process-local pending timestamps flushed in batches. See [Delayed Writes](#delayed-writes). |
 
 ## Unused / Legacy Code
 
@@ -270,7 +325,8 @@ Do not document or rely on these as the live application cache path. Prefer `pkg
 | Stale settings/roles after update | Direct `Delete` without broadcast | Use `PublishInvalidate` |
 | OAuth/MFA fails intermittently across nodes | Tokens stored only in memory on one node | Use DB ephemeral tokens; enable cluster + shared DB |
 | Clear-cache in UI did not fix other instances | API clears current node only | Invalidate with `*` on each logical cache, or hit clear-cache on each node / wait for TTL |
-| High DB load on auth | Session/role cache thrashing or EventBus down | Check metrics; verify gossip; ensure TTLs not overridden incorrectly in forks |
+| High DB load on auth | Session/role cache thrashing, EventBus down, or a hot path still writing `last_active_at` / SA timestamps on every request | Check metrics; verify gossip; confirm delayed-write channels are registered and the flusher is running |
+| Session or SA last-used time looks stale | Delayed write has not flushed yet, or the read path did not overlay `PendingDelayedWrite` | Wait up to 30s, or overlay the pending timestamp on that read API |
 | Expecting Redis to hold sessions | Misreading legacy config | Redis is not wired; sessions are L1 + DB |
 
 ## Next Steps

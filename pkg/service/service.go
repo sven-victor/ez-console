@@ -80,6 +80,8 @@ func NewService(ctx context.Context, opts ...ServiceOption) *Service {
 	if err := cache.Init(&cfg.Cache, db.Session); err != nil {
 		panic("failed to initialize cache: " + err.Error())
 	}
+	RegisterSessionDelayedWriteChannels()
+	RegisterServiceAccountDelayedWriteChannels()
 
 	settingService := options.settingServiceFactory(ctx)
 	emailService := options.emailServiceFactory(settingService)

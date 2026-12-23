@@ -27,7 +27,22 @@ import (
 	"github.com/sven-victor/ez-console/pkg/db"
 	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-utils/safe"
+	"gorm.io/gorm"
 )
+
+// RegisterSessionDelayedWriteChannels registers the session last-active delayed writer.
+func RegisterSessionDelayedWriteChannels() {
+	cache.RegisterDelayedWriteChannel(cache.DelayedWriteSessionLastActive, flushSessionLastActive)
+}
+
+func flushSessionLastActive(ctx context.Context, tx *gorm.DB, pending map[string]time.Time) error {
+	for sessionID, at := range pending {
+		if err := tx.Model(&model.Session{}).Where("resource_id = ?", sessionID).Update("last_active_at", at).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
 type sessionService struct {
 	baseService GeoIPService
@@ -133,7 +148,7 @@ func (s *sessionService) GetUserSessions(ctx context.Context, userID string, cur
 			IPAddress:    session.IPAddress,
 			UserAgent:    session.UserAgent,
 			CreatedAt:    session.CreatedAt,
-			LastActiveAt: session.LastActiveAt,
+			LastActiveAt: sessionLastActiveAt(session),
 			ExpiresAt:    session.ExpiredAt,
 			IsCurrent:    session.ResourceID == currentSessionID,
 		}
@@ -149,6 +164,13 @@ func (s *sessionService) GetUserSessions(ctx context.Context, userID string, cur
 	}
 
 	return sessionInfos, nil
+}
+
+func sessionLastActiveAt(session model.Session) time.Time {
+	if pending, ok := cache.PendingDelayedWrite(cache.DelayedWriteSessionLastActive, session.ResourceID); ok && pending.After(session.LastActiveAt) {
+		return pending
+	}
+	return session.LastActiveAt
 }
 
 func (s *sessionService) fillMCPSessionInfo(ctx context.Context, session *model.Session, info *SessionInfo) {

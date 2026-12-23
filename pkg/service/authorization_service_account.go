@@ -22,12 +22,37 @@ import (
 	"sync"
 	"time"
 
+	"github.com/sven-victor/ez-console/pkg/cache"
 	"github.com/sven-victor/ez-console/pkg/db"
 	"github.com/sven-victor/ez-console/pkg/middleware"
 	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/util"
 	"gorm.io/gorm"
 )
+
+// RegisterServiceAccountDelayedWriteChannels registers service-account delayed writers.
+func RegisterServiceAccountDelayedWriteChannels() {
+	cache.RegisterDelayedWriteChannel(cache.DelayedWriteSAAccessKeyLastUsed, flushSAAccessKeyLastUsed)
+	cache.RegisterDelayedWriteChannel(cache.DelayedWriteSALastAccess, flushSALastAccess)
+}
+
+func flushSAAccessKeyLastUsed(ctx context.Context, tx *gorm.DB, pending map[string]time.Time) error {
+	for accessKeyID, at := range pending {
+		if err := tx.Model(&model.ServiceAccountAccessKey{}).Where("access_key_id = ?", accessKeyID).Update("last_used", at).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func flushSALastAccess(ctx context.Context, tx *gorm.DB, pending map[string]time.Time) error {
+	for saID, at := range pending {
+		if err := tx.Model(&model.ServiceAccount{}).Where("resource_id = ?", saID).Update("last_access", at).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
 type serviceAccountService struct{}
 
@@ -103,6 +128,9 @@ func (s *serviceAccountService) GetServiceAccountList(ctx context.Context, page,
 		return nil, 0, err
 	}
 
+	for i := range serviceAccounts {
+		overlayServiceAccountLastAccess(&serviceAccounts[i])
+	}
 	return serviceAccounts, total, nil
 }
 
@@ -114,6 +142,7 @@ func (s *serviceAccountService) GetServiceAccountByID(ctx context.Context, id st
 	if err != nil {
 		return nil, err
 	}
+	overlayServiceAccountLastAccess(&serviceAccount)
 	return &serviceAccount, nil
 }
 
@@ -202,7 +231,39 @@ func (s *serviceAccountService) GetServiceAccountAccessKeys(ctx context.Context,
 	}
 	var accessKeys []model.ServiceAccountAccessKey
 	err = db.Session(ctx).Where("service_account_id = ?", serviceAccountID).Find(&accessKeys).Error
-	return accessKeys, err
+	if err != nil {
+		return nil, err
+	}
+	for i := range accessKeys {
+		overlayServiceAccountAccessKeyLastUsed(&accessKeys[i])
+	}
+	return accessKeys, nil
+}
+
+func overlayServiceAccountLastAccess(sa *model.ServiceAccount) {
+	if sa == nil {
+		return
+	}
+	pending, ok := cache.PendingDelayedWrite(cache.DelayedWriteSALastAccess, sa.ResourceID)
+	if !ok {
+		return
+	}
+	if sa.LastAccess == nil || pending.After(*sa.LastAccess) {
+		sa.LastAccess = &pending
+	}
+}
+
+func overlayServiceAccountAccessKeyLastUsed(key *model.ServiceAccountAccessKey) {
+	if key == nil {
+		return
+	}
+	pending, ok := cache.PendingDelayedWrite(cache.DelayedWriteSAAccessKeyLastUsed, key.AccessKeyID)
+	if !ok {
+		return
+	}
+	if key.LastUsed == nil || pending.After(*key.LastUsed) {
+		key.LastUsed = &pending
+	}
 }
 
 // CreateServiceAccountAccessKey creates an access key for a service account

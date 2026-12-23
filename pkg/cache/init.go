@@ -150,8 +150,8 @@ func PublishInvalidate(ctx context.Context, cacheName, key string) {
 func Init(_ *config.CacheConfig, session DBSessionFunc) error {
 	ResetCacheRegistry()
 	if session != nil {
-		SetSessionActivityDB(session)
-		StartSessionLastActiveFlusher()
+		SetDelayedWriteDB(session)
+		StartDelayedWriteFlusher()
 	}
 
 	Sessions = NewTypedCache[CachedSession]("session:", sessionCacheTTL, nil, defaultGCInterval)

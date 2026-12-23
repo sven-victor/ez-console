@@ -129,6 +129,8 @@ server:
 	require.NoError(t, err)
 	require.NoError(t, db.InitDB(context.Background(), config.GetConfig()))
 	require.NoError(t, cache.Init(&config.GetConfig().Cache, db.Session))
+	service.RegisterSessionDelayedWriteChannels()
+	service.RegisterServiceAccountDelayedWriteChannels()
 
 	gdb := db.Session(context.Background())
 	require.NoError(t, gdb.AutoMigrate(

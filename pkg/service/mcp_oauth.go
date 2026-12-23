@@ -552,7 +552,7 @@ func (s *mcpOAuthService) LookupAccessToken(ctx context.Context, raw string) (*m
 		return nil, err
 	}
 	if row.SessionID != "" {
-		_ = s.db(ctx).Model(&model.Session{}).Where("resource_id = ?", row.SessionID).Update("last_active_at", time.Now()).Error
+		cache.RecordDelayedWrite(cache.DelayedWriteSessionLastActive, row.SessionID, time.Now())
 	}
 	return &row, nil
 }

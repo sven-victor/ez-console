@@ -537,7 +537,7 @@ func newServer(ctx context.Context, serviceName string, engineOptions []withEngi
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		level.Error(logger).Log("msg", "Server forced to shutdown", "error", err)
 	}
-	cache.StopSessionLastActiveFlusher()
+	cache.StopDelayedWriteFlusher()
 
 	stopCh := signals.SetupSignalHandler(logger)
 	stopCh.Wait()
