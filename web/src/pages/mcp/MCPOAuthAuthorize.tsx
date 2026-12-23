@@ -33,6 +33,9 @@ import { clearMCPOAuthLoginReturnUrl, userNeedsMfaEnrollment } from '@/utils/mcp
 import {
   classifyMCPOAuthLookupFailure,
   readMCPOAuthApiFailure,
+  readMCPOAuthSelectedTools,
+  resolveMCPOAuthSelectedTools,
+  saveMCPOAuthSelectedTools,
   userNeedsPasswordChange,
 } from '@/utils/mcpOAuthConsent';
 
@@ -244,7 +247,6 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
       }
       const nextToolsets = data?.toolsets || [];
       setToolsets(nextToolsets);
-      setSelectedTools(nextToolsets.flatMap((set) => (set.tools || []).map((tool) => `${set.id}:${tool.name}`)));
     }).catch((err) => {
       if (cancelled) {
         return;
@@ -267,6 +269,18 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
       cancelled = true;
     };
   }, [requestId, user, organizationId, needsPasswordChange, needsMfaEnrollment]);
+
+  useEffect(() => {
+    const available = toolsets.flatMap((set) => (set.tools || []).map((tool) => `${set.id}:${tool.name}`));
+    if (available.length === 0) {
+      setSelectedTools([]);
+      return;
+    }
+    const saved = user?.id && details?.client_id && organizationId
+      ? readMCPOAuthSelectedTools(user.id, details.client_id, organizationId)
+      : null;
+    setSelectedTools(resolveMCPOAuthSelectedTools(available, saved));
+  }, [toolsets, user?.id, details?.client_id, organizationId]);
 
   const organizationOptions = useMemo(() => {
     return (organizations || []).map((org) => ({
@@ -305,6 +319,9 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
       if (!data?.redirect_to) {
         goToError();
         return;
+      }
+      if (approve && user?.id && details?.client_id && organizationId) {
+        saveMCPOAuthSelectedTools(user.id, details.client_id, organizationId, selectedTools);
       }
       window.location.href = data.redirect_to;
     } catch (err) {
@@ -457,13 +474,15 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
           />
         )}
         <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-          <div>
-            <Text type="secondary">{t('mcpOAuth.client', { defaultValue: 'Application' })}</Text>
-            <div>{details.client_name || details.client_id}</div>
-          </div>
-          <div>
-            <Text type="secondary">{t('mcpOAuth.scope', { defaultValue: 'Requested scope' })}</Text>
-            <div>{details.scope || 'mcp'}</div>
+          <div style={{ display: 'flex', gap: 24 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <Text type="secondary">{t('mcpOAuth.client', { defaultValue: 'Application' })}</Text>
+              <div>{details.client_name || details.client_id}</div>
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <Text type="secondary">{t('mcpOAuth.scope', { defaultValue: 'Requested scope' })}</Text>
+              <div>{details.scope || 'mcp'}</div>
+            </div>
           </div>
           {details.redirect_uri && (
             <div>
@@ -485,7 +504,7 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
           )}
           <div>
             <Text type="secondary">{t('mcpOAuth.tools', { defaultValue: 'Tools' })}</Text>
-            <div style={{ marginTop: 8, maxHeight: 280, overflow: 'auto' }}>
+            <div style={{ marginTop: 8, maxHeight: 336, overflow: 'auto' }}>
               {toolsLoading ? (
                 <Text type="secondary">{t('mcpOAuth.toolsLoading', { defaultValue: 'Loading tools...' })}</Text>
               ) : toolsets.length === 0 ? (

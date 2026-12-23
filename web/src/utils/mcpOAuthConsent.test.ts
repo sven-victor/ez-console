@@ -18,9 +18,37 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   classifyMCPOAuthLookupFailure,
+  readMCPOAuthSelectedTools,
+  resolveMCPOAuthSelectedTools,
+  saveMCPOAuthSelectedTools,
   userNeedsOrganizationRefresh,
   userNeedsPasswordChange,
 } from './mcpOAuthConsent.ts';
+
+function installLocalStorage() {
+  const store = new Map<string, string>();
+  const previous = globalThis.localStorage;
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem(key: string) {
+        return store.has(key) ? store.get(key)! : null;
+      },
+      setItem(key: string, value: string) {
+        store.set(key, String(value));
+      },
+      removeItem(key: string) {
+        store.delete(key);
+      },
+    },
+  });
+  return () => {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: previous,
+    });
+  };
+}
 
 test('refreshes the current user when login payload omitted organizations', () => {
   assert.equal(userNeedsOrganizationRefresh({ id: 'u1' }), true);
@@ -99,6 +127,39 @@ test('keeps a 400 lookup or consent failure on the consent page', () => {
     code: 'E4001',
     message: 'organization_id is required',
   }), 'other');
+});
+
+test('restores the last approved tool list for the same user, client, and organization', () => {
+  const restore = installLocalStorage();
+  try {
+    saveMCPOAuthSelectedTools('user-1', 'client-1', 'org-1', ['set-a:tool-1', 'set-a:tool-2']);
+    assert.deepEqual(readMCPOAuthSelectedTools('user-1', 'client-1', 'org-1'), ['set-a:tool-1', 'set-a:tool-2']);
+    assert.equal(readMCPOAuthSelectedTools('user-1', 'client-2', 'org-1'), null);
+    assert.deepEqual(
+      resolveMCPOAuthSelectedTools(
+        ['set-a:tool-1', 'set-a:tool-2', 'set-b:tool-3'],
+        readMCPOAuthSelectedTools('user-1', 'client-1', 'org-1'),
+      ),
+      ['set-a:tool-1', 'set-a:tool-2'],
+    );
+  } finally {
+    restore();
+  }
+});
+
+test('falls back to every available tool when the saved list is empty or stale', () => {
+  assert.deepEqual(
+    resolveMCPOAuthSelectedTools(['set-a:tool-1', 'set-a:tool-2'], null),
+    ['set-a:tool-1', 'set-a:tool-2'],
+  );
+  assert.deepEqual(
+    resolveMCPOAuthSelectedTools(['set-a:tool-1', 'set-a:tool-2'], ['set-z:gone']),
+    ['set-a:tool-1', 'set-a:tool-2'],
+  );
+  assert.deepEqual(
+    resolveMCPOAuthSelectedTools(['set-a:tool-1', 'set-a:tool-2'], ['set-a:tool-2', 'set-z:gone']),
+    ['set-a:tool-2'],
+  );
 });
 
 test('keeps a 403 lookup or consent failure on the consent page', () => {

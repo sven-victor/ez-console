@@ -79,6 +79,54 @@ export function readMCPOAuthApiFailure(err: unknown): MCPOAuthApiFailure {
   return { code: '', message: String(err) };
 }
 
+const MCP_OAUTH_SELECTED_TOOLS_KEY = 'mcpOAuth.selectedTools';
+
+function mcpOAuthSelectedToolsStorageKey(userId: string, clientId: string, organizationId: string): string {
+  return `${MCP_OAUTH_SELECTED_TOOLS_KEY}:${userId}:${clientId}:${organizationId}`;
+}
+
+export function readMCPOAuthSelectedTools(userId: string, clientId: string, organizationId: string): string[] | null {
+  if (!userId || !clientId || !organizationId) {
+    return null;
+  }
+  try {
+    const raw = localStorage.getItem(mcpOAuthSelectedToolsStorageKey(userId, clientId, organizationId));
+    if (!raw) {
+      return null;
+    }
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.some((item) => typeof item !== 'string')) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveMCPOAuthSelectedTools(userId: string, clientId: string, organizationId: string, tools: string[]): void {
+  if (!userId || !clientId || !organizationId) {
+    return;
+  }
+  try {
+    localStorage.setItem(
+      mcpOAuthSelectedToolsStorageKey(userId, clientId, organizationId),
+      JSON.stringify(tools),
+    );
+  } catch {
+    // Ignore quota or private-mode storage failures.
+  }
+}
+
+export function resolveMCPOAuthSelectedTools(available: string[], saved: string[] | null): string[] {
+  if (!saved || saved.length === 0) {
+    return available;
+  }
+  const allowed = new Set(available);
+  const restored = saved.filter((key) => allowed.has(key));
+  return restored.length > 0 ? restored : available;
+}
+
 export function classifyMCPOAuthLookupFailure(err: unknown): MCPOAuthLookupFailureKind {
   const failure = readMCPOAuthApiFailure(err);
   const message = failure.message.toLowerCase();
