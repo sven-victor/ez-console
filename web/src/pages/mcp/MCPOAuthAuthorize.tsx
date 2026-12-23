@@ -73,6 +73,14 @@ const useStyle = createStyles(({ css, isDarkMode }) => {
       display: flex;
       align-items: center;
     `,
+    orgName: css`
+      display: inline-block;
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: middle;
+    `,
     title: css`
       text-align: center;
       margin-top: 28px;
@@ -126,7 +134,7 @@ const ConsentCornerControls: React.FC<ConsentCornerControlsProps> = ({
           }}
         >
           <TeamOutlined style={{ marginRight: 4 }} />
-          <span>{displayText}</span>
+          <span className={styles.orgName} title={displayText}>{displayText}</span>
         </HeaderDropdown>
       )}
       <LanguageSwitch transformLangConfig={transformLangConfig} />
