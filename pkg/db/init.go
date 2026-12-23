@@ -147,6 +147,8 @@ func MigrateDB(ctx context.Context) error {
 			return err
 		}
 
+		// Deprecated: drop leftover t_mcp_oauth_client.last_used_at from older schemas.
+		// This call will be removed in a subsequent version.
 		if err := dropUnusedMCPOAuthClientLastUsedAt(tx); err != nil {
 			return err
 		}
@@ -509,6 +511,9 @@ func seedUsers(tx *gorm.DB) error {
 	return nil
 }
 
+// Deprecated: dropUnusedMCPOAuthClientLastUsedAt removes leftover
+// t_mcp_oauth_client.last_used_at from databases created before the field was
+// deleted. This helper will be removed in a subsequent version.
 func dropUnusedMCPOAuthClientLastUsedAt(tx *gorm.DB) error {
 	if !tx.Migrator().HasTable(&model.MCPOAuthClient{}) {
 		return nil
