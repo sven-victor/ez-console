@@ -1,0 +1,14 @@
+---
+description: Commit completed work to the local dev branch after each change
+alwaysApply: true
+---
+
+# Auto-commit to dev
+
+After finishing a requested change in this repository, commit it to the local `dev` branch.
+
+- Stay on `dev`. Do not create another branch unless the user asks.
+- Commit only the files for the completed change.
+- Do not push unless the user asks.
+- Do not skip hooks or amend unless the user asks and the usual amend rules are met.
+- Use a concise conventional commit message that matches recent `dev` history.
