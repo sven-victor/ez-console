@@ -18,6 +18,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   classifyMCPOAuthLookupFailure,
+  mcpOAuthSelectedToolsClientKey,
   readMCPOAuthSelectedTools,
   resolveMCPOAuthSelectedTools,
   saveMCPOAuthSelectedTools,
@@ -132,19 +133,27 @@ test('keeps a 400 lookup or consent failure on the consent page', () => {
 test('restores the last approved tool list for the same user, client, and organization', () => {
   const restore = installLocalStorage();
   try {
-    saveMCPOAuthSelectedTools('user-1', 'client-1', 'org-1', ['set-a:tool-1', 'set-a:tool-2']);
-    assert.deepEqual(readMCPOAuthSelectedTools('user-1', 'client-1', 'org-1'), ['set-a:tool-1', 'set-a:tool-2']);
-    assert.equal(readMCPOAuthSelectedTools('user-1', 'client-2', 'org-1'), null);
+    const clientKey = mcpOAuthSelectedToolsClientKey('Cursor', 'cursor://anysphere.cursor-mcp/oauth/callback');
+    saveMCPOAuthSelectedTools('user-1', clientKey, 'org-1', ['set-a:tool-1', 'set-a:tool-2']);
+    assert.deepEqual(readMCPOAuthSelectedTools('user-1', clientKey, 'org-1'), ['set-a:tool-1', 'set-a:tool-2']);
+    assert.equal(readMCPOAuthSelectedTools('user-1', mcpOAuthSelectedToolsClientKey('Inspector', 'http://127.0.0.1:6274/oauth/callback'), 'org-1'), null);
     assert.deepEqual(
       resolveMCPOAuthSelectedTools(
         ['set-a:tool-1', 'set-a:tool-2', 'set-b:tool-3'],
-        readMCPOAuthSelectedTools('user-1', 'client-1', 'org-1'),
+        readMCPOAuthSelectedTools('user-1', clientKey, 'org-1'),
       ),
       ['set-a:tool-1', 'set-a:tool-2'],
     );
   } finally {
     restore();
   }
+});
+
+test('reuses the saved tool list when DCR issues a new client_id for the same app', () => {
+  const first = mcpOAuthSelectedToolsClientKey('Cursor', 'cursor://anysphere.cursor-mcp/oauth/callback');
+  const second = mcpOAuthSelectedToolsClientKey('Cursor', 'cursor://anysphere.cursor-mcp/oauth/callback');
+  assert.equal(first, second);
+  assert.notEqual(first, mcpOAuthSelectedToolsClientKey('Inspector', 'http://127.0.0.1:6274/oauth/callback'));
 });
 
 test('falls back to every available tool when the saved list is empty or stale', () => {

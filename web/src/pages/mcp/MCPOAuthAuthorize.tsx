@@ -34,6 +34,7 @@ import api from '@/service/api';
 import { clearMCPOAuthLoginReturnUrl, userNeedsMfaEnrollment } from '@/utils/mcpOAuthLoginReturn';
 import {
   classifyMCPOAuthLookupFailure,
+  mcpOAuthSelectedToolsClientKey,
   readMCPOAuthApiFailure,
   readMCPOAuthSelectedTools,
   resolveMCPOAuthSelectedTools,
@@ -339,11 +340,12 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
       setSelectedTools([]);
       return;
     }
-    const saved = user?.id && details?.client_id && organizationId
-      ? readMCPOAuthSelectedTools(user.id, details.client_id, organizationId)
+    const clientKey = mcpOAuthSelectedToolsClientKey(details?.client_name, details?.redirect_uri);
+    const saved = user?.id && organizationId
+      ? readMCPOAuthSelectedTools(user.id, clientKey, organizationId)
       : null;
     setSelectedTools(resolveMCPOAuthSelectedTools(available, saved));
-  }, [toolsets, user?.id, details?.client_id, organizationId]);
+  }, [toolsets, user?.id, details?.client_name, details?.redirect_uri, organizationId]);
 
   const handleOrganizationChange = (nextOrganizationId: string) => {
     setOrganizationId(nextOrganizationId);
@@ -381,8 +383,13 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
         goToError();
         return;
       }
-      if (approve && user?.id && details?.client_id && organizationId) {
-        saveMCPOAuthSelectedTools(user.id, details.client_id, organizationId, selectedTools);
+      if (approve && user?.id && organizationId) {
+        saveMCPOAuthSelectedTools(
+          user.id,
+          mcpOAuthSelectedToolsClientKey(details?.client_name, details?.redirect_uri),
+          organizationId,
+          selectedTools,
+        );
       }
       window.location.href = data.redirect_to;
     } catch (err) {

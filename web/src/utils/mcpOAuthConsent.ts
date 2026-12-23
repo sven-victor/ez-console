@@ -81,16 +81,20 @@ export function readMCPOAuthApiFailure(err: unknown): MCPOAuthApiFailure {
 
 const MCP_OAUTH_SELECTED_TOOLS_KEY = 'mcpOAuth.selectedTools';
 
-function mcpOAuthSelectedToolsStorageKey(userId: string, clientId: string, organizationId: string): string {
-  return `${MCP_OAUTH_SELECTED_TOOLS_KEY}:${userId}:${clientId}:${organizationId}`;
+export function mcpOAuthSelectedToolsClientKey(clientName?: string, redirectURI?: string): string {
+  return `${clientName || ''}@${redirectURI || ''}`;
 }
 
-export function readMCPOAuthSelectedTools(userId: string, clientId: string, organizationId: string): string[] | null {
-  if (!userId || !clientId || !organizationId) {
+function mcpOAuthSelectedToolsStorageKey(userId: string, clientKey: string, organizationId: string): string {
+  return `${MCP_OAUTH_SELECTED_TOOLS_KEY}:${userId}:${clientKey}:${organizationId}`;
+}
+
+export function readMCPOAuthSelectedTools(userId: string, clientKey: string, organizationId: string): string[] | null {
+  if (!userId || !clientKey || clientKey === '@' || !organizationId) {
     return null;
   }
   try {
-    const raw = localStorage.getItem(mcpOAuthSelectedToolsStorageKey(userId, clientId, organizationId));
+    const raw = localStorage.getItem(mcpOAuthSelectedToolsStorageKey(userId, clientKey, organizationId));
     if (!raw) {
       return null;
     }
@@ -104,13 +108,13 @@ export function readMCPOAuthSelectedTools(userId: string, clientId: string, orga
   }
 }
 
-export function saveMCPOAuthSelectedTools(userId: string, clientId: string, organizationId: string, tools: string[]): void {
-  if (!userId || !clientId || !organizationId) {
+export function saveMCPOAuthSelectedTools(userId: string, clientKey: string, organizationId: string, tools: string[]): void {
+  if (!userId || !clientKey || clientKey === '@' || !organizationId) {
     return;
   }
   try {
     localStorage.setItem(
-      mcpOAuthSelectedToolsStorageKey(userId, clientId, organizationId),
+      mcpOAuthSelectedToolsStorageKey(userId, clientKey, organizationId),
       JSON.stringify(tools),
     );
   } catch {
