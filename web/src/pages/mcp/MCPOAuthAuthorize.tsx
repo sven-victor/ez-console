@@ -14,8 +14,9 @@
  * limitations under the License.
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Card, Checkbox, Select, Space, Typography } from 'antd';
+import React, { useEffect, useState } from 'react';
+import { Alert, Button, Card, Checkbox, Space, Typography } from 'antd';
+import { CheckOutlined, TeamOutlined } from '@ant-design/icons';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
@@ -24,6 +25,7 @@ import Login from '@/pages/Login';
 import Loading from '@/components/Loading';
 import LanguageSwitch, { LanguageConfig } from '@/components/LanguageSwitch';
 import ThemeSwitch from '@/components/ThemeSwitch';
+import HeaderDropdown from '@/components/HeaderDropdown';
 import ProfileMFA from '@/components/profile/ProfileMFA';
 import ProfilePassword from '@/components/profile/ProfilePassword';
 import { useAuth } from '@/hooks/useAuth';
@@ -48,6 +50,7 @@ interface MCPOAuthAuthorizeProps {
 const useStyle = createStyles(({ css, isDarkMode }) => {
   return {
     pageContainer: css`
+      position: relative;
       height: 100vh;
       display: flex;
       justify-content: center;
@@ -63,15 +66,13 @@ const useStyle = createStyles(({ css, isDarkMode }) => {
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.1);
     `,
-    languageSwitch: css`
+    cornerControls: css`
       position: absolute;
-      top: 0;
-      right: 30px;
-    `,
-    themeSwitch: css`
-      position: absolute;
-      top: 0;
-      right: 0;
+      top: 12px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     `,
     title: css`
       text-align: center;
@@ -80,6 +81,60 @@ const useStyle = createStyles(({ css, isDarkMode }) => {
   };
 });
 
+interface ConsentCornerControlsProps {
+  transformLangConfig?: (langs: LanguageConfig[]) => LanguageConfig[];
+  showOrganizationSwitch?: boolean;
+  organizationId?: string;
+  organizations?: Array<{ id?: string; name?: string }>;
+  onOrganizationChange?: (organizationId: string) => void;
+}
+
+const ConsentCornerControls: React.FC<ConsentCornerControlsProps> = ({
+  transformLangConfig,
+  showOrganizationSwitch,
+  organizationId,
+  organizations,
+  onOrganizationChange,
+}) => {
+  const { styles } = useStyle();
+  const { t } = useTranslation();
+  const orgList = organizations || [];
+  const currentOrg = orgList.find((org) => org.id === organizationId);
+  const displayText = currentOrg?.name || t('mcpOAuth.organizationPlaceholder', { defaultValue: 'Select an organization' });
+
+  return (
+    <div className={classNames(styles.cornerControls, 'mcp-oauth-authorize-corner')}>
+      {showOrganizationSwitch && orgList.length > 0 && (
+        <HeaderDropdown
+          className="org-switcher"
+          menu={{
+            selectedKeys: organizationId ? [organizationId] : [],
+            items: orgList.map((org) => ({
+              key: org.id || '',
+              label: (
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                  <span>{org.name}</span>
+                  {organizationId === org.id && <CheckOutlined />}
+                </div>
+              ),
+              onClick: () => {
+                if (org.id) {
+                  onOrganizationChange?.(org.id);
+                }
+              },
+            })),
+          }}
+        >
+          <TeamOutlined style={{ marginRight: 4 }} />
+          <span>{displayText}</span>
+        </HeaderDropdown>
+      )}
+      <LanguageSwitch transformLangConfig={transformLangConfig} />
+      <ThemeSwitch />
+    </div>
+  );
+};
+
 const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConfig }) => {
   const { styles } = useStyle();
   const { t } = useTranslation();
@@ -87,7 +142,7 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
   const [searchParams] = useSearchParams();
   const requestId = searchParams.get('request_id') || '';
   const { user, loading: authLoading, updateUser, logout } = useAuth();
-  const { siteConfig, enableMultiOrg, currentOrgId, loading: siteLoading } = useSite();
+  const { siteConfig, enableMultiOrg, currentOrgId, setCurrentOrgId, loading: siteLoading } = useSite();
   const [details, setDetails] = useState<API.authorizationRequestView | null>(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [profileLoading, setProfileLoading] = useState(false);
@@ -282,12 +337,10 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
     setSelectedTools(resolveMCPOAuthSelectedTools(available, saved));
   }, [toolsets, user?.id, details?.client_id, organizationId]);
 
-  const organizationOptions = useMemo(() => {
-    return (organizations || []).map((org) => ({
-      value: org.id,
-      label: org.name,
-    }));
-  }, [organizations]);
+  const handleOrganizationChange = (nextOrganizationId: string) => {
+    setOrganizationId(nextOrganizationId);
+    setCurrentOrgId(nextOrganizationId);
+  };
 
   const submitConsent = async (approve: boolean) => {
     if (!requestId) {
@@ -371,13 +424,14 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
   if (needsPasswordChange) {
     return (
       <div className={classNames(styles.pageContainer, 'mcp-oauth-authorize-page')}>
+        <ConsentCornerControls
+          transformLangConfig={transformLangConfig}
+          showOrganizationSwitch={enableMultiOrg}
+          organizationId={organizationId}
+          organizations={organizations}
+          onOrganizationChange={handleOrganizationChange}
+        />
         <Card className={classNames(styles.pageCard, 'mcp-oauth-authorize-card')}>
-          <div className={classNames(styles.languageSwitch, 'language-switch')}>
-            <LanguageSwitch transformLangConfig={transformLangConfig} />
-          </div>
-          <div className={classNames(styles.themeSwitch, 'theme-switch')}>
-            <ThemeSwitch />
-          </div>
           <div className={classNames(styles.title, 'mcp-oauth-authorize-title')}>
             <Title level={3}>{t('mcpOAuth.passwordTitle', { defaultValue: 'Change your password' })}</Title>
             <Paragraph>
@@ -402,13 +456,14 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
   if (needsMfaEnrollment) {
     return (
       <div className={classNames(styles.pageContainer, 'mcp-oauth-authorize-page')}>
+        <ConsentCornerControls
+          transformLangConfig={transformLangConfig}
+          showOrganizationSwitch={enableMultiOrg}
+          organizationId={organizationId}
+          organizations={organizations}
+          onOrganizationChange={handleOrganizationChange}
+        />
         <Card className={classNames(styles.pageCard, 'mcp-oauth-authorize-card')}>
-          <div className={classNames(styles.languageSwitch, 'language-switch')}>
-            <LanguageSwitch transformLangConfig={transformLangConfig} />
-          </div>
-          <div className={classNames(styles.themeSwitch, 'theme-switch')}>
-            <ThemeSwitch />
-          </div>
           <div className={classNames(styles.title, 'mcp-oauth-authorize-title')}>
             <Title level={3}>{t('mcpOAuth.mfaTitle', { defaultValue: 'Set up multi-factor authentication' })}</Title>
             <Paragraph>
@@ -436,6 +491,7 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
   if (!details) {
     return (
       <div className={classNames(styles.pageContainer, 'mcp-oauth-authorize-page')}>
+        <ConsentCornerControls transformLangConfig={transformLangConfig} />
         <Card className={classNames(styles.pageCard, 'mcp-oauth-authorize-card')}>
           <Alert
             type="error"
@@ -449,13 +505,14 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
 
   return (
     <div className={classNames(styles.pageContainer, 'mcp-oauth-authorize-page')}>
+      <ConsentCornerControls
+        transformLangConfig={transformLangConfig}
+        showOrganizationSwitch={enableMultiOrg}
+        organizationId={organizationId}
+        organizations={organizations}
+        onOrganizationChange={handleOrganizationChange}
+      />
       <Card className={classNames(styles.pageCard, 'mcp-oauth-authorize-card')}>
-        <div className={classNames(styles.languageSwitch, 'language-switch')}>
-          <LanguageSwitch transformLangConfig={transformLangConfig} />
-        </div>
-        <div className={classNames(styles.themeSwitch, 'theme-switch')}>
-          <ThemeSwitch />
-        </div>
         <div className={classNames(styles.title, 'mcp-oauth-authorize-title')}>
           <Title level={3}>{t('mcpOAuth.title', { defaultValue: 'Authorize application' })}</Title>
           <Paragraph>
@@ -488,18 +545,6 @@ const MCPOAuthAuthorize: React.FC<MCPOAuthAuthorizeProps> = ({ transformLangConf
             <div>
               <Text type="secondary">{t('mcpOAuth.redirectUri', { defaultValue: 'Redirect URI' })}</Text>
               <div>{details.redirect_uri}</div>
-            </div>
-          )}
-          {enableMultiOrg && (
-            <div>
-              <Text type="secondary">{t('mcpOAuth.organization', { defaultValue: 'Organization' })}</Text>
-              <Select
-                style={{ width: '100%', marginTop: 8 }}
-                value={organizationId}
-                options={organizationOptions}
-                onChange={setOrganizationId}
-                placeholder={t('mcpOAuth.organizationPlaceholder', { defaultValue: 'Select an organization' })}
-              />
             </div>
           )}
           <div>
