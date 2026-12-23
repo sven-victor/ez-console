@@ -635,6 +635,7 @@ func (c *MCPOAuthController) tokenAuthorizationCode(ctx *gin.Context) {
 		Resource:       payload.Resource,
 		Scope:          scope,
 		ClientName:     payload.ClientName,
+		IPAddress:      ctx.ClientIP(),
 		AllowedTools:   payload.AllowedTools,
 	})
 	if err != nil {

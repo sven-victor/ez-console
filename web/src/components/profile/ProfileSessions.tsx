@@ -119,14 +119,14 @@ const ProfileSessions: React.FC = () => {
       title: t('session.ipAddress'),
       dataIndex: 'ip_address',
       key: 'ip_address',
-      render: (ip: string, record: API.SessionInfo) => (
-        record.type === 'mcp' ? (
-          <Text type="secondary">-</Text>
-        ) : (
+      render: (ip: string) => (
+        ip ? (
           <Space>
             <GlobalOutlined />
             <span>{ip}</span>
           </Space>
+        ) : (
+          <Text type="secondary">-</Text>
         )
       ),
     },

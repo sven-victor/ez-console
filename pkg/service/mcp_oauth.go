@@ -80,6 +80,7 @@ type MCPOAuthGrant struct {
 	UserID, ClientID, OrganizationID, Resource, Scope string
 	SessionID                                         string
 	ClientName                                        string
+	IPAddress                                         string
 	AllowedTools                                      []model.MCPOAuthAllowedTool
 }
 
@@ -567,6 +568,7 @@ func createMCPSession(tx *gorm.DB, grant MCPOAuthGrant) (string, error) {
 		UserID:       grant.UserID,
 		Token:        "mcp:" + util.GenerateRandomString(32),
 		UserAgent:    userAgent,
+		IPAddress:    grant.IPAddress,
 		LastActiveAt: now,
 		ExpiredAt:    now.Add(mcpOAuthRefreshTTL),
 		IsValid:      true,

@@ -143,9 +143,22 @@ func TestIssueTokensStoresHashesAndExpiry(t *testing.T) {
 	require.Equal(t, model.SessionTypeMCP, session.Type)
 	require.True(t, session.IsValid)
 	require.True(t, strings.HasPrefix(session.Token, "mcp:"))
+	require.Empty(t, session.IPAddress)
 
 	sum := sha256.Sum256([]byte(access))
 	require.Equal(t, hex.EncodeToString(sum[:]), row.TokenHash)
+}
+
+func TestIssueTokensStoresClientIPOnMCPSession(t *testing.T) {
+	svc, testDB := newTestMCPOAuthServiceDB(t)
+	grant := testGrant()
+	grant.IPAddress = "203.0.113.10"
+	_, _, err := svc.IssueTokens(context.Background(), grant)
+	require.NoError(t, err)
+
+	var session model.Session
+	require.NoError(t, testDB.Where("type = ?", model.SessionTypeMCP).First(&session).Error)
+	require.Equal(t, "203.0.113.10", session.IPAddress)
 }
 
 func TestLookupAccessTokenRejectsMissingExpiredRevoked(t *testing.T) {

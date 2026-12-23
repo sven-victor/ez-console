@@ -143,6 +143,10 @@ func TestTokenEndpoint(t *testing.T) {
 	require.Equal(t, "no-store", ok.Header().Get("Cache-Control"))
 	require.Equal(t, "no-cache", ok.Header().Get("Pragma"))
 
+	var session model.Session
+	require.NoError(t, env.db.Where("type = ?", model.SessionTypeMCP).Order("id DESC").First(&session).Error)
+	require.Equal(t, "192.0.2.1", session.IPAddress)
+
 	reuseCode := env.postForm(t, "/api/mcp/oauth/token", tokenForm(
 		clientID, code, authorizeTestVerifier, authorizeTestRedirectURI, authorizeTestResource,
 	))
