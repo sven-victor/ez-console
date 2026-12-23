@@ -290,18 +290,12 @@ func (s *sessionService) GetSessionByToken(ctx context.Context, token string) (*
 	return &session, nil
 }
 
-// UpdateSessionActivity updates session activity information
+// UpdateSessionActivity records session activity for the delayed-write flusher.
 func (s *sessionService) UpdateSessionActivity(ctx context.Context, sessionID string) error {
-	result := db.Session(ctx).Model(&model.Session{}).
-		Where("resource_id = ?", sessionID).
-		Updates(map[string]interface{}{
-			"last_active_at": time.Now(),
-		})
-
-	if result.Error != nil {
-		return fmt.Errorf("failed to update session activity information: %w", result.Error)
+	if sessionID == "" {
+		return fmt.Errorf("session id is required")
 	}
-
+	cache.RecordDelayedWrite(cache.DelayedWriteSessionLastActive, sessionID, time.Now())
 	return nil
 }
 

@@ -8,7 +8,7 @@ The Task Management module provides:
 
 - **Background task execution**: Tasks run in a worker pool with configurable concurrency.
 - **Registry-based task types**: Extensible via `pkg/taskscheduler`. The framework also registers built-in types for scheduled jobs (password-expiry notification, inactive-account lock, ephemeral-token cleanup, task/audit log cleanup, AI chat session retention, user export, etc.).
-- **Real-time progress and status**: Progress (0–100) and status (pending, running, success, failed, cancelled) are stored and can be polled by the frontend.
+- **Real-time progress and status**: Progress (0–100) and status (pending, running, success, failed, cancelled) are stored and can be polled by the frontend. Progress is written at most once every 5 seconds while a task is running. The first update, a report of 100, and the last pending value when the runner returns are written immediately.
 - **Cancellation and retry**: Running or pending tasks can be cancelled; failed or cancelled tasks can be retried.
 - **Artifact download**: Tasks can attach an artifact file key; users download via the existing file API.
 - **Permission-aware visibility**: Visibility and cross-user operations are enforced in the service layer. Users with the corresponding global task permission can operate on all tasks; otherwise they are limited to tasks they created.

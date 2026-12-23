@@ -27,6 +27,7 @@ import (
 
 	"github.com/glebarez/sqlite"
 	"github.com/stretchr/testify/require"
+	"github.com/sven-victor/ez-console/pkg/cache"
 	"github.com/sven-victor/ez-console/pkg/model"
 	"gorm.io/gorm"
 )
@@ -379,4 +380,46 @@ func TestRefreshTokensRejectsExpiredPassword(t *testing.T) {
 
 	_, _, err = svc.RefreshTokens(context.Background(), refresh, "client-1", "https://console.example/api/mcp")
 	require.Error(t, err)
+}
+
+func TestRefreshTokensRecordsDelayedLastActive(t *testing.T) {
+	svc, testDB := newTestMCPOAuthServiceDB(t)
+	cache.SetDelayedWriteDB(func(ctx context.Context) *gorm.DB {
+		return testDB.WithContext(ctx)
+	})
+	RegisterSessionDelayedWriteChannels()
+	t.Cleanup(func() {
+		cache.SetDelayedWriteDB(nil)
+	})
+
+	_, refresh, err := svc.IssueTokens(context.Background(), testGrant())
+	require.NoError(t, err)
+
+	var token model.MCPOAuthToken
+	require.NoError(t, testDB.First(&token).Error)
+	require.NotEmpty(t, token.SessionID)
+
+	created := time.Now().Add(-time.Hour)
+	nearExpiry := time.Now().Add(time.Minute)
+	require.NoError(t, testDB.Model(&model.Session{}).Where("resource_id = ?", token.SessionID).
+		Updates(map[string]interface{}{
+			"last_active_at": created,
+			"expired_at":     nearExpiry,
+		}).Error)
+
+	_, _, err = svc.RefreshTokens(context.Background(), refresh, "client-1", "https://console.example/api/mcp")
+	require.NoError(t, err)
+
+	var stored model.Session
+	require.NoError(t, testDB.Where("resource_id = ?", token.SessionID).First(&stored).Error)
+	require.Equal(t, created.Unix(), stored.LastActiveAt.Unix())
+	require.True(t, stored.ExpiredAt.After(nearExpiry))
+
+	pending, ok := cache.PendingDelayedWrite(cache.DelayedWriteSessionLastActive, token.SessionID)
+	require.True(t, ok)
+	require.True(t, pending.After(created))
+
+	require.NoError(t, cache.FlushDelayedWrites(context.Background()))
+	require.NoError(t, testDB.Where("resource_id = ?", token.SessionID).First(&stored).Error)
+	require.Equal(t, pending.Unix(), stored.LastActiveAt.Unix())
 }

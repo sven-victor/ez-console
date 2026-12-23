@@ -223,7 +223,7 @@ Each channel flush receives a snapshot `map[key]time`. The generic writer swaps 
 | `sa_access_key_last_used` | `access_key_id` | `t_service_account_access_key.last_used` |
 | `sa_last_access` | service account `resource_id` | `t_service_account.last_access` |
 
-Console JWT auth and MCP OAuth token lookup both record `session_last_active`. Service-account auth records the two SA channels only after the credentials succeed.
+Console JWT auth, MCP OAuth token lookup, MCP refresh, and `UpdateSessionActivity` all record `session_last_active`. MCP refresh still writes `expired_at` immediately. Service-account auth records the two SA channels only after the credentials succeed.
 
 Session rebuild, the profile session list, and service-account list/detail reads overlay pending timestamps so the UI does not wait for the next flush.
 

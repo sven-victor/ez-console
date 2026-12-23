@@ -147,6 +147,10 @@ func MigrateDB(ctx context.Context) error {
 			return err
 		}
 
+		if err := dropUnusedMCPOAuthClientLastUsedAt(tx); err != nil {
+			return err
+		}
+
 		level.Info(logger).Log("msg", "Database migration completed")
 		return nil
 	}); err != nil {
@@ -501,6 +505,19 @@ func seedUsers(tx *gorm.DB) error {
 	}
 	if err := tx.Model(&adminUser).Association("Roles").Replace(&adminRole); err != nil {
 		return err
+	}
+	return nil
+}
+
+func dropUnusedMCPOAuthClientLastUsedAt(tx *gorm.DB) error {
+	if !tx.Migrator().HasTable(&model.MCPOAuthClient{}) {
+		return nil
+	}
+	if !tx.Migrator().HasColumn(&model.MCPOAuthClient{}, "last_used_at") {
+		return nil
+	}
+	if err := tx.Exec("ALTER TABLE t_mcp_oauth_client DROP COLUMN last_used_at").Error; err != nil {
+		return fmt.Errorf("drop t_mcp_oauth_client.last_used_at: %w", err)
 	}
 	return nil
 }

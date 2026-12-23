@@ -24,10 +24,9 @@ type MCPOAuthAllowedTool struct {
 
 type MCPOAuthClient struct {
 	Base
-	ClientID     string    `gorm:"size:512;uniqueIndex;not null" json:"client_id"`
-	ClientName   string    `gorm:"size:255;not null" json:"client_name"`
-	RedirectURIs []string  `gorm:"type:text;serializer:json" json:"redirect_uris"`
-	LastUsedAt   time.Time `json:"last_used_at"`
+	ClientID     string   `gorm:"size:512;uniqueIndex;not null" json:"client_id"`
+	ClientName   string   `gorm:"size:255;not null" json:"client_name"`
+	RedirectURIs []string `gorm:"type:text;serializer:json" json:"redirect_uris"`
 }
 
 func (MCPOAuthClient) TableName() string { return "t_mcp_oauth_client" }

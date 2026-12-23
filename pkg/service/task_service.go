@@ -97,9 +97,10 @@ func WithNotAfter(t time.Time) CreateTaskOption {
 }
 
 const (
-	defaultTaskQueueSize = 1000
-	taskPollInterval     = 2 * time.Second
-	taskFallbackInterval = 1 * time.Minute
+	defaultTaskQueueSize        = 1000
+	taskPollInterval            = 2 * time.Second
+	taskFallbackInterval        = 1 * time.Minute
+	taskProgressPersistInterval = 5 * time.Second
 )
 
 type TaskService interface {
@@ -385,6 +386,60 @@ func (s *taskService) updateTaskStatus(ctx context.Context, id, status, result, 
 // updateTaskProgress updates only progress.
 func (s *taskService) updateTaskProgress(ctx context.Context, id string, progress int) error {
 	return db.Session(ctx).Model(&model.Task{}).Where("resource_id = ?", id).Update("progress", progress).Error
+}
+
+// taskProgressReporter writes task progress at most once per interval.
+// The first update and 100 are written immediately. Flush persists the latest
+// value that was skipped by the throttle.
+type taskProgressReporter struct {
+	mu         sync.Mutex
+	interval   time.Duration
+	now        func() time.Time
+	write      func(progress int)
+	lastWrite  time.Time
+	pending    int
+	hasPending bool
+}
+
+func newTaskProgressReporter(interval time.Duration, now func() time.Time, write func(progress int)) *taskProgressReporter {
+	if now == nil {
+		now = time.Now
+	}
+	return &taskProgressReporter{
+		interval: interval,
+		now:      now,
+		write:    write,
+	}
+}
+
+func (r *taskProgressReporter) Report(progress int) {
+	if progress < 0 || progress > 100 {
+		return
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	now := r.now()
+	if r.lastWrite.IsZero() || progress == 100 || now.Sub(r.lastWrite) >= r.interval {
+		r.writeLocked(progress, now)
+		return
+	}
+	r.pending = progress
+	r.hasPending = true
+}
+
+func (r *taskProgressReporter) Flush() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if !r.hasPending {
+		return
+	}
+	r.writeLocked(r.pending, r.now())
+}
+
+func (r *taskProgressReporter) writeLocked(progress int, now time.Time) {
+	r.write(progress)
+	r.lastWrite = now
+	r.hasPending = false
 }
 
 // SetTaskArtifact sets the artifact file key for download.
@@ -882,14 +937,12 @@ func (s *taskService) runTask(pctx context.Context, t *model.Task) {
 		return
 	}
 
-	progressCallback := func(progress int) {
-		if progress < 0 || progress > 100 {
-			return
-		}
+	progressReporter := newTaskProgressReporter(taskProgressPersistInterval, time.Now, func(progress int) {
 		_ = s.updateTaskProgress(taskCtx, t.ResourceID, progress)
-	}
+	})
 	level.Info(logger).Log("msg", "Running task", "task_id", t.ResourceID, "task_type", t.Type)
-	result, err := runner.Run(taskCtx, t, progressCallback, cancelCh)
+	result, err := runner.Run(taskCtx, t, progressReporter.Report, cancelCh)
+	progressReporter.Flush()
 	if err != nil {
 		if errors.Is(err, taskscheduler.ErrCancelled) {
 			_ = s.updateTaskStatus(taskCtx, t.ResourceID, string(model.TaskStatusCancelled), "", "cancelled", 0)

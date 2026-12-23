@@ -612,6 +612,7 @@ func (s *mcpOAuthService) RefreshTokens(ctx context.Context, rawRefresh, clientI
 func (s *mcpOAuthService) refreshTokensOnce(ctx context.Context, rawRefresh, clientID, resource string) (string, string, error) {
 	var access, refresh string
 	var reuse bool
+	var sessionID string
 	err := s.withRefreshTx(ctx, func(tx *gorm.DB) error {
 		var row model.MCPOAuthToken
 		if err := dbdialect.LockForUpdate(tx).Where("refresh_token_hash = ?", hashMCPOAuthSecret(rawRefresh)).First(&row).Error; err != nil {
@@ -661,12 +662,10 @@ func (s *mcpOAuthService) refreshTokensOnce(ctx context.Context, rawRefresh, cli
 			AllowedTools:   row.AllowedTools,
 		})
 		if row.SessionID != "" {
-			if err := tx.Model(&model.Session{}).Where("resource_id = ?", row.SessionID).Updates(map[string]any{
-				"expired_at":     next.RefreshExpiresAt,
-				"last_active_at": time.Now(),
-			}).Error; err != nil {
+			if err := tx.Model(&model.Session{}).Where("resource_id = ?", row.SessionID).Update("expired_at", next.RefreshExpiresAt).Error; err != nil {
 				return err
 			}
+			sessionID = row.SessionID
 		}
 		return tx.Create(&next).Error
 	})
@@ -675,6 +674,9 @@ func (s *mcpOAuthService) refreshTokensOnce(ctx context.Context, rawRefresh, cli
 	}
 	if reuse {
 		return "", "", ErrMCPOAuthRefreshReuse
+	}
+	if sessionID != "" {
+		cache.RecordDelayedWrite(cache.DelayedWriteSessionLastActive, sessionID, time.Now())
 	}
 	return access, refresh, nil
 }

@@ -78,3 +78,32 @@ func TestSessionDelayedWriteFlushesConsoleAndMCPLastActive(t *testing.T) {
 	require.True(t, storedConsole.LastActiveAt.Equal(later))
 	require.True(t, storedMCP.LastActiveAt.Equal(later))
 }
+
+func TestUpdateSessionActivityRecordsDelayedWrite(t *testing.T) {
+	testDB := setupSessionDelayedWriteDB(t)
+	created := time.Now().Add(-time.Hour)
+	session := model.Session{
+		UserID:       "user-1",
+		Token:        "console-token",
+		LastActiveAt: created,
+		ExpiredAt:    created.Add(2 * time.Hour),
+		IsValid:      true,
+		Source:       model.UserSourceLocal,
+		Type:         model.SessionTypeConsole,
+	}
+	require.NoError(t, testDB.Create(&session).Error)
+
+	svc := &sessionService{}
+	require.NoError(t, svc.UpdateSessionActivity(context.Background(), session.ResourceID))
+
+	var stored model.Session
+	require.NoError(t, testDB.Where("resource_id = ?", session.ResourceID).First(&stored).Error)
+	require.Equal(t, created.Unix(), stored.LastActiveAt.Unix())
+	pending, ok := cache.PendingDelayedWrite(cache.DelayedWriteSessionLastActive, session.ResourceID)
+	require.True(t, ok)
+	require.True(t, pending.After(created))
+
+	require.NoError(t, cache.FlushDelayedWrites(context.Background()))
+	require.NoError(t, testDB.Where("resource_id = ?", session.ResourceID).First(&stored).Error)
+	require.Equal(t, pending.Unix(), stored.LastActiveAt.Unix())
+}
