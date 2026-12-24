@@ -19,8 +19,8 @@ import { Spin } from 'antd';
 import { type AppLayoutConfig, type LayoutLogoContext } from '../Layout';
 import { type LayoutPreset } from './types';
 
-/** Site title colors matched to the default logo blue, per background brightness. */
-export const siteTitleColor = { onDark: '#8FAEFF', onLight: '#4A72E8' };
+/** Neutral site title colors, matching the menu text on each background brightness. */
+export const siteTitleColor = { onDark: 'rgba(255, 255, 255, 0.92)', onLight: 'rgba(0, 0, 0, 0.88)' };
 
 /**
  * Terminal-style typography for the site title beside the logo. Monospace fonts
