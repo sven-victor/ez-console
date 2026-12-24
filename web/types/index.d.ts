@@ -2293,6 +2293,9 @@ export declare interface LayoutLogoContext {
     collapsed: boolean;
     siteIconUrl: string | null;
     siteName: string;
+    theme: 'dark' | 'light';
+    layout: LayoutPreset;
+    logo: default_2.ReactNode;
 }
 
 export declare type LayoutPreset = 'classic' | 'workspace' | 'topnav' | 'mix';

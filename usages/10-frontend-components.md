@@ -87,7 +87,7 @@ import { EZApp } from 'ez-console';
 <EZApp
   layout={{
     siderProps: { width: 200 },
-    logo: ({ collapsed, siteName }) => (collapsed ? <Mark /> : <span>{siteName}</span>),
+    logo: ({ collapsed, siteName, logo }) => (collapsed ? logo : <span>{siteName}</span>),
     breadcrumb: false,
     footer: false,
     contentWrapper: false,
@@ -98,7 +98,7 @@ import { EZApp } from 'ez-console';
 <EZApp layout={(ctx) => <CustomShell {...ctx} />} />
 ```
 
-`logo`, `footer`, and `contentWrapper` use `false` to remove that region. Omit them to keep the default. `siderProps.collapsed` controls the sider; otherwise `AppLayout` keeps the collapsed state and still calls `siderProps.onCollapse`.
+`logo`, `footer`, and `contentWrapper` use `false` to remove that region. Omit them to keep the default. A `logo` render function receives `collapsed`, `siteIconUrl`, `siteName`, the global `theme` (`dark` or `light`), the current `layout` preset, and the default `logo` node. `siteName` already uses the site basic-config name for the active language. Classic and workspace show the logo and site name while the sider is expanded, and only the logo while it is collapsed. `siderProps.collapsed` controls the sider; otherwise `AppLayout` keeps the collapsed state and still calls `siderProps.onCollapse`.
 
 `EZApp` and `AppLayout` accept `layoutPreset` to pick a built-in shell. Omit it to keep the classic layout. A `layout` render function still replaces the shell and ignores `layoutPreset`. `menuStyle` applies only to the classic shell.
 
@@ -106,8 +106,8 @@ import { EZApp } from 'ez-console';
 |--------|--------|
 | `classic` | Dark sider, nested menu, breadcrumb, and the full header action list. This is the default. |
 | `workspace` | Light grouped sider. The organization switcher sits in the sider. User, theme, and language live in the sider footer. The header keeps collapse, inbox, and tasks. |
-| `topnav` | No sider. First-level items with children open as dropdowns. The header keeps the full action list. |
-| `mix` | First-level modules sit in the header. The sider shows only the current module's children. Leaf pages such as the dashboard hide the sider. Clicking a header module opens its first child page. |
+| `topnav` | No sider. First-level items with children open as dropdowns. The header keeps the full action list. There is no breadcrumb row. |
+| `mix` | First-level modules sit in the header. The sider shows only the current module's children. Leaf pages such as the dashboard hide the sider. Clicking a header module opens its first child page. There is no breadcrumb row; the sider collapse control stays at the bottom of the sider. |
 
 #### In-page Drawer and Modal
 

@@ -15,7 +15,7 @@
  */
 
 import React, { useMemo } from 'react';
-import { Layout, Menu, Button, Spin, Space, Dropdown } from 'antd';
+import { Layout, Menu, Button, Space, Dropdown } from 'antd';
 import type { CollapseType } from 'antd/es/layout/Sider';
 import type { ItemType as MenuItemType } from 'antd/es/menu/interface';
 import {
@@ -40,6 +40,7 @@ import Avatar from '../Avatar';
 import { AllLangUIConfig, type LanguageConfig } from '../LanguageSwitch';
 import { type OrganizationSwitcherProps } from '../OrganizationSwitcher';
 import { LayoutPageColumn, LayoutShell } from './LayoutShell';
+import { resolveLogoContent } from './logo';
 import { workspaceSectionKeys } from './menu';
 
 const { Sider } = Layout;
@@ -71,6 +72,14 @@ const useStyle = createStyles(({ token, css }) => {
     `,
     workspaceShell: css`
       background: ${token.colorBgLayout};
+      .ai-sidebar-docked {
+        height: calc(100% - 16px) !important;
+        margin: 8px 8px 8px 0;
+        overflow: hidden;
+        background: ${token.colorBgContainer};
+        border: 1px solid ${token.colorBorderSecondary};
+        border-radius: 12px;
+      }
     `,
     workspaceContent: css`
       position: relative;
@@ -128,11 +137,32 @@ const useStyle = createStyles(({ token, css }) => {
     layoutLogoContainer: css`
       width: 100%;
       height: 100%;
-      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    `,
+    layoutLogoBrand: css`
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+      padding-inline: 8px;
+      box-sizing: border-box;
+    `,
+    layoutLogoName: css`
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+      line-height: 1.2;
+      color: ${token.colorText};
     `,
     layoutLogoImage: css`
       height: 32px;
       width: 32px;
+      flex-shrink: 0;
     `,
     orgSwitcher: css`
       padding: 4px 12px 8px;
@@ -330,7 +360,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
   transformLangConfig = (langs) => langs,
 }) => {
   const { styles } = useStyle();
-  const { themeMode, setThemeMode } = useThemeMode();
+  const { themeMode, setThemeMode, isDarkMode } = useThemeMode();
   const { t: tCommon, i18n } = useTranslation('common');
   const siderProps = layoutConfig?.siderProps ?? {};
   const {
@@ -375,20 +405,18 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
 
   let logoNode: React.ReactNode = null
   if (logoConfig !== false) {
-    let logoContent: React.ReactNode
-    if (typeof logoConfig === 'function') {
-      logoContent = logoConfig({
-        collapsed: siderCollapsed,
-        siteIconUrl: ctx.siteIconUrl,
-        siteName,
-      })
-    } else if (logoConfig !== undefined) {
-      logoContent = logoConfig
-    } else if (ctx.siteIconUrl) {
-      logoContent = <img src={ctx.siteIconUrl} alt="logo" className={styles.layoutLogoImage} />
-    } else {
-      logoContent = <Spin />
-    }
+    const logoContent = resolveLogoContent({
+      logoConfig,
+      collapsed: siderCollapsed,
+      siteIconUrl: ctx.siteIconUrl,
+      siteName,
+      theme: isDarkMode ? 'dark' : 'light',
+      layout: ctx.preset,
+      logoClassName: styles.layoutLogoImage,
+      brandClassName: styles.layoutLogoBrand,
+      nameClassName: styles.layoutLogoName,
+      showNameWhenExpanded: true,
+    })
     logoNode = (
       <div className={classNames("logo", styles.layoutLogo)}>
         <div className={classNames("layout-logo-container", styles.layoutLogoContainer)}>

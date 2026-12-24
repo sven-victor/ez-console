@@ -91,6 +91,9 @@ export interface LayoutLogoContext {
   collapsed: boolean;
   siteIconUrl: string | null;
   siteName: string;
+  theme: 'dark' | 'light';
+  layout: LayoutPreset;
+  logo: React.ReactNode;
 }
 
 export interface AppLayoutConfig {

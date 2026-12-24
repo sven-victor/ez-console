@@ -15,7 +15,7 @@
  */
 
 import React from 'react';
-import { Layout, Menu, Breadcrumb, Button, Spin, Space, type BreadcrumbProps } from 'antd';
+import { Layout, Menu, Breadcrumb, Button, Space, type BreadcrumbProps } from 'antd';
 import type { CollapseType } from 'antd/es/layout/Sider';
 import { MenuUnfoldOutlined, MenuFoldOutlined } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
@@ -27,6 +27,7 @@ import {
   type LayoutContext,
 } from '../Layout';
 import { LayoutPageColumn, LayoutShell } from './LayoutShell';
+import { resolveLogoContent } from './logo';
 
 const { Sider } = Layout;
 
@@ -63,11 +64,31 @@ const useStyle = createStyles(({ css }) => {
     layoutLogoContainer: css`
       width: 100%;
       height: 100%;
-      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    `,
+    layoutLogoBrand: css`
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+      padding-inline: 16px;
+      box-sizing: border-box;
+    `,
+    layoutLogoName: css`
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+      line-height: 1.2;
     `,
     layoutLogoImage: css`
       height: 32px;
       width: 32px;
+      flex-shrink: 0;
     `,
     menu: css`
       flex: 1 1 0%;
@@ -147,20 +168,18 @@ const ClassicLayout: React.FC<ClassicLayoutProps> = ({
 
   let logoNode: React.ReactNode = null
   if (logoConfig !== false) {
-    let logoContent: React.ReactNode
-    if (typeof logoConfig === 'function') {
-      logoContent = logoConfig({
-        collapsed: siderCollapsed,
-        siteIconUrl: ctx.siteIconUrl,
-        siteName,
-      })
-    } else if (logoConfig !== undefined) {
-      logoContent = logoConfig
-    } else if (ctx.siteIconUrl) {
-      logoContent = <img src={ctx.siteIconUrl} alt="logo" className={styles.layoutLogoImage} />
-    } else {
-      logoContent = <Spin />
-    }
+    const logoContent = resolveLogoContent({
+      logoConfig,
+      collapsed: siderCollapsed,
+      siteIconUrl: ctx.siteIconUrl,
+      siteName,
+      theme: isDarkMode ? 'dark' : 'light',
+      layout: ctx.preset,
+      logoClassName: styles.layoutLogoImage,
+      brandClassName: styles.layoutLogoBrand,
+      nameClassName: styles.layoutLogoName,
+      showNameWhenExpanded: true,
+    })
     logoNode = (
       <div className={classNames("logo", styles.layoutLogo)}>
         <div className={classNames("layout-logo-container", styles.layoutLogoContainer)}>

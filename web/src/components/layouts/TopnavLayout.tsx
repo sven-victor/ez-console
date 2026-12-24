@@ -15,7 +15,7 @@
  */
 
 import React from 'react';
-import { Menu, Breadcrumb, Spin, type BreadcrumbProps } from 'antd';
+import { Menu } from 'antd';
 import type { ItemType as MenuItemType } from 'antd/es/menu/interface';
 import { Link } from 'react-router-dom';
 import { useThemeMode, createStyles } from 'antd-style';
@@ -26,6 +26,7 @@ import {
   type LayoutContext,
 } from '../Layout';
 import { LayoutPageColumn, LayoutShell } from './LayoutShell';
+import { resolveLogoContent } from './logo';
 
 const useStyle = createStyles(({ token, css }) => {
   return {
@@ -73,24 +74,8 @@ const useStyle = createStyles(({ token, css }) => {
       line-height: 64px;
       color: ${token.colorText};
     `,
-    breadcrumb: css`
-      margin-bottom: 16px;
-    `,
-    contentStack: css`
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    `,
   }
 })
-
-const defaultItemRender: BreadcrumbProps['itemRender'] = (route) => {
-  const path = route.href || route.path
-  if (path) {
-    return <Link to={path}>{route.title}</Link>
-  }
-  return <span>{route.title}</span>
-}
 
 function linkifyMenuItems(items: MenuItemType[]): MenuItemType[] {
   return items.map((item) => {
@@ -121,7 +106,7 @@ export interface TopnavLayoutProps {
   aiChatProps?: AIChatProps;
 }
 
-/** Top navigation shell: no sider, horizontal menu, and breadcrumb above content. */
+/** Top navigation shell: no sider and a horizontal menu. */
 const TopnavLayout: React.FC<TopnavLayoutProps> = ({
   ctx,
   layoutConfig,
@@ -140,26 +125,20 @@ const TopnavLayout: React.FC<TopnavLayoutProps> = ({
   } = layoutConfig?.menuProps ?? {};
 
   const logoConfig = layoutConfig?.logo
-  const breadcrumbConfig = layoutConfig?.breadcrumb
   const footerConfig = layoutConfig?.footer
   const contentWrapper = layoutConfig?.contentWrapper
 
   let logoNode: React.ReactNode = null
   if (logoConfig !== false) {
-    let logoContent: React.ReactNode
-    if (typeof logoConfig === 'function') {
-      logoContent = logoConfig({
-        collapsed: false,
-        siteIconUrl: ctx.siteIconUrl,
-        siteName,
-      })
-    } else if (logoConfig !== undefined) {
-      logoContent = logoConfig
-    } else if (ctx.siteIconUrl) {
-      logoContent = <img src={ctx.siteIconUrl} alt="logo" className={styles.layoutLogoImage} />
-    } else {
-      logoContent = <Spin />
-    }
+    const logoContent = resolveLogoContent({
+      logoConfig,
+      collapsed: false,
+      siteIconUrl: ctx.siteIconUrl,
+      siteName,
+      theme: isDarkMode ? 'dark' : 'light',
+      layout: ctx.preset,
+      logoClassName: styles.layoutLogoImage,
+    })
     logoNode = (
       <div className={classNames("logo", styles.layoutLogo)}>
         <div className={classNames("layout-logo-container", styles.layoutLogoContainer)}>
@@ -168,15 +147,6 @@ const TopnavLayout: React.FC<TopnavLayoutProps> = ({
       </div>
     )
   }
-
-  const breadcrumbNode = breadcrumbConfig === false ? null : (
-    <Breadcrumb
-      className={classNames("site-breadcrumb", styles.breadcrumb, breadcrumbConfig?.className)}
-      style={breadcrumbConfig?.style}
-      itemRender={breadcrumbConfig?.itemRender ?? defaultItemRender}
-      items={ctx.breadcrumbs}
-    />
-  )
 
   const header = (
     <div className={styles.headerBar}>
@@ -202,18 +172,11 @@ const TopnavLayout: React.FC<TopnavLayoutProps> = ({
     ? (footerConfig === undefined ? <> ©{new Date().getFullYear()} {siteName}</> : footerConfig)
     : undefined
 
-  const content = breadcrumbNode == null ? ctx.content : (
-    <div className={styles.contentStack}>
-      {breadcrumbNode}
-      {ctx.content}
-    </div>
-  )
-
   return (
     <LayoutShell pageClassName={pageClassName} canUseAIChat={canUseAIChat} aiChatProps={aiChatProps}>
       <LayoutPageColumn
         header={header}
-        content={content}
+        content={ctx.content}
         footer={footer}
         contentWrapper={contentWrapper}
       />

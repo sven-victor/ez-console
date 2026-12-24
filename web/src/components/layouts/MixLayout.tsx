@@ -15,10 +15,9 @@
  */
 
 import React, { useEffect, useRef } from 'react';
-import { Layout, Menu, Breadcrumb, Button, Spin, Space, type BreadcrumbProps } from 'antd';
+import { Layout, Menu } from 'antd';
 import type { CollapseType } from 'antd/es/layout/Sider';
 import type { ItemType as MenuItemType } from 'antd/es/menu/interface';
-import { MenuUnfoldOutlined, MenuFoldOutlined } from '@ant-design/icons';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useThemeMode, createStyles } from 'antd-style';
 import { useTranslation } from 'react-i18next';
@@ -29,6 +28,7 @@ import {
   type LayoutContext,
 } from '../Layout';
 import { LayoutPageColumn, LayoutShell } from './LayoutShell';
+import { resolveLogoContent } from './logo';
 import {
   buildMixHeaderItems,
   buildMixSiderItems,
@@ -110,16 +110,10 @@ const useStyle = createStyles(({ token, css }) => {
       line-height: 64px;
       color: ${token.colorText};
     `,
-    breadcrumb: css`
-      margin-left: 8px;
-    `,
-    breadcrumbAboveContent: css`
-      margin-bottom: 16px;
-    `,
-    contentStack: css`
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
+    mixPageColumn: css`
+      .site-content {
+        margin-inline: 0;
+      }
     `,
     menuSider: css`
       height: 100%;
@@ -131,13 +125,9 @@ const useStyle = createStyles(({ token, css }) => {
         height: 100%;
         min-height: 0;
       }
-    `,
-    menuToggleButton: css`
-      &&{
-        font-size: 16px;
-        width: 64px;
-        height: 64px;
-        border-radius: 0px;
+      .ant-layout-sider-trigger {
+        border-inline-end: 1px solid ${token.colorBorderSecondary};
+        box-sizing: border-box;
       }
     `,
     siderMenu: css`
@@ -149,14 +139,6 @@ const useStyle = createStyles(({ token, css }) => {
     `,
   }
 })
-
-const defaultItemRender: BreadcrumbProps['itemRender'] = (route) => {
-  const path = route.href || route.path
-  if (path) {
-    return <Link to={path}>{route.title}</Link>
-  }
-  return <span>{route.title}</span>
-}
 
 function linkifyMenuItems(items: MenuItemType[]): MenuItemType[] {
   return items.map((item) => {
@@ -270,26 +252,20 @@ const MixLayout: React.FC<MixLayoutProps> = ({
   };
 
   const logoConfig = layoutConfig?.logo
-  const breadcrumbConfig = layoutConfig?.breadcrumb
   const footerConfig = layoutConfig?.footer
   const contentWrapper = layoutConfig?.contentWrapper
 
   let logoNode: React.ReactNode = null
   if (logoConfig !== false) {
-    let logoContent: React.ReactNode
-    if (typeof logoConfig === 'function') {
-      logoContent = logoConfig({
-        collapsed: showSider ? siderCollapsed : false,
-        siteIconUrl: ctx.siteIconUrl,
-        siteName,
-      })
-    } else if (logoConfig !== undefined) {
-      logoContent = logoConfig
-    } else if (ctx.siteIconUrl) {
-      logoContent = <img src={ctx.siteIconUrl} alt="logo" className={styles.layoutLogoImage} />
-    } else {
-      logoContent = <Spin />
-    }
+    const logoContent = resolveLogoContent({
+      logoConfig,
+      collapsed: showSider ? siderCollapsed : false,
+      siteIconUrl: ctx.siteIconUrl,
+      siteName,
+      theme: isDarkMode ? 'dark' : 'light',
+      layout: ctx.preset,
+      logoClassName: styles.layoutLogoImage,
+    })
     logoNode = (
       <div className={classNames("logo", styles.layoutLogo)}>
         <div className={classNames("layout-logo-container", styles.layoutLogoContainer)}>
@@ -298,19 +274,6 @@ const MixLayout: React.FC<MixLayoutProps> = ({
       </div>
     )
   }
-
-  const breadcrumbNode = breadcrumbConfig === false ? null : (
-    <Breadcrumb
-      className={classNames(
-        "site-breadcrumb",
-        showSider ? styles.breadcrumb : styles.breadcrumbAboveContent,
-        breadcrumbConfig?.className,
-      )}
-      style={breadcrumbConfig?.style}
-      itemRender={breadcrumbConfig?.itemRender ?? defaultItemRender}
-      items={ctx.breadcrumbs}
-    />
-  )
 
   const mixHeader = (
     <div className={styles.headerBar}>
@@ -338,30 +301,9 @@ const MixLayout: React.FC<MixLayoutProps> = ({
     </div>
   )
 
-  const columnHeader = showSider ? (
-    <Space>
-      {collapsible && (
-        <Button
-          type="text"
-          icon={siderCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-          onClick={() => handleSiderCollapse(!siderCollapsed, 'clickTrigger')}
-          className={classNames("layout-menu-toggle", styles.menuToggleButton)}
-        />
-      )}
-      {breadcrumbNode}
-    </Space>
-  ) : undefined
-
   const footer = footerConfig !== false
     ? (footerConfig === undefined ? <> ©{new Date().getFullYear()} {siteName}</> : footerConfig)
     : undefined
-
-  const content = showSider || breadcrumbNode == null ? ctx.content : (
-    <div className={styles.contentStack}>
-      {breadcrumbNode}
-      {ctx.content}
-    </div>
-  )
 
   return (
     <LayoutShell pageClassName={pageClassName} canUseAIChat={canUseAIChat} aiChatProps={aiChatProps}>
@@ -395,8 +337,8 @@ const MixLayout: React.FC<MixLayoutProps> = ({
             </Sider>
           )}
           <LayoutPageColumn
-            header={columnHeader}
-            content={content}
+            className={styles.mixPageColumn}
+            content={ctx.content}
             footer={footer}
             contentWrapper={contentWrapper}
           />

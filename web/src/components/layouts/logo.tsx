@@ -1,0 +1,65 @@
+/**
+ * Copyright 2025 Sven Victor
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import React from 'react';
+import { Spin } from 'antd';
+import { type AppLayoutConfig, type LayoutLogoContext } from '../Layout';
+import { type LayoutPreset } from './types';
+
+export function defaultSiteLogo(siteIconUrl: string | null, className: string): React.ReactNode {
+  if (siteIconUrl) {
+    return <img src={siteIconUrl} alt="logo" className={className} />;
+  }
+  return <Spin />;
+}
+
+export function resolveLogoContent(opts: {
+  logoConfig: AppLayoutConfig['logo'];
+  collapsed: boolean;
+  siteIconUrl: string | null;
+  siteName: string;
+  theme: 'dark' | 'light';
+  layout: LayoutPreset;
+  logoClassName: string;
+  brandClassName?: string;
+  nameClassName?: string;
+  showNameWhenExpanded?: boolean;
+}): React.ReactNode {
+  const logo = defaultSiteLogo(opts.siteIconUrl, opts.logoClassName);
+  if (typeof opts.logoConfig === 'function') {
+    const ctx: LayoutLogoContext = {
+      collapsed: opts.collapsed,
+      siteIconUrl: opts.siteIconUrl,
+      siteName: opts.siteName,
+      theme: opts.theme,
+      layout: opts.layout,
+      logo,
+    };
+    return opts.logoConfig(ctx);
+  }
+  if (opts.logoConfig !== undefined) {
+    return opts.logoConfig;
+  }
+  if (opts.showNameWhenExpanded && !opts.collapsed) {
+    return (
+      <div className={opts.brandClassName}>
+        {logo}
+        <span className={opts.nameClassName}>{opts.siteName}</span>
+      </div>
+    );
+  }
+  return logo;
+}

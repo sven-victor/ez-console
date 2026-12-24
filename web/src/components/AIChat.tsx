@@ -162,6 +162,28 @@ const useStyle = createStyles(({ token, css }) => {
         }
       }
       .ant-bubble-list{
+        .ant-bubble {
+          max-width: 100%;
+        }
+        .ant-bubble-body,
+        .ant-bubble-content {
+          max-width: 100%;
+          min-width: 0;
+        }
+        .ant-bubble-content {
+          overflow-x: auto;
+        }
+        .ant-bubble-content .x-markdown,
+        .ant-bubble-content .ant-codeHighlighter,
+        .ant-bubble-content .ant-mermaid,
+        .ant-bubble-content pre {
+          max-width: 100%;
+          min-width: 0;
+        }
+        .ant-bubble-content pre,
+        .ant-bubble-content .ant-codeHighlighter pre {
+          overflow-x: auto;
+        }
         .ant-bubble.ant-bubble-start{
           padding-inline-end: 10%;
         }
@@ -895,7 +917,6 @@ const ChatList: React.FC<ChatListProps> = ({
   bubble = {},
   messages,
   loading,
-  layout = 'classic',
   onSendMessage,
   hitlSubmitting,
   onHITLSelect,
@@ -1049,7 +1070,7 @@ const ChatList: React.FC<ChatListProps> = ({
           items={bubbleMessages}
           style={{
             height: '100%',
-            paddingInline: layout === 'classic' ? '16px' : (layout === "float-sidebar" ? '0px' : '16px')
+            paddingInline: '16px'
           }}
           // @ts-expect-error Bubble.List roles typing is incomplete for this usage
           roles={{
@@ -2292,7 +2313,8 @@ export const AIChat: React.FC<AIChatProps> = ({
           </Space>
         </div>
         <div className={layout === 'classic' ? styles.classicLayout : styles.siderLayout} style={{
-          minWidth: layout === 'classic' ? '500px' : '400px'
+          minWidth: layout === 'classic' ? '500px' : 0,
+          width: '100%',
         }}>
           {layout === 'classic' ? chatSider : null}
           <div className={styles.chat}>

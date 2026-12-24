@@ -433,7 +433,11 @@ export const AIChatLayout: React.FC<AIChatProps> = (props) => {
           ? { left: floatPosition.left, top: floatPosition.top, right: 'auto' as const }
           : null),
       }}
-      className={classNames("ai-sidebar-layout", layout === 'float-sidebar' ? styles.floatSiderLayout : styles.siderLayout)}
+      className={classNames(
+        "ai-sidebar-layout",
+        layout === 'sidebar' && "ai-sidebar-docked",
+        layout === 'float-sidebar' ? styles.floatSiderLayout : styles.siderLayout,
+      )}
     >
       {layout === 'sidebar' && (
         <ResizeDivider
