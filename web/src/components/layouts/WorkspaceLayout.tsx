@@ -41,7 +41,7 @@ import { AllLangUIConfig, type LanguageConfig } from '../LanguageSwitch';
 import { type OrganizationSwitcherProps } from '../OrganizationSwitcher';
 import { LayoutPageColumn, LayoutShell } from './LayoutShell';
 import { resolveLogoContent, siteTitleColor, siteTitleTypography } from './logo';
-import { workspaceSectionKeys } from './menu';
+import { withFallbackIcon, workspaceSectionKeys } from './menu';
 import { darkChrome, resolveMenuThemes, type MenuTheme } from './menuTheme';
 
 const { Sider } = Layout;
@@ -228,7 +228,20 @@ const useStyle = createStyles(({ token, css }, { collapsedWidth }: { collapsedWi
         padding-inline-end: 28px !important;
       }
       .ant-menu-sub.ant-menu-inline {
+        position: relative;
         background: transparent !important;
+      }
+      /* A thin bar marks section children apart from first-level items. */
+      .ant-menu-sub.ant-menu-inline::before {
+        content: '';
+        display: block;
+        position: absolute;
+        z-index: 1;
+        inset-block: 4px;
+        inset-inline-start: 8px;
+        width: 2px;
+        border-radius: 1px;
+        background: color-mix(in srgb, currentColor 16%, transparent);
       }
       .ant-menu-sub.ant-menu-inline .ant-menu-item {
         padding-inline-start: 24px !important;
@@ -321,15 +334,6 @@ const useStyle = createStyles(({ token, css }, { collapsedWidth }: { collapsedWi
   }
 })
 
-function withOverviewIcon(items: MenuItemType[]): MenuItemType[] {
-  return items.map((item) => {
-    if (item && 'key' in item && item.key === 'overview') {
-      return { ...item, icon: <AppstoreOutlined /> };
-    }
-    return item;
-  });
-}
-
 function linkifyMenuItems(items: MenuItemType[]): MenuItemType[] {
   return items.map((item) => {
     if (!item) return item;
@@ -388,7 +392,10 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
   onLogout,
   transformLangConfig = (langs) => langs,
 }) => {
-  const { styles } = useStyle({ collapsedWidth: Number(layoutConfig?.siderProps?.collapsedWidth ?? 80) });
+  const collapsedWidth = Number(layoutConfig?.siderProps?.collapsedWidth ?? 80);
+  const { styles, theme: token } = useStyle({ collapsedWidth });
+  // A leaf tooltip already sits an arrow and a small gap away from its item.
+  const tooltipShift = (collapsedWidth - COLLAPSED_ITEM_SIZE) / 2 + POPUP_GAP - token.sizePopupArrow / 2 - token.marginXXS;
   const { themeMode, setThemeMode, isDarkMode } = useThemeMode();
   const { t: tCommon, i18n } = useTranslation('common');
   const siderProps = layoutConfig?.siderProps ?? {};
@@ -417,7 +424,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
   const themes = resolveMenuThemes({ preset: 'workspace', menuStyle, isDarkMode, siderTheme, menuTheme });
   const siderCollapsed = ctx.collapsed;
   const sectionKeys = useMemo(() => workspaceSectionKeys(ctx.menuItems), [ctx.menuItems]);
-  const iconItems = withOverviewIcon(ctx.menuItems);
+  const iconItems = withFallbackIcon(ctx.menuItems, <AppstoreOutlined />);
   const visibleMenuItems = siderCollapsed
     ? iconItems.map((item) => (item && 'children' in item ? { ...item, popupClassName: styles.collapsedPopup } : item))
     : iconItems;
@@ -547,6 +554,14 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
         className={classNames(styles.menuSider, themes.sider === 'dark' ? styles.siderDark : styles.siderLight, 'layout-menu-sider', siderClassName)}
         theme={themes.sider}
       >
+        {/* Tooltips render in the body, so the rule is global and mounted only while collapsed.
+            Padding is used because the tooltip alignment cancels out a margin. */}
+        {siderCollapsed && (
+          <style>{`
+            .ant-menu-inline-collapsed-tooltip { padding-inline-start: ${tooltipShift}px; }
+            .ant-menu-inline-collapsed-tooltip .ant-tooltip-arrow { margin-inline-start: ${tooltipShift}px; }
+          `}</style>
+        )}
         {logoNode}
         {ctx.organizationSwitcher != null && (
           <div className={classNames(styles.orgSwitcher, { [styles.orgSwitcherCollapsed]: siderCollapsed })}>

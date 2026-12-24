@@ -53,7 +53,6 @@ export default {
   more: 'Mer',
   home: 'Hem',
   profile: 'Profil',
-  overview: 'Overview',
   changePassword: 'Change Password',
   logout: 'Logga ut',
   expandAll: 'Expandera alla',

@@ -7,6 +7,7 @@ import {
   buildTopnavMenuItems,
   buildWorkspaceMenuItems,
   filterVisibleMenuRoutes,
+  withFallbackIcon,
   workspaceSectionKeys,
   findMixModule,
   mixLandingPath,
@@ -42,16 +43,27 @@ test('hidden routes and missing permissions drop out', () => {
   assert.deepEqual(visible[2].children?.map((item) => item.name), ['users']);
 });
 
-test('workspace groups first-level leaves under overview and expands children', () => {
-  const visible = filterVisibleMenuRoutes(routes as never, allow);
-  const items = buildWorkspaceMenuItems(visible, t, 'Overview');
-  assert.ok(items[0] && 'key' in items[0] && 'label' in items[0] && 'children' in items[0]);
-  assert.equal(items[0].key, 'overview');
-  assert.equal(items[0].label, 'Overview');
-  assert.equal(items[0].children?.[0] && 'key' in items[0].children[0] ? items[0].children[0].key : undefined, '/');
+test('workspace keeps first-level leaves at the top level in route order', () => {
+  const withLateLeaf = [...routes, { path: '/help', name: 'help', index: false, element: null }];
+  const visible = filterVisibleMenuRoutes(withLateLeaf as never, allow);
+  const items = buildWorkspaceMenuItems(visible, t);
+  assert.deepEqual(items.map((item) => item?.key), ['/', 'tasks', 'authorization', '/help']);
+  assert.ok(items[0] && !('children' in items[0]));
   const tasks = items.find((item) => item && 'label' in item && item.label === 'Tasks');
   assert.ok(tasks && 'children' in tasks);
-  assert.deepEqual(workspaceSectionKeys(items), ['overview', 'tasks', 'authorization']);
+  assert.deepEqual(workspaceSectionKeys(items), ['tasks', 'authorization']);
+});
+
+test('fallback icon fills only first-level items without an icon', () => {
+  const items = withFallbackIcon([
+    { key: '/', label: 'Dashboard', icon: 'own' },
+    { key: '/help', label: 'Help' },
+    { key: 'system', label: 'System', children: [{ key: '/system/settings', label: 'Settings' }] },
+  ], 'fallback');
+  assert.deepEqual(items.map((item) => item && 'icon' in item ? item.icon : undefined), ['own', 'fallback', 'fallback']);
+  const system = items[2];
+  assert.ok(system && 'children' in system);
+  assert.equal(system.children?.[0] && 'icon' in system.children[0] ? system.children[0].icon : undefined, undefined);
 });
 
 test('topnav keeps groups as nested submenus', () => {
@@ -188,7 +200,7 @@ test('shared visible tree hides the unnamed /tasks module', () => {
     ...keysOf((item?.children as { key?: unknown; children?: unknown }[]) ?? []),
   ]);
   const classicKeys = keysOf(buildClassicMenuItems(visible, t) as { key?: unknown; children?: unknown }[]);
-  const workspaceKeys = keysOf(buildWorkspaceMenuItems(visible, t, 'Overview') as { key?: unknown; children?: unknown }[]);
+  const workspaceKeys = keysOf(buildWorkspaceMenuItems(visible, t) as { key?: unknown; children?: unknown }[]);
   const topnavKeys = keysOf(buildTopnavMenuItems(visible, t) as { key?: unknown; children?: unknown }[]);
   const mixKeys = keysOf(buildMixHeaderItems(visible, t) as { key?: unknown; children?: unknown }[]);
   for (const keys of [classicKeys, workspaceKeys, topnavKeys, mixKeys]) {
@@ -213,7 +225,7 @@ test('mix findMixModule prefers the most specific matching module', () => {
 test('workspace and mix group labels use the duplicated group i18n key', () => {
   const visible = filterVisibleMenuRoutes(realRoutes as never, allow);
   const tKey = (key: string) => key;
-  const workspace = buildWorkspaceMenuItems(visible, tKey, 'Overview');
+  const workspace = buildWorkspaceMenuItems(visible, tKey);
   const authorizationGroup = workspace.find((item) => item && 'label' in item && item.label === 'menu.authorization.authorization');
   assert.equal(authorizationGroup?.key, 'authorization');
   assert.ok(authorizationGroup && 'children' in authorizationGroup);

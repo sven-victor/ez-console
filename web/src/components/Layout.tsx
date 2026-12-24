@@ -398,11 +398,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   if (preset === 'workspace') {
     const workspaceContext: LayoutContext = {
       ...layoutContext,
-      menuItems: buildWorkspaceMenuItems(
-        menuRoutes,
-        t,
-        tCommon('overview'),
-      ),
+      menuItems: buildWorkspaceMenuItems(menuRoutes, t),
       headerItems: builtInHeaderItems,
     }
     return (

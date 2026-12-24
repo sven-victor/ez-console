@@ -156,33 +156,24 @@ function flattenLeaves(routes: VisibleMenuRoute[], parents: string[], t: Transla
   });
 }
 
-export function buildWorkspaceMenuItems(
-  routes: VisibleMenuRoute[],
-  t: Translate,
-  overviewLabel: string,
-): MenuItemType[] {
-  const overviewChildren: MenuItemType[] = [];
-  const groups: MenuItemType[] = [];
-  for (const route of routes) {
+/** First-level leaves and groups keep route order; nested groups are flattened into their section. */
+export function buildWorkspaceMenuItems(routes: VisibleMenuRoute[], t: Translate): MenuItemType[] {
+  return routes.flatMap((route): MenuItemType[] => {
     if (route.children && route.children.length > 0) {
-      groups.push({
+      return [{
         key: route.key,
         icon: route.icon as MenuLeafItem['icon'],
         label: groupLabelOf(route, [], t),
         children: flattenLeaves(route.children, [route.name], t),
-      });
-    } else if (route.path) {
-      overviewChildren.push({
-        key: route.path,
-        icon: route.icon as MenuLeafItem['icon'],
-        label: labelOf(route, [], t),
-      });
+      }];
     }
-  }
-  return [
-    ...(overviewChildren.length > 0 ? [{ key: 'overview', label: overviewLabel, children: overviewChildren }] : []),
-    ...groups,
-  ];
+    return flattenLeaves([route], [], t);
+  });
+}
+
+/** A collapsed menu shows icons only, so a first-level item without one would be blank. */
+export function withFallbackIcon(items: MenuItemType[], icon: MenuLeafItem['icon']): MenuItemType[] {
+  return items.map((item) => (item && !('icon' in item && item.icon) ? { ...item, icon } : item));
 }
 
 export function workspaceSectionKeys(items: MenuItemType[]): string[] {

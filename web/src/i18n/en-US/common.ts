@@ -53,7 +53,6 @@ export default {
   more: 'More',
   home: 'Home',
   profile: 'Profile',
-  overview: 'Overview',
   changePassword: 'Change Password',
   logout: 'Logout',
   expandAll: 'Expand All',

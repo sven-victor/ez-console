@@ -107,7 +107,7 @@ import { EZApp } from 'ez-console';
 | Preset | Shell |
 |--------|--------|
 | `classic` | Dark sider, nested menu, breadcrumb, and the full header action list. This is the default. |
-| `workspace` | Light grouped sider. The organization switcher sits in the sider. User, theme, and language live in the sider footer. The header keeps collapse, inbox, and tasks. |
+| `workspace` | Light grouped sider. First-level entries keep route order: a page without children sits at the top level, and a module is a section whose children are marked by a thin bar. A first-level entry without an icon gets a default one. The organization switcher sits in the sider. User, theme, and language live in the sider footer. The header keeps collapse, inbox, and tasks. |
 | `topnav` | No sider. First-level items with children open as dropdowns. The header keeps the full action list. There is no breadcrumb row. |
 | `mix` | First-level modules sit in the header. The sider shows only the current module's children. Leaf pages such as the dashboard hide the sider. Clicking a header module opens its first child page. There is no breadcrumb row; the sider collapse control stays at the bottom of the sider. |
 
