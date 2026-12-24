@@ -28,6 +28,7 @@ import {
 } from '../Layout';
 import { LayoutPageColumn, LayoutShell } from './LayoutShell';
 import { resolveLogoContent, siteTitleColor, siteTitleTypography } from './logo';
+import { resolveMenuThemes } from './menuTheme';
 
 const { Sider } = Layout;
 
@@ -130,7 +131,7 @@ const ClassicLayout: React.FC<ClassicLayoutProps> = ({
   ctx,
   layoutConfig,
   siderWidth = 250,
-  menuStyle = 'dark',
+  menuStyle,
   siteName,
   selectedMenuKeys,
   defaultOpenKeys,
@@ -165,7 +166,7 @@ const ClassicLayout: React.FC<ClassicLayoutProps> = ({
   } = layoutConfig?.menuProps ?? {};
   const collapsible = siderCollapsible ?? true;
   const siderCollapsed = ctx.collapsed;
-  const resolvedSiderTheme = siderTheme ?? (isDarkMode ? 'light' : menuStyle);
+  const themes = resolveMenuThemes({ preset: 'classic', menuStyle, isDarkMode, siderTheme, menuTheme });
 
   const logoConfig = layoutConfig?.logo
   const breadcrumbConfig = layoutConfig?.breadcrumb
@@ -183,7 +184,7 @@ const ClassicLayout: React.FC<ClassicLayoutProps> = ({
       layout: ctx.preset,
       logoClassName: styles.layoutLogoImage,
       brandClassName: styles.layoutLogoBrand,
-      nameClassName: classNames(styles.layoutLogoName, (isDarkMode || resolvedSiderTheme === 'dark') && styles.layoutLogoNameDark),
+      nameClassName: classNames(styles.layoutLogoName, (isDarkMode || themes.sider === 'dark') && styles.layoutLogoNameDark),
       showNameWhenExpanded: true,
     })
     logoNode = (
@@ -237,7 +238,7 @@ const ClassicLayout: React.FC<ClassicLayoutProps> = ({
         collapsed={siderCollapsed}
         onCollapse={onSiderCollapse}
         className={classNames(styles.menuSider, 'layout-menu-sider', siderClassName)}
-        theme={resolvedSiderTheme}
+        theme={themes.sider}
       >
         {logoNode}
         <Menu
@@ -246,7 +247,7 @@ const ClassicLayout: React.FC<ClassicLayoutProps> = ({
           mode="inline"
           {...restMenuProps}
           className={classNames("layout-menu", styles.menu, menuClassName)}
-          theme={menuTheme ?? (isDarkMode ? 'light' : menuStyle)}
+          theme={themes.siderMenu}
           selectedKeys={[selectedMenuKeys]}
           items={ctx.menuItems}
         />

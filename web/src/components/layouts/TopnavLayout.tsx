@@ -25,8 +25,9 @@ import {
   type AppLayoutConfig,
   type LayoutContext,
 } from '../Layout';
-import { LayoutPageColumn, LayoutShell } from './LayoutShell';
+import { LayoutPageColumn, LayoutShell, useDarkHeaderStyle } from './LayoutShell';
 import { resolveLogoContent } from './logo';
+import { resolveMenuThemes, type MenuTheme } from './menuTheme';
 
 const useStyle = createStyles(({ token, css }) => {
   return {
@@ -99,6 +100,7 @@ function linkifyMenuItems(items: MenuItemType[]): MenuItemType[] {
 export interface TopnavLayoutProps {
   ctx: LayoutContext;
   layoutConfig?: AppLayoutConfig;
+  menuStyle?: MenuTheme;
   siteName: string;
   selectedMenuKeys: string;
   pageClassName?: string;
@@ -110,6 +112,7 @@ export interface TopnavLayoutProps {
 const TopnavLayout: React.FC<TopnavLayoutProps> = ({
   ctx,
   layoutConfig,
+  menuStyle,
   siteName,
   selectedMenuKeys,
   pageClassName,
@@ -118,11 +121,13 @@ const TopnavLayout: React.FC<TopnavLayoutProps> = ({
 }) => {
   const { isDarkMode } = useThemeMode();
   const { styles } = useStyle();
+  const { styles: darkHeader } = useDarkHeaderStyle();
   const {
     className: menuClassName,
     theme: menuTheme,
     ...restMenuProps
   } = layoutConfig?.menuProps ?? {};
+  const themes = resolveMenuThemes({ preset: 'topnav', menuStyle, isDarkMode, menuTheme });
 
   const logoConfig = layoutConfig?.logo
   const footerConfig = layoutConfig?.footer
@@ -157,7 +162,7 @@ const TopnavLayout: React.FC<TopnavLayoutProps> = ({
           mode="horizontal"
           {...restMenuProps}
           className={classNames("layout-menu", styles.menu, menuClassName)}
-          theme={menuTheme ?? (isDarkMode ? 'dark' : 'light')}
+          theme={themes.header}
           selectedKeys={[selectedMenuKeys]}
           items={linkifyMenuItems(ctx.menuItems)}
         />
@@ -176,6 +181,7 @@ const TopnavLayout: React.FC<TopnavLayoutProps> = ({
     <LayoutShell pageClassName={pageClassName} canUseAIChat={canUseAIChat} aiChatProps={aiChatProps}>
       <LayoutPageColumn
         header={header}
+        headerClassName={classNames({ [darkHeader.headerDark]: themes.header === 'dark' })}
         content={ctx.content}
         footer={footer}
         contentWrapper={contentWrapper}

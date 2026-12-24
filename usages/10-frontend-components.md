@@ -23,9 +23,9 @@ import type { EZAppProps } from 'ez-console';
 | `transformRouter` | `(routes: IRoute[]) => IRoute[]` | Transform the full route tree before rendering |
 | `transformSettingTabs` | `(items) => items` | Transform system settings tab items |
 | `transformLangConfig` | `(langs) => langs` | Transform language configuration |
-| `menuStyle` | `'dark' \| 'light'` | Sidebar menu style (default: `'dark'`) |
+| `menuStyle` | `'dark' \| 'light'` | Menu style for every layout preset. Default: `'dark'` for `classic`, `'light'` for the others |
 | `transformHeaderItems` | `(items) => items` | Transform header action items |
-| `layout` | `LayoutRender \| AppLayoutConfig` | Replace the shell (`(ctx) => ReactNode`) or override `siderProps`, `menuProps`, `logo`, `breadcrumb`, `footer`, and `contentWrapper`. `siderProps.width` overrides `siderWidth`; `siderProps.theme` and `menuProps.theme` override `menuStyle` |
+| `layout` | `LayoutRender \| AppLayoutConfig` | Replace the shell (`(ctx) => ReactNode`) or override `siderProps`, `menuProps`, `logo`, `breadcrumb`, `footer`, and `contentWrapper`. `siderProps.width` overrides `siderWidth`; `siderProps.theme` and `menuProps.theme` override `menuStyle` (see Menu theme below) |
 | `layoutPreset` | `'classic' \| 'workspace' \| 'topnav' \| 'mix'` | Built-in shell. Default `'classic'`. Ignored when `layout` is a render function. |
 | `aiChatProps` | `AIChatProps?` | Props forwarded to the built-in AI chat component. Includes `ephemeralSystemPrompts` (host system prompts on every request) and `defaultSkillDomains` (domains selected by default; omitted means the client sends `domains: []`) |
 | `style` | `GlobalStyleFn?` | Theme-aware global CSS, rendered inside `ThemeProvider` via `createGlobalStyle`. The function receives `{ theme }` and must stay referentially stable |
@@ -100,7 +100,9 @@ import { EZApp } from 'ez-console';
 
 `logo`, `footer`, and `contentWrapper` use `false` to remove that region. Omit them to keep the default. A `logo` render function receives `collapsed`, `siteIconUrl`, `siteName`, the global `theme` (`dark` or `light`), the current `layout` preset, and the default `logo` node. `siteName` already uses the site basic-config name for the active language. Classic and workspace show the logo and site name while the sider is expanded, and only the logo while it is collapsed. `siderProps.collapsed` controls the sider; otherwise `AppLayout` keeps the collapsed state and still calls `siderProps.onCollapse`.
 
-`EZApp` and `AppLayout` accept `layoutPreset` to pick a built-in shell. Omit it to keep the classic layout. A `layout` render function still replaces the shell and ignores `layoutPreset`. `menuStyle` applies only to the classic shell.
+`EZApp` and `AppLayout` accept `layoutPreset` to pick a built-in shell. Omit it to keep the classic layout. A `layout` render function still replaces the shell and ignores `layoutPreset`.
+
+**Menu theme.** `menuStyle` colors the menu area of every preset: the sider in `classic` and `workspace`, the header in `topnav`, and both the header and the sider in `mix`. The antd props override it: `siderProps.theme` sets the sider (the sider menu follows it), and `menuProps.theme` sets the menus (and the header that holds a menu in `topnav` and `mix`). In global dark mode `menuStyle` is ignored and every area uses the dark palette.
 
 | Preset | Shell |
 |--------|--------|

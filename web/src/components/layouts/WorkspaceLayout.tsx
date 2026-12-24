@@ -42,6 +42,7 @@ import { type OrganizationSwitcherProps } from '../OrganizationSwitcher';
 import { LayoutPageColumn, LayoutShell } from './LayoutShell';
 import { resolveLogoContent, siteTitleColor, siteTitleTypography } from './logo';
 import { workspaceSectionKeys } from './menu';
+import { darkChrome, resolveMenuThemes, type MenuTheme } from './menuTheme';
 
 const { Sider } = Layout;
 
@@ -103,8 +104,7 @@ const useStyle = createStyles(({ token, css }) => {
       height: calc(100% - 16px) !important;
       margin: 8px;
       overflow: hidden;
-      background: ${token.colorBgContainer} !important;
-      border: 1px solid ${token.colorBorderSecondary};
+      border: 1px solid transparent;
       border-radius: 12px;
       .ant-layout-sider-children{
         display: flex;
@@ -114,6 +114,14 @@ const useStyle = createStyles(({ token, css }) => {
         overflow: hidden;
         border-radius: 12px;
       }
+    `,
+    siderLight: css`
+      background: ${token.colorBgContainer} !important;
+      border-color: ${token.colorBorderSecondary};
+      color: ${token.colorText};
+    `,
+    siderDark: css`
+      color: ${darkChrome.text};
     `,
     menuToggleButton: css`
       &&{
@@ -195,7 +203,6 @@ const useStyle = createStyles(({ token, css }) => {
       overflow: auto;
       padding: 4px 0 8px;
       border-inline-end: none !important;
-      background: transparent;
       .ant-menu-item,
       .ant-menu-submenu-title {
         margin-inline: 8px !important;
@@ -204,7 +211,6 @@ const useStyle = createStyles(({ token, css }) => {
       }
       .ant-menu-submenu-title {
         position: relative;
-        color: ${token.colorTextSecondary};
         font-size: 12px;
         height: 32px;
         line-height: 32px;
@@ -215,6 +221,12 @@ const useStyle = createStyles(({ token, css }) => {
       }
       .ant-menu-sub.ant-menu-inline .ant-menu-item {
         padding-inline-start: 24px !important;
+      }
+    `,
+    menuLight: css`
+      background: transparent;
+      .ant-menu-submenu-title {
+        color: ${token.colorTextSecondary};
       }
     `,
     menuCollapsed: css`
@@ -243,7 +255,7 @@ const useStyle = createStyles(({ token, css }) => {
     userBar: css`
       margin-top: auto;
       padding: 12px;
-      border-block-start: 1px solid ${token.colorBorderSecondary};
+      border-block-start: 1px solid color-mix(in srgb, currentColor 7%, transparent);
     `,
     userBarCollapsed: css`
       padding-inline: 8px;
@@ -257,7 +269,7 @@ const useStyle = createStyles(({ token, css }) => {
       gap: 8px;
       width: 100%;
       cursor: pointer;
-      color: ${token.colorText};
+      color: inherit;
       background: transparent;
       border: none;
       padding: 0;
@@ -276,7 +288,7 @@ const useStyle = createStyles(({ token, css }) => {
     userArrow: css`
       flex-shrink: 0;
       font-size: 12px;
-      color: ${token.colorTextSecondary};
+      opacity: 0.75;
     `,
     sectionChevron: css`
       position: absolute;
@@ -337,6 +349,7 @@ export interface WorkspaceLayoutProps {
   ctx: LayoutContext;
   layoutConfig?: AppLayoutConfig;
   siderWidth?: number;
+  menuStyle?: MenuTheme;
   siteName: string;
   selectedMenuKeys: string;
   pageClassName?: string;
@@ -353,6 +366,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
   ctx,
   layoutConfig,
   siderWidth = 250,
+  menuStyle,
   siteName,
   selectedMenuKeys,
   pageClassName,
@@ -389,6 +403,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
     ...restMenuProps
   } = layoutConfig?.menuProps ?? {};
   const collapsible = siderCollapsible ?? true;
+  const themes = resolveMenuThemes({ preset: 'workspace', menuStyle, isDarkMode, siderTheme, menuTheme });
   const siderCollapsed = ctx.collapsed;
   const sectionKeys = useMemo(() => workspaceSectionKeys(ctx.menuItems), [ctx.menuItems]);
   const visibleMenuItems = withOverviewIcon(ctx.menuItems);
@@ -418,7 +433,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
       layout: ctx.preset,
       logoClassName: styles.layoutLogoImage,
       brandClassName: styles.layoutLogoBrand,
-      nameClassName: classNames(styles.layoutLogoName, isDarkMode && styles.layoutLogoNameDark),
+      nameClassName: classNames(styles.layoutLogoName, (isDarkMode || themes.sider === 'dark') && styles.layoutLogoNameDark),
       showNameWhenExpanded: true,
     })
     logoNode = (
@@ -515,8 +530,8 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
         collapsed={siderCollapsed}
         onCollapse={onSiderCollapse}
         trigger={null}
-        className={classNames(styles.menuSider, 'layout-menu-sider', siderClassName)}
-        theme={siderTheme ?? 'light'}
+        className={classNames(styles.menuSider, themes.sider === 'dark' ? styles.siderDark : styles.siderLight, 'layout-menu-sider', siderClassName)}
+        theme={themes.sider}
       >
         {logoNode}
         {ctx.organizationSwitcher != null && (
@@ -535,8 +550,8 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
               <span className={classNames('section-chevron', styles.sectionChevron, { [styles.sectionChevronOpen]: isOpen })} />
             )}
             {...restMenuProps}
-            className={classNames("layout-menu", styles.menu, { [styles.menuCollapsed]: siderCollapsed }, menuClassName)}
-            theme={menuTheme ?? 'light'}
+            className={classNames("layout-menu", styles.menu, { [styles.menuLight]: themes.siderMenu === 'light', [styles.menuCollapsed]: siderCollapsed }, menuClassName)}
+            theme={themes.siderMenu}
             selectedKeys={[selectedMenuKeys]}
             items={linkifyMenuItems(visibleMenuItems)}
           />

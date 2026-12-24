@@ -114,7 +114,7 @@ function AppContent({
   transformLangConfig = (langs) => langs,
   extraPrivateRoutes = [],
   extraPublicRoutes = [],
-  menuStyle = 'dark',
+  menuStyle,
   transformHeaderItems = (items) => items,
   layout,
   layoutPreset,

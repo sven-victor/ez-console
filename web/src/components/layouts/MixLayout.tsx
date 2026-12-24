@@ -27,8 +27,9 @@ import {
   type AppLayoutConfig,
   type LayoutContext,
 } from '../Layout';
-import { LayoutPageColumn, LayoutShell } from './LayoutShell';
+import { LayoutPageColumn, LayoutShell, useDarkHeaderStyle } from './LayoutShell';
 import { resolveLogoContent } from './logo';
+import { resolveMenuThemes, type MenuTheme } from './menuTheme';
 import {
   buildMixHeaderItems,
   buildMixSiderItems,
@@ -117,14 +118,16 @@ const useStyle = createStyles(({ token, css }) => {
     `,
     menuSider: css`
       height: 100%;
-      background: ${token.colorBgContainer} !important;
-      border-inline-end: 1px solid ${token.colorBorderSecondary};
       .ant-layout-sider-children{
         display: flex;
         flex-direction: column;
         height: 100%;
         min-height: 0;
       }
+    `,
+    siderLight: css`
+      background: ${token.colorBgContainer} !important;
+      border-inline-end: 1px solid ${token.colorBorderSecondary};
       .ant-layout-sider-trigger {
         border-inline-end: 1px solid ${token.colorBorderSecondary};
         box-sizing: border-box;
@@ -135,6 +138,8 @@ const useStyle = createStyles(({ token, css }) => {
       min-height: 0;
       overflow: auto;
       border-inline-end: none !important;
+    `,
+    siderMenuLight: css`
       background: transparent;
     `,
   }
@@ -171,6 +176,7 @@ export interface MixLayoutProps {
   ctx: LayoutContext;
   layoutConfig?: AppLayoutConfig;
   siderWidth?: number;
+  menuStyle?: MenuTheme;
   siteName: string;
   selectedMenuKeys: string;
   pageClassName?: string;
@@ -185,6 +191,7 @@ const MixLayout: React.FC<MixLayoutProps> = ({
   ctx,
   layoutConfig,
   siderWidth = 250,
+  menuStyle,
   siteName,
   selectedMenuKeys,
   pageClassName,
@@ -195,6 +202,7 @@ const MixLayout: React.FC<MixLayoutProps> = ({
 }) => {
   const { isDarkMode } = useThemeMode();
   const { styles } = useStyle();
+  const { styles: darkHeader } = useDarkHeaderStyle();
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
@@ -221,6 +229,7 @@ const MixLayout: React.FC<MixLayoutProps> = ({
     ...restMenuProps
   } = layoutConfig?.menuProps ?? {};
   const collapsible = siderCollapsible ?? true;
+  const themes = resolveMenuThemes({ preset: 'mix', menuStyle, isDarkMode, siderTheme, menuTheme });
   const siderCollapsed = ctx.collapsed;
 
   const headerMenuItems = buildMixHeaderItems(menuRoutes, t);
@@ -284,7 +293,7 @@ const MixLayout: React.FC<MixLayoutProps> = ({
           mode="horizontal"
           {...restMenuProps}
           className={classNames("layout-menu", styles.headerMenu, menuClassName)}
-          theme={menuTheme ?? (isDarkMode ? 'dark' : 'light')}
+          theme={themes.header}
           selectedKeys={selectedModuleKey ? [selectedModuleKey] : []}
           items={headerMenuItems}
           onClick={({ key }) => {
@@ -308,7 +317,7 @@ const MixLayout: React.FC<MixLayoutProps> = ({
   return (
     <LayoutShell pageClassName={pageClassName} canUseAIChat={canUseAIChat} aiChatProps={aiChatProps}>
       <div className={styles.mixFrame}>
-        <Header className={classNames("site-header", styles.mixHeader)}>
+        <Header className={classNames("site-header", styles.mixHeader, { [darkHeader.headerDark]: themes.header === 'dark' })}>
           {mixHeader}
         </Header>
         <div className={styles.mixBody}>
@@ -320,8 +329,8 @@ const MixLayout: React.FC<MixLayoutProps> = ({
               collapsible={collapsible}
               collapsed={siderCollapsed}
               onCollapse={handleSiderCollapse}
-              className={classNames(styles.menuSider, 'layout-menu-sider', siderClassName)}
-              theme={siderTheme ?? 'light'}
+              className={classNames(styles.menuSider, { [styles.siderLight]: themes.sider === 'light' }, 'layout-menu-sider', siderClassName)}
+              theme={themes.sider}
             >
               <Menu
                 defaultOpenKeys={submenuKeys(siderMenuItems)}
@@ -329,8 +338,8 @@ const MixLayout: React.FC<MixLayoutProps> = ({
                 mode="inline"
                 inlineCollapsed={siderCollapsed}
                 {...restMenuProps}
-                className={classNames("layout-menu", styles.siderMenu, menuClassName)}
-                theme={menuTheme ?? 'light'}
+                className={classNames("layout-menu", styles.siderMenu, { [styles.siderMenuLight]: themes.siderMenu === 'light' }, menuClassName)}
+                theme={themes.siderMenu}
                 selectedKeys={[selectedMenuKeys]}
                 items={linkifyMenuItems(siderMenuItems)}
               />

@@ -21,6 +21,7 @@ import classNames from 'classnames';
 import { AIChatButton, AIChatLayout } from '../AIChatLayout';
 import { type AIChatProps } from '../AIChat';
 import { type AppLayoutConfig } from '../Layout';
+import { darkChrome } from './menuTheme';
 
 const { Header, Content, Footer } = Layout;
 
@@ -74,6 +75,21 @@ const useStyle = createStyles(({ token, css }) => {
     `,
   }
 })
+
+/** Header colors for the presets that put the menu in a dark header. */
+export const useDarkHeaderStyle = createStyles(({ css }) => ({
+  headerDark: css`
+    && {
+      background: ${darkChrome.background};
+      color: ${darkChrome.text};
+      border-block-end-color: transparent;
+    }
+    /* antd Badge sets its own text color, which hides the icon it wraps. */
+    && .ant-badge {
+      color: inherit;
+    }
+  `,
+}))
 
 export interface LayoutPageColumnProps {
   header?: React.ReactNode;

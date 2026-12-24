@@ -125,7 +125,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   siderWidth = 250,
   routes,
   transformLangConfig,
-  menuStyle = 'dark',
+  menuStyle,
   transformHeaderItems = (items) => items,
   layout = { footer: false },
   layoutPreset,
@@ -410,6 +410,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         ctx={workspaceContext}
         layoutConfig={layoutConfig}
         siderWidth={siderWidth}
+        menuStyle={menuStyle}
         siteName={siteName}
         selectedMenuKeys={selectedMenuKeys}
         pageClassName={pageClassName}
@@ -433,6 +434,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
       <TopnavLayout
         ctx={topnavContext}
         layoutConfig={layoutConfig}
+        menuStyle={menuStyle}
         siteName={siteName}
         selectedMenuKeys={selectedMenuKeys}
         pageClassName={pageClassName}
@@ -452,6 +454,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         ctx={mixContext}
         layoutConfig={layoutConfig}
         siderWidth={siderWidth}
+        menuStyle={menuStyle}
         siteName={siteName}
         selectedMenuKeys={selectedMenuKeys}
         pageClassName={pageClassName}
@@ -463,7 +466,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     )
   }
 
-  // Unknown presets fall back to classic. menuStyle applies only here.
+  // Unknown presets fall back to classic.
   return (
     <ClassicLayout
       ctx={{ ...layoutContext, headerItems: builtInHeaderItems }}
