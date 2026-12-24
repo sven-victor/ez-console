@@ -31,7 +31,7 @@ import { resolveLogoContent } from './logo';
 
 const { Sider } = Layout;
 
-const useStyle = createStyles(({ css }) => {
+const useStyle = createStyles(({ token, css }) => {
   return {
     breadcrumb: css`
       margin-left: 8px;
@@ -84,6 +84,10 @@ const useStyle = createStyles(({ css }) => {
       white-space: nowrap;
       font-weight: 600;
       line-height: 1.2;
+      color: ${token.colorText};
+    `,
+    layoutLogoNameDark: css`
+      color: rgba(255, 255, 255, 0.85);
     `,
     layoutLogoImage: css`
       height: 32px;
@@ -160,6 +164,7 @@ const ClassicLayout: React.FC<ClassicLayoutProps> = ({
   } = layoutConfig?.menuProps ?? {};
   const collapsible = siderCollapsible ?? true;
   const siderCollapsed = ctx.collapsed;
+  const resolvedSiderTheme = siderTheme ?? (isDarkMode ? 'light' : menuStyle);
 
   const logoConfig = layoutConfig?.logo
   const breadcrumbConfig = layoutConfig?.breadcrumb
@@ -177,7 +182,7 @@ const ClassicLayout: React.FC<ClassicLayoutProps> = ({
       layout: ctx.preset,
       logoClassName: styles.layoutLogoImage,
       brandClassName: styles.layoutLogoBrand,
-      nameClassName: styles.layoutLogoName,
+      nameClassName: classNames(styles.layoutLogoName, resolvedSiderTheme === 'dark' && styles.layoutLogoNameDark),
       showNameWhenExpanded: true,
     })
     logoNode = (
@@ -231,7 +236,7 @@ const ClassicLayout: React.FC<ClassicLayoutProps> = ({
         collapsed={siderCollapsed}
         onCollapse={onSiderCollapse}
         className={classNames(styles.menuSider, 'layout-menu-sider', siderClassName)}
-        theme={siderTheme ?? (isDarkMode ? 'light' : menuStyle)}
+        theme={resolvedSiderTheme}
       >
         {logoNode}
         <Menu

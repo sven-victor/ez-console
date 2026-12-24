@@ -316,6 +316,7 @@ export const AIChatLayout: React.FC<AIChatProps> = (props) => {
         closable={false}
         onCancel={() => setChatVisible(false)}
         footer={null}
+        styles={{ body: { overflow: 'hidden', maxWidth: '100%' } }}
       >
         {withSuspense(AIChatDialog, props)}
       </Modal>

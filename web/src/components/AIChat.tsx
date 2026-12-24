@@ -76,8 +76,11 @@ const useStyle = createStyles(({ token, css }) => {
     `,
     classicLayout: css`
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       height: 70vh;
       display: flex;
+      overflow: hidden;
       background: ${token.colorBgContainer};
       font-family: AlibabaPuHuiTi, ${token.fontFamily}, sans-serif;
     `,
@@ -133,7 +136,10 @@ const useStyle = createStyles(({ token, css }) => {
     `,
     chat: css`
       height: 100%;
-      width: 100%;
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+      overflow: hidden;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
@@ -154,6 +160,7 @@ const useStyle = createStyles(({ token, css }) => {
     `,
     chatList: css`
       flex: 1;
+      min-width: 0;
       overflow: auto;
       .ant-spin-nested-loading{
         height: 100%;
@@ -180,6 +187,7 @@ const useStyle = createStyles(({ token, css }) => {
           max-width: 100%;
           min-width: 0;
         }
+        .ant-bubble-content .ant-codeHighlighter-code,
         .ant-bubble-content pre,
         .ant-bubble-content .ant-codeHighlighter pre {
           overflow-x: auto;
@@ -2313,8 +2321,9 @@ export const AIChat: React.FC<AIChatProps> = ({
           </Space>
         </div>
         <div className={layout === 'classic' ? styles.classicLayout : styles.siderLayout} style={{
-          minWidth: layout === 'classic' ? '500px' : 0,
+          minWidth: 0,
           width: '100%',
+          maxWidth: '100%',
         }}>
           {layout === 'classic' ? chatSider : null}
           <div className={styles.chat}>
