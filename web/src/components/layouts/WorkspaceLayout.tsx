@@ -46,8 +46,19 @@ import { darkChrome, resolveMenuThemes, type MenuTheme } from './menuTheme';
 
 const { Sider } = Layout;
 
-const useStyle = createStyles(({ token, css }) => {
+/** Icon button size of the collapsed menu. */
+const COLLAPSED_ITEM_SIZE = 40;
+/** Space between the collapsed sider and its popups, as in the classic shell. */
+const POPUP_GAP = 4;
+
+const useStyle = createStyles(({ token, css }, { collapsedWidth }: { collapsedWidth: number }) => {
   return {
+    collapsedPopup: css`
+      /* Popups open from the centered item, so pad them out past the sider edge. */
+      &&.ant-menu-submenu-popup {
+        padding-inline-start: ${(collapsedWidth - COLLAPSED_ITEM_SIZE) / 2 + POPUP_GAP}px;
+      }
+    `,
     headerItems: css`
       margin-right: 20px;
       display: flex;
@@ -235,8 +246,8 @@ const useStyle = createStyles(({ token, css }) => {
         display: flex !important;
         align-items: center;
         justify-content: center;
-        width: 40px !important;
-        height: 40px !important;
+        width: ${COLLAPSED_ITEM_SIZE}px !important;
+        height: ${COLLAPSED_ITEM_SIZE}px !important;
         margin-inline: auto !important;
         padding-inline: 0 !important;
       }
@@ -377,7 +388,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
   onLogout,
   transformLangConfig = (langs) => langs,
 }) => {
-  const { styles } = useStyle();
+  const { styles } = useStyle({ collapsedWidth: Number(layoutConfig?.siderProps?.collapsedWidth ?? 80) });
   const { themeMode, setThemeMode, isDarkMode } = useThemeMode();
   const { t: tCommon, i18n } = useTranslation('common');
   const siderProps = layoutConfig?.siderProps ?? {};
@@ -406,12 +417,15 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
   const themes = resolveMenuThemes({ preset: 'workspace', menuStyle, isDarkMode, siderTheme, menuTheme });
   const siderCollapsed = ctx.collapsed;
   const sectionKeys = useMemo(() => workspaceSectionKeys(ctx.menuItems), [ctx.menuItems]);
-  const visibleMenuItems = withOverviewIcon(ctx.menuItems);
+  const iconItems = withOverviewIcon(ctx.menuItems);
+  const visibleMenuItems = siderCollapsed
+    ? iconItems.map((item) => (item && 'children' in item ? { ...item, popupClassName: styles.collapsedPopup } : item))
+    : iconItems;
   const organizationSwitcher = siderCollapsed && React.isValidElement<OrganizationSwitcherProps>(ctx.organizationSwitcher)
     ? React.cloneElement(ctx.organizationSwitcher, {
       align: {
         points: ['tl', 'tr'],
-        offset: [8, 0],
+        offset: [5, 0],
         overflow: { adjustX: true, adjustY: true },
       },
       getPopupContainer: () => document.body,
@@ -561,7 +575,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
             trigger={['click']}
             align={{
               points: ['bl', 'br'],
-              offset: [siderCollapsed ? 8 : 20, 0],
+              offset: [siderCollapsed ? 13 : 20, 0],
               overflow: { adjustX: true, adjustY: true },
             }}
             getPopupContainer={() => document.body}
