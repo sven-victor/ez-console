@@ -71,7 +71,7 @@ const useStyle = createStyles(({ token, css }) => {
     layoutLogoBrand: css`
       display: flex;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: center;
       gap: 8px;
       width: 100%;
       min-width: 0;
