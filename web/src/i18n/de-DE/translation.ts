@@ -102,6 +102,8 @@ export default {
     },
     settings: 'Einstellung',
     dashboard: 'Dashboard',
+    tasks: 'Aufgaben',
+    taskSchedules: 'Geplante Aufgaben',
     inbox: 'Posteingang',
     system: {
       settings: 'Systemeinstellungen',

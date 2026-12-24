@@ -53,6 +53,8 @@ export default {
   more: '更多',
   home: '首页',
   profile: '个人资料',
+  overview: '总览',
+  changePassword: '修改密码',
   logout: '退出登录',
   expandAll: '展开全部',
   collapseAll: '收起全部',
@@ -82,6 +84,8 @@ export default {
   preview: '预览',
   light: '浅色模式',
   dark: '深色模式',
+  theme: '主题',
+  languageLabel: '语言',
   pagination: {
     total: '第 {{start}}-{{end}} 条，共 {{total}} 条',
   },

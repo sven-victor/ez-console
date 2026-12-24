@@ -26,6 +26,7 @@ import type { EZAppProps } from 'ez-console';
 | `menuStyle` | `'dark' \| 'light'` | Sidebar menu style (default: `'dark'`) |
 | `transformHeaderItems` | `(items) => items` | Transform header action items |
 | `layout` | `LayoutRender \| AppLayoutConfig` | Replace the shell (`(ctx) => ReactNode`) or override `siderProps`, `menuProps`, `logo`, `breadcrumb`, `footer`, and `contentWrapper`. `siderProps.width` overrides `siderWidth`; `siderProps.theme` and `menuProps.theme` override `menuStyle` |
+| `layoutPreset` | `'classic' \| 'workspace' \| 'topnav' \| 'mix'` | Built-in shell. Default `'classic'`. Ignored when `layout` is a render function. |
 | `aiChatProps` | `AIChatProps?` | Props forwarded to the built-in AI chat component. Includes `ephemeralSystemPrompts` (host system prompts on every request) and `defaultSkillDomains` (domains selected by default; omitted means the client sends `domains: []`) |
 | `style` | `GlobalStyleFn?` | Theme-aware global CSS, rendered inside `ThemeProvider` via `createGlobalStyle`. The function receives `{ theme }` and must stay referentially stable |
 | `themeProviderProps` | `Omit<ThemeProviderProps, 'children'>?` | Extra props for antd-style `ThemeProvider`, including `theme`. Theme mode is still stored locally; a passed `onThemeModeChange` runs after that |
@@ -98,6 +99,15 @@ import { EZApp } from 'ez-console';
 ```
 
 `logo`, `footer`, and `contentWrapper` use `false` to remove that region. Omit them to keep the default. `siderProps.collapsed` controls the sider; otherwise `AppLayout` keeps the collapsed state and still calls `siderProps.onCollapse`.
+
+`EZApp` and `AppLayout` accept `layoutPreset` to pick a built-in shell. Omit it to keep the classic layout. A `layout` render function still replaces the shell and ignores `layoutPreset`. `menuStyle` applies only to the classic shell.
+
+| Preset | Shell |
+|--------|--------|
+| `classic` | Dark sider, nested menu, breadcrumb, and the full header action list. This is the default. |
+| `workspace` | Light grouped sider. The organization switcher sits in the sider. User, theme, and language live in the sider footer. The header keeps collapse, inbox, and tasks. |
+| `topnav` | No sider. First-level items with children open as dropdowns. The header keeps the full action list. |
+| `mix` | First-level modules sit in the header. The sider shows only the current module's children. Leaf pages such as the dashboard hide the sider. Clicking a header module opens its first child page. |
 
 #### In-page Drawer and Modal
 

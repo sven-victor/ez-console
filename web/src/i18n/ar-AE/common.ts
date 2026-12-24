@@ -53,6 +53,8 @@ export default {
   more: 'المزيد',
   home: 'الصفحة الرئيسية',
   profile: 'الملف الشخصي',
+  overview: 'Overview',
+  changePassword: 'Change Password',
   logout: 'تسجيل الخروج',
   expandAll: 'توسيع الكل',
   collapseAll: 'طي الكل',
@@ -75,6 +77,8 @@ export default {
   preview: 'معاينة',
   light: 'الوضع الفاتح',
   dark: 'الوضع الداكن',
+  theme: 'السمة',
+  languageLabel: 'اللغة',
   pagination: {
     total: '{{start}}-{{end}} من {{total}} عناصر',
   },

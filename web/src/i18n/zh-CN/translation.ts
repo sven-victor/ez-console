@@ -100,6 +100,7 @@ export default {
       authorization: '授权管理',
     },
     tasks: '任务',
+    taskSchedules: '定时任务',
     inbox: '站内信',
     system: {
       system: '系统管理',

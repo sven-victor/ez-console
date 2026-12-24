@@ -102,6 +102,8 @@ export default {
     },
     settings: 'Inställningar',
     dashboard: 'Instrumentpanel',
+    tasks: 'Uppgifter',
+    taskSchedules: 'Schemalagda uppgifter',
     inbox: 'Inkorg',
     system: {
       settings: 'Systeminställningar',

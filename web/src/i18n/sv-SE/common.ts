@@ -53,6 +53,8 @@ export default {
   more: 'Mer',
   home: 'Hem',
   profile: 'Profil',
+  overview: 'Overview',
+  changePassword: 'Change Password',
   logout: 'Logga ut',
   expandAll: 'Expandera alla',
   collapseAll: 'Fäll ihop alla',
@@ -75,6 +77,8 @@ export default {
   preview: 'Förhandsgranska',
   light: 'Ljust läge',
   dark: 'Mörkt läge',
+  theme: 'Tema',
+  languageLabel: 'Språk',
   pagination: {
     total: '{{start}}-{{end}} av {{total}} objekt',
   },

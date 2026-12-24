@@ -53,6 +53,8 @@ export default {
   more: 'Mehr',
   home: 'Startseite',
   profile: 'Profil',
+  overview: 'Overview',
+  changePassword: 'Change Password',
   logout: 'Abmelden',
   expandAll: 'Alle erweitern',
   collapseAll: 'Alle ausblenden',
@@ -75,6 +77,8 @@ export default {
   preview: 'Vorschau',
   light: 'Heller Modus',
   dark: 'Dunkler Modus',
+  theme: 'Design',
+  languageLabel: 'Sprache',
   pagination: {
     total: '{{start}}-{{end}} von {{total}} Einträgen',
   },

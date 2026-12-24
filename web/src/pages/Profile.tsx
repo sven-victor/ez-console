@@ -37,7 +37,9 @@ const Profile: React.FC = () => {
   const location = useLocation();
   const hash = location.hash;
   const tab = hash.replace('#', '');
-  const defaultActiveKey = tab || 'basic';
+  // Drive the selected tab from the hash so client-side links such as
+  // /profile#password switch tabs even when Profile is already mounted.
+  const activeKey = tab || 'basic';
 
   const fetchUserProfile = async () => {
     try {
@@ -91,7 +93,7 @@ const Profile: React.FC = () => {
       loading={loading}
     >
       <Tabs
-        defaultActiveKey={defaultActiveKey}
+        activeKey={activeKey}
         onChange={(key) => {
           navigate(`${location.pathname}#${key}`);
         }}

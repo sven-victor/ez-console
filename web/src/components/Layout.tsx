@@ -15,12 +15,10 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Layout, Menu, Breadcrumb, Button, Spin, Space, type BreadcrumbProps, type MenuProps, type SiderProps } from 'antd';
+import { type BreadcrumbProps, type MenuProps, type SiderProps } from 'antd';
 import type { CollapseType } from 'antd/es/layout/Sider';
 import {
   UserOutlined,
-  MenuUnfoldOutlined,
-  MenuFoldOutlined,
   SwapOutlined,
 } from '@ant-design/icons';
 import { Link, Outlet, useLocation, useNavigate, matchRoutes } from 'react-router-dom';
@@ -39,111 +37,30 @@ import { type ItemType as MenuItemType } from 'antd/es/menu/interface';
 import usePermission from '@/hooks/usePermission';
 import { flatMapDeep, snakeCase } from 'lodash-es';
 import { getURL, toSmartTitle } from '@/utils';
-import { AIChatButton, AIChatLayout } from './AIChatLayout';
 import { useSite } from '@/contexts/SiteContext';
 import { useAI } from '@/contexts/AIContext';
 import { useGlobalAITools } from '@/hooks/useGlobalAITools';
-import { useThemeMode, createStyles } from 'antd-style';
+import { createStyles } from 'antd-style';
 import classNames from 'classnames';
 import { type AIChatProps } from './AIChat';
 import ThemeSwitch from './ThemeSwitch';
-const { Header, Content, Footer, Sider } = Layout;
+import ClassicLayout from './layouts/ClassicLayout';
+import WorkspaceLayout from './layouts/WorkspaceLayout';
+import TopnavLayout from './layouts/TopnavLayout';
+import MixLayout from './layouts/MixLayout';
+import { resolveLayoutPreset } from './layouts/preset';
+import { headerActionKeys, type HeaderActionKey } from './layouts/headerItems';
+import { buildClassicMenuItems, buildTopnavMenuItems, buildWorkspaceMenuItems, filterVisibleMenuRoutes, type VisibleMenuRoute } from './layouts/menu';
+import { type LayoutPreset } from './layouts/types';
 
-const useStyle = createStyles(({ token, css }) => {
+export type { LayoutPreset };
+
+const useStyle = createStyles(({ css }) => {
   return {
-    layout: css`
-      height: 100vh;
-      display: flex;
-      flex-direction: row;
-      overflow: hidden;
-    `,
-    header: css`
-      padding: 0;
-      display: flex;
-      justify-content: space-between;
-      background-color: ${token.colorBgContainer};
-      border-block-end: 1px solid ${token.colorBorderSecondary};
-    `,
-    footer: css`
-      text-align: center;
-      padding: 15px 50px;
-    `,
-    contentContainer: css`
-      padding: 24px;
-      background-color: ${token.colorBgContainer};
-    `,
-    content: css`
-      margin: 0 16px;
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow: auto;
-    `,
-    mainLayout: css`
-      /* Containing block for in-page drawers. isolation keeps their z-index
-         inside this column so they cannot paint over the AI sidebar. */
-      position: relative;
-      isolation: isolate;
-      flex: 1;
-      min-width: 0;
-      min-height: 0;
-      overflow: hidden;
-      background-color: ${token.colorBgContainer};
-      > .ant-modal-root > .ant-modal-wrap{
-        position: absolute;
-      }
-      > .ant-drawer{
-        position: absolute;
-      }
-    `,
-    breadcrumb: css`
-      margin-left: 8px;
-    `,
-    headerItems: css`
-      margin-right: 20px;
-    `,
     userName: css`
       height: 1em;
       line-height: 1em;
       margin-left: 5px;
-    `,
-    themeSwitch: css`
-      display: inline-flex;
-    `,
-    menuSider: css`
-      height: 100%;
-      .ant-layout-sider-children{
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-        min-height: 0;
-      }
-    `,
-    menuToggleButton: css`
-      &&{
-        font-size: 16px;
-        width: 64px;
-        height: 64px;
-        border-radius: 0px;
-      }
-    `,
-    layoutLogo: css`
-      padding: 8px;
-      border-inline-end: 1px solid rgba(5, 5, 5, 0.06);
-      display: flex;
-    `,
-    layoutLogoContainer: css`
-      width: 100%;
-      height: 100%;
-      text-align: center;
-    `,
-    layoutLogoImage: css`
-      height: 32px;
-      width: 32px;
-    `,
-    menu: css`
-      flex: 1 1 0%;
-      min-height: 0;
-      overflow: auto;
     `,
   }
 })
@@ -156,6 +73,16 @@ export interface LayoutContext {
   content: React.ReactNode;
   collapsed: boolean;
   setCollapsed: (collapsed: boolean) => void;
+  siteName: string;
+  preset: LayoutPreset;
+  organizationSwitcher: React.ReactNode | null;
+  userMenu: React.ReactNode;
+  languageSwitch: React.ReactNode;
+  themeSwitch: React.ReactNode;
+  inbox: React.ReactNode;
+  tasks: React.ReactNode;
+  siteNavigation: React.ReactNode | null;
+  menuRoutes: VisibleMenuRoute[];
 }
 
 export type LayoutRender = (ctx: LayoutContext) => React.ReactNode;
@@ -186,6 +113,7 @@ export interface AppLayoutProps {
   menuStyle?: 'dark' | 'light';
   transformHeaderItems?: (items: React.ReactNode[]) => React.ReactNode[];
   layout?: LayoutRender | AppLayoutConfig;
+  layoutPreset?: LayoutPreset;
   aiChatProps?: AIChatProps;
 }
 
@@ -197,9 +125,9 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   menuStyle = 'dark',
   transformHeaderItems = (items) => items,
   layout = { footer: false },
+  layoutPreset,
   aiChatProps,
 }) => {
-  const { isDarkMode } = useThemeMode();
   const { styles } = useStyle();
   const { resetPageAIContext } = useAI()
   const { t, i18n } = useTranslation();
@@ -218,24 +146,12 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   const [siteName, setSiteName] = useState<string>("Loading...");
   const layoutConfig = typeof layout === 'function' ? undefined : layout;
   const {
-    className: siderClassName,
-    width: siderWidthProp,
-    theme: siderTheme,
     collapsed: controlledCollapsed,
     defaultCollapsed = false,
     onCollapse: onSiderCollapse,
-    collapsible: siderCollapsible,
-    breakpoint: siderBreakpoint = 'xxl',
-    ...restSiderProps
   } = layoutConfig?.siderProps ?? {};
-  const {
-    className: menuClassName,
-    theme: menuTheme,
-    ...restMenuProps
-  } = layoutConfig?.menuProps ?? {};
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const siderCollapsed = controlledCollapsed ?? collapsed;
-  const collapsible = siderCollapsible ?? true;
   const setSiderCollapsed = (next: boolean, type: CollapseType) => {
     if (controlledCollapsed === undefined) {
       setCollapsed(next);
@@ -335,60 +251,25 @@ const AppLayout: React.FC<AppLayoutProps> = ({
 
     return breadcrumbs
   };
-  const hasAnyPermission = (permissions: string[]) => {
-    return permissions.some(permission => hasPermission(permission));
-  }
-
   const defaultOpenKeys: string[] = flatMapDeep(routes, item => 'children' in item && item.children ? item.children : []).map(item => item?.name).filter(item => item !== undefined)
 
-  const renderMenuItems = (routes: IRoute[], parent: (string | undefined)[] = []): MenuItemType[] => {
-    const toTitle = (name: string | undefined) => {
-      if (!name) return name;
-      return name.replace(/_/g, ' ').split(" ").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
-    }
-    return routes.flatMap((route) => {
-      if ('children' in route && route.children && !route.name) {
-        return route.children;
-      }
-      return [route];
-    }).map((route): MenuItemType | null => {
-      if ('hideInMenu' in route && route.hideInMenu) {
-        return null
-      }
-      if (route.permissions && !hasAnyPermission(route.permissions)) {
-        return null;
-      }
-      const title = toTitle(route.name)
-      if (!route.name) {
-        return null;
-      }
-      if ('children' in route && route.children) {
-        const children: MenuItemType[] = renderMenuItems(route.children, [...parent, route.name])
-        if (children.length == 0) {
-          if (route.path) {
-            return {
-              key: route.path,
-              icon: route.icon,
-              label: <Link to={route.path}>{t(`menu.${[...parent, route.name].join('.')}`, { defaultValue: title })}</Link>,
-            }
-          }
-        }
+  const linkifyMenuItems = (items: MenuItemType[]): MenuItemType[] => {
+    return items.map((item) => {
+      if (!item) return item;
+      if ('children' in item && item.children) {
         return {
-          key: route.path ?? route.name,
-          icon: route.icon,
-          label: t(`menu.${[...parent, route.name, route.name].join('.')}`, { defaultValue: title }),
-          children: children,
-        }
+          ...item,
+          children: linkifyMenuItems(item.children as MenuItemType[]),
+        };
       }
-      if (route.name && route.path) {
+      if ('key' in item && typeof item.key === 'string' && item.key.startsWith('/') && 'label' in item) {
         return {
-          key: route.path,
-          icon: route.icon,
-          label: <Link to={route.path}>{t(`menu.${[...parent, route.name].join('.')}`, { defaultValue: title })}</Link>,
-        }
+          ...item,
+          label: <Link to={item.key}>{item.label as React.ReactNode}</Link>,
+        };
       }
-      return null;
-    }).filter(Boolean);
+      return item;
+    });
   };
   useEffect(() => {
     const title = getBreadcrumbs().filter(item => item.path !== "/").map(item => item.title).join(' - ')
@@ -411,7 +292,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     return location.pathname
   }, [location.pathname])
 
-  const headerItems: React.ReactNode[] = [
+  const navigationItem = (
     <HeaderDropdown
       className={"header-item navigation-dropdown"}
       key="navigation-dropdown"
@@ -423,10 +304,14 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         })),
       }}>
       <SwapOutlined />
-    </HeaderDropdown>,
-    ...(siteConfig?.enable_multi_org ? [<OrganizationSwitcher key="org-switcher" className="header-item org-switcher" />] : []),
-    <InboxDropdown key="inbox-dropdown" className="header-item inbox-dropdown" />,
-    <TaskListDropdown key="task-dropdown" className="header-item task-dropdown" />,
+    </HeaderDropdown>
+  )
+  const organizationSwitcher = siteConfig?.enable_multi_org && (user?.organizations?.length ?? 0) > 0
+    ? <OrganizationSwitcher key="org-switcher" className="header-item org-switcher" />
+    : null
+  const inboxItem = <InboxDropdown key="inbox-dropdown" className="header-item inbox-dropdown" />
+  const tasksItem = <TaskListDropdown key="task-dropdown" className="header-item task-dropdown" />
+  const userItem = (
     <HeaderDropdown
       key="user-dropdown"
       className="header-item user-dropdown"
@@ -434,10 +319,36 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     >
       {user?.avatar ? <Avatar src={user.avatar} size={'small'} /> : <Avatar icon={<UserOutlined />} size={'small'} />}
       <span className={classNames("header-user-name", styles.userName)}>{user?.full_name || user?.username}</span>
-    </HeaderDropdown>,
-    <LanguageSwitch key="language-switch" className="header-item language-switch" transformLangConfig={transformLangConfig} />,
-    <ThemeSwitch key="theme-switch" className="header-item theme-switch" />
+    </HeaderDropdown>
+  )
+  const languageItem = <LanguageSwitch key="language-switch" className="header-item language-switch" transformLangConfig={transformLangConfig} />
+  const themeItem = <ThemeSwitch key="theme-switch" className="header-item theme-switch" />
+
+  const headerItems: React.ReactNode[] = [
+    navigationItem,
+    // Keep the classic header node when multi-org is enabled, even if the
+    // switcher later renders null for a user with no organizations.
+    ...(siteConfig?.enable_multi_org ? [<OrganizationSwitcher key="org-switcher" className="header-item org-switcher" />] : []),
+    inboxItem,
+    tasksItem,
+    userItem,
+    languageItem,
+    themeItem,
   ]
+
+  const headerNodesByKey: Record<HeaderActionKey, React.ReactNode> = {
+    navigation: navigationItem,
+    // Keep the header node when multi-org is enabled, even if the switcher
+    // later renders null for a user with no organizations.
+    organization: siteConfig?.enable_multi_org
+      ? <OrganizationSwitcher key="org-switcher" className="header-item org-switcher" />
+      : null,
+    inbox: inboxItem,
+    tasks: tasksItem,
+    user: userItem,
+    language: languageItem,
+    theme: themeItem,
+  }
 
   const sanitizeClassName = (className?: string) => {
     if (!className) return ''
@@ -445,133 +356,126 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     return snakeCase(className).replace(/[^a-zA-Z0-9-]/g, '-')
   }
 
-
-  const defaultItemRender: BreadcrumbProps['itemRender'] = (route) => {
-    const path = route.href || route.path
-    if (path) {
-      return <Link to={path}>{route.title}</Link>
-    }
-    return <span>{route.title}</span>
-  }
-
-  const defaultRenderLayout = (ctx: LayoutContext): React.ReactNode => {
-    const pageClassName = sanitizeClassName(matchRoutes(routes, location.pathname)?.pop()?.route.name)
-    const logoConfig = layoutConfig?.logo
-    const breadcrumbConfig = layoutConfig?.breadcrumb
-    const footerConfig = layoutConfig?.footer
-    const contentWrapper = layoutConfig?.contentWrapper
-
-    let logoNode: React.ReactNode = null
-    if (logoConfig !== false) {
-      let logoContent: React.ReactNode
-      if (typeof logoConfig === 'function') {
-        logoContent = logoConfig({
-          collapsed: siderCollapsed,
-          siteIconUrl: ctx.siteIconUrl,
-          siteName,
-        })
-      } else if (logoConfig !== undefined) {
-        logoContent = logoConfig
-      } else if (ctx.siteIconUrl) {
-        logoContent = <img src={ctx.siteIconUrl} alt="logo" className={styles.layoutLogoImage} />
-      } else {
-        logoContent = <Spin />
-      }
-      logoNode = (
-        <div className={classNames("logo", styles.layoutLogo)}>
-          <div className={classNames("layout-logo-container", styles.layoutLogoContainer)}>
-            {logoContent}
-          </div>
-        </div>
-      )
-    }
-
-    const breadcrumbNode = breadcrumbConfig === false ? null : (
-      <Breadcrumb
-        className={classNames("site-breadcrumb", styles.breadcrumb, breadcrumbConfig?.className)}
-        style={breadcrumbConfig?.style}
-        itemRender={breadcrumbConfig?.itemRender ?? defaultItemRender}
-        items={ctx.breadcrumbs}
-      />
-    )
-
-    const wrappedContent = contentWrapper === false ? ctx.content : (
-      <div
-        className={classNames("site-content-container", styles.contentContainer, contentWrapper?.className)}
-        style={contentWrapper?.style}
-      >
-        {ctx.content}
-      </div>
-    )
-
-    return <Layout className={classNames("main-layout", styles.layout, { [`page-${pageClassName}`]: pageClassName })}>
-      <Sider
-        {...restSiderProps}
-        width={siderWidthProp ?? siderWidth}
-        breakpoint={siderBreakpoint}
-        collapsible={collapsible}
-        collapsed={siderCollapsed}
-        onCollapse={setSiderCollapsed}
-        className={classNames(styles.menuSider, 'layout-menu-sider', siderClassName)}
-        theme={siderTheme ?? (isDarkMode ? 'light' : menuStyle)}
-      >
-        {logoNode}
-        <Menu
-          defaultOpenKeys={defaultOpenKeys}
-          defaultSelectedKeys={['1']}
-          mode="inline"
-          {...restMenuProps}
-          className={classNames("layout-menu", styles.menu, menuClassName)}
-          theme={menuTheme ?? (isDarkMode ? 'light' : menuStyle)}
-          selectedKeys={[selectedMenuKeys]}
-          items={ctx.menuItems}
-        />
-      </Sider>
-      <Layout className={classNames("site-layout", "main-layout", styles.mainLayout)}>
-        <Header className={classNames("site-header", styles.header)}>
-          <Space>
-            {collapsible && (
-              <Button
-                type="text"
-                icon={siderCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-                onClick={() => setSiderCollapsed(!siderCollapsed, 'clickTrigger')}
-                className={classNames("layout-menu-toggle", styles.menuToggleButton)}
-              />
-            )}
-            {breadcrumbNode}
-          </Space>
-          <div className={classNames("header-items", styles.headerItems)} >
-            {ctx.headerItems}
-          </div>
-        </Header>
-        <Content className={classNames("site-content", styles.content)}>
-          {wrappedContent}
-        </Content>
-        {footerConfig !== false && (
-          <Footer className={classNames("site-footer", styles.footer)}>
-            {footerConfig === undefined ? <> ©{new Date().getFullYear()} {siteName}</> : footerConfig}
-          </Footer>
-        )}
-      </Layout>
-      {canUseAIChat && <AIChatButton icon={aiChatProps?.floatButtonIcon} />}
-      {(canUseAIChat && <AIChatLayout {...aiChatProps} />)}
-    </Layout>
-  }
+  const menuRoutes = filterVisibleMenuRoutes(routes, hasPermission)
+  const preset = resolveLayoutPreset(layoutPreset)
+  const classicMenuItems = linkifyMenuItems(buildClassicMenuItems(menuRoutes, t))
 
   const layoutContext: LayoutContext = {
     siteIconUrl: siteIcon,
-    menuItems: renderMenuItems(routes),
+    menuItems: classicMenuItems,
+    // Custom layout functions keep the full header action list.
     headerItems: transformHeaderItems(headerItems),
     breadcrumbs: getBreadcrumbs(),
     content: element ?? <Outlet />,
     collapsed: siderCollapsed,
     setCollapsed: (next) => setSiderCollapsed(next, 'clickTrigger'),
+    siteName,
+    preset,
+    organizationSwitcher,
+    userMenu: userItem,
+    languageSwitch: languageItem,
+    themeSwitch: themeItem,
+    inbox: inboxItem,
+    tasks: tasksItem,
+    siteNavigation: navigation.length > 1 ? navigationItem : null,
+    menuRoutes,
   }
 
   if (typeof layout === 'function') {
     return layout(layoutContext)
   }
-  return defaultRenderLayout(layoutContext)
+
+  const pageClassName = sanitizeClassName(matchRoutes(routes, location.pathname)?.pop()?.route.name)
+  const builtInHeaderItems = transformHeaderItems(
+    headerActionKeys(preset)
+      .map((key) => headerNodesByKey[key])
+      .filter((item) => item != null),
+  )
+
+  if (preset === 'workspace') {
+    const workspaceContext: LayoutContext = {
+      ...layoutContext,
+      menuItems: buildWorkspaceMenuItems(
+        menuRoutes,
+        t,
+        tCommon('overview'),
+      ),
+      headerItems: builtInHeaderItems,
+    }
+    return (
+      <WorkspaceLayout
+        ctx={workspaceContext}
+        layoutConfig={layoutConfig}
+        siderWidth={siderWidth}
+        siteName={siteName}
+        selectedMenuKeys={selectedMenuKeys}
+        pageClassName={pageClassName}
+        canUseAIChat={canUseAIChat}
+        aiChatProps={aiChatProps}
+        onSiderCollapse={setSiderCollapsed}
+        user={user}
+        onLogout={handleLogout}
+        transformLangConfig={transformLangConfig}
+      />
+    )
+  }
+
+  if (preset === 'topnav') {
+    const topnavContext: LayoutContext = {
+      ...layoutContext,
+      menuItems: buildTopnavMenuItems(menuRoutes, t),
+      headerItems: builtInHeaderItems,
+    }
+    return (
+      <TopnavLayout
+        ctx={topnavContext}
+        layoutConfig={layoutConfig}
+        siteName={siteName}
+        selectedMenuKeys={selectedMenuKeys}
+        pageClassName={pageClassName}
+        canUseAIChat={canUseAIChat}
+        aiChatProps={aiChatProps}
+      />
+    )
+  }
+
+  if (preset === 'mix') {
+    const mixContext: LayoutContext = {
+      ...layoutContext,
+      headerItems: builtInHeaderItems,
+    }
+    return (
+      <MixLayout
+        ctx={mixContext}
+        layoutConfig={layoutConfig}
+        siderWidth={siderWidth}
+        siteName={siteName}
+        selectedMenuKeys={selectedMenuKeys}
+        pageClassName={pageClassName}
+        canUseAIChat={canUseAIChat}
+        aiChatProps={aiChatProps}
+        onSiderCollapse={setSiderCollapsed}
+        menuRoutes={menuRoutes}
+      />
+    )
+  }
+
+  // Unknown presets fall back to classic. menuStyle applies only here.
+  return (
+    <ClassicLayout
+      ctx={{ ...layoutContext, headerItems: builtInHeaderItems }}
+      layoutConfig={layoutConfig}
+      siderWidth={siderWidth}
+      menuStyle={menuStyle}
+      siteName={siteName}
+      selectedMenuKeys={selectedMenuKeys}
+      defaultOpenKeys={defaultOpenKeys}
+      pageClassName={pageClassName}
+      canUseAIChat={canUseAIChat}
+      aiChatProps={aiChatProps}
+      onSiderCollapse={setSiderCollapsed}
+    />
+  )
 };
 
-export default AppLayout; 
+export default AppLayout;

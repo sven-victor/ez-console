@@ -101,6 +101,7 @@ export default {
       authorization: 'Authorization Management',
     },
     tasks: 'Tasks',
+    taskSchedules: 'Task Schedules',
     inbox: 'Inbox',
     settings: 'Setting',
     dashboard: 'Dashboard',

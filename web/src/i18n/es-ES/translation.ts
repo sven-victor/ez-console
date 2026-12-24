@@ -102,6 +102,8 @@ export default {
     },
     settings: 'Ajustes',
     dashboard: 'Dashboard',
+    tasks: 'Tareas',
+    taskSchedules: 'Tareas programadas',
     inbox: 'Bandeja de entrada',
     system: {
       settings: 'Ajustes del sistema',

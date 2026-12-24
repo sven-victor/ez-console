@@ -1235,6 +1235,7 @@ export declare interface AppLayoutProps {
     menuStyle?: 'dark' | 'light';
     transformHeaderItems?: (items: default_2.ReactNode[]) => default_2.ReactNode[];
     layout?: LayoutRender | AppLayoutConfig;
+    layoutPreset?: LayoutPreset;
     aiChatProps?: AIChatProps;
 }
 
@@ -1781,6 +1782,7 @@ export declare interface EZAppProps {
     menuStyle?: 'dark' | 'light';
     transformHeaderItems?: (items: React.ReactNode[]) => React.ReactNode[];
     layout?: AppLayoutProps['layout'];
+    layoutPreset?: LayoutPreset;
     aiChatProps?: AIChatProps;
     /** Theme-aware global CSS. Keep the function referentially stable. */
     style?: GlobalStyleFn;
@@ -2275,6 +2277,16 @@ export declare interface LayoutContext {
     content: default_2.ReactNode;
     collapsed: boolean;
     setCollapsed: (collapsed: boolean) => void;
+    siteName: string;
+    preset: LayoutPreset;
+    organizationSwitcher: default_2.ReactNode | null;
+    userMenu: default_2.ReactNode;
+    languageSwitch: default_2.ReactNode;
+    themeSwitch: default_2.ReactNode;
+    inbox: default_2.ReactNode;
+    tasks: default_2.ReactNode;
+    siteNavigation: default_2.ReactNode | null;
+    menuRoutes: VisibleMenuRoute[];
 }
 
 export declare interface LayoutLogoContext {
@@ -2283,7 +2295,17 @@ export declare interface LayoutLogoContext {
     siteName: string;
 }
 
+export declare type LayoutPreset = 'classic' | 'workspace' | 'topnav' | 'mix';
+
 export declare type LayoutRender = (ctx: LayoutContext) => default_2.ReactNode;
+
+export declare interface VisibleMenuRoute {
+    key: string;
+    name: string;
+    path?: string;
+    icon?: unknown;
+    children?: VisibleMenuRoute[];
+}
 
 export declare interface LDAPSettings {
     base_dn: string;

@@ -102,6 +102,8 @@ export default {
     },
     settings: 'الإعدادات',
     dashboard: 'لوحة التحكم',
+    tasks: 'المهام',
+    taskSchedules: 'المهام المجدولة',
     inbox: 'صندوق الوارد',
     system: {
       settings: 'إعدادات النظام',

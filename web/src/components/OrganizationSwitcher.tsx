@@ -20,9 +20,19 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import HeaderDropdown from './HeaderDropdown';
 import { useSite } from '@/contexts/SiteContext';
+import type { DropDownProps } from 'antd/es/dropdown';
 
+export type OrganizationSwitcherProps = {
+  className?: string;
+  align?: DropDownProps['align'];
+  getPopupContainer?: DropDownProps['getPopupContainer'];
+};
 
-const OrganizationSwitcher: React.FC<{ className?: string }> = ({ className }) => {
+const OrganizationSwitcher: React.FC<OrganizationSwitcherProps> = ({
+  className,
+  align,
+  getPopupContainer,
+}) => {
   const { t } = useTranslation('common');
   const { user } = useAuth();
   const { currentOrgId, setCurrentOrgId } = useSite();
@@ -59,6 +69,8 @@ const OrganizationSwitcher: React.FC<{ className?: string }> = ({ className }) =
   return (
     <HeaderDropdown
       className={className}
+      align={align}
+      getPopupContainer={getPopupContainer}
       menu={{
         items: menuItems,
         selectedKeys: currentOrgId ? [currentOrgId] : [''],

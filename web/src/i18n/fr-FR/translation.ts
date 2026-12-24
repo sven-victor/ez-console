@@ -102,6 +102,8 @@ export default {
     },
     settings: 'Paramètres',
     dashboard: 'Tableau de bord',
+    tasks: 'Tâches',
+    taskSchedules: 'Tâches planifiées',
     inbox: 'Boîte de réception',
     system: {
       settings: 'Paramètres système',

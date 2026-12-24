@@ -33,7 +33,7 @@ import { getRoutes, type IRoute } from './routes';
 import Loading from './components/Loading';
 import { AuthProvider } from './contexts/AuthContext';
 import PrivateRoute from './components/PrivateRoute';
-import AppLayout, { type AppLayoutProps } from './components/Layout';
+import AppLayout, { type AppLayoutProps, type LayoutPreset } from './components/Layout';
 
 import './index.css'
 import './i18n'
@@ -95,6 +95,7 @@ export interface AppProps {
   menuStyle?: 'dark' | 'light';
   transformHeaderItems?: (items: React.ReactNode[]) => React.ReactNode[];
   layout?: AppLayoutProps['layout'];
+  layoutPreset?: LayoutPreset;
   aiChatProps?: AIChatProps;
   /** Theme-aware global CSS. Keep the function referentially stable. */
   style?: GlobalStyleFn;
@@ -116,6 +117,7 @@ function AppContent({
   menuStyle = 'dark',
   transformHeaderItems = (items) => items,
   layout,
+  layoutPreset,
   aiChatProps,
   style,
   themeProviderProps,
@@ -160,6 +162,7 @@ function AppContent({
         menuStyle={menuStyle}
         transformHeaderItems={transformHeaderItems}
         layout={layout}
+        layoutPreset={layoutPreset}
         aiChatProps={aiChatProps}
       />} /> : route.element
       if ('children' in route && route.children && route.children.length > 0) {
