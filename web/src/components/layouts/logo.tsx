@@ -19,19 +19,29 @@ import { Spin } from 'antd';
 import { type AppLayoutConfig, type LayoutLogoContext } from '../Layout';
 import { type LayoutPreset } from './types';
 
+/** Site title colors matched to the default logo blue, per background brightness. */
+export const siteTitleColor = { onDark: '#8FAEFF', onLight: '#4A72E8' };
+
 /**
- * Typography for the site title beside the logo. Latin fonts come first, so
- * Chinese glyphs fall through to an explicit CJK font and mixed names render well.
+ * Terminal-style typography for the site title beside the logo. Monospace fonts
+ * come first, so Chinese glyphs fall through to an explicit CJK font. The
+ * negative word spacing tightens the wide monospace space in mixed names.
+ *
+ * Fonts split the line box unevenly, which makes flex-centered text look high.
+ * `text-box` trims the box to cap height and baseline so the glyphs are what get
+ * centered; the block padding keeps descenders clear of `overflow: hidden`.
  */
 export function siteTitleTypography(fontSize: number): string {
   return `
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    font-family: "JetBrains Mono", SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono",
       "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC",
-      "WenQuanYi Micro Hei", sans-serif;
+      "WenQuanYi Micro Hei", monospace;
     font-size: ${fontSize}px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    font-weight: 500;
+    word-spacing: -0.25em;
     line-height: 1.5;
+    text-box: trim-both cap alphabetic;
+    padding-block: 0.4em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   `;

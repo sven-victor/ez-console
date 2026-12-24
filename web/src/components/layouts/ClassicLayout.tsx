@@ -27,7 +27,7 @@ import {
   type LayoutContext,
 } from '../Layout';
 import { LayoutPageColumn, LayoutShell } from './LayoutShell';
-import { resolveLogoContent, siteTitleTypography } from './logo';
+import { resolveLogoContent, siteTitleColor, siteTitleTypography } from './logo';
 
 const { Sider } = Layout;
 
@@ -82,11 +82,13 @@ const useStyle = createStyles(({ token, css }) => {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      ${siteTitleTypography(token.fontSizeLG)}
-      color: ${token.colorText};
+      ${siteTitleTypography(token.fontSizeLG + 2)}
+      color: ${siteTitleColor.onLight};
     `,
     layoutLogoNameDark: css`
-      color: rgba(255, 255, 255, 0.85);
+      && {
+        color: ${siteTitleColor.onDark};
+      }
     `,
     layoutLogoImage: css`
       height: 32px;
@@ -181,7 +183,7 @@ const ClassicLayout: React.FC<ClassicLayoutProps> = ({
       layout: ctx.preset,
       logoClassName: styles.layoutLogoImage,
       brandClassName: styles.layoutLogoBrand,
-      nameClassName: classNames(styles.layoutLogoName, resolvedSiderTheme === 'dark' && styles.layoutLogoNameDark),
+      nameClassName: classNames(styles.layoutLogoName, (isDarkMode || resolvedSiderTheme === 'dark') && styles.layoutLogoNameDark),
       showNameWhenExpanded: true,
     })
     logoNode = (

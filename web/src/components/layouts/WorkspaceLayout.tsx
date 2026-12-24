@@ -40,7 +40,7 @@ import Avatar from '../Avatar';
 import { AllLangUIConfig, type LanguageConfig } from '../LanguageSwitch';
 import { type OrganizationSwitcherProps } from '../OrganizationSwitcher';
 import { LayoutPageColumn, LayoutShell } from './LayoutShell';
-import { resolveLogoContent, siteTitleTypography } from './logo';
+import { resolveLogoContent, siteTitleColor, siteTitleTypography } from './logo';
 import { workspaceSectionKeys } from './menu';
 
 const { Sider } = Layout;
@@ -155,8 +155,13 @@ const useStyle = createStyles(({ token, css }) => {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      ${siteTitleTypography(token.fontSizeLG)}
-      color: ${token.colorText};
+      ${siteTitleTypography(token.fontSizeLG + 2)}
+      color: ${siteTitleColor.onLight};
+    `,
+    layoutLogoNameDark: css`
+      && {
+        color: ${siteTitleColor.onDark};
+      }
     `,
     layoutLogoImage: css`
       height: 32px;
@@ -413,7 +418,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
       layout: ctx.preset,
       logoClassName: styles.layoutLogoImage,
       brandClassName: styles.layoutLogoBrand,
-      nameClassName: styles.layoutLogoName,
+      nameClassName: classNames(styles.layoutLogoName, isDarkMode && styles.layoutLogoNameDark),
       showNameWhenExpanded: true,
     })
     logoNode = (
