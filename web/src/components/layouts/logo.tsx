@@ -19,6 +19,24 @@ import { Spin } from 'antd';
 import { type AppLayoutConfig, type LayoutLogoContext } from '../Layout';
 import { type LayoutPreset } from './types';
 
+/**
+ * Typography for the site title beside the logo. Latin fonts come first, so
+ * Chinese glyphs fall through to an explicit CJK font and mixed names render well.
+ */
+export function siteTitleTypography(fontSize: number): string {
+  return `
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC",
+      "WenQuanYi Micro Hei", sans-serif;
+    font-size: ${fontSize}px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  `;
+}
+
 export function defaultSiteLogo(siteIconUrl: string | null, className: string): React.ReactNode {
   if (siteIconUrl) {
     return <img src={siteIconUrl} alt="logo" className={className} />;

@@ -27,7 +27,7 @@ import {
   type LayoutContext,
 } from '../Layout';
 import { LayoutPageColumn, LayoutShell } from './LayoutShell';
-import { resolveLogoContent } from './logo';
+import { resolveLogoContent, siteTitleTypography } from './logo';
 
 const { Sider } = Layout;
 
@@ -82,8 +82,7 @@ const useStyle = createStyles(({ token, css }) => {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-weight: 600;
-      line-height: 1.2;
+      ${siteTitleTypography(token.fontSizeLG)}
       color: ${token.colorText};
     `,
     layoutLogoNameDark: css`

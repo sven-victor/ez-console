@@ -40,7 +40,7 @@ import Avatar from '../Avatar';
 import { AllLangUIConfig, type LanguageConfig } from '../LanguageSwitch';
 import { type OrganizationSwitcherProps } from '../OrganizationSwitcher';
 import { LayoutPageColumn, LayoutShell } from './LayoutShell';
-import { resolveLogoContent } from './logo';
+import { resolveLogoContent, siteTitleTypography } from './logo';
 import { workspaceSectionKeys } from './menu';
 
 const { Sider } = Layout;
@@ -155,8 +155,7 @@ const useStyle = createStyles(({ token, css }) => {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-weight: 600;
-      line-height: 1.2;
+      ${siteTitleTypography(token.fontSizeLG)}
       color: ${token.colorText};
     `,
     layoutLogoImage: css`
