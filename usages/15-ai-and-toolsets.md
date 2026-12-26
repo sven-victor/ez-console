@@ -1500,7 +1500,7 @@ One card protocol covers **tool approval** and **A/B/C choice**. Cards render in
 | Service `PrepareTurn` | Session state | Applies `hitl_decisions`, executes an approved server tool, writes the user reject or choice result, updates `hitl_cards` status, and repairs orphans. The pending snapshot is saved when the stream emits `hitl_pending`. |
 | Adapter | Presentation | Web: SSE `hitl_pending`, bubble cards, and a resume POST. The adapter chooses `interactive` or `auto_reject`. |
 
-`PrepareTurn` is the only place that executes `approve`. The chat service builds the HITL catalog (`BuildHITLCatalog` / `WithChatHITLCatalog`) from the authorized toolsets before the agent runs.
+`PrepareTurn` is the only place that executes `approve`. The chat service builds the HITL catalog (`BuildHITLCatalog` / `WithChatHITLCatalog`) from `approval_tools` / `ApprovalToolNames` on authorized toolsets that do not implement `ShouldApproval`, before the agent runs. Call-time `ShouldApproval` still applies when each tool call is classified.
 
 | Caller | Mode |
 | --- | --- |
@@ -1542,7 +1542,25 @@ func (t *MyToolSet) ApprovalToolNames() []string {
 }
 ```
 
-`BuildHITLCatalog` records the exposed name, for example `mcp3_delete_user`, as an approval card. Wrappers that hide the inner toolset should forward `ApprovalToolNames`. `BindingAwareToolSet` is unwrapped, so a wrapped MCP toolset still contributes its names.
+An in-process toolset can decide per call by implementing `ApprovalChecker`:
+
+```go
+func (t *MyToolSet) ShouldApproval(ctx context.Context, name string, args string) (bool, error) {
+    return name == "refund" && refundAmount(args) >= 100, nil
+}
+```
+
+`name` is logical. `args` is the JSON argument string. If the toolset implements `ShouldApproval`, that result is the only approval decision for the toolset. `ApprovalToolNames` on the same toolset is ignored. `BuildHITLCatalog` does not record those names. Wrappers must remain unwrap-able so chat RBAC and `disabled_tools` still reach the checker.
+
+If `ShouldApproval` returns an error, the tool is not executed and no card is shown. The model receives:
+
+```json
+{"error":"tool call was rejected: approval check failed"}
+```
+
+MCP toolsets do not implement `ShouldApproval`. Gate MCP tools with `approval_tools` only.
+
+`BuildHITLCatalog` records the exposed name, for example `mcp3_delete_user`, as an approval card. Wrappers must remain unwrap-able so chat RBAC, `disabled_tools`, and allowed-name filters still reach `ApprovalToolNames` on the concrete toolset.
 
 MCP servers are not trusted to declare `x-hitl` on their schemas. Gate those tools with `toolset.config.approval_tools`, the same list shape as `disabled_tools`:
 
@@ -1810,7 +1828,7 @@ The `WithChatOptions` functional options control `Exchange` / `ExchangeStream` (
 | `WithChatResponseJsonSchema(schema)` | Structured output schema for the agent | none |
 | `WithChatClientTools(tools)` | Browser `ui_*` tool definitions | none |
 | `WithChatHITLMode(mode)` | `interactive` pauses for approval and choice cards. Any other value is `auto_reject` | `auto_reject`. Web `StreamChat` sets `interactive`. `CreateChatCompletion` leaves the default |
-| `WithChatHITLCatalog(catalog)` | Exposed-name catalog from `BuildHITLCatalog` (`{key}_{logical}` approvals plus `ui_choose`) | Chat service builds this from `approval_tools` / `ApprovalToolNames` |
+| `WithChatHITLCatalog(catalog)` | Exposed-name catalog from `BuildHITLCatalog` (`{key}_{logical}` approvals plus `ui_choose`) | Chat service builds this from `approval_tools` / `ApprovalToolNames` on toolsets that do not implement `ShouldApproval`. Call-time `ShouldApproval` still applies after the catalog is built |
 | `WithChatSession(id, store)` | DB-backed ez-agent session window | none |
 | `WithChatModelSystemPrompt(prompt)` | Model-level system prompt | none |
 | `WithChatAutoCacheBreakpoint(bool)` | Insert a prompt-cache breakpoint after the model system prompt. Providers that do not support it ignore the marker. The model field `auto_cache_breakpoint` sets this (default true) | true |

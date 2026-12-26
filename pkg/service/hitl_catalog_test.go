@@ -18,9 +18,39 @@ import (
 	"context"
 	"testing"
 
+	"github.com/sashabaranov/go-openai"
 	"github.com/sven-victor/ez-console/pkg/clients/ai"
 	"github.com/sven-victor/ez-console/pkg/toolset"
 )
+
+type approvalCheckStub struct{}
+
+func (approvalCheckStub) ApprovalToolNames() []string { return []string{"refund"} }
+func (approvalCheckStub) ShouldApproval(context.Context, string, string) (bool, error) {
+	return true, nil
+}
+func (approvalCheckStub) GetName() string            { return "checker" }
+func (approvalCheckStub) GetDescription() string     { return "" }
+func (approvalCheckStub) Validate() error            { return nil }
+func (approvalCheckStub) Test(context.Context) error { return nil }
+func (approvalCheckStub) Call(context.Context, string, string) (string, error) {
+	return "", nil
+}
+func (approvalCheckStub) ListTools(context.Context) ([]openai.Tool, error) { return nil, nil }
+
+func TestBuildHITLCatalogSkipsCheckerThroughChatWrappers(t *testing.T) {
+	inner := approvalCheckStub{}
+	disabled := newToolSetDisabledToolsFilter(inner, map[string]struct{}{"other": {}})
+	filtered := newFilteredToolSet(disabled, map[string]struct{}{"refund": {}})
+	wrapped := toolset.NewBindingAwareToolSet(filtered, "res", "billing")
+	cat, err := ai.BuildHITLCatalog(context.Background(), toolset.ToolSets{"bill1": wrapped})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := cat["bill1_refund"]; ok {
+		t.Fatalf("%#v", cat)
+	}
+}
 
 func TestBuildHITLCatalogReachesMCPThroughChatWrappers(t *testing.T) {
 	mcp := ai.NewMCPToolSet("mcp", "d", "http://example", "http", "none", "", "", "", map[string]interface{}{
@@ -38,6 +68,39 @@ func TestBuildHITLCatalogReachesMCPThroughChatWrappers(t *testing.T) {
 	}
 	if cat[ai.UIChooseToolName].Mode != ai.HITLCardChoice {
 		t.Fatal("ui_choose missing")
+	}
+}
+
+func TestBuildHITLCatalogReachesMCPThroughAllowedNames(t *testing.T) {
+	mcp := ai.NewMCPToolSet("mcp", "d", "http://example", "http", "none", "", "", "", map[string]interface{}{
+		"approval_tools": []interface{}{"delete_user"},
+	})
+	filtered := toolset.NewAllowedToolNamesToolSet(mcp, map[string]struct{}{"delete_user": {}})
+	wrapped := toolset.NewBindingAwareToolSet(filtered, "res", "mcp")
+	cat, err := ai.BuildHITLCatalog(context.Background(), toolset.ToolSets{"mcp3": wrapped})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cat["mcp3_delete_user"].Mode != ai.HITLCardApproval {
+		t.Fatalf("%#v", cat)
+	}
+}
+
+func TestChatWrappersDoNotListApprovalTools(t *testing.T) {
+	mcp := ai.NewMCPToolSet("mcp", "d", "http://example", "http", "none", "", "", "", map[string]interface{}{
+		"approval_tools": []interface{}{"delete_user"},
+	})
+	disabled := newToolSetDisabledToolsFilter(mcp, map[string]struct{}{"other": {}})
+	filtered := newFilteredToolSet(disabled, map[string]struct{}{"delete_user": {}})
+	if _, ok := disabled.(toolset.ApprovalToolLister); ok {
+		t.Fatal("disabled-tools wrapper must not implement ApprovalToolLister")
+	}
+	if _, ok := filtered.(toolset.ApprovalToolLister); ok {
+		t.Fatal("role name filter must not implement ApprovalToolLister")
+	}
+	names := toolset.ApprovalToolNamesFrom(filtered)
+	if len(names) != 1 || names[0] != "delete_user" {
+		t.Fatalf("unwrap must see MCP approval names, got %#v", names)
 	}
 }
 

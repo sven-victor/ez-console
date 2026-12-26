@@ -20,11 +20,14 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/go-kit/log/level"
 	"github.com/sven-victor/ez-agent/loop"
 	"github.com/sven-victor/ez-agent/memory"
 	"github.com/sven-victor/ez-agent/message"
 	"github.com/sven-victor/ez-agent/run"
 	"github.com/sven-victor/ez-agent/tool"
+	"github.com/sven-victor/ez-console/pkg/toolset"
+	"github.com/sven-victor/ez-utils/log"
 )
 
 // AutoRejectToolResultContent is the synthetic tool result written when a channel
@@ -38,48 +41,94 @@ type hitlInterrupterConfig struct {
 	Store     memory.SessionStore
 	Mode      HITLMode
 	Catalog   HITLCatalog
+	ToolSets  toolset.ToolSetsProvider
 }
 
-// autoRejectRegistry is the tool registry the agent loop uses in auto_reject mode.
-// Gated tools return a reject result and do not call the inner handler.
-// Free tools delegate to inner. The interrupter keeps the unwrapped registry so
-// interactive mode can still execute free tools.
-type autoRejectRegistry struct {
-	inner   tool.Registry
-	catalog HITLCatalog
+// loopHITLRegistry wraps the agent-loop tool registry for interactive and auto_reject
+// modes. Checker failures and (in auto_reject) gated tools do not call the inner handler.
+// Interactive mode still delegates ui_* client tools for handoff; auto_reject rejects them.
+type loopHITLRegistry struct {
+	inner    tool.Registry
+	catalog  HITLCatalog
+	toolSets toolset.ToolSetsProvider
+	getCtx   func() context.Context
+	mode     HITLMode
 }
 
-func newAutoRejectRegistry(inner tool.Registry, catalog HITLCatalog) *autoRejectRegistry {
-	return &autoRejectRegistry{inner: inner, catalog: catalog}
+func newLoopHITLRegistry(inner tool.Registry, mode HITLMode, catalog HITLCatalog, toolSets toolset.ToolSetsProvider, getCtx func() context.Context) *loopHITLRegistry {
+	return &loopHITLRegistry{inner: inner, catalog: catalog, toolSets: toolSets, getCtx: getCtx, mode: ResolveHITLMode(mode)}
 }
 
-// loopToolRegistry is the registry the agent loop uses. In auto_reject mode gated
-// tools are rejected at Lookup/invoke without calling the inner handler.
-func loopToolRegistry(reg tool.Registry, mode HITLMode, catalog HITLCatalog) tool.Registry {
-	if ResolveHITLMode(mode) == HITLModeAutoReject {
-		return newAutoRejectRegistry(reg, catalog)
+func newAutoRejectRegistry(inner tool.Registry, catalog HITLCatalog, toolSets toolset.ToolSetsProvider, getCtx func() context.Context) *loopHITLRegistry {
+	return newLoopHITLRegistry(inner, HITLModeAutoReject, catalog, toolSets, getCtx)
+}
+
+// loopToolRegistry is the registry the agent loop uses. Interactive and auto_reject
+// modes classify each call before invoking the inner handler.
+func loopToolRegistry(reg tool.Registry, mode HITLMode, catalog HITLCatalog, toolSets toolset.ToolSetsProvider, getCtx func() context.Context) tool.Registry {
+	switch ResolveHITLMode(mode) {
+	case HITLModeAutoReject, HITLModeInteractive:
+		return newLoopHITLRegistry(reg, mode, catalog, toolSets, getCtx)
+	default:
+		return reg
 	}
-	return reg
 }
 
-func (r *autoRejectRegistry) Specs() []tool.Spec {
+func (r *loopHITLRegistry) Specs() []tool.Spec {
 	return r.inner.Specs()
 }
 
-func (r *autoRejectRegistry) Lookup(name string) (tool.Handler, bool) {
-	if ClassifyHITL(name, r.catalog) == HITLClassNone {
-		return r.inner.Lookup(name)
+func (r *loopHITLRegistry) Lookup(name string) (tool.Handler, bool) {
+	innerHandler, ok := r.inner.Lookup(name)
+	if !ok {
+		return nil, false
 	}
 	return func(ctx context.Context, call tool.Call) (tool.Result, error) {
-		return tool.Result{
-			ToolUseID: call.ID,
-			OK:        false,
-			Content:   []message.Part{message.Text{Text: AutoRejectToolResultContent}},
-		}, nil
+		sets, loadFailed := loadHITLToolSets(ctx, r.toolSets)
+		switch ClassifyHITLCall(ctx, call.Name, string(call.Input), r.catalog, sets, loadFailed) {
+		case HITLClassNone:
+			return innerHandler(ctx, call)
+		case HITLClassReject:
+			return rejectToolResult(call.ID, ApprovalCheckFailedToolResultContent), nil
+		case HITLClassChoice, HITLClassClientAuto:
+			if r.mode == HITLModeAutoReject {
+				return rejectToolResult(call.ID, AutoRejectToolResultContent), nil
+			}
+			return innerHandler(ctx, call)
+		case HITLClassApproval:
+			if r.mode == HITLModeAutoReject {
+				return rejectToolResult(call.ID, AutoRejectToolResultContent), nil
+			}
+			// Interactive batches with approval should interrupt before runTools; do not execute.
+			return rejectToolResult(call.ID, AutoRejectToolResultContent), nil
+		default:
+			return rejectToolResult(call.ID, AutoRejectToolResultContent), nil
+		}
 	}, true
 }
 
-var _ tool.Registry = (*autoRejectRegistry)(nil)
+func rejectToolResult(id, content string) tool.Result {
+	return tool.Result{
+		ToolUseID: id,
+		OK:        false,
+		Content:   []message.Part{message.Text{Text: content}},
+	}
+}
+
+func loadHITLToolSets(ctx context.Context, provider toolset.ToolSetsProvider) (toolset.ToolSets, bool) {
+	if provider == nil {
+		return nil, false
+	}
+	sets, err := provider(ctx)
+	if err != nil {
+		logger := log.GetContextLogger(ctx)
+		level.Error(logger).Log("msg", "loading HITL toolsets failed", "err", err)
+		return nil, true
+	}
+	return sets, false
+}
+
+var _ tool.Registry = (*loopHITLRegistry)(nil)
 
 // newUIToolInterrupter runs free tools and then interrupts in interactive mode.
 // Any other mode returns immediately so the loop executes the batch through
@@ -90,28 +139,31 @@ func newUIToolInterrupter(cfg hitlInterrupterConfig) loop.Interrupter {
 		if ResolveHITLMode(cfg.Mode) != HITLModeInteractive {
 			return false, nil
 		}
+		sets, loadFailed := loadHITLToolSets(ctx, cfg.ToolSets)
 
-		var free, gated []tool.Call
+		var free, rejected, gated []tool.Call
 		for _, c := range calls {
-			if ClassifyHITL(c.Name, cfg.Catalog) == HITLClassNone {
+			switch ClassifyHITLCall(ctx, c.Name, string(c.Input), cfg.Catalog, sets, loadFailed) {
+			case HITLClassNone:
 				free = append(free, c)
-			} else {
+			case HITLClassReject:
+				rejected = append(rejected, c)
+			default:
 				gated = append(gated, c)
 			}
 		}
 		if len(gated) == 0 {
+			// All free, or reject with optional free and no gated: run the full batch once via loopHITLRegistry.
 			return false, nil
 		}
 
-		var freeParts []message.ToolResult
+		var parts []message.ToolResult
 		if len(free) > 0 {
 			results, err := executeServerTools(ctx, cfg.Registry, free)
 			if err != nil {
 				return false, err
 			}
 			if toolResultEndsChat(results) {
-				// The server tool already ended the chat. Do not hand the
-				// remaining gated calls onward or write tool results.
 				dropAssistantToolUses(st)
 				if cfg.Store != nil && cfg.SessionID != "" {
 					if err := cfg.Store.ReplaceAll(ctx, cfg.SessionID, st.Messages); err != nil {
@@ -120,10 +172,16 @@ func newUIToolInterrupter(cfg hitlInterrupterConfig) loop.Interrupter {
 				}
 				return false, tool.ErrEndOfChat
 			}
-			freeParts = toolResultsToParts(results)
+			parts = append(parts, toolResultsToParts(results)...)
 		}
-
-		if err := appendToolResultMessage(ctx, st, cfg.SessionID, cfg.Store, freeParts); err != nil {
+		for _, c := range rejected {
+			parts = append(parts, message.ToolResult{
+				ToolUseID: c.ID,
+				OK:        false,
+				Parts:     []message.Part{message.Text{Text: ApprovalCheckFailedToolResultContent}},
+			})
+		}
+		if err := appendToolResultMessage(ctx, st, cfg.SessionID, cfg.Store, parts); err != nil {
 			return false, err
 		}
 		return true, nil
@@ -196,14 +254,16 @@ func toolResultsToParts(results []tool.Result) []message.ToolResult {
 
 // SplitPendingCalls separates browser-auto ui_* calls from HITL cards.
 // Choice and approval calls become cards. Other ui_* calls stay auto.
-// Calls the catalog does not gate are omitted.
-func SplitPendingCalls(pending *run.PendingTools, catalog HITLCatalog) (auto []ClientToolPendingCall, cards []HITLCard) {
+// Calls the catalog does not gate are omitted unless a checker requires approval.
+func SplitPendingCalls(ctx context.Context, pending *run.PendingTools, catalog HITLCatalog, sets toolset.ToolSets, toolSetsLoadFailed bool) (auto []ClientToolPendingCall, cards []HITLCard) {
 	if pending == nil {
 		return nil, nil
 	}
 	var cardCalls []run.PendingCall
 	for _, c := range pending.Calls {
-		switch ClassifyHITL(c.Name, catalog) {
+		switch ClassifyHITLCall(ctx, c.Name, string(c.Input), catalog, sets, toolSetsLoadFailed) {
+		case HITLClassReject:
+			continue
 		case HITLClassClientAuto:
 			auto = append(auto, ClientToolPendingCall{
 				ID:        c.ID,
@@ -214,26 +274,43 @@ func SplitPendingCalls(pending *run.PendingTools, catalog HITLCatalog) (auto []C
 			cardCalls = append(cardCalls, c)
 		}
 	}
-	return auto, BuildHITLCards(cardCalls, catalog)
+	return auto, BuildHITLCards(ctx, cardCalls, catalog, sets, toolSetsLoadFailed)
 }
 
 // BuildHITLCards turns gated pending calls into pending cards.
 // ui_choose reads title, description, and options from arguments and appends reject when absent.
 // Approval uses the catalog title and options, or DefaultHITLOptions when the catalog has none.
-func BuildHITLCards(calls []run.PendingCall, catalog HITLCatalog) []HITLCard {
+func BuildHITLCards(ctx context.Context, calls []run.PendingCall, catalog HITLCatalog, sets toolset.ToolSets, toolSetsLoadFailed bool) []HITLCard {
 	if len(calls) == 0 {
 		return nil
 	}
 	cards := make([]HITLCard, 0, len(calls))
 	for _, c := range calls {
-		switch ClassifyHITL(c.Name, catalog) {
+		switch ClassifyHITLCall(ctx, c.Name, string(c.Input), catalog, sets, toolSetsLoadFailed) {
 		case HITLClassChoice:
 			cards = append(cards, choiceHITLCard(c))
 		case HITLClassApproval:
-			cards = append(cards, approvalHITLCard(c, catalog[c.Name]))
+			cards = append(cards, approvalHITLCard(c, approvalSpecForCall(ctx, c, catalog, sets)))
 		}
 	}
 	return cards
+}
+
+func approvalSpecForCall(ctx context.Context, c run.PendingCall, catalog HITLCatalog, sets toolset.ToolSets) HITLSpec {
+	if spec, ok := catalog[c.Name]; ok {
+		return spec
+	}
+	spec := HITLSpec{Mode: HITLCardApproval}
+	if sets == nil {
+		return spec
+	}
+	set, logical, ok := sets.LookupExposed(c.Name)
+	if !ok || set == nil {
+		return spec
+	}
+	descs := toolDescriptionsByName(ctx, set)
+	spec.Description = firstNonEmpty(descs[logical], descs[c.Name])
+	return spec
 }
 
 func choiceHITLCard(c run.PendingCall) HITLCard {

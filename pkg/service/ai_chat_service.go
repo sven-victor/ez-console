@@ -809,9 +809,7 @@ func (f *filteredToolSet) Call(ctx context.Context, name string, parameters stri
 	return f.base.Call(ctx, name, parameters)
 }
 
-func (f *filteredToolSet) ApprovalToolNames() []string {
-	return approvalToolNames(f.base)
-}
+func (f *filteredToolSet) UnwrapToolSet() toolset.ToolSet { return f.base }
 
 func (f *filteredToolSet) DisplayTitles() map[string]string {
 	titles := toolset.DisplayTitlesFrom(f.base)

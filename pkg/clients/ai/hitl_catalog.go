@@ -14,18 +14,21 @@ type ApprovalToolLister interface {
 }
 
 // BuildHITLCatalog maps exposed tool names ({mapKey}_{logical}) to approval specs.
-// ui_choose is always a choice card. BindingAwareToolSet is unwrapped so a wrapped
-// MCP toolset still contributes its approval names.
+// ui_choose is always a choice card. Wrappers are unwrapped so a wrapped
+// MCP toolset still contributes its approval names. Toolsets that implement
+// ApprovalChecker are omitted; call-time ShouldApproval decides those later.
 func BuildHITLCatalog(ctx context.Context, ts toolset.ToolSets) (HITLCatalog, error) {
-	_ = ctx
 	cat := make(HITLCatalog, len(ts)+1)
 	for key, set := range ts {
-		lister := approvalLister(set)
-		if lister == nil {
+		if _, ok := toolset.ApprovalCheckerFrom(set); ok {
+			continue
+		}
+		names := toolset.ApprovalToolNamesFrom(set)
+		if len(names) == 0 {
 			continue
 		}
 		descs := toolDescriptionsByName(ctx, set)
-		for _, name := range lister.ApprovalToolNames() {
+		for _, name := range names {
 			if name == "" {
 				continue
 			}
@@ -65,18 +68,4 @@ func firstNonEmpty(values ...string) string {
 		}
 	}
 	return ""
-}
-
-func approvalLister(set toolset.ToolSet) ApprovalToolLister {
-	for set != nil {
-		if lister, ok := set.(ApprovalToolLister); ok {
-			return lister
-		}
-		wrapped, ok := set.(*toolset.BindingAwareToolSet)
-		if !ok {
-			return nil
-		}
-		set = wrapped.Inner
-	}
-	return nil
 }

@@ -321,6 +321,8 @@ func (f *allowedToolNamesToolSet) ListTools(ctx context.Context) ([]openai.Tool,
 	return filtered, nil
 }
 
+func (f *allowedToolNamesToolSet) UnwrapToolSet() ToolSet { return f.inner }
+
 type AdHocTool struct {
 	openai.Tool
 	call func(ctx context.Context, name string, parameters string) (string, error)

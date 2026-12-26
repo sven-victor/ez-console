@@ -64,6 +64,36 @@ func TestBuildHITLCatalogUnwrapsBindingAware(t *testing.T) {
 	}
 }
 
+type approvalCheckToolset struct {
+	approvalListToolset
+}
+
+func (approvalCheckToolset) ShouldApproval(context.Context, string, string) (bool, error) {
+	return true, nil
+}
+
+func TestBuildHITLCatalogSkipsApprovalChecker(t *testing.T) {
+	ts := toolset.ToolSets{
+		"bill1": approvalCheckToolset{approvalListToolset: approvalListToolset{
+			names: []string{"refund"},
+			tools: []openai.Tool{{Type: openai.ToolTypeFunction, Function: &openai.FunctionDefinition{
+				Name:        "refund",
+				Description: "Refund a payment",
+			}}},
+		}},
+	}
+	cat, err := BuildHITLCatalog(context.Background(), ts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := cat["bill1_refund"]; ok {
+		t.Fatalf("checker toolset must not enter the static catalog: %#v", cat)
+	}
+	if cat[UIChooseToolName].Mode != HITLCardChoice {
+		t.Fatal("ui_choose missing")
+	}
+}
+
 func TestMCPToolSetApprovalToolNames(t *testing.T) {
 	raw := `{"endpoint":"http://example","protocol":"http","approval_tools":["delete_user",""]}`
 	inst, err := (&MCPToolSetFactory{}).CreateToolSet(raw)

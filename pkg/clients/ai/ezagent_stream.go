@@ -120,10 +120,15 @@ func (s *ezAgentChatStream) Close() error {
 	return nil
 }
 
+func (s *ezAgentChatStream) currentToolSets(ctx context.Context) (toolset.ToolSets, bool) {
+	return loadHITLToolSets(ctx, s.toolSets)
+}
+
 // shouldDisplayToolCall reports whether a tool belongs in the transcript tool list.
 // Client tools and HITL cards keep their own events and are not duplicated here.
-func (s *ezAgentChatStream) shouldDisplayToolCall(name string) bool {
-	return ClassifyHITL(name, s.catalog) == HITLClassNone
+func (s *ezAgentChatStream) shouldDisplayToolCall(ctx context.Context, name, arguments string) bool {
+	sets, loadFailed := s.currentToolSets(ctx)
+	return ClassifyHITLCall(ctx, name, arguments, s.catalog, sets, loadFailed) == HITLClassNone
 }
 
 func (s *ezAgentChatStream) loadDisplayTitles() DisplayTitleCatalog {
@@ -206,10 +211,10 @@ func (s *ezAgentChatStream) handleEvent(ev event.Event) error {
 		return nil
 	case event.ToolStarted:
 		s.markToolBoundary()
-		if !s.shouldDisplayToolCall(e.Call.Name) {
+		args := string(e.Call.Input)
+		if !s.shouldDisplayToolCall(s.persistCtx(), e.Call.Name, args) {
 			return nil
 		}
-		args := string(e.Call.Input)
 		tc := ToolCall{
 			ID:   e.Call.ID,
 			Type: "function",
@@ -239,10 +244,10 @@ func (s *ezAgentChatStream) handleEvent(ev event.Event) error {
 			status = ToolCallStatusFailed
 		}
 		s.markToolBoundary()
-		if !s.shouldDisplayToolCall(e.Call.Name) {
+		args := string(e.Call.Input)
+		if !s.shouldDisplayToolCall(s.persistCtx(), e.Call.Name, args) {
 			return nil
 		}
-		args := string(e.Call.Input)
 		tc := ToolCall{
 			ID:   e.Call.ID,
 			Type: "function",
@@ -260,7 +265,8 @@ func (s *ezAgentChatStream) handleEvent(ev event.Event) error {
 			ToolCalls: []ToolCall{tc},
 		})
 	case event.Interrupted:
-		auto, cards := SplitPendingCalls(e.Pending, s.catalog)
+		sets, loadFailed := s.currentToolSets(s.persistCtx())
+		auto, cards := SplitPendingCalls(s.persistCtx(), e.Pending, s.catalog, sets, loadFailed)
 		if len(auto) == 0 && len(cards) == 0 {
 			return nil
 		}
@@ -360,15 +366,17 @@ func buildAgent(ctx context.Context, provider aimodel.Provider, opts *ChatComple
 	limits := run.Limits{MaxTurns: maxTurns}
 	agentOpts = append(agentOpts, agent.WithLimits(limits))
 
-	reg := newToolSetsRegistry(func() context.Context { return ctx }, opts.ToolSetsProvider, opts.ClientTools)
+	getCtx := func() context.Context { return ctx }
+	reg := newToolSetsRegistry(getCtx, opts.ToolSetsProvider, opts.ClientTools)
 	mode := ResolveHITLMode(opts.HITLMode)
-	agentOpts = append(agentOpts, agent.WithToolRegistry(loopToolRegistry(reg, mode, opts.HITLCatalog)))
+	agentOpts = append(agentOpts, agent.WithToolRegistry(loopToolRegistry(reg, mode, opts.HITLCatalog, opts.ToolSetsProvider, getCtx)))
 	agentOpts = append(agentOpts, agent.WithInterrupter(newUIToolInterrupter(hitlInterrupterConfig{
 		Registry:  reg,
 		SessionID: opts.SessionID,
 		Store:     opts.SessionStore,
 		Mode:      mode,
 		Catalog:   opts.HITLCatalog,
+		ToolSets:  opts.ToolSetsProvider,
 	})))
 
 	if opts.SessionID != "" && opts.SessionStore != nil {
@@ -397,7 +405,7 @@ func buildAgent(ctx context.Context, provider aimodel.Provider, opts *ChatComple
 		if opts.ToolResultMaxSize > 0 {
 			policy.MaxMessageBytes = opts.ToolResultMaxSize
 			agentOpts = append(agentOpts, agent.WithContextPolicy(&memory.Offload{
-				Store:    memory.NewMemBlobStore(),
+				Store: memory.NewMemBlobStore(),
 				// Keep chat image/audio inline. Offload replaces Bytes with mem://
 				// refs the OpenAI/Anthropic adapters cannot resolve for media.
 				MaxBytes: offloadBlobMaxBytes(opts.ToolResultMaxSize),

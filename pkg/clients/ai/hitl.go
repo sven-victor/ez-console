@@ -1,5 +1,13 @@
 package ai
 
+import (
+	"context"
+
+	"github.com/go-kit/log/level"
+	"github.com/sven-victor/ez-console/pkg/toolset"
+	"github.com/sven-victor/ez-utils/log"
+)
+
 const (
 	HITLModeInteractive HITLMode = "interactive"
 	HITLModeAutoReject  HITLMode = "auto_reject"
@@ -18,9 +26,12 @@ const (
 	HITLClassApproval   HITLClass = "approval"
 	HITLClassChoice     HITLClass = "choice"
 	HITLClassClientAuto HITLClass = "client_auto"
+	HITLClassReject     HITLClass = "reject"
 
 	UIChooseToolName = "ui_choose"
 )
+
+const ApprovalCheckFailedToolResultContent = `{"error":"tool call was rejected: approval check failed"}`
 
 type HITLMode string
 type HITLCardKind string
@@ -88,6 +99,35 @@ func ClassifyHITL(name string, catalog HITLCatalog) HITLClass {
 		return HITLClassClientAuto
 	}
 	return HITLClassNone
+}
+
+func ClassifyHITLCall(ctx context.Context, exposed string, args string, catalog HITLCatalog, sets toolset.ToolSets, toolSetsLoadFailed bool) HITLClass {
+	if class := ClassifyHITL(exposed, nil); class == HITLClassChoice || class == HITLClassClientAuto {
+		return class
+	}
+	if sets != nil {
+		if set, logical, ok := sets.LookupExposed(exposed); ok {
+			if checker, found := toolset.ApprovalCheckerFrom(set); found {
+				need, err := checker.ShouldApproval(ctx, logical, args)
+				if err != nil {
+					logger := log.GetContextLogger(ctx)
+					level.Error(logger).Log("msg", "ShouldApproval failed", "tool", exposed, "err", err)
+					return HITLClassReject
+				}
+				if need {
+					return HITLClassApproval
+				}
+				return HITLClassNone
+			}
+		}
+	}
+	if toolSetsLoadFailed {
+		if class := ClassifyHITL(exposed, catalog); class != HITLClassNone {
+			return class
+		}
+		return HITLClassReject
+	}
+	return ClassifyHITL(exposed, catalog)
 }
 
 func WithChatHITLMode(mode HITLMode) WithChatOptions {
