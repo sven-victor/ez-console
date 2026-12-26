@@ -1663,7 +1663,7 @@ The body must include `content`, `client_tool_results`, or `hitl_decisions` (any
 
 | Decision | Tool result |
 | --- | --- |
-| `approval` + `approve` | The server tool's real output (`PrepareTurn` calls it once) |
+| `approval` + `approve` | `The user confirmed this tool call.` followed by a newline and the server tool's real output (`PrepareTurn` calls it once). The prefix is present when the approved call fails too. |
 | `approval` + `reject` | `{"error":"user rejected the tool call"}` |
 | `choice` + an option id | `{"selected":"B","label":"Delete the user"}` |
 | `choice` + `reject` | `{"error":"user rejected the choice"}` |

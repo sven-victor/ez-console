@@ -24,6 +24,16 @@ import (
 	"github.com/sven-victor/ez-console/pkg/model"
 )
 
+func TestHITLApprovedToolContentKeepsOriginalResult(t *testing.T) {
+	got := hitlApprovedToolContent(`{"ok":true}`)
+	if got != "The user confirmed this tool call.\n{\"ok\":true}" {
+		t.Fatalf("%q", got)
+	}
+	if hitlApprovedToolContent("") != "The user confirmed this tool call.\n" {
+		t.Fatalf("%q", hitlApprovedToolContent(""))
+	}
+}
+
 func TestPrepareTurnApproveCallsExecutorWithStoredArgs(t *testing.T) {
 	existing := []model.AIChatMessage{{
 		Role: model.AIChatMessageRoleAssistant,
@@ -50,7 +60,7 @@ func TestPrepareTurnApproveCallsExecutorWithStoredArgs(t *testing.T) {
 	if gotName != "mcp3_delete_user" || gotArgs != `{"id":"u1"}` {
 		t.Fatalf("exec %s %s", gotName, gotArgs)
 	}
-	if len(incoming) != 1 || incoming[0].Role != model.AIChatMessageRoleTool || incoming[0].ToolCallID != "c1" || incoming[0].Content != `{"ok":true}` {
+	if len(incoming) != 1 || incoming[0].Role != model.AIChatMessageRoleTool || incoming[0].ToolCallID != "c1" || incoming[0].Content != hitlApprovedToolContent(`{"ok":true}`) {
 		t.Fatalf("%#v", incoming)
 	}
 	cards := HITLCardsFromMetadata(updated[0].Metadata)
@@ -323,7 +333,7 @@ func TestPrepareTurnApproveExecutorErrorBecomesToolContent(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(incoming) != 1 || incoming[0].Content != `{"error":"boom"}` {
+		if len(incoming) != 1 || incoming[0].Content != hitlApprovedToolContent(`{"error":"boom"}`) {
 			t.Fatalf("%#v", incoming)
 		}
 		cards := HITLCardsFromMetadata(updated[0].Metadata)
@@ -340,7 +350,7 @@ func TestPrepareTurnApproveExecutorErrorBecomesToolContent(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(incoming) != 1 || incoming[0].Content != `{"error":"say \"no\""}` {
+		if len(incoming) != 1 || incoming[0].Content != hitlApprovedToolContent(`{"error":"say \"no\""}`) {
 			t.Fatalf("%#v", incoming)
 		}
 	})

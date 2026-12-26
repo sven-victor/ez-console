@@ -34,6 +34,7 @@ const (
 	hitlRejectToolContent    = `{"error":"user rejected the tool call"}`
 	hitlRejectChoiceContent  = `{"error":"user rejected the choice"}`
 	hitlAbandonedToolContent = `{"error":"user continued the conversation without answering the confirmation"}`
+	hitlApprovedToolPrefix   = "The user confirmed this tool call.\n"
 )
 
 // ClientToolResult is one browser-executed tool result supplied with this turn.
@@ -214,13 +215,13 @@ func decisionContent(ctx context.Context, existing []model.AIChatMessage, card a
 		}
 		name, args := toolCallFromExisting(existing, card.ToolCallID)
 		if exec == nil {
-			return hitlErrorContent("tool executor is nil")
+			return hitlApprovedToolContent(hitlErrorContent("tool executor is nil"))
 		}
 		out, err := exec(ctx, name, args)
 		if err != nil {
-			return hitlErrorContent(err.Error())
+			return hitlApprovedToolContent(hitlErrorContent(err.Error()))
 		}
-		return out
+		return hitlApprovedToolContent(out)
 	}
 	if d.OptionID == ai.HITLOptionReject {
 		return hitlRejectChoiceContent
@@ -290,6 +291,12 @@ func setCardStatus(messages []model.AIChatMessage, p pendingHITLCard, status ai.
 		cards[p.cardIdx].SelectedOptionID = optionID
 	}
 	messages[p.msgIdx].Metadata = MetadataWithHITLCards(messages[p.msgIdx].Metadata, cards)
+}
+
+// hitlApprovedToolContent prefixes an approved tool result so the model can see
+// that the user confirmed the call. The original tool output stays unchanged after the prefix.
+func hitlApprovedToolContent(result string) string {
+	return hitlApprovedToolPrefix + result
 }
 
 func hitlErrorContent(msg string) string {
