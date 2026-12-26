@@ -191,7 +191,7 @@ There are **two tool layers** in chat:
 **When the request loads skills** (non-nil `skillLoader` with skills):
 
 - The `*ai.SkillLoader` is created via **`SkillService.CreateSkillLoader(ctx, organizationID, domains, skillIDs, session.ActivatedSkillIDs)`**, which loads matching skills and seeds the loader with previously activated skill IDs.
-- Production code wires **`skillLoader.OnContentLoaded`** to call **`AppendSessionActivatedSkill`** (DB persist). Organization tool visibility can change **before the next LLM call** because the stream uses **`RefreshToolSetsEachIteration`** when binding is on and the skill loader has skills.
+- Production code wires **`skillLoader.OnContentLoaded`** to call **`AppendSessionActivatedSkill`** (DB persist). Concurrent loads merge under a session row lock so every activated skill ID is kept. Organization tool visibility can change **before the next LLM call** because the stream uses **`RefreshToolSetsEachIteration`** when binding is on and the skill loader has skills.
 
 **`system_enable_skill_tool_binding` and organization toolsets**
 

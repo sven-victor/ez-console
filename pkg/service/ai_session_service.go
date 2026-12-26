@@ -11,6 +11,7 @@ import (
 	"github.com/sven-victor/ez-agent/message"
 	"github.com/sven-victor/ez-console/pkg/clients/ai"
 	"github.com/sven-victor/ez-console/pkg/db"
+	dbdialect "github.com/sven-victor/ez-console/pkg/db/dialect"
 	"github.com/sven-victor/ez-console/pkg/model"
 	"gorm.io/gorm"
 )
@@ -106,27 +107,38 @@ func (s *dbSessionService) GetChatSession(ctx context.Context, organizationID, u
 
 // AppendSessionActivatedSkill records that get_skill_content succeeded for a skill in this session (deduplicated).
 func (s *dbSessionService) AppendSessionActivatedSkill(ctx context.Context, organizationID, userID, sessionID, skillID string) error {
+	return appendSessionActivatedSkill(db.Session(ctx), organizationID, userID, sessionID, skillID)
+}
+
+func appendSessionActivatedSkill(dbConn *gorm.DB, organizationID, userID, sessionID, skillID string) error {
 	if skillID == "" {
 		return nil
 	}
-	var session model.AIChatSession
-	if err := db.Session(ctx).Where("organization_id = ? AND user_id = ? AND resource_id = ?", organizationID, userID, sessionID).First(&session).Error; err != nil {
-		return fmt.Errorf("failed to get chat session: %w", err)
-	}
-	ids := session.ActivatedSkillIDs
-	for _, id := range ids {
-		if id == skillID {
-			return nil
+	// Lock the session row and merge. Concurrent get_skill_content calls would
+	// otherwise each write a list based on the same pre-update snapshot.
+	err := dbdialect.Transaction(dbConn, func(tx *gorm.DB) error {
+		var session model.AIChatSession
+		if err := dbdialect.LockForUpdate(tx).
+			Where("organization_id = ? AND user_id = ? AND resource_id = ?", organizationID, userID, sessionID).
+			First(&session).Error; err != nil {
+			return fmt.Errorf("failed to get chat session: %w", err)
 		}
-	}
-	ids = append(ids, skillID)
-	if err := db.Session(ctx).Model(&model.AIChatSession{}).
-		Where("organization_id = ? AND user_id = ? AND resource_id = ?", organizationID, userID, sessionID).
-		Select("activated_skill_ids").
-		Updates(&model.AIChatSession{ActivatedSkillIDs: ids}).Error; err != nil {
-		return fmt.Errorf("failed to update activated skills: %w", err)
-	}
-	return nil
+		ids := append([]string(nil), session.ActivatedSkillIDs...)
+		for _, id := range ids {
+			if id == skillID {
+				return nil
+			}
+		}
+		ids = append(ids, skillID)
+		if err := tx.Model(&model.AIChatSession{}).
+			Where("organization_id = ? AND user_id = ? AND resource_id = ?", organizationID, userID, sessionID).
+			Select("activated_skill_ids").
+			Updates(&model.AIChatSession{ActivatedSkillIDs: ids}).Error; err != nil {
+			return fmt.Errorf("failed to update activated skills: %w", err)
+		}
+		return nil
+	})
+	return err
 }
 
 // ClearSessionActivatedSkills clears skills activated via get_skill_content (e.g. after summarization).
