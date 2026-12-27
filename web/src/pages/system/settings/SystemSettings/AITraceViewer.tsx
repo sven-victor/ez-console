@@ -46,17 +46,21 @@ import {
   UnorderedListOutlined,
   ApartmentOutlined,
   CloseCircleOutlined,
-  AlignLeftOutlined,
-  CodeOutlined,
 } from '@ant-design/icons';
 import { LuMessageSquareText, LuCable } from 'react-icons/lu';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useRequest } from 'ahooks';
-import JsonView from '@uiw/react-json-view';
 import { createStyles } from 'antd-style';
 import api from '@/service/api';
 import { tryParseJSON } from '@/utils';
+import {
+  DeferredRender,
+  JsonBlock,
+  rawValueToPayload,
+  toJsonPayload,
+  type JsonPayload,
+} from '@/components/JsonBlock';
 
 const { Text, Title } = Typography;
 
@@ -294,13 +298,6 @@ const useStyles = createStyles(({ token, css }) => ({
   `,
 }));
 
-interface JsonPayload {
-  /** Text rendered by the default <pre> view. */
-  text: string;
-  /** Parsed object for the JsonView toggle; absent when text is not a JSON object/array. */
-  value?: object;
-}
-
 /**
  * Trace event pre-parsed once per fetch (see buildParsedEvents), so render
  * components never call JSON.parse on the potentially multi-MB contents.
@@ -316,23 +313,6 @@ interface ParsedTraceEvent {
   rawRequest?: JsonPayload;
   /** Wire-level response body, kept on the llm_response event. */
   rawResponse?: JsonPayload;
-}
-
-function toJsonPayload(text: string): JsonPayload {
-  const { parsed, isJSON } = tryParseJSON<unknown>(text);
-  if (isJSON && typeof parsed === 'object' && parsed !== null) {
-    return { text, value: parsed };
-  }
-  return { text };
-}
-
-function rawValueToPayload(value: unknown): JsonPayload {
-  // Stream adapters store newline-joined SSE payloads as plain strings.
-  if (typeof value === 'string') return { text: value };
-  const text = JSON.stringify(value, null, 2);
-  return typeof value === 'object' && value !== null
-    ? { text, value }
-    : { text };
 }
 
 interface LlmResponsePayload {
@@ -389,108 +369,6 @@ function buildParsedEvents(events: API.AITraceEvent[]): ParsedTraceEvent[] {
   }
   return entries;
 }
-
-/**
- * Defers rendering of heavy children until the browser has painted at least
- * one frame, so the loading fallback is visible before the expensive render.
- */
-const DeferredRender: React.FC<{
-  children: React.ReactNode;
-  fallback?: React.ReactNode;
-}> = ({ children, fallback }) => {
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    // Double rAF guarantees the fallback has been painted before we start
-    // the expensive render.
-    let raf2 = 0;
-    const raf1 = window.requestAnimationFrame(() => {
-      raf2 = window.requestAnimationFrame(() => setReady(true));
-    });
-    return () => {
-      window.cancelAnimationFrame(raf1);
-      window.cancelAnimationFrame(raf2);
-    };
-  }, []);
-
-  if (!ready) {
-    return (
-      <>
-        {fallback ?? (
-          <div style={{ textAlign: 'center', padding: '16px 0' }}>
-            <Spin size="small" />
-          </div>
-        )}
-      </>
-    );
-  }
-  return <>{children}</>;
-};
-
-const JsonBlock: React.FC<{ payload: JsonPayload; maxHeight?: number }> = ({
-  payload,
-  maxHeight,
-}) => {
-  const [mode, setMode] = useState<'raw' | 'json'>('raw');
-
-  const preBlock = (
-    <pre
-      style={{
-        background: 'var(--ant-color-bg-container)',
-        border: '1px solid var(--ant-color-border)',
-        borderRadius: 6,
-        padding: 12,
-        maxHeight,
-        overflow: 'auto',
-        fontSize: 12,
-        lineHeight: 1.5,
-        whiteSpace: 'pre-wrap',
-        wordBreak: 'break-all',
-        margin: 0,
-      }}
-    >
-      {payload.text}
-    </pre>
-  );
-
-  if (!payload.value) return preBlock;
-
-  return (
-    <div style={{ position: 'relative' }}>
-      <div className='json-block-mode-toggle' style={{ position: 'absolute', top: 6, right: 6, zIndex: 2 }}>
-        <Segmented
-          size="small"
-          value={mode}
-          onChange={(v) => setMode(v as 'raw' | 'json')}
-          options={[
-            { value: 'raw', icon: <AlignLeftOutlined />, title: 'Raw' },
-            { value: 'json', icon: <CodeOutlined />, title: 'JSON' },
-          ]}
-        />
-      </div>
-      {mode === 'json' ? (
-        <DeferredRender>
-          <JsonView
-            style={{
-              background: 'var(--ant-color-bg-container)',
-              border: '1px solid var(--ant-color-border)',
-              borderRadius: 6,
-              padding: 12,
-              maxHeight,
-              overflow: 'auto',
-              whiteSpace: 'pre-wrap',
-              wordBreak: 'break-all',
-              margin: 0,
-            }}
-            value={payload.value}
-          />
-        </DeferredRender>
-      ) : (
-        preBlock
-      )}
-    </div>
-  );
-};
 
 interface TokenUsageStats {
   prompt_tokens: number;

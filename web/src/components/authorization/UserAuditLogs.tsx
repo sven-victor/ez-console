@@ -15,7 +15,7 @@
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { App, Table, Card, Tag, Space, Form, Input, DatePicker, Button, Row, Col, Select, AutoComplete } from 'antd';
+import { App, Table, Card, Tag, Space, Form, Input, DatePicker, Button, Row, Col, Select, AutoComplete, Typography } from 'antd';
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table';
 import { EyeOutlined, SearchOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
@@ -24,11 +24,13 @@ import type { Dayjs } from 'dayjs';
 import api from '@/service/api';
 import { formatDate } from '@/utils';
 import { useRequest } from 'ahooks';
+import AuditLogDetailDrawer from '@/components/authorization/AuditLogDetailDrawer';
 import {
   buildAuditActionOptions,
   formatAuditOperation,
   resolveAuditActionFilter,
 } from '@/utils/auditLogDisplay';
+import { AUDIT_TABLE_COLUMNS, auditTableScrollX } from '@/utils/auditLogTable';
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -78,11 +80,12 @@ const UserAuditLogs: React.FC<UserAuditLogsProps> = ({
   },
   columnsFilter = (columns: ColumnsType<API.AuditLog>) => columns,
 }) => {
-  const { message, modal } = App.useApp();
+  const { message } = App.useApp();
   const { t, i18n } = useTranslation('authorization');
   const { t: tCommon } = useTranslation('common');
   const [permissionGroups, setPermissionGroups] = useState<API.PermissionGroup[]>([]);
   const actionOptions = useMemo(() => buildAuditActionOptions(permissionGroups, t), [permissionGroups, t]);
+  const [detailRecord, setDetailRecord] = useState<API.AuditLog | null>(null);
   const [pagination, setPagination] = useState({
     current: 1,
     pageSize: 10,
@@ -159,45 +162,67 @@ const UserAuditLogs: React.FC<UserAuditLogsProps> = ({
       title: t('auditLog.timestamp'),
       dataIndex: 'timestamp',
       key: 'timestamp',
+      width: AUDIT_TABLE_COLUMNS.timestamp.width,
       render: (timestamp: string) => formatDate(timestamp),
     },
     {
       title: t('auditLog.action'),
       dataIndex: 'action',
       key: 'action',
+      onCell: () => ({ style: { minWidth: AUDIT_TABLE_COLUMNS.operation.minWidth } }),
       render: (_action: string, record: API.AuditLog) => formatAuditOperation(record, t, i18n.language),
     },
     {
       title: t('auditLog.user_agent'),
       dataIndex: 'user_agent',
       key: 'user_agent',
+      width: AUDIT_TABLE_COLUMNS.userAgent.width,
+      ellipsis: AUDIT_TABLE_COLUMNS.userAgent.ellipsis,
+      render: (userAgent: string) => (
+        <Typography.Text ellipsis={{ tooltip: userAgent || 'N/A' }}>
+          {userAgent || 'N/A'}
+        </Typography.Text>
+      ),
     },
     {
       title: t('auditLog.ip'),
       dataIndex: 'ip',
       key: 'ip',
+      width: AUDIT_TABLE_COLUMNS.ip.width,
+      ellipsis: AUDIT_TABLE_COLUMNS.ip.ellipsis,
       render: (ip: string) => formatIP(ip),
     },
     {
       title: t('auditLog.status'),
       dataIndex: 'status',
       key: 'status',
+      width: AUDIT_TABLE_COLUMNS.status.width,
       render: (status: string) => getStatusTag(status, t),
     },
     {
       title: t('auditLog.details'),
       dataIndex: 'details',
       key: 'details',
-      render: (details: API.AuditLogDetail) => {
-        return <Button type='link' icon={<EyeOutlined />} onClick={() => {
-          modal.info({
-            title: t('auditLog.details'),
-            content: JSON.stringify(details),
-          });
-        }} />
+      width: AUDIT_TABLE_COLUMNS.details.width,
+      render: (_details: API.AuditLogDetail, record: API.AuditLog) => {
+        return <Button type='link' icon={<EyeOutlined />} onClick={() => setDetailRecord(record)} />
       },
     },
   ];
+  const tableColumns = columnsFilter(columns).map((column) => {
+    if (column.key !== 'username') {
+      return column;
+    }
+    return {
+      ...column,
+      width: column.width ?? AUDIT_TABLE_COLUMNS.username.width,
+      ellipsis: column.ellipsis ?? AUDIT_TABLE_COLUMNS.username.ellipsis,
+      render: column.render ?? ((username: string) => (
+        <Typography.Text ellipsis={{ tooltip: username }}>{username}</Typography.Text>
+      )),
+    };
+  });
+  const includeUsername = tableColumns.some((column) => column.key === 'username');
 
 
   return (
@@ -264,8 +289,9 @@ const UserAuditLogs: React.FC<UserAuditLogsProps> = ({
       <Card>
         <Table
           rowKey="id"
-          columns={columnsFilter(columns)}
+          columns={tableColumns}
           dataSource={data}
+          tableLayout="fixed"
           pagination={{
             ...pagination,
             showSizeChanger: true,
@@ -273,9 +299,14 @@ const UserAuditLogs: React.FC<UserAuditLogsProps> = ({
           }}
           loading={loading}
           onChange={handleTableChange}
-          scroll={{ x: 'max-content' }}
+          scroll={{ x: auditTableScrollX(includeUsername) }}
         />
       </Card>
+      <AuditLogDetailDrawer
+        open={!!detailRecord}
+        details={detailRecord?.details}
+        onClose={() => setDetailRecord(null)}
+      />
     </div>
   );
 };
