@@ -53,6 +53,7 @@ import (
 	_ "github.com/sven-victor/ez-console/pkg/logs"
 	"github.com/sven-victor/ez-console/pkg/middleware"
 	"github.com/sven-victor/ez-console/pkg/model"
+	"github.com/sven-victor/ez-console/pkg/search"
 	"github.com/sven-victor/ez-console/pkg/service"
 	"github.com/sven-victor/ez-console/pkg/storage"
 
@@ -477,6 +478,11 @@ func newServer(ctx context.Context, serviceName string, engineOptions []withEngi
 	}
 
 	svc := service.NewService(ctx, serviceOptions...)
+
+	if err := search.RegisterBuiltins(svc); err != nil {
+		level.Error(logger).Log("msg", "Failed to register search retrievers", "err", err)
+		os.Exit(1)
+	}
 
 	if err := svc.SyncPresetResources(ctx); err != nil {
 		level.Error(logger).Log("msg", "Failed to sync preset skills and toolsets", "err", err)

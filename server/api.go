@@ -20,8 +20,14 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/sven-victor/ez-console/pkg/api"
 	"github.com/sven-victor/ez-console/pkg/middleware"
+	"github.com/sven-victor/ez-console/pkg/search"
 	"github.com/sven-victor/ez-console/pkg/service"
 )
+
+// RegisterSearchRetriever registers a host search retriever.
+func RegisterSearchRetriever(r search.Retriever) error {
+	return search.Register(r)
+}
 
 type Controller interface {
 	RegisterRoutes(ctx context.Context, router *gin.RouterGroup)
