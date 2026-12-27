@@ -57,6 +57,7 @@ const MarkdownCode = lazy(() => import('@/components/MarkdownViewer').then(modul
 export { default as Forbidden } from '@/pages/Forbidden';
 export { default as NotFound } from '@/pages/NotFound';
 
+export { registerSearchItem, unregisterSearchItem, type SearchItem, type SearchHit } from '@/search/registry'
 export { useSite } from '@/contexts/SiteContext'
 export { useAuth } from '@/hooks/useAuth'
 export { usePermission } from '@/hooks/usePermission'
