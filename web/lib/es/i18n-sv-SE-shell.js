@@ -348,7 +348,38 @@ const e = {
     password_expiry_notification_task: "Skanna användare varje timme och skicka påminnelser om lösenordsutgång en gång per lösenordscykel",
     inbox_cleanup_task: "Ta bort utgångna meddelanden i appen och tillämpa taket per användare"
   }
-}, r = { translation: e, common: t, inbox: a, task: n };
+}, r = {
+  placeholder: "Sök sidor och poster",
+  empty: "Inga träffar. Prova ett annat sökord eller öppna den relaterade listan.",
+  loading: "Söker…",
+  remoteFailed: "Fjärrsökningen är otillgänglig. Lokala resultat visas fortfarande.",
+  partialFailed: "Vissa källor misslyckades. Resultaten som kom fram visas.",
+  hintMove: "Flytta",
+  hintOpen: "Öppna",
+  hintClose: "Stäng",
+  group: {
+    navigation: "Navigering",
+    recent: "Senaste",
+    users: "Användare",
+    roles: "Roller",
+    service_accounts: "Tjänstekonton",
+    tasks: "Uppgifter"
+  },
+  tag: {
+    page: "Sida",
+    role: "Roll",
+    active: "Aktiv",
+    disabled: "Inaktiverad",
+    locked: "Låst",
+    password_expired: "Lösenordet har gått ut",
+    pending_activation: "Väntar på aktivering",
+    pending: "Väntande",
+    running: "Körs",
+    success: "Lyckades",
+    failed: "Misslyckades",
+    cancelled: "Avbruten"
+  }
+}, s = { translation: e, common: t, inbox: a, task: n, search: r };
 export {
-  r as default
+  s as default
 };

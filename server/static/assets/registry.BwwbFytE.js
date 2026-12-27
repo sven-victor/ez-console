@@ -1,0 +1,1 @@
+const s=new Map,r=new Set;function t(){return[...s.values()]}function n(e){return r.add(e),()=>{r.delete(e)}}function a(e,o){return{id:e.id,provider:"nav",type:e.type,group:e.group||"navigation",title:o,icon:e.icon,url:e.url,source:"local",keywords:e.keywords,titleKey:e.titleKey,score:e.priority,tags:e.type==="page"?["page"]:void 0}}export{a,t as l,n as s};

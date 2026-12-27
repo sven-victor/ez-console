@@ -6,7 +6,7 @@ import { useParams as L, useNavigate as O } from "react-router-dom";
 import { useTranslation as h } from "react-i18next";
 import { useRequest as P } from "ahooks";
 import { a as c } from "./index.js";
-import { F as E, o as f, i as $ } from "./components.js";
+import { K as E, p as f, j as $ } from "./components.js";
 import { f as p } from "./base.js";
 const z = {
   pending: "default",

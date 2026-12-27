@@ -1,0 +1,1 @@
+import{r as t}from"./client.BhIKjSh3.js";async function a(e,r){return t("/api/search",{method:"GET",params:{limit:"32",...e},...r||{}})}const s=Object.freeze(Object.defineProperty({__proto__:null,globalSearch:a},Symbol.toStringTag,{value:"Module"}));export{a as g,s};

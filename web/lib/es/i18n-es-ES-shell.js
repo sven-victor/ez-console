@@ -348,7 +348,38 @@ const e = {
     password_expiry_notification_task: "Escanear usuarios cada hora y enviar recordatorios de vencimiento de contraseña una vez por ciclo de contraseña",
     inbox_cleanup_task: "Eliminar mensajes internos caducados y aplicar el límite por usuario"
   }
-}, i = { translation: e, common: a, inbox: r, task: o };
+}, i = {
+  placeholder: "Buscar páginas y registros",
+  empty: "No hay coincidencias. Pruebe otra palabra clave o abra la página de lista relacionada.",
+  loading: "Buscando…",
+  remoteFailed: "La búsqueda remota no está disponible. Se siguen mostrando los resultados locales.",
+  partialFailed: "Algunas fuentes fallaron. Se muestran los resultados recibidos.",
+  hintMove: "Mover",
+  hintOpen: "Abrir",
+  hintClose: "Cerrar",
+  group: {
+    navigation: "Navegación",
+    recent: "Recientes",
+    users: "Usuarios",
+    roles: "Roles",
+    service_accounts: "Cuentas de servicio",
+    tasks: "Tareas"
+  },
+  tag: {
+    page: "Página",
+    role: "Rol",
+    active: "Activo",
+    disabled: "Desactivado",
+    locked: "Bloqueado",
+    password_expired: "Contraseña caducada",
+    pending_activation: "Activación pendiente",
+    pending: "Pendiente",
+    running: "En ejecución",
+    success: "Éxito",
+    failed: "Fallido",
+    cancelled: "Cancelado"
+  }
+}, t = { translation: e, common: a, inbox: r, task: o, search: i };
 export {
-  i as default
+  t as default
 };

@@ -165,7 +165,7 @@ const e = {
     confirm: "Confirm",
     cancel: "Cancel"
   }
-}, t = {
+}, a = {
   loading: "Loading...",
   success: "Operation successful",
   error: "Operation failed",
@@ -251,7 +251,7 @@ const e = {
     "fr-FR": "French",
     "zh-CN": "Chinese"
   }
-}, a = {
+}, t = {
   title: "Inbox",
   bell: "Notifications",
   empty: "No messages",
@@ -349,7 +349,38 @@ const e = {
     password_expiry_notification_task: "Scan users hourly and send password expiry reminders once per password cycle",
     inbox_cleanup_task: "Delete expired in-app messages and enforce the per-user cap"
   }
-}, o = { translation: e, common: t, inbox: a, task: s };
+}, o = {
+  placeholder: "Search pages and records",
+  empty: "No matches. Try another keyword, or open the related list page.",
+  loading: "Searching…",
+  remoteFailed: "Remote search is unavailable. Local results are still shown.",
+  partialFailed: "Some sources failed. Showing the results that arrived.",
+  hintMove: "Move",
+  hintOpen: "Open",
+  hintClose: "Close",
+  group: {
+    navigation: "Navigation",
+    recent: "Recent",
+    users: "Users",
+    roles: "Roles",
+    service_accounts: "Service accounts",
+    tasks: "Tasks"
+  },
+  tag: {
+    page: "Page",
+    role: "Role",
+    active: "Active",
+    disabled: "Disabled",
+    locked: "Locked",
+    password_expired: "Password expired",
+    pending_activation: "Pending activation",
+    pending: "Pending",
+    running: "Running",
+    success: "Success",
+    failed: "Failed",
+    cancelled: "Cancelled"
+  }
+}, i = { translation: e, common: a, inbox: t, task: s, search: o };
 export {
-  o as default
+  i as default
 };

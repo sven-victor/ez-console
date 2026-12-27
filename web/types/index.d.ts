@@ -907,6 +907,7 @@ export declare namespace API {
         Duration,
         EnableMFARequest,
         EnableMFAResponse,
+        Error_2 as Error,
         ErrorResponse,
         EventType,
         File_2 as File,
@@ -947,7 +948,9 @@ export declare namespace API {
         getUserParams,
         getUserRateLimitParams,
         getUserSessionsParams,
+        globalSearchParams,
         HealthResult,
+        Hit,
         HITLCard,
         HITLCardKind,
         HITLCardStatus,
@@ -1089,6 +1092,7 @@ export declare namespace API {
         ResponseModelTask,
         ResponseModelToolSet,
         ResponseModelUser,
+        ResponseSearchResult,
         ResponseServiceAIModelPurposeView,
         ResponseServiceCharts,
         ResponseServiceEnableMFAResponse,
@@ -1105,6 +1109,7 @@ export declare namespace API {
         ResponseSystemapiSMTPTestResponse,
         ResponseUtilMessageData,
         restoreUserParams,
+        Result,
         retryTaskParams,
         Role,
         RoleAIToolPermission,
@@ -1808,6 +1813,13 @@ export declare interface EnableMFAResponse {
     token: string;
 }
 
+declare interface Error_2 {
+    code: string;
+    message: string;
+    provider: string;
+}
+export { Error_2 as Error }
+
 export declare interface ErrorResponse {
     code: string;
     err: any;
@@ -2110,6 +2122,15 @@ export declare interface GlobalAIOptions {
  */
 export declare type GlobalAIOptionsInput = GlobalAIOptions | ((ori: GlobalAIOptions) => GlobalAIOptions);
 
+export declare interface globalSearchParams {
+    /** Search query */
+    q: string;
+    /** Max hits */
+    limit?: number;
+    /** UI language */
+    lang?: string;
+}
+
 export declare type GlobalStyleFn = (scope: {
     theme: Theme;
 }) => CSSObject;
@@ -2127,6 +2148,19 @@ export declare interface HealthResult {
     message: string;
     reason: string;
     status: string;
+}
+
+export declare interface Hit {
+    group: string;
+    icon: string;
+    id: string;
+    provider: string;
+    score: number;
+    subtitle: string;
+    tags: string[];
+    title: string;
+    type: string;
+    url: string;
 }
 
 export declare interface HITLCard {
@@ -2348,6 +2382,7 @@ export declare interface LayoutContext {
     tasks: default_2.ReactNode;
     siteNavigation: default_2.ReactNode | null;
     menuRoutes: VisibleMenuRoute[];
+    search: default_2.ReactNode;
 }
 
 export declare interface LayoutLogoContext {
@@ -3077,6 +3112,8 @@ export declare interface RegisteredClientTool {
  */
 export declare function registerI18nResource(lng: string, ns: I18nNamespace, loader: I18nResourceLoader, deep?: boolean, overwrite?: boolean, options?: I18nResourceBundleOptions): void | Promise<void>;
 
+export declare function registerSearchItem(item: SearchItem): void;
+
 export declare interface removeUserFromOrganizationParams {
     /** Organization ID */
     id: string;
@@ -3108,7 +3145,7 @@ export declare function request<T extends {
     current?: number;
     total?: number;
     page_size?: number;
-}>(url: string, config?: RequestConfig): Promise<Result<T>>;
+}>(url: string, config?: RequestConfig): Promise<Result_2<T>>;
 
 declare interface RequestConfig extends AxiosRequestConfig {
     requestType?: 'form';
@@ -3527,6 +3564,13 @@ export declare interface ResponseModelUser {
     trace_id: string;
 }
 
+export declare interface ResponseSearchResult {
+    code: string;
+    data: Result;
+    err: string;
+    trace_id: string;
+}
+
 export declare interface ResponseServiceAIModelPurposeView {
     code: string;
     data: AIModelPurposeView;
@@ -3637,7 +3681,12 @@ export declare interface restoreUserParams {
     id: string;
 }
 
-declare type Result<T extends {
+export declare interface Result {
+    errors: Error_2[];
+    hits: Hit[];
+}
+
+declare type Result_2<T extends {
     data: unknown;
 }> = T extends ListResult ? T : T['data'];
 
@@ -3801,6 +3850,51 @@ export declare interface Schema {
     uniqueItems: boolean;
     /** section 9.4 */
     writeOnly: boolean;
+}
+
+/**
+ * Copyright 2026 Sven Victor
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+export declare interface SearchHit {
+    id: string;
+    provider: string;
+    type: string;
+    group: string;
+    title: string;
+    subtitle?: string;
+    tags?: string[];
+    icon?: string;
+    url: string;
+    score?: number;
+    source: 'local' | 'remote';
+    keywords?: string[];
+    name?: string;
+    titleKey?: string;
+}
+
+export declare interface SearchItem {
+    id: string;
+    group: string;
+    type: string;
+    url: string;
+    title?: string;
+    titleKey?: string;
+    icon?: string;
+    keywords?: string[];
+    permissions?: string[];
+    priority?: number;
 }
 
 export declare interface SecuritySettings {
@@ -4401,6 +4495,8 @@ export declare interface unlockUserParams {
     /** User ID */
     id: string;
 }
+
+export declare function unregisterSearchItem(id: string): void;
 
 export declare interface updateAIModelParams {
     /** AI model ID */

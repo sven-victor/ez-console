@@ -348,7 +348,38 @@ const e = {
     password_expiry_notification_task: "فحص المستخدمين كل ساعة وإرسال تذكيرات انتهاء صلاحية كلمة المرور مرة واحدة لكل دورة كلمة مرور",
     inbox_cleanup_task: "حذف الرسائل الداخلية المنتهية وتطبيق الحد الأقصى لكل مستخدم"
   }
-}, r = { translation: e, common: t, inbox: s, task: a };
+}, i = {
+  placeholder: "البحث في الصفحات والسجلات",
+  empty: "لا توجد نتائج. جرّب كلمة أخرى أو افتح صفحة القائمة ذات الصلة.",
+  loading: "جارٍ البحث…",
+  remoteFailed: "البحث عن بُعد غير متاح. لا تزال النتائج المحلية معروضة.",
+  partialFailed: "فشلت بعض المصادر. يتم عرض النتائج التي وصلت.",
+  hintMove: "تنقل",
+  hintOpen: "فتح",
+  hintClose: "إغلاق",
+  group: {
+    navigation: "التنقل",
+    recent: "الأخيرة",
+    users: "المستخدمون",
+    roles: "الأدوار",
+    service_accounts: "حسابات الخدمة",
+    tasks: "المهام"
+  },
+  tag: {
+    page: "صفحة",
+    role: "دور",
+    active: "نشط",
+    disabled: "معطل",
+    locked: "مقفل",
+    password_expired: "كلمة المرور منتهية الصلاحية",
+    pending_activation: "في انتظار التفعيل",
+    pending: "قيد الانتظار",
+    running: "قيد التشغيل",
+    success: "نجاح",
+    failed: "فشل",
+    cancelled: "ملغى"
+  }
+}, r = { translation: e, common: t, inbox: s, task: a, search: i };
 export {
   r as default
 };

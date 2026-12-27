@@ -4,7 +4,7 @@ import { App as z, Tag as f, Switch as F, Progress as $, Space as k, Card as x, 
 import { HistoryOutlined as P, PlayCircleOutlined as O, EyeOutlined as H, DownloadOutlined as U, ReloadOutlined as g } from "@ant-design/icons";
 import { useTranslation as m } from "react-i18next";
 import { a as o } from "./index.js";
-import { o as v, i as w, p as q } from "./components.js";
+import { p as q, j as w, q as v } from "./components.js";
 import { f as c, P as V } from "./base.js";
 import { useRequest as B } from "ahooks";
 import { useNavigate as G } from "react-router-dom";
@@ -15,14 +15,14 @@ const K = {
   failed: "error",
   cancelled: "default"
 }, se = () => {
-  const { message: d } = z.useApp(), { t: a } = m("task"), { t: i } = m("common"), T = G(), [l, h] = E(null), u = L(null), { data: n, loading: _, refresh: y } = B(
+  const { message: d } = z.useApp(), { t: a } = m("task"), { t: i } = m("common"), T = G(), [l, h] = E(null), u = L(null), { data: n, loading: j, refresh: y } = B(
     () => o.tasks.listTaskSchedules(),
     {
       onError: (e) => {
         d.error(a("scheduleListFailed", { defaultValue: "Failed to list schedules: {{error}}", error: e }));
       }
     }
-  ), j = Array.isArray(n) ? n : (n == null ? void 0 : n.data) ?? [], C = async (e, t) => {
+  ), _ = Array.isArray(n) ? n : (n == null ? void 0 : n.data) ?? [], C = async (e, t) => {
     try {
       await o.tasks.toggleTaskSchedule({ id: e }, { enabled: t }), d.success(a("scheduleUpdated", { defaultValue: "Schedule updated." })), y();
     } catch {
@@ -65,7 +65,7 @@ const K = {
       dataIndex: "enabled",
       key: "enabled",
       width: 90,
-      render: (e, t) => /* @__PURE__ */ s.jsx(v, { permission: "task:schedule:update", children: /* @__PURE__ */ s.jsx(F, { checked: e, onChange: (r) => C(t.id, r), size: "small" }) })
+      render: (e, t) => /* @__PURE__ */ s.jsx(q, { permission: "task:schedule:update", children: /* @__PURE__ */ s.jsx(F, { checked: e, onChange: (r) => C(t.id, r), size: "small" }) })
     },
     {
       title: a("scheduleNextRun", { defaultValue: "Next Run" }),
@@ -209,8 +209,8 @@ const K = {
           {
             rowKey: "id",
             columns: S,
-            dataSource: j,
-            loading: _,
+            dataSource: _,
+            loading: j,
             pagination: !1,
             scroll: { x: 900 }
           }
@@ -229,7 +229,7 @@ const K = {
           /* @__PURE__ */ s.jsx(p, { type: "text", size: "small", onClick: () => h(null), children: i("close", { defaultValue: "Close" }) })
         ] }),
         children: /* @__PURE__ */ s.jsx(
-          q,
+          v,
           {
             actionRef: u,
             request: b,

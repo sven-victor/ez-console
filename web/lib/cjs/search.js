@@ -1,0 +1,1 @@
+"use strict";const a=require("./client.js");async function e(r,t){return a.request("/api/search",{method:"GET",params:{limit:"32",...r},...t||{}})}const c=Object.freeze(Object.defineProperty({__proto__:null,globalSearch:e},Symbol.toStringTag,{value:"Module"}));exports.globalSearch=e;exports.search=c;

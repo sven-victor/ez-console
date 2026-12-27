@@ -4,10 +4,10 @@ var Se = (r, s, d) => Bt(r, typeof s != "symbol" ? s + "" : s, d);
 import { j as m, l as Et, m as qt, n as Ot } from "./vendor.js";
 import { a as K } from "./index.js";
 import { PlusOutlined as st, ReloadOutlined as Kt, DeleteOutlined as Vt, HistoryOutlined as Ut, CloseOutlined as Wt } from "@ant-design/icons";
-import { Conversations as Xt, XProvider as Gt, Bubble as Jt, Mermaid as Yt, CodeHighlighter as Qt } from "@ant-design/x";
+import { Conversations as Xt, XProvider as Jt, Bubble as Gt, Mermaid as Yt, CodeHighlighter as Qt } from "@ant-design/x";
 import { useXConversations as Zt, useXChat as en, XRequest as tn, AbstractChatProvider as nn } from "@ant-design/x-sdk";
 import { XMarkdown as ot } from "@ant-design/x-markdown";
-import { useRequest as J } from "ahooks";
+import { useRequest as G } from "ahooks";
 import { App as sn, Button as Ie, Spin as ye, Space as at, Radio as on, Tooltip as Be, Dropdown as an, Flex as rt } from "antd";
 import { createStyles as rn, useThemeMode as ln } from "antd-style";
 import cn, { useEffect as I, useMemo as V, useState as he, useRef as R, useCallback as k } from "react";
@@ -15,7 +15,7 @@ import { useTranslation as it } from "react-i18next";
 import Ee from "dayjs";
 import { d as dn, b as un, n as fn } from "./contexts.js";
 import lt from "classnames";
-import { G as qe, K as mn, N as ct, Q as gn, V as pn, X as hn, Y as bn, Z as yn, _ as dt, $ as ut, a0 as _n, a1 as xn, a2 as vn } from "./components.js";
+import { N as qe, Q as mn, V as ct, X as gn, Y as pn, Z as hn, _ as bn, $ as yn, a0 as dt, a1 as ut, a2 as _n, a3 as xn, a4 as vn } from "./components.js";
 import { o as Cn, a as wn } from "./highlighter.js";
 const ht = rn(({ token: r, css: s }) => ({
   layoutSelector: s`
@@ -686,7 +686,7 @@ const Mn = ({
     return y.content || ut(y.parts) || Re(y.hitlCards).length || g && (((v = y.toolCalls) == null ? void 0 : v.length) ?? 0) > 0;
   }), [s, se, W, o, i, c, U, g]);
   return /* @__PURE__ */ m.jsx("div", { className: S.chatList, children: /* @__PURE__ */ m.jsx(ye, { spinning: d, children: /* @__PURE__ */ m.jsx(
-    Jt.List,
+    Gt.List,
     {
       items: Y,
       style: {
@@ -787,11 +787,11 @@ const Mn = ({
       n && e.push({ type: n.type, value: n.value });
     }
     return e;
-  }, [re.nodes]), { data: Oe } = J(() => K.system.listSkillDomains()), { data: G } = J(
+  }, [re.nodes]), { data: Oe } = G(() => K.system.listSkillDomains()), { data: J } = G(
     () => K.system.listSkills({ current: 1, page_size: 500 })
   ), wt = V(
-    () => ((G == null ? void 0 : G.data) ?? []).map((e) => ({ id: e.id, name: e.name })),
-    [G]
+    () => ((J == null ? void 0 : J.data) ?? []).map((e) => ({ id: e.id, name: e.name })),
+    [J]
   ), St = V(() => {
     const e = /* @__PURE__ */ new Set();
     for (const t of Oe ?? [])
@@ -813,7 +813,7 @@ const Mn = ({
   const xe = V(() => {
     var e;
     return p ? Ke[p] ?? ((e = w == null ? void 0 : w.find((t) => t.id === p)) == null ? void 0 : e.model_id) ?? "" : "";
-  }, [p, Ke, w]), { data: le } = J(
+  }, [p, Ke, w]), { data: le } = G(
     () => K.ai.getAiModel({ id: xe }),
     { ready: xe !== "", refreshDeps: [xe] }
   ), It = le && le.id === xe ? {
@@ -921,7 +921,7 @@ const Mn = ({
   }, [ve, N, B]), Me = k(() => {
     const e = j.current;
     !e || e.streamRequested || e.posted || (Pe.current += 1, j.current = null, T.current = !1, O.current = !1, L.current = null, D(null), e.revert());
-  }, []), Ge = k(async (e, t, n, a) => {
+  }, []), Je = k(async (e, t, n, a) => {
     if (T.current)
       return;
     const u = ++Pe.current, l = fe.current;
@@ -1015,8 +1015,8 @@ const Mn = ({
     }) || !a)
       return;
     const l = { messageId: e, toolCallId: t, optionId: n };
-    D(l), Ge(e, a.calls, a.decisions, l);
-  }, [E, z, Ge]);
+    D(l), Je(e, a.calls, a.decisions, l);
+  }, [E, z, Je]);
   I(() => {
     const e = j.current;
     e && !e.streamRequested && Me();
@@ -1034,7 +1034,7 @@ const Mn = ({
     }
     O.current && (O.current = !1, T.current = !1);
   }, [de]);
-  const Je = k((e) => {
+  const Ge = k((e) => {
     e.streamStarted = !0, z(e.messageId, (t) => {
       var u;
       const n = (u = t.message.hitlCards) == null ? void 0 : u.map((l) => e.decisionIDs.includes(l.tool_call_id) && l.status === "pending" ? { ...l, status: "decided" } : l), a = be ? mt(n, e.decisionIDs) : [];
@@ -1092,12 +1092,12 @@ const Mn = ({
     const n = [...h.slice(t + 1)].reverse().find((a) => a.message.role === "assistant");
     if (n) {
       if (n.status === "updating" || e.streamStarted || n.status === "success") {
-        Je(e);
+        Ge(e);
         return;
       }
       n.status === "loading" || n.status === "local" || e.reconciling || (e.reconciling = !0, $e(e));
     }
-  }, [h, p, Je, $e]), I(() => {
+  }, [h, p, Ge, $e]), I(() => {
     const e = me.current;
     if (!e || !(h != null && h.length) || p !== e.conversationId || e.afterMessageId !== void 0 && !h.some((a) => a.id === e.afterMessageId))
       return;
@@ -1143,7 +1143,7 @@ const Mn = ({
       Xe(t);
     }
   }, [de, h, p, Ce, Xe]);
-  const { run: At, loading: Lt } = J(async (e) => await K.ai.getChatSession({ sessionId: e }), {
+  const { run: At, loading: Lt } = G(async (e) => await K.ai.getChatSession({ sessionId: e }), {
     manual: !0,
     onError: () => {
       te.error(v("chat.fetchConversationFailed", { defaultValue: "Failed to fetch conversation" }));
@@ -1203,7 +1203,7 @@ const Mn = ({
         }
       a(), ue(t);
     }
-  }), { run: pe, loading: Ne } = J(async (e, t, n = !1, a, u, l) => ({ session: await K.ai.createChatSession({
+  }), { run: pe, loading: Ne } = G(async (e, t, n = !1, a, u, l) => ({ session: await K.ai.createChatSession({
     title: v("chat.defaultConversationTitle"),
     model_id: "",
     messages: t || [],
@@ -1251,7 +1251,7 @@ const Mn = ({
   I(() => {
     _e((w == null ? void 0 : w.map((e) => Z(e))) || []);
   }, [w]);
-  const { run: Ht } = J(async (e) => await K.ai.deleteChatSession({ sessionId: e }), {
+  const { run: Ht } = G(async (e) => await K.ai.deleteChatSession({ sessionId: e }), {
     manual: !0,
     onError(e, [t]) {
       te.error(v("chat.deleteConversationFailed", { defaultValue: "Failed to delete conversation" }));
@@ -1261,7 +1261,7 @@ const Mn = ({
     onSuccess(e, [t]) {
       Ae(t);
     }
-  }), { run: Dt } = J(async (e) => K.ai.generateChatSessionTitle({ sessionId: e }, { title: "" }), {
+  }), { run: Dt } = G(async (e) => K.ai.generateChatSessionTitle({ sessionId: e }, { title: "" }), {
     manual: !0,
     onSuccess: ({ title: e }, [t]) => {
       const n = X(t);
@@ -1381,7 +1381,7 @@ const Mn = ({
       for (const x of e.parts)
         if (x.type === "skill" && x.skill_type === f.type && x.id === f.value)
           return x.name;
-      return f.type === "domain" ? f.value : ((_ = (b = G == null ? void 0 : G.data) == null ? void 0 : b.find((x) => x.id === f.value)) == null ? void 0 : _.name) ?? f.value;
+      return f.type === "domain" ? f.value : ((_ = (b = J == null ? void 0 : J.data) == null ? void 0 : b.find((x) => x.id === f.value)) == null ? void 0 : _.name) ?? f.value;
     }).trim(), n = e.parts.some((l) => l.type === "image" || l.type === "audio" || l.type === "file");
     !t && !n || E || (gt((a = H.current) == null ? void 0 : a.draft), H.current = {
       conversationId: p || "",
@@ -1415,7 +1415,7 @@ const Mn = ({
       }
     }
   ) }) });
-  return /* @__PURE__ */ m.jsx(Gt, { children: /* @__PURE__ */ m.jsxs(Pn.Provider, { value: { onReload: jt, setMessage: z }, children: [
+  return /* @__PURE__ */ m.jsx(Jt, { children: /* @__PURE__ */ m.jsxs(Pn.Provider, { value: { onReload: jt, setMessage: z }, children: [
     /* @__PURE__ */ m.jsxs(
       "div",
       {

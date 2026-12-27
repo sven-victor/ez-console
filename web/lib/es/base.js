@@ -309,7 +309,7 @@ function me(e) {
 }
 const P = "en-US", { backend: he, register: m, bind: ge } = me({ fallbackLng: P });
 ge(F);
-const $ = ["translation", "common", "inbox", "task"];
+const $ = ["translation", "common", "inbox", "task", "search"];
 m("zh-CN", $, () => import("./i18n-zh-CN-shell.js"));
 m("en-US", $, () => import("./i18n-en-US-shell.js"));
 m("de-DE", $, () => import("./i18n-de-DE-shell.js"));
@@ -342,7 +342,7 @@ function Xe(e, t, r, s, a, c) {
   return m(e, t, r, s, a, c);
 }
 F.use(ue).use(ae).use(he).init({
-  ns: ["translation", "common"],
+  ns: ["translation", "common", "search"],
   defaultNS: "translation",
   fallbackLng: P,
   // Do not also request the language subtag (`zh` for `zh-CN`).

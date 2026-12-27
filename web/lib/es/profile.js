@@ -2,7 +2,7 @@ import { j as e } from "./vendor.js";
 import { useState as h, useEffect as b } from "react";
 import { App as g, Card as x, Tabs as y } from "antd";
 import { useTranslation as l } from "react-i18next";
-import { v as P, t as j, u as w, w as A, U as V } from "./components.js";
+import { w as P, u as j, v as w, x as A, U as V } from "./components.js";
 import { c as L } from "./contexts.js";
 import { a as S } from "./index.js";
 import { useNavigate as k, useLocation as v } from "react-router-dom";

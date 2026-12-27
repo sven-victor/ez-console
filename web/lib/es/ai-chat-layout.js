@@ -3,7 +3,7 @@ import { lazy as rt, useEffect as H, useState as D, useRef as A, useLayoutEffect
 import { Modal as st } from "antd";
 import { d as at } from "./contexts.js";
 import { w as X } from "./index.js";
-import { s as lt, R as ct } from "./components.js";
+import { t as lt, R as ct } from "./components.js";
 import { createStyles as dt } from "antd-style";
 import ut from "classnames";
 const k = rt(() => import("./ai-chat.js")), s = 16, Q = "ai-float-sidebar-position", U = "ai-float-sidebar-width", tt = "ai-float-sidebar-height", E = 300, I = 360, _ = 6, d = 12, ht = ".ai-chat-layout-selector", ft = [

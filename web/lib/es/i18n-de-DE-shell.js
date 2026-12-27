@@ -348,7 +348,38 @@ const e = {
     password_expiry_notification_task: "Benutzer stündlich prüfen und Erinnerungen zum Passwortablauf einmal pro Passwortzyklus senden",
     inbox_cleanup_task: "Abgelaufene In-App-Nachrichten löschen und die Obergrenze pro Benutzer durchsetzen"
   }
-}, r = { translation: e, common: n, inbox: t, task: i };
+}, r = {
+  placeholder: "Seiten und Datensätze suchen",
+  empty: "Keine Treffer. Versuchen Sie ein anderes Stichwort oder öffnen Sie die zugehörige Listenseite.",
+  loading: "Suche…",
+  remoteFailed: "Die entfernte Suche ist nicht verfügbar. Lokale Ergebnisse werden weiterhin angezeigt.",
+  partialFailed: "Einige Quellen sind fehlgeschlagen. Es werden die eingegangenen Ergebnisse angezeigt.",
+  hintMove: "Bewegen",
+  hintOpen: "Öffnen",
+  hintClose: "Schließen",
+  group: {
+    navigation: "Navigation",
+    recent: "Zuletzt",
+    users: "Benutzer",
+    roles: "Rollen",
+    service_accounts: "Dienstkonten",
+    tasks: "Aufgaben"
+  },
+  tag: {
+    page: "Seite",
+    role: "Rolle",
+    active: "Aktiv",
+    disabled: "Deaktiviert",
+    locked: "Gesperrt",
+    password_expired: "Passwort abgelaufen",
+    pending_activation: "Ausstehende Aktivierung",
+    pending: "Ausstehend",
+    running: "Laufend",
+    success: "Erfolg",
+    failed: "Fehlgeschlagen",
+    cancelled: "Abgebrochen"
+  }
+}, s = { translation: e, common: n, inbox: t, task: i, search: r };
 export {
-  r as default
+  s as default
 };
