@@ -1,86 +1,97 @@
-import { a as qe } from "./ai.js";
-import { a as ce } from "./authorization.js";
-import { e as de, g as he, t as Qe } from "./base.js";
-import { i as Ye } from "./inbox.js";
-import { o as ue } from "./oauth.js";
-import { a as q } from "./system.js";
-import { t as pe } from "./tasks.js";
-import { j as e, a as Ze, b as Je, s as We, c as Xe, f as Pe, e as et, d as tt, g as Q, z as nt } from "./vendor.js";
-import { QueryClient as st, QueryClientProvider as it } from "react-query";
-import { useLocation as at, useNavigate as ot, Link as F, matchRoutes as H, Outlet as rt, BrowserRouter as lt, Routes as mt, Route as se } from "react-router-dom";
-import { Layout as Y, Breadcrumb as ct, Menu as dt, Space as ht, Button as ut, Spin as pt, ConfigProvider as ft, App as gt } from "antd";
-import { useTranslation as Z } from "react-i18next";
-import { lazy as r, Suspense as fe, useState as U, useEffect as D, useMemo as ge } from "react";
-import { L as xe, H as ie, O as xt, I as yt, T as wt, A as ae, a as jt, b as bt, P as vt } from "./components.js";
-import { DashboardOutlined as It, SolutionOutlined as kt, UserOutlined as ye, SafetyOutlined as St, FileSearchOutlined as zt, SettingOutlined as Mt, SwapOutlined as Nt, MenuUnfoldOutlined as At, MenuFoldOutlined as Lt } from "@ant-design/icons";
-import { d as Tt, a as _t, u as Ct, b as Rt, e as Ot, f as Ut, A as Dt, S as Bt, g as Et } from "./contexts.js";
-import { flatMapDeep as $t, snakeCase as Ft } from "lodash-es";
-import { A as Vt, a as Gt } from "./ai-chat-layout.js";
-import { createStyles as Kt, useThemeMode as Ht, ThemeProvider as qt, createGlobalStyle as Qt } from "antd-style";
-import f from "classnames";
+import { a as Ge } from "./ai.js";
+import { a as we } from "./authorization.js";
+import { l as ye, g as ve, m as Ve } from "./base.js";
+import { i as Ke } from "./inbox.js";
+import { m as He } from "./mcp.js";
+import { o as be } from "./oauth.js";
+import { a as ee } from "./system.js";
+import { t as Ie } from "./tasks.js";
+import { j as e, a as We, b as qe, s as Qe, c as Ye, f as Ze, e as Je, d as Xe, g as te, z as Pe } from "./vendor.js";
+import { QueryClient as et, QueryClientProvider as tt } from "react-query";
+import { useLocation as st, useNavigate as nt, Link as me, matchRoutes as X, Outlet as at, BrowserRouter as it, Routes as ot, Route as ue } from "react-router-dom";
+import { ConfigProvider as rt, App as lt } from "antd";
+import { useTranslation as se } from "react-i18next";
+import { lazy as o, Suspense as je, useState as T, useEffect as N, useMemo as ke } from "react";
+import { L as Se, H as he, O as P, A as de, f as ct, b as mt, h as ut, a as ht, W as dt, c as pt, T as ft, M as gt, C as xt, I as wt, d as yt, e as vt, g as bt, r as It, P as jt } from "./components.js";
+import { DashboardOutlined as kt, SolutionOutlined as St, UserOutlined as ze, SafetyOutlined as zt, FileSearchOutlined as Mt, SettingOutlined as At, SwapOutlined as _t } from "@ant-design/icons";
+import { d as Ct, a as Lt, u as Tt, b as Nt, e as Ot, f as Rt, A as Et, S as Dt, g as Ut } from "./contexts.js";
+import { flatMapDeep as Bt, snakeCase as Ft } from "lodash-es";
+import { createStyles as $t, ThemeProvider as Gt, createGlobalStyle as Vt } from "antd-style";
+import Kt from "classnames";
+import "./ai-chat-layout.js";
 import "./forbidden.js";
 import "./not_found.js";
 import "./client.js";
 import "i18next";
-const Yt = r(() => import("./dashboard.js")), Zt = r(() => import("./login.js")), Jt = r(() => import("./activate.js")), Wt = r(() => import("./profile.js")), Xt = r(() => import("./inbox_list.js")), oe = r(() => import("./not_found.js")), Pt = r(() => import("./forbidden.js")), en = r(() => import("./users.js").then((s) => s.U)), tn = r(() => import("./users.js").then((s) => s.a)), re = r(() => import("./users.js").then((s) => s.b)), nn = r(() => import("./roles.js").then((s) => s.R)), le = r(() => import("./roles.js").then((s) => s.a)), sn = r(() => import("./system-settings.js").then((s) => s.i)), an = r(() => import("./system-settings.js").then((s) => s.O)), on = r(() => import("./system-settings.js").then((s) => s.S)), rn = r(() => import("./system-settings.js").then((s) => s.a)), ln = r(() => import("./system-settings.js").then((s) => s.A)), mn = r(() => import("./system-settings.js").then((s) => s.T)), cn = r(() => import("./system-settings.js").then((s) => s.b)), dn = r(() => import("./audit.js")), hn = r(() => import("./service-accounts.js").then((s) => s.S)), un = r(() => import("./service-accounts.js").then((s) => s.a)), pn = r(() => import("./task_list.js")), fn = r(() => import("./task_detail.js")), gn = r(() => import("./task_schedule_list.js"));
-function o(s, l) {
-  return /* @__PURE__ */ e.jsx(fe, { fallback: /* @__PURE__ */ e.jsx(xe, {}), children: /* @__PURE__ */ e.jsx(s, { ...l }) });
+const Ht = o(() => import("./dashboard.js")), Wt = o(() => import("./login.js")), qt = o(() => import("./activate.js")), Qt = o(() => import("./mcpoauth_authorize.js")), Yt = o(() => import("./mcpoauth_error.js")), Zt = o(() => import("./profile.js")), Jt = o(() => import("./inbox_list.js")), pe = o(() => import("./not_found.js")), Xt = o(() => import("./forbidden.js")), Pt = o(() => import("./users.js").then((t) => t.U)), es = o(() => import("./users.js").then((t) => t.a)), fe = o(() => import("./users.js").then((t) => t.b)), ts = o(() => import("./roles.js").then((t) => t.R)), ge = o(() => import("./roles.js").then((t) => t.a)), ss = o(() => import("./system-settings.js").then((t) => t.i)), ns = o(() => import("./system-settings.js").then((t) => t.O)), as = o(() => import("./system-settings.js").then((t) => t.S)), is = o(() => import("./system-settings.js").then((t) => t.a)), os = o(() => import("./system-settings.js").then((t) => t.A)), rs = o(() => import("./system-settings.js").then((t) => t.T)), ls = o(() => import("./system-settings.js").then((t) => t.b)), cs = o(() => import("./audit.js")), ms = o(() => import("./service-accounts.js").then((t) => t.S)), us = o(() => import("./service-accounts.js").then((t) => t.a)), hs = o(() => import("./task_list.js")), ds = o(() => import("./task_detail.js")), ps = o(() => import("./task_schedule_list.js"));
+function i(t, d) {
+  return /* @__PURE__ */ e.jsx(je, { fallback: /* @__PURE__ */ e.jsx(Se, {}), children: /* @__PURE__ */ e.jsx(t, { ...d }) });
 }
-const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoutes: x = [], extraPublicRoutes: M = [] }) => {
-  const v = [
+const fs = ({ transformSettingTabs: t, transformLangConfig: d, extraPrivateRoutes: p = [], extraPublicRoutes: y = [] }) => {
+  const g = [
     {
       path: "/login",
-      element: o(Zt, { transformLangConfig: l }),
+      element: i(Wt, { transformLangConfig: d }),
       index: !0
     },
     {
       path: "/404",
-      element: o(oe),
+      element: i(pe),
       index: !0
     },
     {
       path: "/403",
-      element: o(Pt),
+      element: i(Xt),
       index: !0
     },
     {
       path: "/system/settings/oauth/test-callback",
-      element: o(cn),
+      element: i(ls),
       index: !0
     },
     {
       path: "/activate",
-      element: o(Jt, { transformLangConfig: l }),
+      element: i(qt, { transformLangConfig: d }),
       index: !0
     },
-    ...M
-  ], N = [
+    {
+      path: "/mcp/oauth/authorize",
+      element: i(Qt, { transformLangConfig: d }),
+      index: !0
+    },
+    {
+      path: "/mcp/oauth/error",
+      element: i(Yt),
+      index: !0
+    },
+    ...y
+  ], v = [
     {
       path: "/",
       is_private: !0,
       children: [
         {
           path: "/",
-          element: o(Yt),
+          element: i(Ht),
           name: "dashboard",
-          icon: /* @__PURE__ */ e.jsx(It, {}),
+          icon: /* @__PURE__ */ e.jsx(kt, {}),
           index: !0
         },
         {
           path: "/profile",
-          element: o(Wt),
+          element: i(Zt),
           hideInMenu: !0,
           name: "profile",
           index: !1
         },
         {
           path: "/inbox",
-          element: o(Xt),
+          element: i(Jt),
           hideInMenu: !0,
           name: "inbox",
           index: !1
         },
-        ...x,
+        ...p,
         {
           path: "/tasks",
           children: [
@@ -88,13 +99,13 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
               // path: '/tasks',
               // No permission required: the backend limits the result to the
               // current user's own tasks unless they hold task:list.
-              element: o(pn),
+              element: i(hs),
               name: "tasks",
               index: !0
             },
             {
               path: "/tasks/schedules",
-              element: o(gn),
+              element: i(ps),
               permissions: ["task:schedule:list"],
               name: "taskSchedules",
               index: !1
@@ -103,14 +114,14 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
               path: "/tasks/:id",
               // No permission required: the backend allows the task creator
               // to view their own task; task:view grants access to all tasks.
-              element: o(fn),
+              element: i(ds),
               index: !1
             }
           ]
         },
         {
           name: "authorization",
-          icon: /* @__PURE__ */ e.jsx(ye, {}),
+          icon: /* @__PURE__ */ e.jsx(ze, {}),
           permissions: [
             "authorization:user:list",
             "authorization:service_account:list",
@@ -121,18 +132,18 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
             {
               path: "/authorization/roles",
               name: "roles",
-              icon: /* @__PURE__ */ e.jsx(kt, {}),
+              icon: /* @__PURE__ */ e.jsx(St, {}),
               permissions: ["authorization:role:view"],
               children: [
                 {
-                  element: o(nn),
+                  element: i(ts),
                   permissions: ["authorization:role:view"],
                   index: !0,
                   name: "roles"
                 },
                 {
                   path: "/authorization/roles/create",
-                  element: o(le),
+                  element: i(ge),
                   permissions: ["authorization:role:create"],
                   index: !1,
                   hideInMenu: !0,
@@ -140,7 +151,7 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
                 },
                 {
                   path: "/authorization/roles/:id/edit",
-                  element: o(le),
+                  element: i(ge),
                   permissions: ["authorization:role:update"],
                   index: !1,
                   hideInMenu: !0,
@@ -152,18 +163,18 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
             {
               path: "/authorization/users",
               name: "users",
-              icon: /* @__PURE__ */ e.jsx(Ze, {}),
+              icon: /* @__PURE__ */ e.jsx(We, {}),
               permissions: ["authorization:user:list"],
               children: [
                 {
-                  element: o(en),
+                  element: i(Pt),
                   permissions: ["authorization:user:list"],
                   index: !0,
                   name: "users"
                 },
                 {
                   path: "/authorization/users/create",
-                  element: o(re),
+                  element: i(fe),
                   permissions: ["authorization:user:create"],
                   index: !1,
                   hideInMenu: !0,
@@ -171,7 +182,7 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
                 },
                 {
                   path: "/authorization/users/:id",
-                  element: o(tn),
+                  element: i(es),
                   permissions: ["authorization:user:view"],
                   index: !1,
                   hideInMenu: !0,
@@ -179,7 +190,7 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
                 },
                 {
                   path: "/authorization/users/:id/edit",
-                  element: o(re),
+                  element: i(fe),
                   permissions: ["authorization:user:update"],
                   index: !1,
                   hideInMenu: !0,
@@ -191,13 +202,13 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
             {
               path: "/authorization/service-accounts",
               name: "serviceAccounts",
-              icon: /* @__PURE__ */ e.jsx(Je, {}),
+              icon: /* @__PURE__ */ e.jsx(qe, {}),
               permissions: [
                 "authorization:service_account:list"
               ],
               children: [
                 {
-                  element: o(hn),
+                  element: i(ms),
                   permissions: ["authorization:service_account:view"],
                   index: !0,
                   hideInMenu: !0,
@@ -205,7 +216,7 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
                 },
                 {
                   path: "/authorization/service-accounts/:id",
-                  element: o(un),
+                  element: i(us),
                   permissions: ["authorization:service_account:view"],
                   hideInMenu: !0,
                   name: "serviceAccountDetail",
@@ -218,13 +229,13 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
         // System management menu
         {
           name: "system",
-          icon: /* @__PURE__ */ e.jsx(Mt, {}),
+          icon: /* @__PURE__ */ e.jsx(At, {}),
           permissions: ["system:settings:view", "system:settings:update", "system:security:view", "system:security:update", "system:audit_log:view", "system:organization:view", "ai:models:view", "system:toolsets:view", "system:skills:view", "system:rate_limit:view", "system:rate_limit:update"],
           children: [
             // System settings
             {
               path: "/system/settings",
-              icon: /* @__PURE__ */ e.jsx(St, {}),
+              icon: /* @__PURE__ */ e.jsx(zt, {}),
               name: "settings",
               permissions: ["system:settings:view", "system:settings:update", "system:security:view", "system:security:update", "system:organization:view", "ai:models:view", "system:toolsets:view", "system:skills:view", "system:rate_limit:view", "system:rate_limit:update"],
               children: [
@@ -232,13 +243,13 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
                   path: "/system/settings",
                   index: !0,
                   hideInMenu: !0,
-                  element: o(sn, { transformItems: s }),
+                  element: i(ss, { transformItems: t }),
                   name: "settings"
                 },
                 {
                   path: "/system/settings/organizations/:id",
                   permissions: ["system:organization:view"],
-                  element: o(an),
+                  element: i(ns),
                   name: "organizationDetail",
                   index: !1,
                   hideInMenu: !0
@@ -246,7 +257,7 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
                 {
                   path: "/system/settings/skills/:id/edit",
                   permissions: ["system:skills:edit_files"],
-                  element: o(on),
+                  element: i(as),
                   name: "skillEditor",
                   hideInMenu: !0,
                   index: !1
@@ -254,7 +265,7 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
                 {
                   path: "/system/settings/skills/:id/preview",
                   permissions: ["system:skills:view"],
-                  element: o(rn),
+                  element: i(is),
                   name: "skillPreview",
                   hideInMenu: !0,
                   index: !1
@@ -262,7 +273,7 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
                 {
                   path: "/system/settings/ai-trace",
                   permissions: ["ai:trace:manage"],
-                  element: o(ln),
+                  element: i(os),
                   name: "aiTraceViewer",
                   hideInMenu: !0,
                   index: !1
@@ -270,7 +281,7 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
                 {
                   path: "/system/settings/toolsets/:id/debug",
                   permissions: ["system:toolsets:test"],
-                  element: o(mn),
+                  element: i(rs),
                   name: "toolSetDebug",
                   hideInMenu: !0,
                   index: !1
@@ -280,491 +291,397 @@ const xn = ({ transformSettingTabs: s, transformLangConfig: l, extraPrivateRoute
             // Audit logs
             {
               path: "/system/audit",
-              icon: /* @__PURE__ */ e.jsx(zt, {}),
+              icon: /* @__PURE__ */ e.jsx(Mt, {}),
               name: "audit",
               permissions: ["system:audit_log:view"],
               index: !1,
-              element: o(dn)
+              element: i(cs)
             }
           ]
         },
         // Redirect and error handling
         {
           path: "*",
-          element: o(oe),
+          element: i(pe),
           index: !0
         }
       ]
     }
   ];
-  return [...v, ...N];
-}, Xn = {
-  ai: qe,
-  authorization: ce,
-  base: de,
-  inbox: Ye,
-  oauth: ue,
-  system: q,
-  tasks: pe
-}, { Header: yn, Content: wn, Footer: jn, Sider: bn } = Y, vn = Kt(({ token: s, css: l }) => ({
-  layout: l`
-      height: 100vh;
-      display: flex;
-      flex-direction: row;
-      overflow: hidden;
-    `,
-  header: l`
-      padding: 0;
-      display: flex;
-      justify-content: space-between;
-      background-color: ${s.colorBgContainer};
-      border-block-end: 1px solid ${s.colorBorderSecondary};
-    `,
-  footer: l`
-      text-align: center;
-      padding: 15px 50px;
-    `,
-  contentContainer: l`
-      padding: 24px;
-      background-color: ${s.colorBgContainer};
-    `,
-  content: l`
-      margin: 0 16px;
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow: auto;
-    `,
-  mainLayout: l`
-      /* Containing block for in-page drawers. isolation keeps their z-index
-         inside this column so they cannot paint over the AI sidebar. */
-      position: relative;
-      isolation: isolate;
-      flex: 1;
-      min-width: 0;
-      min-height: 0;
-      overflow: hidden;
-      background-color: ${s.colorBgContainer};
-      > .ant-modal-root > .ant-modal-wrap{
-        position: absolute;
-      }
-      > .ant-drawer{
-        position: absolute;
-      }
-    `,
-  breadcrumb: l`
-      margin-left: 8px;
-    `,
-  headerItems: l`
-      margin-right: 20px;
-    `,
-  userName: l`
+  return [...g, ...v];
+}, Qs = {
+  ai: Ge,
+  authorization: we,
+  base: ye,
+  inbox: Ke,
+  mcp: He,
+  oauth: be,
+  system: ee,
+  tasks: Ie
+}, gs = $t(({ css: t }) => ({
+  userName: t`
       height: 1em;
       line-height: 1em;
       margin-left: 5px;
-    `,
-  themeSwitch: l`
-      display: inline-flex;
-    `,
-  menuSider: l`
-      height: 100%;
-      .ant-layout-sider-children{
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-        min-height: 0;
-      }
-    `,
-  menuToggleButton: l`
-      &&{
-        font-size: 16px;
-        width: 64px;
-        height: 64px;
-        border-radius: 0px;
-      }
-    `,
-  layoutLogo: l`
-      padding: 8px;
-      border-inline-end: 1px solid rgba(5, 5, 5, 0.06);
-      display: flex;
-    `,
-  layoutLogoContainer: l`
-      width: 100%;
-      height: 100%;
-      text-align: center;
-    `,
-  layoutLogoImage: l`
-      height: 32px;
-      width: 32px;
-    `,
-  menu: l`
-      flex: 1 1 0%;
-      min-height: 0;
-      overflow: auto;
     `
-})), In = ({
-  element: s,
-  siderWidth: l = 250,
-  routes: x,
-  transformLangConfig: M,
-  menuStyle: v = "dark",
-  transformHeaderItems: N = (S) => S,
-  layout: I = { footer: !1 },
-  aiChatProps: k
+})), xs = ({
+  element: t,
+  siderWidth: d = 250,
+  routes: p,
+  transformLangConfig: y,
+  menuStyle: g,
+  transformHeaderItems: v = (k) => k,
+  layout: b = { footer: !1 },
+  layoutPreset: $,
+  aiChatProps: I
 }) => {
-  var ee;
-  const { isDarkMode: S } = Ht(), { styles: d } = vn(), { resetPageAIContext: g } = Tt(), { t: b, i18n: u } = Z(), { t: A } = Z("common"), j = at(), { hasPermission: L } = _t(), T = ot(), { logout: B, user: m } = Ct(), { siteConfig: i, clearCurrentOrgId: c } = Rt();
+  var oe, re, le, ce;
+  const { styles: k } = gs(), { resetPageAIContext: S } = Ct(), { t: c, i18n: z } = se(), { t: m } = se("common"), f = st(), { hasPermission: O } = Lt(), M = nt(), { logout: R, user: l } = Tt(), { siteConfig: a, clearCurrentOrgId: u } = Nt();
   Ot();
-  const z = !!((ee = i == null ? void 0 : i.attrs) != null && ee.ai_enabled) && L("ai:chat:create"), [_, C] = U([]), [je, be] = U(null), [E, ve] = U("Loading..."), h = typeof I == "function" ? void 0 : I, {
-    className: Ie,
-    width: ke,
-    theme: Se,
-    collapsed: J,
-    defaultCollapsed: ze = !1,
-    onCollapse: V,
-    collapsible: Me,
-    breakpoint: Ne = "xxl",
-    ...Ae
-  } = (h == null ? void 0 : h.siderProps) ?? {}, {
-    className: Le,
-    theme: Te,
-    ..._e
-  } = (h == null ? void 0 : h.menuProps) ?? {}, [Ce, Re] = U(ze), R = J ?? Ce, W = Me ?? !0, G = (n, a) => {
-    J === void 0 && Re(n), V == null || V(n, a);
+  const r = !!((oe = a == null ? void 0 : a.attrs) != null && oe.ai_enabled) && O("ai:chat:create"), [j, A] = T([]), [E, Ae] = T(null), [x, _e] = T("Loading..."), w = typeof b == "function" ? void 0 : b, {
+    collapsed: ne,
+    defaultCollapsed: Ce = !1,
+    onCollapse: G
+  } = (w == null ? void 0 : w.siderProps) ?? {}, [Le, Te] = T(Ce), Ne = ne ?? Le, D = (s, n) => {
+    ne === void 0 && Te(s), G == null || G(s, n);
   };
-  D(() => {
-    g();
-  }, [j.pathname, g]), Ut(x, z), j.pathname !== "/profile" && (m && m.mfa_enforced && !m.mfa_enabled ? T("/profile#mfa") : m && m.status === "password_expired" && T("/profile#password"));
-  const Oe = () => {
-    B(), c(), window.location.href = he("/login?redirect=" + encodeURIComponent(window.location.href));
-  }, Ue = [
+  N(() => {
+    S();
+  }, [f.pathname, S]), Rt(p, r), f.pathname !== "/profile" && (l && l.mfa_enforced && !l.mfa_enabled ? M("/profile#mfa") : l && l.status === "password_expired" && M("/profile#password"));
+  const ae = () => {
+    R(), u(), window.location.href = ve("/login?redirect=" + encodeURIComponent(window.location.href));
+  }, Oe = [
     {
       key: "profile",
-      label: /* @__PURE__ */ e.jsx(F, { to: "/profile", children: A("profile") })
+      label: /* @__PURE__ */ e.jsx(me, { to: "/profile", children: m("profile") })
     },
     {
       key: "logout",
-      label: A("logout"),
-      onClick: Oe
+      label: m("logout"),
+      onClick: ae
     }
   ];
-  D(() => {
-    var n, a;
-    if (i) {
-      const y = ((n = i.navigation) == null ? void 0 : n.filter((p) => p.path !== i.home_page)) ?? [], t = [...i.home_page ? [{
+  N(() => {
+    var s, n;
+    if (a) {
+      const Z = ((s = a.navigation) == null ? void 0 : s.filter((J) => J.path !== a.home_page)) ?? [], h = [...a.home_page ? [{
         name: "home",
-        path: i.home_page
-      }] : [], ...y];
-      t.length > 1 ? C(t) : C([]), be(i.logo), (a = document.getElementById("site-icon")) == null || a.setAttribute("href", i.logo);
+        path: a.home_page
+      }] : [], ...Z];
+      h.length > 1 ? A(h) : A([]), Ae(a.logo), (n = document.getElementById("site-icon")) == null || n.setAttribute("href", a.logo);
     }
-  }, [i]), D(() => {
-    u.language && ve((i == null ? void 0 : i.name_i18n[u.language]) || (i == null ? void 0 : i.name) || "");
-  }, [i, u.language]);
-  const K = () => {
-    const n = H(x, j.pathname), a = [];
-    if (n) {
-      for (const [y, t] of n.entries())
-        if (t.route.path === "/" && !t.route.name)
-          a.push({
-            href: t.route.path,
-            title: A("home"),
+  }, [a]), N(() => {
+    z.language && _e((a == null ? void 0 : a.name_i18n[z.language]) || (a == null ? void 0 : a.name) || "");
+  }, [a, z.language]);
+  const V = () => {
+    const s = X(p, f.pathname), n = [];
+    if (s) {
+      for (const [Z, h] of s.entries())
+        if (h.route.path === "/" && !h.route.name)
+          n.push({
+            href: h.route.path,
+            title: m("home"),
             key: "home"
           });
-        else if (t.route.name) {
-          const p = n.slice(0, y + 1).map(($) => $.route.name).filter(Boolean).join(".");
-          if ((a.length > 0 ? a[a.length - 1].path : void 0) === (t.route.path || t.pathnameBase))
+        else if (h.route.name) {
+          const J = s.slice(0, Z + 1).map(($e) => $e.route.name).filter(Boolean).join(".");
+          if ((n.length > 0 ? n[n.length - 1].path : void 0) === (h.route.path || h.pathnameBase))
             continue;
-          a.push({
-            path: t.pathnameBase,
-            title: t.route.name ? b(`breadcrumbs.${p.replace(/\./g, "_")}`, { defaultValue: Qe(t.route.name) }) : void 0,
-            key: t.pathname || t.route.name
+          n.push({
+            path: h.pathnameBase,
+            title: h.route.name ? c(`breadcrumbs.${J.replace(/\./g, "_")}`, { defaultValue: Ve(h.route.name) }) : void 0,
+            key: h.pathname || h.route.name
           });
         }
     }
-    return a;
-  }, De = (n) => n.some((a) => L(a)), Be = $t(x, (n) => "children" in n && n.children ? n.children : []).map((n) => n == null ? void 0 : n.name).filter((n) => n !== void 0), X = (n, a = []) => {
-    const y = (t) => t && t.replace(/_/g, " ").split(" ").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(" ");
-    return n.flatMap((t) => "children" in t && t.children && !t.name ? t.children : [t]).map((t) => {
-      if ("hideInMenu" in t && t.hideInMenu || t.permissions && !De(t.permissions))
-        return null;
-      const p = y(t.name);
-      if (!t.name)
-        return null;
-      if ("children" in t && t.children) {
-        const w = X(t.children, [...a, t.name]);
-        return w.length == 0 && t.path ? {
-          key: t.path,
-          icon: t.icon,
-          label: /* @__PURE__ */ e.jsx(F, { to: t.path, children: b(`menu.${[...a, t.name].join(".")}`, { defaultValue: p }) })
-        } : {
-          key: t.path ?? t.name,
-          icon: t.icon,
-          label: b(`menu.${[...a, t.name, t.name].join(".")}`, { defaultValue: p }),
-          children: w
-        };
-      }
-      return t.name && t.path ? {
-        key: t.path,
-        icon: t.icon,
-        label: /* @__PURE__ */ e.jsx(F, { to: t.path, children: b(`menu.${[...a, t.name].join(".")}`, { defaultValue: p }) })
-      } : null;
-    }).filter(Boolean);
+    return n;
+  }, Re = Bt(p, (s) => "children" in s && s.children ? s.children : []).map((s) => s == null ? void 0 : s.name).filter((s) => s !== void 0), ie = (s) => s.map((n) => n && ("children" in n && n.children ? {
+    ...n,
+    children: ie(n.children)
+  } : "key" in n && typeof n.key == "string" && n.key.startsWith("/") && "label" in n ? {
+    ...n,
+    label: /* @__PURE__ */ e.jsx(me, { to: n.key, children: n.label })
+  } : n));
+  N(() => {
+    const s = V().filter((n) => n.path !== "/").map((n) => n.title).join(" - ");
+    s ? document.title = `${x} | ${s}` : document.title = x;
+  }, [V, f.pathname]);
+  const U = ke(() => {
+    const s = X(p, f.pathname);
+    if (s) {
+      for (const n of s.reverse())
+        if (n.route.path && n.route.name && !("hideInMenu" in n.route && n.route.hideInMenu))
+          return n.route.path;
+    }
+    return f.pathname;
+  }, [f.pathname]), K = /* @__PURE__ */ e.jsx(
+    he,
+    {
+      className: "header-item navigation-dropdown",
+      hidden: j.length <= 1,
+      menu: {
+        items: j.map((s) => ({
+          key: s.path,
+          style: { paddingRight: "20px" },
+          label: /* @__PURE__ */ e.jsx("a", { href: s.path, children: c(`menu.${s.name}`, { defaultValue: s.name }) })
+        }))
+      },
+      children: /* @__PURE__ */ e.jsx(_t, {})
+    },
+    "navigation-dropdown"
+  ), Ee = a != null && a.enable_multi_org && (((re = l == null ? void 0 : l.organizations) == null ? void 0 : re.length) ?? 0) > 0 ? /* @__PURE__ */ e.jsx(P, { className: "header-item org-switcher" }, "org-switcher") : null, H = /* @__PURE__ */ e.jsx(wt, { className: "header-item inbox-dropdown" }, "inbox-dropdown"), W = /* @__PURE__ */ e.jsx(yt, { className: "header-item task-dropdown" }, "task-dropdown"), q = /* @__PURE__ */ e.jsxs(
+    he,
+    {
+      className: "header-item user-dropdown",
+      menu: { items: Oe },
+      children: [
+        l != null && l.avatar ? /* @__PURE__ */ e.jsx(de, { src: l.avatar, size: "small" }) : /* @__PURE__ */ e.jsx(de, { icon: /* @__PURE__ */ e.jsx(ze, {}), size: "small" }),
+        /* @__PURE__ */ e.jsx("span", { className: Kt("header-user-name", k.userName), children: (l == null ? void 0 : l.full_name) || (l == null ? void 0 : l.username) })
+      ]
+    },
+    "user-dropdown"
+  ), Q = /* @__PURE__ */ e.jsx(vt, { className: "header-item language-switch", transformLangConfig: y }, "language-switch"), Y = /* @__PURE__ */ e.jsx(bt, { className: "header-item theme-switch" }, "theme-switch"), De = [
+    K,
+    // Keep the classic header node when multi-org is enabled, even if the
+    // switcher later renders null for a user with no organizations.
+    ...a != null && a.enable_multi_org ? [/* @__PURE__ */ e.jsx(P, { className: "header-item org-switcher" }, "org-switcher")] : [],
+    H,
+    W,
+    q,
+    Q,
+    Y
+  ], Ue = {
+    navigation: K,
+    // Keep the header node when multi-org is enabled, even if the switcher
+    // later renders null for a user with no organizations.
+    organization: a != null && a.enable_multi_org ? /* @__PURE__ */ e.jsx(P, { className: "header-item org-switcher" }, "org-switcher") : null,
+    inbox: H,
+    tasks: W,
+    user: q,
+    language: Q,
+    theme: Y
+  }, Be = (s) => s ? Ft(s).replace(/[^a-zA-Z0-9-]/g, "-") : "", _ = ct(p, O), C = It($), Fe = ie(mt(_, c)), L = {
+    siteIconUrl: E,
+    menuItems: Fe,
+    // Custom layout functions keep the full header action list.
+    headerItems: v(De),
+    breadcrumbs: V(),
+    content: t ?? /* @__PURE__ */ e.jsx(at, {}),
+    collapsed: Ne,
+    setCollapsed: (s) => D(s, "clickTrigger"),
+    siteName: x,
+    preset: C,
+    organizationSwitcher: Ee,
+    userMenu: q,
+    languageSwitch: Q,
+    themeSwitch: Y,
+    inbox: H,
+    tasks: W,
+    siteNavigation: j.length > 1 ? K : null,
+    menuRoutes: _
   };
-  D(() => {
-    const n = K().filter((a) => a.path !== "/").map((a) => a.title).join(" - ");
-    n ? document.title = `${E} | ${n}` : document.title = E;
-  }, [K, j.pathname]);
-  const Ee = ge(() => {
-    const n = H(x, j.pathname);
-    if (n) {
-      for (const a of n.reverse())
-        if (a.route.path && a.route.name && !("hideInMenu" in a.route && a.route.hideInMenu))
-          return a.route.path;
-    }
-    return j.pathname;
-  }, [j.pathname]), $e = [
-    /* @__PURE__ */ e.jsx(
-      ie,
+  if (typeof b == "function")
+    return b(L);
+  const B = Be((ce = (le = X(p, f.pathname)) == null ? void 0 : le.pop()) == null ? void 0 : ce.route.name), F = v(
+    ut(C).map((s) => Ue[s]).filter((s) => s != null)
+  );
+  if (C === "workspace") {
+    const s = {
+      ...L,
+      menuItems: ht(_, c),
+      headerItems: F
+    };
+    return /* @__PURE__ */ e.jsx(
+      dt,
       {
-        className: "header-item navigation-dropdown",
-        hidden: _.length <= 1,
-        menu: {
-          items: _.map((n) => ({
-            key: n.path,
-            style: { paddingRight: "20px" },
-            label: /* @__PURE__ */ e.jsx("a", { href: n.path, children: b(`menu.${n.name}`, { defaultValue: n.name }) })
-          }))
-        },
-        children: /* @__PURE__ */ e.jsx(Nt, {})
-      },
-      "navigation-dropdown"
-    ),
-    ...i != null && i.enable_multi_org ? [/* @__PURE__ */ e.jsx(xt, { className: "header-item org-switcher" }, "org-switcher")] : [],
-    /* @__PURE__ */ e.jsx(yt, { className: "header-item inbox-dropdown" }, "inbox-dropdown"),
-    /* @__PURE__ */ e.jsx(wt, { className: "header-item task-dropdown" }, "task-dropdown"),
-    /* @__PURE__ */ e.jsxs(
-      ie,
-      {
-        className: "header-item user-dropdown",
-        menu: { items: Ue },
-        children: [
-          m != null && m.avatar ? /* @__PURE__ */ e.jsx(ae, { src: m.avatar, size: "small" }) : /* @__PURE__ */ e.jsx(ae, { icon: /* @__PURE__ */ e.jsx(ye, {}), size: "small" }),
-          /* @__PURE__ */ e.jsx("span", { className: f("header-user-name", d.userName), children: (m == null ? void 0 : m.full_name) || (m == null ? void 0 : m.username) })
-        ]
-      },
-      "user-dropdown"
-    ),
-    /* @__PURE__ */ e.jsx(jt, { className: "header-item language-switch", transformLangConfig: M }, "language-switch"),
-    /* @__PURE__ */ e.jsx(bt, { className: "header-item theme-switch" }, "theme-switch")
-  ], Fe = (n) => n ? Ft(n).replace(/[^a-zA-Z0-9-]/g, "-") : "", Ve = (n) => {
-    const a = n.href || n.path;
-    return a ? /* @__PURE__ */ e.jsx(F, { to: a, children: n.title }) : /* @__PURE__ */ e.jsx("span", { children: n.title });
-  }, Ge = (n) => {
-    var te, ne;
-    const a = Fe((ne = (te = H(x, j.pathname)) == null ? void 0 : te.pop()) == null ? void 0 : ne.route.name), y = h == null ? void 0 : h.logo, t = h == null ? void 0 : h.breadcrumb, p = h == null ? void 0 : h.footer, w = h == null ? void 0 : h.contentWrapper;
-    let $ = null;
-    if (y !== !1) {
-      let O;
-      typeof y == "function" ? O = y({
-        collapsed: R,
-        siteIconUrl: n.siteIconUrl,
-        siteName: E
-      }) : y !== void 0 ? O = y : n.siteIconUrl ? O = /* @__PURE__ */ e.jsx("img", { src: n.siteIconUrl, alt: "logo", className: d.layoutLogoImage }) : O = /* @__PURE__ */ e.jsx(pt, {}), $ = /* @__PURE__ */ e.jsx("div", { className: f("logo", d.layoutLogo), children: /* @__PURE__ */ e.jsx("div", { className: f("layout-logo-container", d.layoutLogoContainer), children: O }) });
-    }
-    const Ke = t === !1 ? null : /* @__PURE__ */ e.jsx(
-      ct,
-      {
-        className: f("site-breadcrumb", d.breadcrumb, t == null ? void 0 : t.className),
-        style: t == null ? void 0 : t.style,
-        itemRender: (t == null ? void 0 : t.itemRender) ?? Ve,
-        items: n.breadcrumbs
-      }
-    ), He = w === !1 ? n.content : /* @__PURE__ */ e.jsx(
-      "div",
-      {
-        className: f("site-content-container", d.contentContainer, w == null ? void 0 : w.className),
-        style: w == null ? void 0 : w.style,
-        children: n.content
+        ctx: s,
+        layoutConfig: w,
+        siderWidth: d,
+        menuStyle: g,
+        siteName: x,
+        selectedMenuKeys: U,
+        pageClassName: B,
+        canUseAIChat: r,
+        aiChatProps: I,
+        onSiderCollapse: D,
+        user: l,
+        onLogout: ae,
+        transformLangConfig: y
       }
     );
-    return /* @__PURE__ */ e.jsxs(Y, { className: f("main-layout", d.layout, { [`page-${a}`]: a }), children: [
-      /* @__PURE__ */ e.jsxs(
-        bn,
-        {
-          ...Ae,
-          width: ke ?? l,
-          breakpoint: Ne,
-          collapsible: W,
-          collapsed: R,
-          onCollapse: G,
-          className: f(d.menuSider, "layout-menu-sider", Ie),
-          theme: Se ?? (S ? "light" : v),
-          children: [
-            $,
-            /* @__PURE__ */ e.jsx(
-              dt,
-              {
-                defaultOpenKeys: Be,
-                defaultSelectedKeys: ["1"],
-                mode: "inline",
-                ..._e,
-                className: f("layout-menu", d.menu, Le),
-                theme: Te ?? (S ? "light" : v),
-                selectedKeys: [Ee],
-                items: n.menuItems
-              }
-            )
-          ]
-        }
-      ),
-      /* @__PURE__ */ e.jsxs(Y, { className: f("site-layout", "main-layout", d.mainLayout), children: [
-        /* @__PURE__ */ e.jsxs(yn, { className: f("site-header", d.header), children: [
-          /* @__PURE__ */ e.jsxs(ht, { children: [
-            W && /* @__PURE__ */ e.jsx(
-              ut,
-              {
-                type: "text",
-                icon: R ? /* @__PURE__ */ e.jsx(At, {}) : /* @__PURE__ */ e.jsx(Lt, {}),
-                onClick: () => G(!R, "clickTrigger"),
-                className: f("layout-menu-toggle", d.menuToggleButton)
-              }
-            ),
-            Ke
-          ] }),
-          /* @__PURE__ */ e.jsx("div", { className: f("header-items", d.headerItems), children: n.headerItems })
-        ] }),
-        /* @__PURE__ */ e.jsx(wn, { className: f("site-content", d.content), children: He }),
-        p !== !1 && /* @__PURE__ */ e.jsx(jn, { className: f("site-footer", d.footer), children: p === void 0 ? /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
-          " ©",
-          (/* @__PURE__ */ new Date()).getFullYear(),
-          " ",
-          E
-        ] }) : p })
-      ] }),
-      z && /* @__PURE__ */ e.jsx(Vt, { icon: k == null ? void 0 : k.floatButtonIcon }),
-      z && /* @__PURE__ */ e.jsx(Gt, { ...k })
-    ] });
-  }, P = {
-    siteIconUrl: je,
-    menuItems: X(x),
-    headerItems: N($e),
-    breadcrumbs: K(),
-    content: s ?? /* @__PURE__ */ e.jsx(rt, {}),
-    collapsed: R,
-    setCollapsed: (n) => G(n, "clickTrigger")
-  };
-  return typeof I == "function" ? I(P) : Ge(P);
-}, we = "theme-mode";
-function kn({ styles: s }) {
-  const l = ge(() => Qt(s), [s]);
-  return /* @__PURE__ */ e.jsx(l, {});
+  }
+  if (C === "topnav") {
+    const s = {
+      ...L,
+      menuItems: pt(_, c),
+      headerItems: F
+    };
+    return /* @__PURE__ */ e.jsx(
+      ft,
+      {
+        ctx: s,
+        layoutConfig: w,
+        menuStyle: g,
+        siteName: x,
+        selectedMenuKeys: U,
+        pageClassName: B,
+        canUseAIChat: r,
+        aiChatProps: I
+      }
+    );
+  }
+  if (C === "mix") {
+    const s = {
+      ...L,
+      headerItems: F
+    };
+    return /* @__PURE__ */ e.jsx(
+      gt,
+      {
+        ctx: s,
+        layoutConfig: w,
+        siderWidth: d,
+        menuStyle: g,
+        siteName: x,
+        selectedMenuKeys: U,
+        pageClassName: B,
+        canUseAIChat: r,
+        aiChatProps: I,
+        onSiderCollapse: D,
+        menuRoutes: _
+      }
+    );
+  }
+  return /* @__PURE__ */ e.jsx(
+    xt,
+    {
+      ctx: { ...L, headerItems: F },
+      layoutConfig: w,
+      siderWidth: d,
+      menuStyle: g,
+      siteName: x,
+      selectedMenuKeys: U,
+      defaultOpenKeys: Re,
+      pageClassName: B,
+      canUseAIChat: r,
+      aiChatProps: I,
+      onSiderCollapse: D
+    }
+  );
+}, Me = "theme-mode";
+function ws({ styles: t }) {
+  const d = ke(() => Vt(t), [t]);
+  return /* @__PURE__ */ e.jsx(d, {});
 }
-function Sn() {
+function ys() {
   try {
-    const s = localStorage.getItem(we);
-    if (s === "light" || s === "dark" || s === "auto")
-      return s;
+    const t = localStorage.getItem(Me);
+    if (t === "light" || t === "dark" || t === "auto")
+      return t;
   } catch {
   }
   return "light";
 }
-const zn = new st({
+const vs = new et({
   defaultOptions: {
     queries: {
       refetchOnWindowFocus: !1,
       retry: 1
     }
   }
-}), me = {
-  "zh-CN": nt,
-  "en-US": Q,
-  "de-DE": tt,
-  "es-ES": et,
-  "fr-FR": Pe,
-  "ar-AE": Xe,
-  "sv-SE": We
+}), xe = {
+  "zh-CN": Pe,
+  "en-US": te,
+  "de-DE": Xe,
+  "es-ES": Je,
+  "fr-FR": Ze,
+  "ar-AE": Ye,
+  "sv-SE": Qe
 };
-function Mn({
-  transformRouter: s = (u) => u,
-  transformSettingTabs: l = (u) => u,
-  transformLangConfig: x = (u) => u,
-  extraPrivateRoutes: M = [],
-  extraPublicRoutes: v = [],
-  menuStyle: N = "dark",
-  transformHeaderItems: I = (u) => u,
-  layout: k,
-  aiChatProps: S,
-  style: d,
-  themeProviderProps: g,
-  configProviderProps: b
+function bs({
+  transformRouter: t = (m) => m,
+  transformSettingTabs: d = (m) => m,
+  transformLangConfig: p = (m) => m,
+  extraPrivateRoutes: y = [],
+  extraPublicRoutes: g = [],
+  menuStyle: v,
+  transformHeaderItems: b = (m) => m,
+  layout: $,
+  layoutPreset: I,
+  aiChatProps: k,
+  style: S,
+  themeProviderProps: c,
+  configProviderProps: z
 }) {
-  const { i18n: u } = Z(), [A, j] = U(me[u.language] || Q);
-  D(() => {
-    j(me[u.language] || Q);
-  }, [u.language]);
-  const L = (m) => m.map((i) => !("children" in i) || i.children === void 0 ? i : {
-    ...i,
-    children: L(i.children)
-  }), T = s(L(xn({
-    transformSettingTabs: l,
-    transformLangConfig: x,
-    extraPrivateRoutes: M,
-    extraPublicRoutes: v
-  }))), B = (m, i) => m.flatMap((c) => c.is_private ? [c] : [c]).map((c, z) => {
-    const _ = c.is_private ? /* @__PURE__ */ e.jsx(vt, { element: /* @__PURE__ */ e.jsx(
-      In,
+  const { i18n: m } = se(), [f, O] = T(xe[m.language] || te);
+  N(() => {
+    O(xe[m.language] || te);
+  }, [m.language]);
+  const M = (a) => a.map((u) => !("children" in u) || u.children === void 0 ? u : {
+    ...u,
+    children: M(u.children)
+  }), R = t(M(fs({
+    transformSettingTabs: d,
+    transformLangConfig: p,
+    extraPrivateRoutes: y,
+    extraPublicRoutes: g
+  }))), l = (a, u) => a.flatMap((r) => r.is_private ? [r] : [r]).map((r, j) => {
+    const A = r.is_private ? /* @__PURE__ */ e.jsx(jt, { element: /* @__PURE__ */ e.jsx(
+      xs,
       {
-        routes: T,
-        element: c.element,
-        transformLangConfig: x,
-        menuStyle: N,
-        transformHeaderItems: I,
-        layout: k,
-        aiChatProps: S
+        routes: R,
+        element: r.element,
+        transformLangConfig: p,
+        menuStyle: v,
+        transformHeaderItems: b,
+        layout: $,
+        layoutPreset: I,
+        aiChatProps: k
       }
-    ) }) : c.element;
-    if ("children" in c && c.children && c.children.length > 0)
-      return /* @__PURE__ */ e.jsx(se, { path: c.path, element: _, children: B(c.children, c) }, c.path ?? c.name ?? z);
-    const { path: C } = c;
-    return /* @__PURE__ */ e.jsx(se, { path: C, index: c.index, element: _ }, C ?? c.name ?? `${(i == null ? void 0 : i.path) ?? ""}.${z}`);
+    ) }) : r.element;
+    if ("children" in r && r.children && r.children.length > 0)
+      return /* @__PURE__ */ e.jsx(ue, { path: r.path, element: A, children: l(r.children, r) }, r.path ?? r.name ?? j);
+    const { path: E } = r;
+    return /* @__PURE__ */ e.jsx(ue, { path: E, index: r.index, element: A }, E ?? r.name ?? `${(u == null ? void 0 : u.path) ?? ""}.${j}`);
   }).filter(Boolean);
-  return /* @__PURE__ */ e.jsx(it, { client: zn, children: /* @__PURE__ */ e.jsxs(
-    qt,
+  return /* @__PURE__ */ e.jsx(tt, { client: vs, children: /* @__PURE__ */ e.jsxs(
+    Gt,
     {
-      ...g,
-      defaultThemeMode: (g == null ? void 0 : g.defaultThemeMode) ?? Sn(),
-      onThemeModeChange: (m) => {
-        var i;
+      ...c,
+      defaultThemeMode: (c == null ? void 0 : c.defaultThemeMode) ?? ys(),
+      onThemeModeChange: (a) => {
+        var u;
         try {
-          localStorage.setItem(we, m);
+          localStorage.setItem(Me, a);
         } catch {
         }
-        (i = g == null ? void 0 : g.onThemeModeChange) == null || i.call(g, m);
+        (u = c == null ? void 0 : c.onThemeModeChange) == null || u.call(c, a);
       },
       children: [
-        d ? /* @__PURE__ */ e.jsx(kn, { styles: d }) : null,
-        /* @__PURE__ */ e.jsx(ft, { ...b, locale: A, children: /* @__PURE__ */ e.jsx(gt, { children: /* @__PURE__ */ e.jsx(Dt, { children: /* @__PURE__ */ e.jsx(Bt, { children: /* @__PURE__ */ e.jsx(Et, { children: /* @__PURE__ */ e.jsx(lt, { basename: he(), children: /* @__PURE__ */ e.jsx(mt, { children: B(T) }) }) }) }) }) }) })
+        S ? /* @__PURE__ */ e.jsx(ws, { styles: S }) : null,
+        /* @__PURE__ */ e.jsx(rt, { ...z, locale: f, children: /* @__PURE__ */ e.jsx(lt, { children: /* @__PURE__ */ e.jsx(Et, { children: /* @__PURE__ */ e.jsx(Dt, { children: /* @__PURE__ */ e.jsx(Ut, { children: /* @__PURE__ */ e.jsx(it, { basename: ve(), children: /* @__PURE__ */ e.jsx(ot, { children: l(R) }) }) }) }) }) }) })
       ]
     }
   ) });
 }
-function Pn(s) {
-  return /* @__PURE__ */ e.jsx(fe, { fallback: /* @__PURE__ */ e.jsx(xe, {}), children: /* @__PURE__ */ e.jsx(Mn, { ...s }) });
+function Ys(t) {
+  return /* @__PURE__ */ e.jsx(je, { fallback: /* @__PURE__ */ e.jsx(Se, {}), children: /* @__PURE__ */ e.jsx(bs, { ...t }) });
 }
-const es = r(() => import("./ai-chat.js")), ts = r(() => import("./markdown-viewer.js")), ns = r(() => import("./markdown-viewer.js").then((s) => ({ default: s.Code }))), ss = {
-  ...ce,
-  ...de,
-  ...ue,
-  ...q,
-  ...q,
-  ...pe
+const Zs = o(() => import("./ai-chat.js")), Js = o(() => import("./markdown-viewer.js")), Xs = o(() => import("./markdown-viewer.js").then((t) => ({ default: t.Code }))), Ps = {
+  ...we,
+  ...ye,
+  ...be,
+  ...ee,
+  ...ee,
+  ...Ie
 };
 export {
-  es as A,
-  ns as M,
-  Xn as a,
-  In as b,
-  Pn as c,
-  ts as d,
-  ss as e,
-  o as w
+  Zs as A,
+  Xs as M,
+  Qs as a,
+  xs as b,
+  Ys as c,
+  Js as d,
+  Ps as e,
+  i as w
 };

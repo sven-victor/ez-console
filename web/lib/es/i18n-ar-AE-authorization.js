@@ -203,7 +203,11 @@ const e = {
     terminateAllSuccess: "تم إنهاء جميع الجلسات الأخرى",
     terminateAllFailed: "فشل إنهاء الجلسات الأخرى",
     currentSession: "الجلسة الحالية",
-    noSessions: "لا توجد سجلات جلسات"
+    noSessions: "لا توجد سجلات جلسات",
+    type: "النوع",
+    typeConsole: "وحدة التحكم",
+    typeMCP: "MCP",
+    includeMCP: "إنهاء جلسات MCP أيضاً"
   },
   validation: {
     emailRequired: "الرجاء إدخال بريدك الإلكتروني",
@@ -398,7 +402,8 @@ const e = {
   auditLog: {
     title: "سجلات التدقيق",
     timestamp: "الوقت",
-    action: "الإجراء",
+    action: "العملية",
+    toolCall: "{{action}}: {{title}}",
     resource: "المورد",
     resourceId: "معرف المورد",
     ip: "عنوان IP",
@@ -482,6 +487,16 @@ const e = {
       role: {
         update: "تحديث الأدوار"
       }
+    },
+    mcp: {
+      tool: {
+        call: "استدعاء أداة MCP"
+      }
+    },
+    ai: {
+      tool: {
+        call: "استدعاء أداة الذكاء الاصطناعي"
+      }
     }
   },
   actions: {
@@ -489,6 +504,8 @@ const e = {
     logout: "تسجيل الخروج",
     passwordReset: "إعادة تعيين كلمة المرور",
     mfaChange: "تغيير إعدادات المصادقة متعددة العوامل",
+    mcpToolCall: "استدعاء أداة MCP",
+    aiToolCall: "استدعاء أداة الذكاء الاصطناعي",
     create: "إنشاء",
     update: "تحديث",
     delete: "حذف"

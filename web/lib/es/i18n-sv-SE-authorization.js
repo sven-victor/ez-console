@@ -203,7 +203,11 @@ const e = {
     terminateAllSuccess: "Alla andra sessioner avslutades",
     terminateAllFailed: "Det gick inte att avsluta andra sessioner",
     currentSession: "Nuvarande session",
-    noSessions: "Inga sessionsposter"
+    noSessions: "Inga sessionsposter",
+    type: "Typ",
+    typeConsole: "Konsol",
+    typeMCP: "MCP",
+    includeMCP: "Avsluta även MCP-sessioner"
   },
   validation: {
     emailRequired: "Vänligen ange din e-post",
@@ -398,7 +402,8 @@ const e = {
   auditLog: {
     title: "Granskningsloggar",
     timestamp: "Tid",
-    action: "Åtgärd",
+    action: "Åtgärdsinnehåll",
+    toolCall: "{{action}}: {{title}}",
     resource: "Resurs",
     resourceId: "Resurs-ID",
     ip: "IP-adress",
@@ -482,6 +487,16 @@ const e = {
       role: {
         update: "Uppdatera roller"
       }
+    },
+    mcp: {
+      tool: {
+        call: "Anropa MCP-verktyg"
+      }
+    },
+    ai: {
+      tool: {
+        call: "Anropa AI-verktyg"
+      }
     }
   },
   actions: {
@@ -489,6 +504,8 @@ const e = {
     logout: "Logga ut",
     passwordReset: "Återställning av lösenord",
     mfaChange: "Ändring av MFA-inställning",
+    mcpToolCall: "Anropa MCP-verktyg",
+    aiToolCall: "Anropa AI-verktyg",
     create: "Skapa",
     update: "Uppdatera",
     delete: "Ta bort"

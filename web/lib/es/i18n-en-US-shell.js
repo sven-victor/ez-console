@@ -84,6 +84,7 @@ const e = {
       authorization: "Authorization Management"
     },
     tasks: "Tasks",
+    taskSchedules: "Task Schedules",
     inbox: "Inbox",
     settings: "Setting",
     dashboard: "Dashboard",
@@ -129,6 +130,29 @@ const e = {
     notFound: "Sorry, the page you visited does not exist.",
     forbidden: "Sorry, you are not authorized to access this page.",
     backHome: "Back to Home"
+  },
+  mcpOAuth: {
+    title: "Authorize application",
+    subtitle: "{{client}} wants to access MCP tools for your account.",
+    client: "Application",
+    scope: "Requested scope",
+    redirectUri: "Redirect URI",
+    organization: "Organization",
+    organizationPlaceholder: "Select an organization",
+    organizationRequired: "Select an organization to continue.",
+    approve: "Approve",
+    deny: "Deny",
+    consentFailed: "Failed to submit authorization: {{error}}",
+    errorTitle: "Authorization request invalid",
+    invalidRequest: "The authorization request is invalid.",
+    mfaTitle: "Set up multi-factor authentication",
+    mfaRequired: "Complete MFA enrollment to continue authorizing this application.",
+    passwordTitle: "Change your password",
+    passwordRequired: "Change your password to continue authorizing this application.",
+    tools: "Tools",
+    toolsLoading: "Loading tools...",
+    toolsEmpty: "No tools are available for this organization.",
+    toolsRequired: "Select at least one tool."
   },
   common: {
     save: "Save",
@@ -180,6 +204,7 @@ const e = {
   more: "More",
   home: "Home",
   profile: "Profile",
+  changePassword: "Change Password",
   logout: "Logout",
   expandAll: "Expand All",
   collapseAll: "Collapse All",
@@ -203,6 +228,8 @@ const e = {
   preview: "Preview",
   light: "Light Mode",
   dark: "Dark Mode",
+  theme: "Theme",
+  languageLabel: "Language",
   pagination: {
     total: "{{start}}-{{end}} of {{total}} items"
   },

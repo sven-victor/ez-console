@@ -659,6 +659,10 @@ const e = {
           approval_tools: {
             label: "Herramientas de aprobación",
             description: "Herramientas MCP que requieren una tarjeta de aprobación antes de ejecutarse"
+          },
+          audit_tools: {
+            label: "Herramientas de auditoría",
+            description: "Herramientas MCP que escriben un registro de auditoría al ejecutarse. Una lista vacía usa las herramientas de aprobación."
           }
         }
       }

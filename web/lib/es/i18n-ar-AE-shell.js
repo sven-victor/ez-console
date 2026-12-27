@@ -85,6 +85,8 @@ const e = {
     },
     settings: "الإعدادات",
     dashboard: "لوحة التحكم",
+    tasks: "المهام",
+    taskSchedules: "المهام المجدولة",
     inbox: "صندوق الوارد",
     system: {
       settings: "إعدادات النظام",
@@ -128,6 +130,29 @@ const e = {
     notFound: "عذرًا ، الصفحة التي زرتها غير موجودة.",
     forbidden: "عذرًا ، غير مصرح لك بالوصول إلى هذه الصفحة.",
     backHome: "العودة إلى الصفحة الرئيسية"
+  },
+  mcpOAuth: {
+    title: "تفويض التطبيق",
+    subtitle: "{{client}} يريد الوصول إلى أدوات MCP لحسابك.",
+    client: "التطبيق",
+    scope: "النطاق المطلوب",
+    redirectUri: "عنوان إعادة التوجيه",
+    organization: "المؤسسة",
+    organizationPlaceholder: "اختر مؤسسة",
+    organizationRequired: "اختر مؤسسة للمتابعة.",
+    approve: "موافقة",
+    deny: "رفض",
+    consentFailed: "فشل إرسال التفويض: {{error}}",
+    errorTitle: "طلب التفويض غير صالح",
+    invalidRequest: "طلب التفويض غير صالح.",
+    mfaTitle: "إعداد المصادقة متعددة العوامل",
+    mfaRequired: "أكمل تسجيل المصادقة متعددة العوامل لمتابعة تفويض هذا التطبيق.",
+    passwordTitle: "غيّر كلمة المرور",
+    passwordRequired: "غيّر كلمة المرور لمتابعة تفويض هذا التطبيق.",
+    tools: "الأدوات",
+    toolsLoading: "جارٍ تحميل الأدوات...",
+    toolsEmpty: "لا توجد أدوات متاحة لهذه المؤسسة.",
+    toolsRequired: "اختر أداة واحدة على الأقل."
   },
   common: {
     save: "حفظ",
@@ -179,6 +204,7 @@ const e = {
   more: "المزيد",
   home: "الصفحة الرئيسية",
   profile: "الملف الشخصي",
+  changePassword: "Change Password",
   logout: "تسجيل الخروج",
   expandAll: "توسيع الكل",
   collapseAll: "طي الكل",
@@ -201,6 +227,8 @@ const e = {
   preview: "معاينة",
   light: "الوضع الفاتح",
   dark: "الوضع الداكن",
+  theme: "السمة",
+  languageLabel: "اللغة",
   pagination: {
     total: "{{start}}-{{end}} من {{total}} عناصر"
   },

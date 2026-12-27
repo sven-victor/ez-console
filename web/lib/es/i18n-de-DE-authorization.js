@@ -203,7 +203,11 @@ const e = {
     terminateAllSuccess: "Alle anderen Sitzungen beendet",
     terminateAllFailed: "Andere Sitzungen konnten nicht beendet werden",
     currentSession: "Aktuelle Sitzung",
-    noSessions: "Keine Sitzungsdatensätze"
+    noSessions: "Keine Sitzungsdatensätze",
+    type: "Typ",
+    typeConsole: "Konsole",
+    typeMCP: "MCP",
+    includeMCP: "MCP-Sitzungen ebenfalls beenden"
   },
   validation: {
     emailRequired: "Bitte geben Sie Ihre E-Mail-Adresse ein",
@@ -398,7 +402,8 @@ const e = {
   auditLog: {
     title: "Prüfprotokolle",
     timestamp: "Zeit",
-    action: "Aktion",
+    action: "Vorgang",
+    toolCall: "{{action}}: {{title}}",
     resource: "Ressource",
     resourceId: "Ressourcen-ID",
     ip: "IP-Adresse",
@@ -482,6 +487,16 @@ const e = {
       role: {
         update: "Rollen aktualisieren"
       }
+    },
+    mcp: {
+      tool: {
+        call: "MCP-Tool aufrufen"
+      }
+    },
+    ai: {
+      tool: {
+        call: "KI-Tool aufrufen"
+      }
     }
   },
   actions: {
@@ -489,6 +504,8 @@ const e = {
     logout: "Abmelden",
     passwordReset: "Passwort zurücksetzen",
     mfaChange: "MFA-Einstellung ändern",
+    mcpToolCall: "MCP-Tool aufrufen",
+    aiToolCall: "KI-Tool aufrufen",
     create: "Erstellen",
     update: "Aktualisieren",
     delete: "Löschen"

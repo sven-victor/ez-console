@@ -1,14 +1,14 @@
 import { j as e, T as pe } from "./vendor.js";
 import { useState as V, useEffect as fe } from "react";
 import { useRequest as k } from "ahooks";
-import { App as W, Form as v, Modal as H, Radio as te, Select as X, Input as ee, Space as F, Button as g, Tooltip as me, Tag as B, Badge as N, Card as G, Row as ve, Col as ce, Table as ye, Typography as Ae, Popconfirm as se, Switch as Ce, DatePicker as ke, Alert as we, Skeleton as Ee, Empty as Q, Spin as ue, Tabs as xe, Descriptions as M } from "antd";
+import { App as W, Form as v, Modal as H, Radio as te, Select as X, Input as ee, Space as F, Button as g, Tooltip as me, Tag as B, Badge as N, Card as q, Row as ve, Col as ce, Table as ye, Typography as Ae, Popconfirm as se, Switch as Ce, DatePicker as ke, Alert as we, Skeleton as Ee, Empty as Q, Spin as ue, Tabs as xe, Descriptions as M } from "antd";
 import { TeamOutlined as Te, CheckCircleOutlined as ie, CloseCircleOutlined as Fe, EyeOutlined as Ie, EditOutlined as Y, LockOutlined as Z, DeleteOutlined as le, ReloadOutlined as Pe, PlusOutlined as je, KeyOutlined as oe, SyncOutlined as ge, CopyOutlined as De, ExclamationCircleOutlined as Ke, RollbackOutlined as Oe, UserOutlined as Re } from "@ant-design/icons";
 import { useNavigate as Ve, Link as Ne, useLocation as Ue, useParams as Le } from "react-router-dom";
-import { i as O, c as Me, q as Be } from "./components.js";
+import { o as O, i as Me, x as Be } from "./components.js";
 import { a as z } from "./index.js";
-import { P as ae, f as q, d as qe } from "./base.js";
+import { P as ae, f as G, k as Ge } from "./base.js";
 import { useTranslation as R } from "react-i18next";
-import { a as ne, b as Se, u as Ge } from "./contexts.js";
+import { a as ne, b as Se, u as qe } from "./contexts.js";
 import $e from "./not_found.js";
 import Je from "dayjs";
 import { createStyles as We } from "antd-style";
@@ -161,7 +161,7 @@ const He = [], be = ({
     }
   );
 }, Qe = () => {
-  const { message: i } = W.useApp(), { t: c } = R("authorization"), { t: a } = R("common"), b = Ve(), [w] = v.useForm(), { siteConfig: d } = Se(), { user: t } = Ge(), h = (t == null ? void 0 : t.organizations) || [], o = (d == null ? void 0 : d.enable_multi_org) ?? !1, [m, _] = V([]), [n, C] = V(0), [I, x] = V(!1), [S, D] = V(null), [y, K] = V({
+  const { message: i } = W.useApp(), { t: c } = R("authorization"), { t: a } = R("common"), b = Ve(), [w] = v.useForm(), { siteConfig: d } = Se(), { user: t } = qe(), h = (t == null ? void 0 : t.organizations) || [], o = (d == null ? void 0 : d.enable_multi_org) ?? !1, [m, _] = V([]), [n, C] = V(0), [I, x] = V(!1), [S, D] = V(null), [y, K] = V({
     current: ae.DEFAULT_CURRENT,
     page_size: ae.DEFAULT_PAGE_SIZE,
     search: void 0,
@@ -282,13 +282,13 @@ const He = [], be = ({
       title: c("serviceAccount.createdAt", { defaultValue: "Created At" }),
       dataIndex: "created_at",
       key: "created_at",
-      render: (s) => q(s)
+      render: (s) => G(s)
     },
     {
       title: c("serviceAccount.lastAccess", { defaultValue: "Last Access" }),
       dataIndex: "last_access",
       key: "last_access",
-      render: (s) => s ? q(s) : c("serviceAccount.neverAccessed", { defaultValue: "Never Accessed" })
+      render: (s) => s ? G(s) : c("serviceAccount.neverAccessed", { defaultValue: "Never Accessed" })
     },
     {
       title: a("actions", { defaultValue: "Actions" }),
@@ -346,7 +346,7 @@ const He = [], be = ({
     }
   ];
   return /* @__PURE__ */ e.jsxs("div", { children: [
-    /* @__PURE__ */ e.jsx(G, { style: { marginBottom: 16 }, children: /* @__PURE__ */ e.jsx(
+    /* @__PURE__ */ e.jsx(q, { style: { marginBottom: 16 }, children: /* @__PURE__ */ e.jsx(
       v,
       {
         form: w,
@@ -408,7 +408,7 @@ const He = [], be = ({
         ] })
       }
     ) }),
-    /* @__PURE__ */ e.jsx(G, { children: /* @__PURE__ */ e.jsx(
+    /* @__PURE__ */ e.jsx(q, { children: /* @__PURE__ */ e.jsx(
       ye,
       {
         rowKey: "id",
@@ -472,7 +472,7 @@ const He = [], be = ({
     }
   ), y = async (l) => {
     try {
-      await qe(l), c.success(a("serviceAccount.copyKeySuccess", { defaultValue: "Copied to clipboard!" }));
+      await Ge(l), c.success(a("serviceAccount.copyKeySuccess", { defaultValue: "Copied to clipboard!" }));
     } catch (P) {
       console.error("Could not copy text: ", P);
     }
@@ -548,13 +548,13 @@ const He = [], be = ({
       title: a("serviceAccount.keyExpires", { defaultValue: "Expires At" }),
       dataIndex: "expires_at",
       key: "expires_at",
-      render: (l) => l ? q(l) : /* @__PURE__ */ e.jsx($, { type: "secondary", children: a("serviceAccount.neverExpires", { defaultValue: "Never" }) })
+      render: (l) => l ? G(l) : /* @__PURE__ */ e.jsx($, { type: "secondary", children: a("serviceAccount.neverExpires", { defaultValue: "Never" }) })
     },
     {
       title: a("serviceAccount.keyLastUsed", { defaultValue: "Last Used" }),
       dataIndex: "last_used",
       key: "last_used",
-      render: (l) => l ? q(l) : /* @__PURE__ */ e.jsx($, { type: "secondary", children: a("serviceAccount.keyNeverUsed", { defaultValue: "Never" }) })
+      render: (l) => l ? G(l) : /* @__PURE__ */ e.jsx($, { type: "secondary", children: a("serviceAccount.keyNeverUsed", { defaultValue: "Never" }) })
     },
     {
       title: b("actions", { defaultValue: "Actions" }),
@@ -590,7 +590,7 @@ const He = [], be = ({
   ];
   return /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
     /* @__PURE__ */ e.jsx(
-      G,
+      q,
       {
         title: /* @__PURE__ */ e.jsxs(F, { children: [
           /* @__PURE__ */ e.jsx(oe, {}),
@@ -799,7 +799,7 @@ Secret Key: ${m.secret_access_key}`;
     }));
   };
   return /* @__PURE__ */ e.jsx(
-    G,
+    q,
     {
       title: /* @__PURE__ */ e.jsxs(F, { children: [
         /* @__PURE__ */ e.jsx(Z, {}),
@@ -1022,7 +1022,7 @@ Secret Key: ${m.secret_access_key}`;
     l(U);
   };
   return o ? K ? /* @__PURE__ */ e.jsx(ue, { size: "large", style: { display: "flex", justifyContent: "center", padding: "50px" } }) : n ? /* @__PURE__ */ e.jsxs(
-    G,
+    q,
     {
       title: /* @__PURE__ */ e.jsxs(F, { children: [
         /* @__PURE__ */ e.jsx(Re, {}),
@@ -1079,9 +1079,9 @@ Secret Key: ${m.secret_access_key}`;
             /* @__PURE__ */ e.jsx(M.Item, { label: t("serviceAccount.name", { defaultValue: "Name" }), span: 2, children: n.name }),
             /* @__PURE__ */ e.jsx(M.Item, { label: t("serviceAccount.description", { defaultValue: "Description" }), span: 2, children: n.description || t("serviceAccount.noDescription", { defaultValue: "N/A" }) }),
             /* @__PURE__ */ e.jsx(M.Item, { label: t("serviceAccount.status", { defaultValue: "Status" }), children: n.status === "active" ? /* @__PURE__ */ e.jsx(N, { status: "success", text: t("serviceAccount.statusActive", { defaultValue: "Active" }) }) : /* @__PURE__ */ e.jsx(N, { status: "error", text: t("serviceAccount.statusDisabled", { defaultValue: "Disabled" }) }) }),
-            /* @__PURE__ */ e.jsx(M.Item, { label: t("serviceAccount.lastAccess", { defaultValue: "Last Access" }), children: n.last_access ? q(n.last_access) : t("serviceAccount.neverAccessed", { defaultValue: "Never" }) }),
-            /* @__PURE__ */ e.jsx(M.Item, { label: t("serviceAccount.createdAt", { defaultValue: "Created At" }), children: q(n.created_at) }),
-            /* @__PURE__ */ e.jsx(M.Item, { label: t("serviceAccount.updatedAt", { defaultValue: "Updated At" }), children: q(n.updated_at) })
+            /* @__PURE__ */ e.jsx(M.Item, { label: t("serviceAccount.lastAccess", { defaultValue: "Last Access" }), children: n.last_access ? G(n.last_access) : t("serviceAccount.neverAccessed", { defaultValue: "Never" }) }),
+            /* @__PURE__ */ e.jsx(M.Item, { label: t("serviceAccount.createdAt", { defaultValue: "Created At" }), children: G(n.created_at) }),
+            /* @__PURE__ */ e.jsx(M.Item, { label: t("serviceAccount.updatedAt", { defaultValue: "Updated At" }), children: G(n.updated_at) })
           ] }) }, "basic"),
           /* @__PURE__ */ e.jsx(
             J,
@@ -1148,7 +1148,7 @@ Secret Key: ${m.secret_access_key}`;
                     children: t("serviceAccount.editPolicy", { defaultValue: "Edit Policy" })
                   }
                 ) }) }) }) }),
-                /* @__PURE__ */ e.jsx(ue, { spinning: K, children: n.policy_document && n.policy_document.Statement && n.policy_document.Statement.length > 0 ? /* @__PURE__ */ e.jsx(G, { children: /* @__PURE__ */ e.jsx("pre", { style: { whiteSpace: "pre-wrap", overflowX: "auto" }, children: JSON.stringify(n.policy_document, null, 2) }) }) : /* @__PURE__ */ e.jsx(Q, { description: t("serviceAccount.noPolicy", { defaultValue: "No policy document defined for this service account." }) }) })
+                /* @__PURE__ */ e.jsx(ue, { spinning: K, children: n.policy_document && n.policy_document.Statement && n.policy_document.Statement.length > 0 ? /* @__PURE__ */ e.jsx(q, { children: /* @__PURE__ */ e.jsx("pre", { style: { whiteSpace: "pre-wrap", overflowX: "auto" }, children: JSON.stringify(n.policy_document, null, 2) }) }) : /* @__PURE__ */ e.jsx(Q, { description: t("serviceAccount.noPolicy", { defaultValue: "No policy document defined for this service account." }) }) })
               ]
             },
             "policy"

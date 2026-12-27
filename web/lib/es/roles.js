@@ -1,18 +1,18 @@
 import { j as e } from "./vendor.js";
-import { useMemo as H, useState as O, useRef as $e, useEffect as ye, useCallback as xe } from "react";
-import { App as me, Empty as $, Spin as ce, Typography as je, Tag as v, Descriptions as W, Card as K, Space as L, Drawer as Be, Form as w, Tooltip as Y, Button as I, Popconfirm as qe, Row as Je, Col as _e, Input as pe, Select as Z, Table as We, Alert as He, Tabs as Ke, Radio as re, Tree as Ye, Checkbox as se } from "antd";
-import { TeamOutlined as Se, LockOutlined as ue, ToolOutlined as Qe, UserOutlined as Ze, EditOutlined as Xe, CopyOutlined as be, DeleteOutlined as et, ReloadOutlined as tt, PlusOutlined as lt, DownOutlined as ot, UpOutlined as it } from "@ant-design/icons";
-import { i as Q } from "./components.js";
+import { useMemo as H, useState as O, useRef as Be, useEffect as xe, useCallback as je } from "react";
+import { App as pe, Empty as $, Spin as ce, Typography as _e, Tag as w, Descriptions as W, Card as K, Space as G, Drawer as qe, Form as E, Tooltip as Y, Button as I, Popconfirm as Je, Row as We, Col as be, Input as he, Select as Z, Table as He, Alert as Ke, Tabs as Ye, Radio as re, Tree as Qe, Checkbox as se } from "antd";
+import { TeamOutlined as Re, LockOutlined as ue, ToolOutlined as Ze, UserOutlined as Xe, EditOutlined as et, CopyOutlined as ze, DeleteOutlined as tt, ReloadOutlined as lt, PlusOutlined as ot, DownOutlined as it, UpOutlined as at } from "@ant-design/icons";
+import { o as Q } from "./components.js";
 import { a as N } from "./index.js";
 import { useTranslation as X } from "react-i18next";
-import { b as he, u as Re, a as Te } from "./contexts.js";
-import { useNavigate as we, useParams as at, useSearchParams as nt } from "react-router-dom";
-import { P as de } from "./base.js";
+import { b as fe, u as Te, a as Ee } from "./contexts.js";
+import { useNavigate as ve, useParams as nt, useSearchParams as rt } from "react-router-dom";
+import { f as me, P as de } from "./base.js";
 import { useRequest as B } from "ahooks";
-import { isArray as rt, has as st } from "lodash-es";
-import { createStyles as dt } from "antd-style";
-const ct = ({ roleId: g, open: s, onClose: k }) => {
-  const { message: o } = me.useApp(), { t: c } = X("authorization"), { siteConfig: P } = he(), T = (P == null ? void 0 : P.enable_multi_org) ?? !1, { data: i, loading: G, mutate: y } = B(async () => g ? N.authorization.getRole({ id: g }) : null, {
+import { isArray as st, has as dt } from "lodash-es";
+import { createStyles as ct } from "antd-style";
+const ut = ({ roleId: g, open: s, onClose: k }) => {
+  const { message: o } = pe.useApp(), { t: c } = X("authorization"), { siteConfig: P } = fe(), T = (P == null ? void 0 : P.enable_multi_org) ?? !1, { data: i, loading: L, mutate: y } = B(async () => g ? N.authorization.getRole({ id: g }) : null, {
     refreshDeps: [g, s],
     ready: !!g && s,
     onBefore: () => {
@@ -82,7 +82,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
         });
       });
     return /* @__PURE__ */ e.jsx("div", { style: m, children: V.map((d) => /* @__PURE__ */ e.jsxs("div", { style: { marginBottom: 12 }, children: [
-      /* @__PURE__ */ e.jsx(je.Text, { strong: !0, style: { display: "block", marginBottom: 8 }, children: c(d.groupTitleKey, { defaultValue: d.groupTitleDefault }) }),
+      /* @__PURE__ */ e.jsx(_e.Text, { strong: !0, style: { display: "block", marginBottom: 8 }, children: c(d.groupTitleKey, { defaultValue: d.groupTitleDefault }) }),
       /* @__PURE__ */ e.jsx(
         "div",
         {
@@ -91,7 +91,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
             paddingLeft: 12,
             borderLeft: "2px solid var(--ant-color-split)"
           },
-          children: /* @__PURE__ */ e.jsx("div", { style: { display: "flex", flexWrap: "wrap", gap: 8 }, children: d.permissions.map((r) => /* @__PURE__ */ e.jsx(v, { title: r.code, children: c(`permission.title.${r.code.replace(/:/g, ".")}`, { defaultValue: r.name }) }, r.id)) })
+          children: /* @__PURE__ */ e.jsx("div", { style: { display: "flex", flexWrap: "wrap", gap: 8 }, children: d.permissions.map((r) => /* @__PURE__ */ e.jsx(w, { title: r.code, children: c(`permission.title.${r.code.replace(/:/g, ".")}`, { defaultValue: r.name }) }, r.id)) })
         }
       )
     ] }, d.key)) });
@@ -107,10 +107,10 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
       i ? /* @__PURE__ */ e.jsxs(W, { column: 1, bordered: !0, size: "small", children: [
         /* @__PURE__ */ e.jsx(W.Item, { label: c("role.name", { defaultValue: "Role Name" }), children: i.name }),
         /* @__PURE__ */ e.jsx(W.Item, { label: c("role.description", { defaultValue: "Description" }), children: i.description || "-" }),
-        /* @__PURE__ */ e.jsx(W.Item, { label: c("role.roleType", { defaultValue: "Role Type" }), children: i.role_type === "system" ? /* @__PURE__ */ e.jsx(v, { color: "orange", children: c("role.typeSystem", { defaultValue: "System" }) }) : /* @__PURE__ */ e.jsx(v, { color: "default", children: c("role.typeUser", { defaultValue: "User" }) }) }),
-        T && /* @__PURE__ */ e.jsx(W.Item, { label: c("role.organization", { defaultValue: "Organization" }), children: i.organization_id ? /* @__PURE__ */ e.jsx(v, { icon: /* @__PURE__ */ e.jsx(Se, {}), color: "blue", children: ((V = i.organization) == null ? void 0 : V.name) || i.organization_id }) : /* @__PURE__ */ e.jsx(v, { color: "default", children: c("role.global", { defaultValue: "Global" }) }) }),
-        /* @__PURE__ */ e.jsx(W.Item, { label: c("role.createdAt", { defaultValue: "Created At" }), children: new Date(i.created_at).toLocaleString() }),
-        /* @__PURE__ */ e.jsx(W.Item, { label: c("role.updatedAt", { defaultValue: "Updated At" }), children: new Date(i.updated_at).toLocaleString() })
+        /* @__PURE__ */ e.jsx(W.Item, { label: c("role.roleType", { defaultValue: "Role Type" }), children: i.role_type === "system" ? /* @__PURE__ */ e.jsx(w, { color: "orange", children: c("role.typeSystem", { defaultValue: "System" }) }) : /* @__PURE__ */ e.jsx(w, { color: "default", children: c("role.typeUser", { defaultValue: "User" }) }) }),
+        T && /* @__PURE__ */ e.jsx(W.Item, { label: c("role.organization", { defaultValue: "Organization" }), children: i.organization_id ? /* @__PURE__ */ e.jsx(w, { icon: /* @__PURE__ */ e.jsx(Re, {}), color: "blue", children: ((V = i.organization) == null ? void 0 : V.name) || i.organization_id }) : /* @__PURE__ */ e.jsx(w, { color: "default", children: c("role.global", { defaultValue: "Global" }) }) }),
+        /* @__PURE__ */ e.jsx(W.Item, { label: c("role.createdAt", { defaultValue: "Created At" }), children: me(i.created_at) }),
+        /* @__PURE__ */ e.jsx(W.Item, { label: c("role.updatedAt", { defaultValue: "Updated At" }), children: me(i.updated_at) })
       ] }) : null,
       /* @__PURE__ */ e.jsx(K, { title: /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
         /* @__PURE__ */ e.jsx(ue, { style: { marginRight: 4 } }),
@@ -140,20 +140,20 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
         p[r] || (p[r] = { toolset: d.toolset, tools: [] }), p[r].tools.push(d.tool_name);
       }
       m.push(/* @__PURE__ */ e.jsx(K, { title: /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
-        /* @__PURE__ */ e.jsx(Qe, { style: { marginRight: 4 } }),
+        /* @__PURE__ */ e.jsx(Ze, { style: { marginRight: 4 } }),
         c("role.aiPermissions", { defaultValue: "AI Tool Permissions" })
       ] }), children: Object.entries(p).map(([d, { toolset: r, tools: j }]) => /* @__PURE__ */ e.jsxs("div", { style: { marginBottom: 12 }, children: [
-        /* @__PURE__ */ e.jsxs(L, { size: 8, style: { marginBottom: 4 }, children: [
-          /* @__PURE__ */ e.jsx(je.Text, { strong: !0, children: (r == null ? void 0 : r.name) || d }),
-          r != null && r.type ? /* @__PURE__ */ e.jsx(v, { color: "blue", children: String(r.type).toUpperCase() }) : null
+        /* @__PURE__ */ e.jsxs(G, { size: 8, style: { marginBottom: 4 }, children: [
+          /* @__PURE__ */ e.jsx(_e.Text, { strong: !0, children: (r == null ? void 0 : r.name) || d }),
+          r != null && r.type ? /* @__PURE__ */ e.jsx(w, { color: "blue", children: String(r.type).toUpperCase() }) : null
         ] }),
-        /* @__PURE__ */ e.jsx("div", { children: j.map((_) => /* @__PURE__ */ e.jsx(v, { color: "blue", style: { marginBottom: 4 }, children: _ }, _)) })
+        /* @__PURE__ */ e.jsx("div", { children: j.map((_) => /* @__PURE__ */ e.jsx(w, { color: "blue", style: { marginBottom: 4 }, children: _ }, _)) })
       ] }, d)) }));
     }
     return m;
   }, [i, F, C, A, T, c]);
   return /* @__PURE__ */ e.jsx(
-    Be,
+    qe,
     {
       title: c("role.viewTitle", { defaultValue: "View Role" }),
       open: s,
@@ -165,11 +165,11 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
         body: { paddingRight: 0 },
         wrapper: { maxWidth: "100%" }
       },
-      children: /* @__PURE__ */ e.jsx(ce, { spinning: G, children: /* @__PURE__ */ e.jsx(L, { direction: "vertical", style: { width: "100%" }, children: i ? q : !G && /* @__PURE__ */ e.jsx($, {}) }) })
+      children: /* @__PURE__ */ e.jsx(ce, { spinning: L, children: /* @__PURE__ */ e.jsx(G, { direction: "vertical", style: { width: "100%" }, children: i ? q : !L && /* @__PURE__ */ e.jsx($, {}) }) })
     }
   );
-}, ut = () => {
-  const { message: g } = me.useApp(), { t: s } = X("authorization"), { t: k } = X("common"), { siteConfig: o } = he(), c = (o == null ? void 0 : o.enable_multi_org) ?? !1, P = we(), { user: T } = Re(), { hasGlobalPermission: i } = Te(), G = (T == null ? void 0 : T.organizations) || [], [y] = w.useForm(), [b, U] = O({
+}, mt = () => {
+  const { message: g } = pe.useApp(), { t: s } = X("authorization"), { t: k } = X("common"), { siteConfig: o } = fe(), c = (o == null ? void 0 : o.enable_multi_org) ?? !1, P = ve(), { user: T } = Te(), { hasGlobalPermission: i } = Ee(), L = (T == null ? void 0 : T.organizations) || [], [y] = E.useForm(), [b, U] = O({
     current: de.DEFAULT_CURRENT,
     page_size: de.DEFAULT_PAGE_SIZE,
     search: void 0,
@@ -188,8 +188,8 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
       organization_id: n.organization_id || void 0
     });
   }, V = (n, h) => {
-    U((E) => ({
-      ...E,
+    U((v) => ({
+      ...v,
       current: n,
       page_size: h
     }));
@@ -220,8 +220,8 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
       title: s("role.name", { defaultValue: "Role Name" }),
       dataIndex: "name",
       key: "name",
-      render: (n, h) => /* @__PURE__ */ e.jsxs(L, { children: [
-        /* @__PURE__ */ e.jsx(Ze, {}),
+      render: (n, h) => /* @__PURE__ */ e.jsxs(G, { children: [
+        /* @__PURE__ */ e.jsx(Xe, {}),
         /* @__PURE__ */ e.jsx("a", { onClick: () => r(h.id), children: n })
       ] })
     },
@@ -233,26 +233,26 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
     {
       title: s("role.roleType", { defaultValue: "Role Type" }),
       key: "role_type",
-      render: (n, h) => h.role_type === "system" ? /* @__PURE__ */ e.jsx(v, { color: "orange", children: s("role.typeSystem", { defaultValue: "System" }) }) : /* @__PURE__ */ e.jsx(v, { color: "default", children: s("role.typeUser", { defaultValue: "User" }) })
+      render: (n, h) => h.role_type === "system" ? /* @__PURE__ */ e.jsx(w, { color: "orange", children: s("role.typeSystem", { defaultValue: "System" }) }) : /* @__PURE__ */ e.jsx(w, { color: "default", children: s("role.typeUser", { defaultValue: "User" }) })
     },
     {
       title: s("role.organization", { defaultValue: "Organization" }),
       key: "organization",
       hidden: !c,
       render: (n, h) => {
-        var E;
-        return h.organization_id ? /* @__PURE__ */ e.jsx(v, { icon: /* @__PURE__ */ e.jsx(Se, {}), color: "blue", children: ((E = h.organization) == null ? void 0 : E.name) || h.organization_id }) : /* @__PURE__ */ e.jsx(v, { color: "default", children: s("role.global", { defaultValue: "Global" }) });
+        var v;
+        return h.organization_id ? /* @__PURE__ */ e.jsx(w, { icon: /* @__PURE__ */ e.jsx(Re, {}), color: "blue", children: ((v = h.organization) == null ? void 0 : v.name) || h.organization_id }) : /* @__PURE__ */ e.jsx(w, { color: "default", children: s("role.global", { defaultValue: "Global" }) });
       }
     },
     {
       title: s("role.permissionCount", { defaultValue: "Permissions" }),
       key: "permission_count",
       render: (n, h) => {
-        var E;
-        return /* @__PURE__ */ e.jsxs(v, { color: "blue", children: [
+        var v;
+        return /* @__PURE__ */ e.jsxs(w, { color: "blue", children: [
           /* @__PURE__ */ e.jsx(ue, {}),
           " ",
-          ((E = h.permissions) == null ? void 0 : E.length) || 0
+          ((v = h.permissions) == null ? void 0 : v.length) || 0
         ] });
       }
     },
@@ -260,21 +260,21 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
       title: s("role.createdAt", { defaultValue: "Created At" }),
       dataIndex: "created_at",
       key: "created_at",
-      render: (n) => new Date(n).toLocaleString()
+      render: (n) => me(n)
     },
     {
       title: k("actions", { defaultValue: "Actions" }),
       key: "action",
       render: (n, h) => {
-        const E = h.role_type === "system";
-        return /* @__PURE__ */ e.jsxs(L, { size: "small", children: [
-          !E && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
+        const v = h.role_type === "system";
+        return /* @__PURE__ */ e.jsxs(G, { size: "small", children: [
+          !v && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
             /* @__PURE__ */ e.jsx(Q, { permission: "authorization:role:update", children: /* @__PURE__ */ e.jsx(Y, { title: s("role.edit", { defaultValue: "Edit Role" }), children: /* @__PURE__ */ e.jsx(
               I,
               {
                 type: "text",
                 size: "small",
-                icon: /* @__PURE__ */ e.jsx(Xe, {}),
+                icon: /* @__PURE__ */ e.jsx(et, {}),
                 onClick: () => R(h.id)
               }
             ) }) }),
@@ -283,12 +283,12 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
               {
                 type: "text",
                 size: "small",
-                icon: /* @__PURE__ */ e.jsx(be, {}),
+                icon: /* @__PURE__ */ e.jsx(ze, {}),
                 onClick: () => p(h.id)
               }
             ) }) }),
             /* @__PURE__ */ e.jsx(Q, { permission: "authorization:role:delete", children: /* @__PURE__ */ e.jsx(Y, { title: s("role.delete", { defaultValue: "Delete Role" }), children: /* @__PURE__ */ e.jsx(
-              qe,
+              Je,
               {
                 title: s("role.deleteConfirm", { defaultValue: "Are you sure you want to delete this role?" }),
                 onConfirm: () => d({ id: h.id }),
@@ -300,20 +300,20 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                     type: "text",
                     size: "small",
                     danger: !0,
-                    icon: /* @__PURE__ */ e.jsx(et, {})
+                    icon: /* @__PURE__ */ e.jsx(tt, {})
                   }
                 )
               }
             ) }) })
           ] }),
-          E && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
+          v && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
             /* @__PURE__ */ e.jsx(Y, { title: s("role.systemRoleCannotModify", { defaultValue: "System roles cannot be modified." }), children: /* @__PURE__ */ e.jsx("span", { children: /* @__PURE__ */ e.jsx(I, { type: "text", size: "small", icon: /* @__PURE__ */ e.jsx(ue, {}), disabled: !0 }) }) }),
             /* @__PURE__ */ e.jsx(Q, { permission: "authorization:role:create", children: /* @__PURE__ */ e.jsx(Y, { title: s("role.cloneTooltip", { defaultValue: "Clone role to create page with prefilled form" }), children: /* @__PURE__ */ e.jsx(
               I,
               {
                 type: "text",
                 size: "small",
-                icon: /* @__PURE__ */ e.jsx(be, {}),
+                icon: /* @__PURE__ */ e.jsx(ze, {}),
                 onClick: () => p(h.id)
               }
             ) }) })
@@ -324,7 +324,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
   ];
   return /* @__PURE__ */ e.jsxs("div", { children: [
     /* @__PURE__ */ e.jsx(K, { style: { marginBottom: 16 }, children: /* @__PURE__ */ e.jsx(
-      w,
+      E,
       {
         form: y,
         layout: "vertical",
@@ -335,10 +335,10 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
           organization_id: b.organization_id
         },
         style: { marginBottom: 0 },
-        children: /* @__PURE__ */ e.jsxs(Je, { justify: "space-between", align: "middle", gutter: [16, 16], children: [
-          /* @__PURE__ */ e.jsx(_e, { children: /* @__PURE__ */ e.jsxs(L, { children: [
-            /* @__PURE__ */ e.jsx(w.Item, { name: "search", noStyle: !0, children: /* @__PURE__ */ e.jsx(
-              pe.Search,
+        children: /* @__PURE__ */ e.jsxs(We, { justify: "space-between", align: "middle", gutter: [16, 16], children: [
+          /* @__PURE__ */ e.jsx(be, { children: /* @__PURE__ */ e.jsxs(G, { children: [
+            /* @__PURE__ */ e.jsx(E.Item, { name: "search", noStyle: !0, children: /* @__PURE__ */ e.jsx(
+              he.Search,
               {
                 placeholder: s("role.searchPlaceholder", { defaultValue: "Role name/description" }),
                 allowClear: !0,
@@ -348,7 +348,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                 style: { width: 300 }
               }
             ) }),
-            j && /* @__PURE__ */ e.jsx(w.Item, { name: "organization_id", noStyle: !0, children: /* @__PURE__ */ e.jsx(
+            j && /* @__PURE__ */ e.jsx(E.Item, { name: "organization_id", noStyle: !0, children: /* @__PURE__ */ e.jsx(
               Z,
               {
                 placeholder: s("role.allOrganizations", { defaultValue: "All Organizations" }),
@@ -359,19 +359,19 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                 style: { minWidth: 200 },
                 options: [
                   { value: "", label: s("role.global", { defaultValue: "Global" }) },
-                  ...G.map((n) => ({ value: n.id, label: n.name }))
+                  ...L.map((n) => ({ value: n.id, label: n.name }))
                 ]
               }
             ) })
           ] }) }),
-          /* @__PURE__ */ e.jsx(_e, { children: /* @__PURE__ */ e.jsxs(L, { children: [
+          /* @__PURE__ */ e.jsx(be, { children: /* @__PURE__ */ e.jsxs(G, { children: [
             /* @__PURE__ */ e.jsx(
               I,
               {
                 onClick: () => {
                   m(y.getFieldsValue());
                 },
-                icon: /* @__PURE__ */ e.jsx(tt, {}),
+                icon: /* @__PURE__ */ e.jsx(lt, {}),
                 children: k("refresh", { defaultValue: "Refresh" })
               }
             ),
@@ -379,7 +379,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
               I,
               {
                 type: "primary",
-                icon: /* @__PURE__ */ e.jsx(lt, {}),
+                icon: /* @__PURE__ */ e.jsx(ot, {}),
                 onClick: () => P("/authorization/roles/create"),
                 children: s("role.create", { defaultValue: "Create Role" })
               }
@@ -389,7 +389,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
       }
     ) }),
     /* @__PURE__ */ e.jsx(K, { children: /* @__PURE__ */ e.jsx(
-      We,
+      He,
       {
         rowKey: "id",
         loading: q,
@@ -407,7 +407,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
       }
     ) }),
     /* @__PURE__ */ e.jsx(
-      ct,
+      ut,
       {
         roleId: z,
         open: M,
@@ -415,10 +415,10 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
       }
     )
   ] });
-}, vt = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}, Pt = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  default: ut
-}, Symbol.toStringTag, { value: "Module" })), { TextArea: ze } = pe, mt = dt(({ css: g }) => ({
+  default: mt
+}, Symbol.toStringTag, { value: "Module" })), { TextArea: Ve } = he, pt = ct(({ css: g }) => ({
   rolePermissionExtra: g`
       float: right;
       z-index: 1001;
@@ -429,7 +429,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
       right: 5px;
       top: 5px;
     `
-})), pt = {
+})), ht = {
   allow_all: {
     policy: {
       Statement: [
@@ -491,9 +491,9 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
       }
     ]
   }
-}, Ve = JSON.stringify({ Statement: [] }, null, 2), ht = [], ft = () => {
-  const { message: g } = me.useApp(), { styles: s } = mt(), { hasGlobalPermission: k } = Te(), { t: o } = X("authorization"), { t: c } = X("common"), P = we(), { id: T } = at(), [i] = nt(), G = i.get("cloneFrom") || void 0, y = !!T, { enableMultiOrg: b, currentOrgId: U } = he(), { user: M } = Re(), x = (M == null ? void 0 : M.organizations) ?? ht, [z] = w.useForm(), [F, C] = O([]), [A, q] = O([]), [m, V] = O(!0), [R, p] = O([]), [d, r] = O({}), j = $e({}), [_, n] = O("global"), h = U || void 0, [E, Ee] = O(!1), ne = !b || _ === "organization";
-  ye(() => {
+}, Se = JSON.stringify({ Statement: [] }, null, 2), ft = [], gt = () => {
+  const { message: g } = pe.useApp(), { styles: s } = pt(), { hasGlobalPermission: k } = Ee(), { t: o } = X("authorization"), { t: c } = X("common"), P = ve(), { id: T } = nt(), [i] = rt(), L = i.get("cloneFrom") || void 0, y = !!T, { enableMultiOrg: b, currentOrgId: U } = fe(), { user: M } = Te(), x = (M == null ? void 0 : M.organizations) ?? ft, [z] = E.useForm(), [F, C] = O([]), [A, q] = O([]), [m, V] = O(!0), [R, p] = O([]), [d, r] = O({}), j = Be({}), [_, n] = O("global"), h = U || void 0, [v, we] = O(!1), ne = !b || _ === "organization";
+  xe(() => {
     j.current = d;
   }, [d]);
   const { data: ee = [] } = B(async () => N.authorization.listPermissions().then((l) => l.map((t, a) => {
@@ -513,7 +513,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
     onError: () => {
       g.error(o("role.loadError", { defaultValue: "Failed to load role list" }));
     }
-  }), ve = (l) => l ? l.reduce((t, a) => (!a.toolset_id || !a.tool_name || (t[a.toolset_id] || (t[a.toolset_id] = []), t[a.toolset_id].includes(a.tool_name) || t[a.toolset_id].push(a.tool_name)), t), {}) : {}, { run: te, loading: Pe } = B(
+  }), Pe = (l) => l ? l.reduce((t, a) => (!a.toolset_id || !a.tool_name || (t[a.toolset_id] || (t[a.toolset_id] = []), t[a.toolset_id].includes(a.tool_name) || t[a.toolset_id].push(a.tool_name)), t), {}) : {}, { run: te, loading: Ae } = B(
     async (l) => {
       const { organizationId: t, initialSelection: a } = l;
       if (!t) {
@@ -541,16 +541,16 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
         r((a == null ? void 0 : a.initialSelection) || {});
       }
     }
-  ), { run: fe, loading: Ae } = B(
+  ), { run: ge, loading: Ie } = B(
     async (l) => {
-      var ae, ge;
+      var ae, ye;
       const { roleId: t, clone: a } = l, f = a === !0, u = await N.authorization.getRole({ id: t });
-      Ee(!f && u.role_type === "system");
-      const S = ((ae = u.permissions) == null ? void 0 : ae.map((Me) => Me.id)) || [];
+      we(!f && u.role_type === "system");
+      const S = ((ae = u.permissions) == null ? void 0 : ae.map(($e) => $e.id)) || [];
       C(S), z.setFieldsValue({ permissions: S });
       const J = u.organization_id || "", D = J ? "organization" : "global";
       n(D);
-      const oe = ve(u.ai_tool_permissions || []), ie = D === "organization" && J ? J : b ? "" : U || ((ge = x[0]) == null ? void 0 : ge.id) || "";
+      const oe = Pe(u.ai_tool_permissions || []), ie = D === "organization" && J ? J : b ? "" : U || ((ye = x[0]) == null ? void 0 : ye.id) || "";
       ie ? await te({ organizationId: ie, initialSelection: oe }) : (p([]), r(f ? oe : {})), z.setFieldsValue({
         name: f ? `${u.name} (copy)` : u.name,
         description: u.description,
@@ -566,26 +566,26 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
       }
     }
   );
-  ye(() => {
+  xe(() => {
     if (y && T) {
-      fe({ roleId: T });
+      ge({ roleId: T });
       return;
     }
-    if (G) {
-      fe({ roleId: G, clone: !0 });
+    if (L) {
+      ge({ roleId: L, clone: !0 });
       return;
     }
     const l = h || (x.length > 0 ? x[0].id : ""), t = b && l ? "organization" : "global";
     n(t), z.setFieldsValue({
       role_type: t,
       organization_id: t === "organization" ? l : void 0,
-      policy_document: Ve,
+      policy_document: Se,
       permissions: []
     }), C([]), r({});
     const a = t === "organization" && l ? l : b ? "" : l;
     a ? te({ organizationId: a, initialSelection: {} }) : p([]);
-  }, [G, T, y]);
-  const Ie = H(() => _ === "global" ? ee : ee.map((t) => {
+  }, [L, T, y]);
+  const Ce = H(() => _ === "global" ? ee : ee.map((t) => {
     const a = (t.children || []).filter(
       (f) => f.orgPermission === !0
     );
@@ -593,19 +593,19 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
       ...t,
       children: a
     };
-  }).filter((t) => t.children && t.children.length > 0), [ee, _]), Ce = (l) => {
+  }).filter((t) => t.children && t.children.length > 0), [ee, _]), Oe = (l) => {
     q(l), V(!1);
-  }, Oe = () => {
+  }, ke = () => {
     const l = ee.map((t) => t.key);
     q(l), V(!0);
-  }, ke = () => {
+  }, Fe = () => {
     q([]), V(!1);
-  }, Fe = xe((l, t) => {
+  }, De = je((l, t) => {
     r((a) => ({
       ...a,
       [l]: t
     }));
-  }, []), De = xe((l, t) => {
+  }, []), Ne = je((l, t) => {
     const a = R.find((u) => u.id === l);
     if (!a)
       return;
@@ -614,7 +614,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
       ...u,
       [l]: t ? f : []
     }));
-  }, [R]), Ne = (l, t) => {
+  }, [R]), Ge = (l, t) => {
     if (_ === "organization")
       return Promise.resolve();
     if (!t || t.trim() === "" || t === "{}" || t === '{"Statement":[]}')
@@ -650,7 +650,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
         value: "allow_with_uri"
       }
     ]
-  }), [o]), { run: Ge, loading: Ue } = B(
+  }), [o]), { run: Ue, loading: Me } = B(
     async (l) => {
       const t = { ...l };
       _ === "global" ? t.policy_document = JSON.parse(l.policy_document ?? "{}") : t.policy_document = { Statement: [] }, t.role_type === "organization" ? t.organization_id = t.organization_id || void 0 : t.organization_id = void 0, delete t.role_type;
@@ -677,15 +677,15 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
         );
       }
     }
-  ), le = y && E;
+  ), le = y && v;
   return /* @__PURE__ */ e.jsxs(
     K,
     {
       title: le ? o("role.viewTitle", { defaultValue: "View Role" }) : y ? o("role.editTitle", { defaultValue: "Edit Role" }) : o("role.createTitle", { defaultValue: "Create Role" }),
-      loading: Ae,
+      loading: Ie,
       children: [
         le && /* @__PURE__ */ e.jsx(
-          He,
+          Ke,
           {
             type: "info",
             message: o("role.systemRoleCannotModify", { defaultValue: "System roles cannot be modified." }),
@@ -694,19 +694,19 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
           }
         ),
         /* @__PURE__ */ e.jsxs(
-          w,
+          E,
           {
             form: z,
             layout: "vertical",
             disabled: le,
             initialValues: {
-              policy_document: Ve,
+              policy_document: Se,
               permissions: []
             },
-            onFinish: Ge,
+            onFinish: Ue,
             children: [
               /* @__PURE__ */ e.jsx(
-                Ke,
+                Ye,
                 {
                   items: [
                     {
@@ -714,7 +714,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                       label: o("role.basicInfo", { defaultValue: "Basic Information" }),
                       children: /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
                         /* @__PURE__ */ e.jsx(
-                          w.Item,
+                          E.Item,
                           {
                             label: o("role.name", { defaultValue: "Role Name" }),
                             name: "name",
@@ -726,16 +726,16 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                                 })
                               }
                             ],
-                            children: /* @__PURE__ */ e.jsx(pe, { placeholder: o("role.namePlaceholder", { defaultValue: "Enter role name" }) })
+                            children: /* @__PURE__ */ e.jsx(he, { placeholder: o("role.namePlaceholder", { defaultValue: "Enter role name" }) })
                           }
                         ),
                         /* @__PURE__ */ e.jsx(
-                          w.Item,
+                          E.Item,
                           {
                             label: o("role.description", { defaultValue: "Description" }),
                             name: "description",
                             children: /* @__PURE__ */ e.jsx(
-                              ze,
+                              Ve,
                               {
                                 rows: 4,
                                 placeholder: o("role.descriptionPlaceholder", {
@@ -746,7 +746,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                           }
                         ),
                         /* @__PURE__ */ e.jsx(
-                          w.Item,
+                          E.Item,
                           {
                             label: o("role.roleType", { defaultValue: "Role Type" }),
                             name: "role_type",
@@ -788,7 +788,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                           }
                         ),
                         _ === "organization" && /* @__PURE__ */ e.jsx(
-                          w.Item,
+                          E.Item,
                           {
                             hidden: !b,
                             label: o("role.organization", { defaultValue: "Organization" }),
@@ -836,7 +836,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                       key: "permissions",
                       label: o("role.permissions", { defaultValue: "Permissions" }),
                       children: /* @__PURE__ */ e.jsx(
-                        w.Item,
+                        E.Item,
                         {
                           name: "permissions",
                           rules: [
@@ -876,13 +876,13 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                               },
                               children: [
                                 /* @__PURE__ */ e.jsxs("span", { className: s.rolePermissionExtra, children: [
-                                  /* @__PURE__ */ e.jsx(I, { type: "link", onClick: Oe, icon: /* @__PURE__ */ e.jsx(ot, {}), children: c("expandAll", { defaultValue: "Expand All" }) }),
-                                  /* @__PURE__ */ e.jsx(I, { type: "link", onClick: ke, icon: /* @__PURE__ */ e.jsx(it, {}), children: c("collapseAll", { defaultValue: "Collapse All" }) })
+                                  /* @__PURE__ */ e.jsx(I, { type: "link", onClick: ke, icon: /* @__PURE__ */ e.jsx(it, {}), children: c("expandAll", { defaultValue: "Expand All" }) }),
+                                  /* @__PURE__ */ e.jsx(I, { type: "link", onClick: Fe, icon: /* @__PURE__ */ e.jsx(at, {}), children: c("collapseAll", { defaultValue: "Collapse All" }) })
                                 ] }),
                                 /* @__PURE__ */ e.jsx(
-                                  Ye,
+                                  Qe,
                                   {
-                                    treeData: Ie,
+                                    treeData: Ce,
                                     titleRender: (l) => {
                                       const t = l, a = typeof t.title == "string" ? t.title : String(t.title ?? "");
                                       return /* @__PURE__ */ e.jsx("span", { children: o(`permission.title.${t.code}`, { defaultValue: a }) });
@@ -891,11 +891,11 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                                     disabled: le,
                                     expandedKeys: A,
                                     autoExpandParent: m,
-                                    onExpand: Ce,
+                                    onExpand: Oe,
                                     checkedKeys: F,
                                     onCheck: (l) => {
                                       let t = [];
-                                      rt(l) ? t = l : st(l, "checked") && (t = l.checked), C(t), z.setFieldsValue({ permissions: t });
+                                      st(l) ? t = l : dt(l, "checked") && (t = l.checked), C(t), z.setFieldsValue({ permissions: t });
                                     }
                                   }
                                 )
@@ -909,7 +909,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                       key: "ai-tools",
                       label: o("role.aiPermissions", { defaultValue: "AI Tool Permissions" }),
                       disabled: !ne,
-                      children: /* @__PURE__ */ e.jsx("div", { style: { marginBottom: "24px" }, children: /* @__PURE__ */ e.jsx(ce, { spinning: Pe, children: ne ? R.length > 0 ? /* @__PURE__ */ e.jsx(L, { direction: "vertical", size: "middle", style: { width: "100%" }, children: R.map((l) => {
+                      children: /* @__PURE__ */ e.jsx("div", { style: { marginBottom: "24px" }, children: /* @__PURE__ */ e.jsx(ce, { spinning: Ae, children: ne ? R.length > 0 ? /* @__PURE__ */ e.jsx(G, { direction: "vertical", size: "middle", style: { width: "100%" }, children: R.map((l) => {
                         const t = (l.tools || []).map((S) => S.name), a = d[l.id] || [], f = t.length > 0 && a.length === t.length, u = a.length > 0 && a.length < t.length;
                         return /* @__PURE__ */ e.jsx(
                           K,
@@ -921,7 +921,7 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                                 {
                                   checked: f,
                                   indeterminate: u,
-                                  onChange: (S) => De(l.id, S.target.checked)
+                                  onChange: (S) => Ne(l.id, S.target.checked)
                                 }
                               ),
                               /* @__PURE__ */ e.jsx("span", { children: l.name })
@@ -932,8 +932,8 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                               {
                                 style: { width: "100%" },
                                 value: d[l.id] || [],
-                                onChange: (S) => Fe(l.id, S),
-                                children: /* @__PURE__ */ e.jsx(L, { direction: "vertical", style: { width: "100%" }, children: (l.tools || []).map((S) => /* @__PURE__ */ e.jsx(se, { value: S.name, children: /* @__PURE__ */ e.jsxs("div", { children: [
+                                onChange: (S) => De(l.id, S),
+                                children: /* @__PURE__ */ e.jsx(G, { direction: "vertical", style: { width: "100%" }, children: (l.tools || []).map((S) => /* @__PURE__ */ e.jsx(se, { value: S.name, children: /* @__PURE__ */ e.jsxs("div", { children: [
                                   /* @__PURE__ */ e.jsx("div", { children: S.name }),
                                   S.description && /* @__PURE__ */ e.jsx(
                                     "div",
@@ -983,12 +983,12 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                       disabled: _ === "organization",
                       forceRender: !0,
                       children: /* @__PURE__ */ e.jsx(
-                        w.Item,
+                        E.Item,
                         {
                           name: "policy_document",
                           rules: [
                             {
-                              validator: Ne
+                              validator: Ge
                             }
                           ],
                           extra: /* @__PURE__ */ e.jsx("span", { className: s.rolePolicyExtra, children: /* @__PURE__ */ e.jsx(
@@ -998,14 +998,14 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                               ...Le,
                               onChange: (l) => {
                                 if (typeof l == "string") {
-                                  const t = pt[l];
+                                  const t = ht[l];
                                   t && z.setFieldValue("policy_document", JSON.stringify(t, null, 2));
                                 }
                               }
                             }
                           ) }),
                           children: /* @__PURE__ */ e.jsx(
-                            ze,
+                            Ve,
                             {
                               rows: 15,
                               style: { fontFamily: "monospace" },
@@ -1037,13 +1037,13 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
                   ]
                 }
               ),
-              /* @__PURE__ */ e.jsx(w.Item, { children: /* @__PURE__ */ e.jsxs(L, { children: [
+              /* @__PURE__ */ e.jsx(E.Item, { children: /* @__PURE__ */ e.jsxs(G, { children: [
                 /* @__PURE__ */ e.jsx(
                   I,
                   {
                     type: "primary",
                     htmlType: "submit",
-                    loading: Ue,
+                    loading: Me,
                     children: y ? c("update", { defaultValue: "Update" }) : c("create", { defaultValue: "Create" })
                   }
                 ),
@@ -1061,11 +1061,11 @@ const ct = ({ roleId: g, open: s, onClose: k }) => {
       ]
     }
   );
-}, Pt = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}, At = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  default: ft
+  default: gt
 }, Symbol.toStringTag, { value: "Module" }));
 export {
-  vt as R,
-  Pt as a
+  Pt as R,
+  At as a
 };

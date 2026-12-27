@@ -687,7 +687,7 @@ export declare const api: {
     terminateSession(params: API.terminateSessionParams, options?: {
         [key: string]: any;
     }): Promise<API.MessageData>;
-    terminateOtherSessions(options?: {
+    terminateOtherSessions(body: API.terminateOtherSessionsRequest, options?: {
         [key: string]: any;
     }): Promise<API.MessageData>;
     refreshToken(options?: {
@@ -851,6 +851,7 @@ export declare namespace API {
         AssignServiceAccountRolesRequest,
         AuditLog,
         AuditLogDetail,
+        authorizationRequestView,
         callToolParams,
         CallToolRequest,
         CallToolResponse,
@@ -867,6 +868,11 @@ export declare namespace API {
         CloneSkillRequest,
         Condition,
         ConfirmCurrentUserEmailRequest,
+        consentRequest,
+        consentResponse,
+        consentToolSetView,
+        consentToolsResponse,
+        consentToolView,
         CreateAIModelRequest,
         CreateChatSessionRequest,
         CreateOrganizationRequest,
@@ -916,6 +922,8 @@ export declare namespace API {
         getCurrentUserLogsParams,
         getLdapUsersParams,
         getLoginUrlParams,
+        getMCPOAuthAuthorizationRequestParams,
+        getMCPOAuthConsentToolsParams,
         getOrganizationParams,
         getRateLimitEffectiveParams,
         getRateLimitRuleParams,
@@ -973,6 +981,7 @@ export declare namespace API {
         LoginResponse,
         LogStorageBackendOption,
         markInboxMessageReadParams,
+        MCPOAuthAllowedTool,
         MenuConfig,
         MessageData,
         moveSkillPathParams,
@@ -1054,6 +1063,9 @@ export declare namespace API {
         ResponseAuthorizationapiSendDisableMFACodeResponse,
         ResponseAuthorizationapiTokenResponse,
         ResponseInboxapiInboxUnreadCount,
+        ResponseMcpapiAuthorizationRequestView,
+        ResponseMcpapiConsentResponse,
+        ResponseMcpapiConsentToolsResponse,
         ResponseModelAIChatSession,
         ResponseModelAIModel,
         ResponseModelFile,
@@ -1139,6 +1151,7 @@ export declare namespace API {
         TaskSettingField,
         TaskSettingResponse,
         TaskStatus,
+        terminateOtherSessionsRequest,
         terminateSessionParams,
         TestAIModelConfigRequest,
         testAIModelParams,
@@ -1310,6 +1323,14 @@ declare interface AuthContextType {
     logout: () => void;
     updateUser: (user: API.User) => void;
     error?: Error;
+}
+
+export declare interface authorizationRequestView {
+    client_id: string;
+    client_name: string;
+    redirect_uri: string;
+    resource: string;
+    scope: string;
 }
 
 export declare const Avatar: ({ src, fallback, ...props }: AvatarProps) => default_2.JSX.Element;
@@ -1508,6 +1529,32 @@ export declare interface ConfirmCurrentUserEmailRequest {
     code?: string;
     email: string;
     token?: string;
+}
+
+export declare interface consentRequest {
+    approve: boolean;
+    organization_id: string;
+    request_id: string;
+    tools: MCPOAuthAllowedTool[];
+}
+
+export declare interface consentResponse {
+    redirect_to: string;
+}
+
+export declare interface consentToolSetView {
+    id: string;
+    name: string;
+    tools: consentToolView[];
+}
+
+export declare interface consentToolsResponse {
+    toolsets: consentToolSetView[];
+}
+
+export declare interface consentToolView {
+    description: string;
+    name: string;
 }
 
 declare interface ContentInfo extends Info {
@@ -1891,6 +1938,18 @@ export declare interface getLoginUrlParams {
     provider: string;
 }
 
+export declare interface getMCPOAuthAuthorizationRequestParams {
+    /** Authorization request ID */
+    request_id: string;
+}
+
+export declare interface getMCPOAuthConsentToolsParams {
+    /** Authorization request ID */
+    request_id: string;
+    /** Organization ID */
+    organization_id?: string;
+}
+
 export declare interface getOrganizationParams {
     /** Organization ID */
     id: string;
@@ -2269,6 +2328,8 @@ export declare interface LanguageSwitchProps {
     className?: string;
 }
 
+declare const LAYOUT_PRESETS: readonly ["classic", "workspace", "topnav", "mix"];
+
 export declare interface LayoutContext {
     siteIconUrl: string | null;
     menuItems: ItemType[];
@@ -2298,17 +2359,9 @@ export declare interface LayoutLogoContext {
     logo: default_2.ReactNode;
 }
 
-export declare type LayoutPreset = 'classic' | 'workspace' | 'topnav' | 'mix';
+export declare type LayoutPreset = typeof LAYOUT_PRESETS[number];
 
 export declare type LayoutRender = (ctx: LayoutContext) => default_2.ReactNode;
-
-export declare interface VisibleMenuRoute {
-    key: string;
-    name: string;
-    path?: string;
-    icon?: unknown;
-    children?: VisibleMenuRoute[];
-}
 
 export declare interface LDAPSettings {
     base_dn: string;
@@ -2567,6 +2620,11 @@ export declare interface markInboxMessageReadParams {
     id: string;
 }
 
+export declare interface MCPOAuthAllowedTool {
+    tool_name: string;
+    toolset_id: string;
+}
+
 export declare interface MenuConfig {
     hide: boolean;
     icon: string;
@@ -2657,9 +2715,13 @@ export declare interface Organization {
     updated_at: string;
 }
 
-export declare const OrganizationSwitcher: default_2.FC<{
+export declare const OrganizationSwitcher: default_2.FC<OrganizationSwitcherProps>;
+
+declare type OrganizationSwitcherProps = {
     className?: string;
-}>;
+    align?: DropDownProps['align'];
+    getPopupContainer?: DropDownProps['getPopupContainer'];
+};
 
 export declare interface OrganizationUser {
     avatar: string;
@@ -3283,6 +3345,27 @@ export declare interface ResponseInboxapiInboxUnreadCount {
     trace_id: string;
 }
 
+export declare interface ResponseMcpapiAuthorizationRequestView {
+    code: string;
+    data: authorizationRequestView;
+    err: string;
+    trace_id: string;
+}
+
+export declare interface ResponseMcpapiConsentResponse {
+    code: string;
+    data: consentResponse;
+    err: string;
+    trace_id: string;
+}
+
+export declare interface ResponseMcpapiConsentToolsResponse {
+    code: string;
+    data: consentToolsResponse;
+    err: string;
+    trace_id: string;
+}
+
 export declare interface ResponseModelAIChatSession {
     code: string;
     data: AIChatSession;
@@ -3797,12 +3880,17 @@ export declare interface ServiceAccountAccessKey {
 }
 
 export declare interface SessionInfo {
+    client_name: string;
     created_at: string;
+    expires_at: string;
     id: string;
     ip_address: string;
     is_current: boolean;
     last_active_at: string;
     location: string;
+    organization_id: string;
+    organization_name: string;
+    type: string;
     user_agent: string;
 }
 
@@ -4160,6 +4248,10 @@ export declare interface TaskSettingResponse {
 }
 
 export declare type TaskStatus = "pending" | "running" | "success" | "failed" | "cancelled";
+
+export declare interface terminateOtherSessionsRequest {
+    include_mcp: boolean;
+}
 
 export declare interface terminateSessionParams {
     /** Session ID */
@@ -4611,6 +4703,14 @@ export declare interface VerifyAndActivateMFARequest {
     code: string;
     mfa_type: string;
     token?: string;
+}
+
+declare interface VisibleMenuRoute {
+    key: string;
+    name: string;
+    path?: string;
+    icon?: unknown;
+    children?: VisibleMenuRoute[];
 }
 
 export declare function withSuspense<T extends default_2.ComponentType<any>>(Component: default_2.LazyExoticComponent<T>, props?: default_2.ComponentProps<T>): default_2.JSX.Element;

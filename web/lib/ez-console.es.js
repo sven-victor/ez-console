@@ -1,11 +1,11 @@
 import { A as n, b as p, c as m, M as u, d, e as f, w as A } from "./es/index.js";
-import { useTranslation as h } from "react-i18next";
-import { r as g } from "./es/base.js";
-import { c as C, d as w, e as I, A as S, f as L, D as b, H as P, J as y, g as D, h as F, a as H, L as k, O as v, i as E, P as G, j as J, b as M, k as T } from "./es/components.js";
-import { A as N, a as O } from "./es/ai-chat-layout.js";
+import { useTranslation as l } from "react-i18next";
+import { n as h } from "./es/base.js";
+import { i as C, j as w, k as I, A as S, l as L, D as P, H as b, J as y, m as D, n as F, e as H, L as k, O as v, o as E, P as G, p as J, g as M, q as T } from "./es/components.js";
+import { A as B, a as N } from "./es/ai-chat-layout.js";
 import "react";
-import { default as U } from "./es/forbidden.js";
-import { default as q } from "./es/not_found.js";
+import { default as R } from "./es/forbidden.js";
+import { default as j } from "./es/not_found.js";
 import { d as V, u as Z, a as K, b as Q } from "./es/contexts.js";
 import { A as X, H as Y, a as _, c as $, d as aa, e as sa, f as ea, g as oa, r as ta, s as ra } from "./es/client.js";
 import "./es/authorization.js";
@@ -15,8 +15,8 @@ import "./es/tasks.js";
 import { default as na } from "i18next";
 export {
   n as AIChat,
-  N as AIChatButton,
-  O as AIChatLayout,
+  B as AIChatButton,
+  N as AIChatLayout,
   C as Actions,
   w as AdminGuard,
   I as AllLangUIConfig,
@@ -24,10 +24,10 @@ export {
   p as AppLayout,
   S as Avatar,
   L as AvatarUpload,
-  b as DynamicIcon,
+  P as DynamicIcon,
   m as EZApp,
-  U as Forbidden,
-  P as HeaderDropdown,
+  R as Forbidden,
+  b as HeaderDropdown,
   Y as HttpClient,
   y as JsonSchemaConfigForm,
   D as JsonSchemaConfigFormItem,
@@ -36,7 +36,7 @@ export {
   k as Loading,
   u as MarkdownCode,
   d as MarkdownViewer,
-  q as NotFound,
+  j as NotFound,
   v as OrganizationSwitcher,
   E as PermissionGuard,
   G as PrivateRoute,
@@ -51,13 +51,13 @@ export {
   oa as fetchSSE,
   T as getIconByName,
   na as i18n,
-  g as registerI18nResource,
+  h as registerI18nResource,
   ta as request,
   ra as setClient,
   V as useAI,
   Z as useAuth,
   K as usePermission,
   Q as useSite,
-  h as useTranslation,
+  l as useTranslation,
   A as withSuspense
 };

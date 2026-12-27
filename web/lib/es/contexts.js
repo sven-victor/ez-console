@@ -1,5 +1,5 @@
 import { useContext as F, createContext as V, useState as I, useEffect as E, useCallback as C, useRef as x, useMemo as J } from "react";
-import { f as H, r as he } from "./client.js";
+import { f as X, r as he } from "./client.js";
 import { a as z } from "./index.js";
 import { useNavigate as ge, useLocation as ye, matchRoutes as Q } from "react-router-dom";
 import { useTranslation as ne } from "react-i18next";
@@ -7,7 +7,7 @@ import { j as W, i as ve } from "./vendor.js";
 import { useRequest as Y } from "ahooks";
 import { App as re } from "antd";
 import { isFunction as be } from "lodash-es";
-import { g as we, t as _e } from "./base.js";
+import { g as we, m as _e } from "./base.js";
 const G = V({
   user: void 0,
   loading: !1,
@@ -19,7 +19,7 @@ const G = V({
   },
   error: void 0
 }), Ae = () => F(G), $ = (n, t = !0) => {
-  n ? (t && localStorage.setItem("token", n), H.defaults.headers.common.Authorization = `Bearer ${n}`) : (t && localStorage.removeItem("token"), delete H.defaults.headers.common.Authorization);
+  n ? (t && localStorage.setItem("token", n), X.defaults.headers.common.Authorization = `Bearer ${n}`) : (t && localStorage.removeItem("token"), delete X.defaults.headers.common.Authorization);
 }, Me = ({ children: n }) => {
   const { message: t } = re.useApp(), [e, r] = I(void 0), [u, i] = I(!0), { run: d, runAsync: p, error: l } = Y(async () => {
     const f = localStorage.getItem("token");
@@ -76,7 +76,7 @@ const G = V({
       throw r(void 0), c && c.needsMFA || c && c.passwordExpired, c;
     }
   }, []), y = () => {
-    z.authorization.logout(), $(null), r(null);
+    z.authorization.logout({ skipErrorHandler: !0 }), $(null), r(null);
   }, k = (f) => {
     r(f);
   };
@@ -126,7 +126,7 @@ const G = V({
   inboxRevision: 0,
   bumpInboxRevision: () => {
   }
-}), X = () => F(se), $e = ({ children: n }) => {
+}), H = () => F(se), $e = ({ children: n }) => {
   const { user: t } = Ae(), { data: e = null, loading: r, runAsync: u, error: i } = Y(async () => z.system.getSiteConfig(), {
     manual: !0
   });
@@ -196,7 +196,7 @@ const G = V({
   );
 }, Ie = () => {
   var l;
-  const { user: n } = F(G), { currentOrgId: t } = X(), e = (l = n == null ? void 0 : n.roles) == null ? void 0 : l.filter((a) => !a.organization_id || a.organization_id === t), r = () => e ? e.some((a) => a.name === "admin" && !a.organization_id) : !1, u = (a) => e ? r() ? !0 : e.some((s) => s.permissions ? s.permissions.some((y) => y.code === a) : !1) : !1;
+  const { user: n } = F(G), { currentOrgId: t } = H(), e = (l = n == null ? void 0 : n.roles) == null ? void 0 : l.filter((a) => !a.organization_id || a.organization_id === t), r = () => e ? e.some((a) => a.name === "admin" && !a.organization_id) : !1, u = (a) => e ? r() ? !0 : e.some((s) => s.permissions ? s.permissions.some((y) => y.code === a) : !1) : !1;
   return {
     hasPermission: u,
     hasAllPermissions: (a) => a.every((s) => u(s)),
@@ -267,7 +267,7 @@ function Ce(n, t) {
   });
 }
 function Ge() {
-  const { user: n } = oe(), { setInboxUnreadCount: t, bumpInboxRevision: e } = X(), r = x(""), u = x(0);
+  const { user: n } = oe(), { setInboxUnreadCount: t, bumpInboxRevision: e } = H(), r = x(""), u = x(0);
   E(() => {
     if (!(n != null && n.id)) {
       r.current = "", u.current = 0, t(0);
@@ -525,7 +525,7 @@ function Re(n) {
 `);
 }
 function Be(n, t) {
-  const { registerGlobalAI: e, getClientTools: r, waitForPageAI: u } = Oe(), i = ge(), d = ye(), { hasAnyPermission: p } = Ie(), { user: l } = oe(), { currentOrgId: a } = X(), { t: s, i18n: y } = ne(), k = x(d);
+  const { registerGlobalAI: e, getClientTools: r, waitForPageAI: u } = Oe(), i = ge(), d = ye(), { hasAnyPermission: p } = Ie(), { user: l } = oe(), { currentOrgId: a } = H(), { t: s, i18n: y } = ne(), k = x(d);
   k.current = d;
   const f = x(i);
   f.current = i;
@@ -651,7 +651,7 @@ export {
   Me as A,
   $e as S,
   Ie as a,
-  X as b,
+  H as b,
   Ae as c,
   Oe as d,
   Ge as e,

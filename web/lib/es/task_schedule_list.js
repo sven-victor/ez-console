@@ -1,46 +1,46 @@
 import { j as s } from "./vendor.js";
-import { useState as A, useRef as R, useEffect as E } from "react";
-import { App as D, Tag as h, Switch as N, Progress as z, Space as y, Card as k, Table as F, Button as f } from "antd";
-import { HistoryOutlined as $, PlayCircleOutlined as P, EyeOutlined as O, DownloadOutlined as H, ReloadOutlined as g } from "@ant-design/icons";
-import { useTranslation as x } from "react-i18next";
+import { useState as E, useRef as L, useEffect as N } from "react";
+import { App as z, Tag as f, Switch as F, Progress as $, Space as k, Card as x, Table as D, Button as p } from "antd";
+import { HistoryOutlined as P, PlayCircleOutlined as O, EyeOutlined as H, DownloadOutlined as U, ReloadOutlined as g } from "@ant-design/icons";
+import { useTranslation as m } from "react-i18next";
 import { a as o } from "./index.js";
-import { i as U, c as m, j as v } from "./components.js";
-import { P as w } from "./base.js";
-import { useRequest as q } from "ahooks";
-import { useNavigate as B } from "react-router-dom";
-const G = {
+import { o as v, i as w, p as q } from "./components.js";
+import { f as c, P as V } from "./base.js";
+import { useRequest as B } from "ahooks";
+import { useNavigate as G } from "react-router-dom";
+const K = {
   pending: "default",
   running: "processing",
   success: "success",
   failed: "error",
   cancelled: "default"
-}, ae = () => {
-  const { message: d } = D.useApp(), { t: a } = x("task"), { t: i } = x("common"), V = B(), [l, c] = A(null), u = R(null), { data: n, loading: T, refresh: p } = q(
+}, se = () => {
+  const { message: d } = z.useApp(), { t: a } = m("task"), { t: i } = m("common"), T = G(), [l, h] = E(null), u = L(null), { data: n, loading: _, refresh: y } = B(
     () => o.tasks.listTaskSchedules(),
     {
       onError: (e) => {
         d.error(a("scheduleListFailed", { defaultValue: "Failed to list schedules: {{error}}", error: e }));
       }
     }
-  ), j = Array.isArray(n) ? n : (n == null ? void 0 : n.data) ?? [], _ = async (e, t) => {
+  ), j = Array.isArray(n) ? n : (n == null ? void 0 : n.data) ?? [], C = async (e, t) => {
     try {
-      await o.tasks.toggleTaskSchedule({ id: e }, { enabled: t }), d.success(a("scheduleUpdated", { defaultValue: "Schedule updated." })), p();
+      await o.tasks.toggleTaskSchedule({ id: e }, { enabled: t }), d.success(a("scheduleUpdated", { defaultValue: "Schedule updated." })), y();
     } catch {
       d.error(a("scheduleUpdateFailed", { defaultValue: "Failed to update schedule." }));
     }
   };
-  E(() => {
+  N(() => {
     var e, t;
     l && ((t = (e = u.current) == null ? void 0 : e.reload) == null || t.call(e));
   }, [l]);
-  const S = async (e) => {
+  const I = async (e) => {
     var t, r;
     try {
-      await o.tasks.triggerTaskSchedule({ id: e }), d.success(a("scheduleTriggered", { defaultValue: "Task triggered." })), c(e), e === l && ((r = (t = u.current) == null ? void 0 : t.reload) == null || r.call(t));
+      await o.tasks.triggerTaskSchedule({ id: e }), d.success(a("scheduleTriggered", { defaultValue: "Task triggered." })), h(e), e === l && ((r = (t = u.current) == null ? void 0 : t.reload) == null || r.call(t));
     } catch {
       d.error(a("scheduleTriggerFailed", { defaultValue: "Failed to trigger schedule." }));
     }
-  }, C = [
+  }, S = [
     { title: a("scheduleName", { defaultValue: "Name" }), dataIndex: "name", key: "name", width: 260 },
     { title: a("scheduleSpec", { defaultValue: "Cron" }), dataIndex: "spec", key: "spec", width: 120 },
     {
@@ -57,7 +57,7 @@ const G = {
       width: 300,
       render: (e) => {
         const t = a(`type.${e}`, { defaultValue: e });
-        return /* @__PURE__ */ s.jsx(h, { color: "blue", children: t });
+        return /* @__PURE__ */ s.jsx(f, { color: "blue", children: t });
       }
     },
     {
@@ -65,21 +65,21 @@ const G = {
       dataIndex: "enabled",
       key: "enabled",
       width: 90,
-      render: (e, t) => /* @__PURE__ */ s.jsx(U, { permission: "task:schedule:update", children: /* @__PURE__ */ s.jsx(N, { checked: e, onChange: (r) => _(t.id, r), size: "small" }) })
+      render: (e, t) => /* @__PURE__ */ s.jsx(v, { permission: "task:schedule:update", children: /* @__PURE__ */ s.jsx(F, { checked: e, onChange: (r) => C(t.id, r), size: "small" }) })
     },
     {
       title: a("scheduleNextRun", { defaultValue: "Next Run" }),
       dataIndex: "next_run",
       key: "next_run",
-      width: 170,
-      render: (e) => e ? new Date(e).toLocaleString() : "-"
+      width: 180,
+      render: (e) => e ? c(e) : "-"
     },
     {
       title: a("scheduleLastRun", { defaultValue: "Last Run" }),
       dataIndex: "last_run",
       key: "last_run",
-      width: 170,
-      render: (e) => e ? new Date(e).toLocaleString() : "-"
+      width: 180,
+      render: (e) => e ? c(e) : "-"
     },
     {
       title: i("actions", { defaultValue: "Actions" }),
@@ -87,32 +87,32 @@ const G = {
       width: 120,
       fixed: "right",
       render: (e, t) => /* @__PURE__ */ s.jsx(
-        m,
+        w,
         {
           actions: [
             {
               key: "history",
-              icon: /* @__PURE__ */ s.jsx($, {}),
+              icon: /* @__PURE__ */ s.jsx(P, {}),
               tooltip: a("viewHistory", { defaultValue: "View history" }),
               onClick: async () => {
-                c(t.id);
+                h(t.id);
               }
             },
             {
               key: "trigger",
-              icon: /* @__PURE__ */ s.jsx(P, {}),
+              icon: /* @__PURE__ */ s.jsx(O, {}),
               tooltip: a("triggerNow", { defaultValue: "Trigger now" }),
               permission: "task:schedule:update",
-              onClick: () => S(t.id)
+              onClick: () => I(t.id)
             }
           ]
         }
       )
     }
-  ], I = (e) => l ? o.tasks.getTaskScheduleHistory({
+  ], b = (e) => l ? o.tasks.getTaskScheduleHistory({
     id: l,
-    current: e.current ?? w.DEFAULT_CURRENT,
-    page_size: e.page_size ?? w.DEFAULT_PAGE_SIZE
+    current: e.current ?? V.DEFAULT_CURRENT,
+    page_size: e.page_size ?? V.DEFAULT_PAGE_SIZE
   }) : Promise.resolve({
     code: "0",
     data: [],
@@ -120,10 +120,10 @@ const G = {
     current: 1,
     page_size: 10,
     trace_id: ""
-  }), b = async (e) => {
+  }), A = async (e) => {
     const t = await o.base.downloadFile({ fileKey: e }, { params: { method: "sign" } }), r = `/api/files/${e}?signature=${t.signature}&expires=${t.expires}`;
     window.open(r, "_blank");
-  }, L = [
+  }, R = [
     {
       title: a("scheduleTaskType", { defaultValue: "Task Type" }),
       dataIndex: "type",
@@ -131,7 +131,7 @@ const G = {
       width: 300,
       render: (e) => {
         const t = a(`type.${e}`, { defaultValue: e });
-        return /* @__PURE__ */ s.jsx(h, { color: "blue", children: t });
+        return /* @__PURE__ */ s.jsx(f, { color: "blue", children: t });
       }
     },
     {
@@ -139,14 +139,14 @@ const G = {
       dataIndex: "status",
       key: "status",
       width: 100,
-      render: (e) => /* @__PURE__ */ s.jsx(h, { color: G[e] || "default", children: a(`status.${e}`, { defaultValue: e }) })
+      render: (e) => /* @__PURE__ */ s.jsx(f, { color: K[e] || "default", children: a(`status.${e}`, { defaultValue: e }) })
     },
     {
       title: a("progress", { defaultValue: "Progress" }),
       dataIndex: "progress",
       key: "progress",
       width: 100,
-      render: (e, t) => t.status === "running" || t.status === "success" || t.status === "pending" ? /* @__PURE__ */ s.jsx(z, { percent: e, size: "small" }) : "-"
+      render: (e, t) => t.status === "running" || t.status === "success" || t.status === "pending" ? /* @__PURE__ */ s.jsx($, { percent: e, size: "small" }) : "-"
     },
     {
       title: a("creatorId", { defaultValue: "Creator" }),
@@ -160,57 +160,57 @@ const G = {
       title: a("notBefore", { defaultValue: "Not Before" }),
       dataIndex: "not_before",
       key: "not_before",
-      width: 170,
-      render: (e) => e ? new Date(e).toLocaleString() : "-"
+      width: 180,
+      render: (e) => e ? c(e) : "-"
     },
     {
       title: a("createdAt", { defaultValue: "Created At" }),
       dataIndex: "created_at",
       key: "created_at",
-      width: 170,
-      render: (e) => e ? new Date(e).toLocaleString() : "-"
+      width: 180,
+      render: (e) => e ? c(e) : "-"
     },
     {
       title: i("actions", { defaultValue: "Actions" }),
       key: "action",
       width: 100,
       render: (e, t) => /* @__PURE__ */ s.jsx(
-        m,
+        w,
         {
           actions: [
             {
               key: "view",
-              icon: /* @__PURE__ */ s.jsx(O, {}),
+              icon: /* @__PURE__ */ s.jsx(H, {}),
               tooltip: a("view", { defaultValue: "View" }),
               onClick: async () => {
-                V(`/tasks/${t.id}`);
+                T(`/tasks/${t.id}`);
               }
             },
             {
               key: "download",
-              icon: /* @__PURE__ */ s.jsx(H, {}),
+              icon: /* @__PURE__ */ s.jsx(U, {}),
               tooltip: a("download", { defaultValue: "Download" }),
               hidden: !t.artifact_file_key,
-              onClick: () => b(t.artifact_file_key)
+              onClick: () => A(t.artifact_file_key)
             }
           ]
         }
       )
     }
   ];
-  return /* @__PURE__ */ s.jsxs(y, { direction: "vertical", style: { width: "100%" }, size: "middle", children: [
+  return /* @__PURE__ */ s.jsxs(k, { direction: "vertical", style: { width: "100%" }, size: "middle", children: [
     /* @__PURE__ */ s.jsx(
-      k,
+      x,
       {
         title: a("scheduledTasks", { defaultValue: "Scheduled Tasks" }),
-        extra: /* @__PURE__ */ s.jsx(f, { icon: /* @__PURE__ */ s.jsx(g, {}), onClick: () => p(), children: i("refresh", { defaultValue: "Refresh" }) }),
+        extra: /* @__PURE__ */ s.jsx(p, { icon: /* @__PURE__ */ s.jsx(g, {}), onClick: () => y(), children: i("refresh", { defaultValue: "Refresh" }) }),
         children: /* @__PURE__ */ s.jsx(
-          F,
+          D,
           {
             rowKey: "id",
-            columns: C,
+            columns: S,
             dataSource: j,
-            loading: T,
+            loading: _,
             pagination: !1,
             scroll: { x: 900 }
           }
@@ -218,22 +218,22 @@ const G = {
       }
     ),
     l && /* @__PURE__ */ s.jsx(
-      k,
+      x,
       {
         title: a("executionHistory", { defaultValue: "Execution History" }),
-        extra: /* @__PURE__ */ s.jsxs(y, { size: "small", children: [
-          /* @__PURE__ */ s.jsx(f, { type: "text", size: "small", icon: /* @__PURE__ */ s.jsx(g, {}), onClick: () => {
+        extra: /* @__PURE__ */ s.jsxs(k, { size: "small", children: [
+          /* @__PURE__ */ s.jsx(p, { type: "text", size: "small", icon: /* @__PURE__ */ s.jsx(g, {}), onClick: () => {
             var e, t;
             return (t = (e = u.current) == null ? void 0 : e.reload) == null ? void 0 : t.call(e);
           }, children: i("refresh", { defaultValue: "Refresh" }) }),
-          /* @__PURE__ */ s.jsx(f, { type: "text", size: "small", onClick: () => c(null), children: i("close", { defaultValue: "Close" }) })
+          /* @__PURE__ */ s.jsx(p, { type: "text", size: "small", onClick: () => h(null), children: i("close", { defaultValue: "Close" }) })
         ] }),
         children: /* @__PURE__ */ s.jsx(
-          v,
+          q,
           {
             actionRef: u,
-            request: I,
-            columns: L,
+            request: b,
+            columns: R,
             rowKey: "id",
             scroll: { x: 800 }
           }
@@ -243,5 +243,5 @@ const G = {
   ] });
 };
 export {
-  ae as default
+  se as default
 };

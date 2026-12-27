@@ -203,7 +203,11 @@ const e = {
     terminateAllSuccess: "All other sessions terminated",
     terminateAllFailed: "Failed to terminate other sessions",
     currentSession: "Current Session",
-    noSessions: "No session records"
+    noSessions: "No session records",
+    type: "Type",
+    typeConsole: "Console",
+    typeMCP: "MCP",
+    includeMCP: "Also terminate MCP sessions"
   },
   validation: {
     emailRequired: "Please enter your email",
@@ -381,7 +385,8 @@ const e = {
   auditLog: {
     title: "Audit Logs",
     timestamp: "Time",
-    action: "Action",
+    action: "Operation",
+    toolCall: "{{action}}: {{title}}",
     resource: "Resource",
     resourceId: "Resource ID",
     ip: "IP Address",
@@ -465,6 +470,16 @@ const e = {
       role: {
         update: "Update roles"
       }
+    },
+    mcp: {
+      tool: {
+        call: "Call MCP tool"
+      }
+    },
+    ai: {
+      tool: {
+        call: "Call AI tool"
+      }
     }
   },
   actions: {
@@ -472,6 +487,8 @@ const e = {
     logout: "Logout",
     passwordReset: "Password Reset",
     mfaChange: "MFA Setting Change",
+    mcpToolCall: "Call MCP tool",
+    aiToolCall: "Call AI tool",
     create: "Create",
     update: "Update",
     delete: "Delete"

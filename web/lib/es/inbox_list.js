@@ -1,14 +1,14 @@
 import { j as r } from "./vendor.js";
-import { useRef as i, useState as w, useEffect as m } from "react";
+import { useRef as o, useState as w, useEffect as m } from "react";
 import { App as U, Typography as v, Tag as b, Card as C, Space as h, Select as M, Button as y } from "antd";
 import { CheckOutlined as E, ReloadOutlined as O } from "@ant-design/icons";
 import { useTranslation as k } from "react-i18next";
 import { a as s } from "./index.js";
-import { c as S, j as L } from "./components.js";
-import { c as D, a as d, b as z, P as R } from "./base.js";
-import { b as F } from "./contexts.js";
-const Q = () => {
-  const { message: u } = U.useApp(), { t } = k("inbox"), { t: n } = k("common"), l = i(null), [o, j] = w(!1), c = i(!0), f = i(!0), { inboxRevision: A, setInboxUnreadCount: I, bumpInboxRevision: x } = F();
+import { i as S, p as D } from "./components.js";
+import { c as L, a as d, b as z, f as F, P as R } from "./base.js";
+import { b as N } from "./contexts.js";
+const W = () => {
+  const { message: u } = U.useApp(), { t } = k("inbox"), { t: n } = k("common"), l = o(null), [i, j] = w(!1), c = o(!0), f = o(!0), { inboxRevision: A, setInboxUnreadCount: I, bumpInboxRevision: x } = N();
   m(() => {
     var e, a;
     if (c.current) {
@@ -16,7 +16,7 @@ const Q = () => {
       return;
     }
     (a = (e = l.current) == null ? void 0 : e.reload) == null || a.call(e);
-  }, [o]), m(() => {
+  }, [i]), m(() => {
     var e, a;
     if (f.current) {
       f.current = !1;
@@ -44,7 +44,7 @@ const Q = () => {
       dataIndex: "type",
       key: "type",
       width: 240,
-      render: (e, a) => /* @__PURE__ */ r.jsx(v.Text, { strong: d(a), children: D(t, a) })
+      render: (e, a) => /* @__PURE__ */ r.jsx(v.Text, { strong: d(a), children: L(t, a) })
     },
     {
       title: t("title", { defaultValue: "Inbox" }),
@@ -64,7 +64,7 @@ const Q = () => {
       dataIndex: "created_at",
       key: "created_at",
       width: 180,
-      render: (e) => e ? new Date(e).toLocaleString() : "-"
+      render: (e) => e ? F(e) : "-"
     },
     {
       title: n("actions", { defaultValue: "Actions" }),
@@ -89,7 +89,7 @@ const Q = () => {
   ], T = (e) => s.inbox.listInboxMessages({
     current: e.current ?? R.DEFAULT_CURRENT,
     page_size: e.page_size ?? R.DEFAULT_PAGE_SIZE,
-    unread: o || void 0
+    unread: i || void 0
   });
   return /* @__PURE__ */ r.jsx(
     C,
@@ -101,7 +101,7 @@ const Q = () => {
           /* @__PURE__ */ r.jsx(
             M,
             {
-              value: o,
+              value: i,
               onChange: (e) => j(e),
               options: [
                 { value: !1, label: t("filterAll", { defaultValue: "All" }) },
@@ -116,7 +116,7 @@ const Q = () => {
           }, children: n("refresh", { defaultValue: "Refresh" }) })
         ] }),
         /* @__PURE__ */ r.jsx(
-          L,
+          D,
           {
             actionRef: l,
             request: T,
@@ -130,5 +130,5 @@ const Q = () => {
   );
 };
 export {
-  Q as default
+  W as default
 };

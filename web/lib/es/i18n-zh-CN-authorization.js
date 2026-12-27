@@ -203,7 +203,11 @@ const e = {
     terminateAllSuccess: "所有其他会话已终止",
     terminateAllFailed: "终止其他会话失败",
     currentSession: "当前会话",
-    noSessions: "暂无会话记录"
+    noSessions: "暂无会话记录",
+    type: "类型",
+    typeConsole: "控制台",
+    typeMCP: "MCP",
+    includeMCP: "同时下线 MCP 会话"
   },
   validation: {
     emailRequired: "请输入邮箱",
@@ -400,7 +404,8 @@ const e = {
   auditLog: {
     title: "审计日志",
     timestamp: "时间",
-    action: "操作",
+    action: "操作内容",
+    toolCall: "{{action}}：{{title}}",
     resource: "资源",
     resourceId: "资源ID",
     ip: "IP地址",
@@ -484,6 +489,16 @@ const e = {
       role: {
         update: "更新角色"
       }
+    },
+    mcp: {
+      tool: {
+        call: "调用 MCP 工具"
+      }
+    },
+    ai: {
+      tool: {
+        call: "调用 AI 工具"
+      }
     }
   },
   actions: {
@@ -491,6 +506,8 @@ const e = {
     logout: "登出",
     passwordReset: "修改密码",
     mfaChange: "MFA设置变更",
+    mcpToolCall: "调用 MCP 工具",
+    aiToolCall: "调用 AI 工具",
     create: "创建",
     update: "更新",
     delete: "删除"

@@ -1,350 +1,350 @@
-import j from "i18next";
-import { initReactI18next as ee } from "react-i18next";
-import te from "i18next-browser-languagedetector";
-import { r as B } from "./client.js";
-import { load as re } from "js-yaml";
-const Se = (e) => {
+import F from "i18next";
+import { initReactI18next as ae } from "react-i18next";
+import ue from "i18next-browser-languagedetector";
+import { r as N } from "./client.js";
+import { load as ce } from "js-yaml";
+const Ge = (e) => {
   if (!e)
     return !1;
   const t = new Date(e);
   return !Number.isNaN(t.getTime()) && t.getUTCFullYear() > 1;
-}, we = (e, t = "YYYY-MM-DDTHH:mm:ssZ") => {
-  const i = e instanceof Date ? e : new Date(e), l = i.getFullYear(), m = String(i.getMonth() + 1).padStart(2, "0"), y = String(i.getDate()).padStart(2, "0"), o = String(i.getHours()).padStart(2, "0"), p = String(i.getMinutes()).padStart(2, "0"), h = String(i.getSeconds()).padStart(2, "0");
-  return t.replace("YYYY", String(l)).replace("MM", m).replace("DD", y).replace("HH", o).replace("mm", p).replace("ss", h);
-}, $e = (e, t) => {
+}, je = (e, t = "YYYY-MM-DD HH:mm:ss") => {
+  const r = e instanceof Date ? e : new Date(e), s = r.getFullYear(), a = String(r.getMonth() + 1).padStart(2, "0"), c = String(r.getDate()).padStart(2, "0"), o = String(r.getHours()).padStart(2, "0"), h = String(r.getMinutes()).padStart(2, "0"), g = String(r.getSeconds()).padStart(2, "0");
+  return t.replace("YYYY", String(s)).replace("MM", a).replace("DD", c).replace("HH", o).replace("mm", h).replace("ss", g);
+}, qe = (e, t) => {
   if (typeof e != "string")
     throw new Error("Color must be a string.");
-  const i = e.trim().toLowerCase();
-  if (i.startsWith("#")) {
-    let p = i.slice(1);
-    if (p.length === 3 && (p = p[0] + p[0] + p[1] + p[1] + p[2] + p[2]), p.length !== 6)
+  const r = e.trim().toLowerCase();
+  if (r.startsWith("#")) {
+    let h = r.slice(1);
+    if (h.length === 3 && (h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]), h.length !== 6)
       throw new Error("Invalid HEX color format. Expected #RRGGBB or #RGB.");
-    const h = parseInt(p.slice(0, 2), 16), g = parseInt(p.slice(2, 4), 16), S = parseInt(p.slice(4, 6), 16);
-    if (isNaN(h) || isNaN(g) || isNaN(S))
+    const g = parseInt(h.slice(0, 2), 16), y = parseInt(h.slice(2, 4), 16), R = parseInt(h.slice(4, 6), 16);
+    if (isNaN(g) || isNaN(y) || isNaN(R))
       throw new Error("Invalid characters in HEX color value.");
-    return `rgba(${h}, ${g}, ${S}, ${t})`;
+    return `rgba(${g}, ${y}, ${R}, ${t})`;
   }
-  const l = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/, m = i.match(l);
-  if (m) {
-    const p = parseInt(m[1], 10), h = parseInt(m[2], 10), g = parseInt(m[3], 10);
-    if (p < 0 || p > 255 || h < 0 || h > 255 || g < 0 || g > 255)
+  const s = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/, a = r.match(s);
+  if (a) {
+    const h = parseInt(a[1], 10), g = parseInt(a[2], 10), y = parseInt(a[3], 10);
+    if (h < 0 || h > 255 || g < 0 || g > 255 || y < 0 || y > 255)
       throw new Error("Invalid RGB color value. Each component must be between 0 and 255.");
-    return `rgba(${p}, ${h}, ${g}, ${t})`;
+    return `rgba(${h}, ${g}, ${y}, ${t})`;
   }
-  const y = /^rgba\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*([0-9.]+)\s*\)$/, o = i.match(y);
+  const c = /^rgba\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*([0-9.]+)\s*\)$/, o = r.match(c);
   if (o) {
-    const p = parseInt(o[1], 10), h = parseInt(o[2], 10), g = parseInt(o[3], 10);
-    if (p < 0 || p > 255 || h < 0 || h > 255 || g < 0 || g > 255)
+    const h = parseInt(o[1], 10), g = parseInt(o[2], 10), y = parseInt(o[3], 10);
+    if (h < 0 || h > 255 || g < 0 || g > 255 || y < 0 || y > 255)
       throw new Error("Invalid RGBA color value. RGB components must be between 0 and 255.");
-    return `rgba(${p}, ${h}, ${g}, ${t})`;
+    return `rgba(${h}, ${g}, ${y}, ${t})`;
   }
   throw new Error(
     "Unsupported color format. Please use HEX (#RRGGBB, #RGB), RGB (rgb(r,g,b)), or RGBA (rgba(r,g,b,a))."
   );
-}, Ae = (e) => {
+}, Ye = (e) => {
   if (!e)
     return "";
-  const [t, i] = e.split("@");
-  return t.length <= 2 ? t[0] + "*".repeat(t.length - 1) + "@" + i : t[0] + "*".repeat(t.length - 2) + t[t.length - 1] + "@" + i;
-}, Ne = (e) => e ? "/".endsWith("/") ? e.startsWith("/") ? "/" + e.substring(1) : "/" + e : e.startsWith("/") ? "/" + e : "//" + e : "/", Ie = (e) => {
+  const [t, r] = e.split("@");
+  return t.length <= 2 ? t[0] + "*".repeat(t.length - 1) + "@" + r : t[0] + "*".repeat(t.length - 2) + t[t.length - 1] + "@" + r;
+}, We = (e) => e ? "/".endsWith("/") ? e.startsWith("/") ? "/" + e.substring(1) : "/" + e : e.startsWith("/") ? "/" + e : "//" + e : "/", Je = (e) => {
   const t = ["of", "the", "and", "in", "on", "at", "to", "for"];
-  return e.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase().split(/\s+/).map((i, l) => l !== 0 && t.includes(i) ? i : i.charAt(0).toUpperCase() + i.slice(1)).join(" ");
-}, ve = (e, t, i) => {
+  return e.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase().split(/\s+/).map((r, s) => s !== 0 && t.includes(r) ? r : r.charAt(0).toUpperCase() + r.slice(1)).join(" ");
+}, He = (e, t, r) => {
   if (e === void 0 && t === void 0) return !0;
   if (e === void 0 || t === void 0 || e.length !== t.length) return !1;
-  const l = new Array(t.length).fill(!1);
-  for (const m of e) {
-    let y = !1;
+  const s = new Array(t.length).fill(!1);
+  for (const a of e) {
+    let c = !1;
     for (let o = 0; o < t.length; o++)
-      if (!l[o] && i(m, t[o])) {
-        l[o] = !0, y = !0;
+      if (!s[o] && r(a, t[o])) {
+        s[o] = !0, c = !0;
         break;
       }
-    if (!y) return !1;
+    if (!c) return !1;
   }
   return !0;
 };
-function xe(e) {
+function Ve(e) {
   try {
     return { parsed: JSON.parse(e), isJSON: !0 };
   } catch {
     return { parsed: null, isJSON: !1 };
   }
 }
-const ne = 2;
-function oe(e) {
+const fe = 2;
+function le(e) {
   if (!e || typeof e != "object" || Array.isArray(e)) return null;
-  const t = e, i = t.default;
-  return i && typeof i == "object" && !Array.isArray(i) ? i : "default" in t && Object.keys(t).every((l) => l === "default" || l === "__esModule") ? null : t;
+  const t = e, r = t.default;
+  return r && typeof r == "object" && !Array.isArray(r) ? r : "default" in t && Object.keys(t).every((s) => s === "default" || s === "__esModule") ? null : t;
 }
-function R(e) {
+function S(e) {
   return !!e && typeof e == "object" && !Array.isArray(e) && Object.keys(e).length > 0;
 }
-function se(e, t) {
+function de(e, t) {
   if (e.length === 1) return { [e[0]]: t };
-  const i = {};
-  for (const l of e) {
-    const m = t[l];
-    m && typeof m == "object" && !Array.isArray(m) && (i[l] = m);
+  const r = {};
+  for (const s of e) {
+    const a = t[s];
+    a && typeof a == "object" && !Array.isArray(a) && (r[s] = a);
   }
-  return i;
+  return r;
 }
-function ie() {
+function pe() {
   let e = () => {
   };
-  return { promise: new Promise((i) => {
-    e = i;
+  return { promise: new Promise((r) => {
+    e = r;
   }), resolve: e };
 }
-function ae(e) {
-  const { fallbackLng: t } = e, i = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Set(), m = /* @__PURE__ */ new Map();
-  let y = !1, o, p;
-  const h = /* @__PURE__ */ new Map(), g = /* @__PURE__ */ new Map();
-  let S = !1, I;
-  function N(r, n, s) {
-    if (S || r.includes(".") || !i.has(`${r}|${n}`) || R(o == null ? void 0 : o.getResourceBundle(r, n))) return !1;
-    const c = `${r}|${n}`, a = h.get(c);
-    return a ? a.push(s) : h.set(c, [s]), !0;
+function me(e) {
+  const { fallbackLng: t } = e, r = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Set(), a = /* @__PURE__ */ new Map();
+  let c = !1, o, h;
+  const g = /* @__PURE__ */ new Map(), y = /* @__PURE__ */ new Map();
+  let R = !1, T;
+  function O(n, i, u) {
+    if (R || n.includes(".") || !r.has(`${n}|${i}`) || S(o == null ? void 0 : o.getResourceBundle(n, i))) return !1;
+    const l = `${n}|${i}`, f = g.get(l);
+    return f ? f.push(u) : g.set(l, [u]), !0;
   }
-  function z(r, n) {
-    const s = I;
-    if (s)
-      for (const c of n) {
-        const a = `${r}|${c}`, u = h.get(a);
-        if (!(!u || u.length === 0)) {
-          h.delete(a);
-          for (const f of u)
-            f.kind === "bundle" ? s.addResourceBundle(r, c, f.resources, f.deep, f.overwrite, f.options) : f.kind === "resource" ? s.addResource(r, c, f.key, f.value, f.options) : s.addResources(r, c, f.resources);
+  function H(n, i) {
+    const u = T;
+    if (u)
+      for (const l of i) {
+        const f = `${n}|${l}`, d = g.get(f);
+        if (!(!d || d.length === 0)) {
+          g.delete(f);
+          for (const p of d)
+            p.kind === "bundle" ? u.addResourceBundle(n, l, p.resources, p.deep, p.overwrite, p.options) : p.kind === "resource" ? u.addResource(n, l, p.key, p.value, p.options) : u.addResources(n, l, p.resources);
         }
       }
   }
-  function _(r) {
-    const n = {
-      addResource: r.addResource.bind(r),
-      addResources: r.addResources.bind(r),
-      addResourceBundle: r.addResourceBundle.bind(r)
+  function V(n) {
+    const i = {
+      addResource: n.addResource.bind(n),
+      addResources: n.addResources.bind(n),
+      addResourceBundle: n.addResourceBundle.bind(n)
     };
-    I = n, r.addResource = (s, c, a, u, f) => N(s, c, { kind: "resource", key: a, value: u, options: f }) ? r : n.addResource(s, c, a, u, f), r.addResources = (s, c, a) => N(s, c, { kind: "resources", resources: a }) ? r : n.addResources(s, c, a), r.addResourceBundle = (s, c, a, u, f, b) => N(s, c, {
+    T = i, n.addResource = (u, l, f, d, p) => O(u, l, { kind: "resource", key: f, value: d, options: p }) ? n : i.addResource(u, l, f, d, p), n.addResources = (u, l, f) => O(u, l, { kind: "resources", resources: f }) ? n : i.addResources(u, l, f), n.addResourceBundle = (u, l, f, d, p, w) => O(u, l, {
       kind: "bundle",
-      resources: a,
-      deep: u,
-      overwrite: f,
-      options: b
-    }) ? r : n.addResourceBundle(s, c, a, u, f, b);
+      resources: f,
+      deep: d,
+      overwrite: p,
+      options: w
+    }) ? n : i.addResourceBundle(u, l, f, d, p, w);
   }
-  function Y(r, n) {
+  function X(n, i) {
     if (process.env.NODE_ENV === "production") return;
-    const s = `${r}|${n}`;
-    l.has(s) || (l.add(s), console.warn(`[i18n] No resource registered for "${r}" namespace "${n}".`));
+    const u = `${n}|${i}`;
+    s.has(u) || (s.add(u), console.warn(`[i18n] No resource registered for "${n}" namespace "${i}".`));
   }
-  function k(r, n) {
+  function x(n, i) {
     return (async () => {
-      let s;
-      for (let c = 0; c < ne; c += 1)
+      let u;
+      for (let l = 0; l < fe; l += 1)
         try {
-          const a = oe(await r());
-          if (!a) throw new Error("Invalid i18n resource");
-          const u = se(n, a);
-          if (n.length > 1 && Object.keys(u).length === 0)
+          const f = le(await n());
+          if (!f) throw new Error("Invalid i18n resource");
+          const d = de(i, f);
+          if (i.length > 1 && Object.keys(d).length === 0)
             throw new Error("Invalid i18n resource");
-          return u;
-        } catch (a) {
-          s = a;
+          return d;
+        } catch (f) {
+          u = f;
         }
-      throw s instanceof Error ? s : new Error(String(s));
+      throw u instanceof Error ? u : new Error(String(u));
     })();
   }
-  function P(r) {
-    if (r.pending) return r.pending;
-    const n = k(r.loader, r.namespaces);
-    return r.pending = n, n.catch(() => {
-      r.pending === n && (r.pending = void 0);
-    }), n;
+  function K(n) {
+    if (n.pending) return n.pending;
+    const i = x(n.loader, n.namespaces);
+    return n.pending = i, i.catch(() => {
+      n.pending === i && (n.pending = void 0);
+    }), i;
   }
-  function q(r) {
-    if (r.pending) return r.pending;
-    const n = k(r.loader, r.namespaces);
-    return r.pending = n, n.catch(() => {
-      r.pending === n && (r.pending = void 0);
-    }), n;
+  function Z(n) {
+    if (n.pending) return n.pending;
+    const i = x(n.loader, n.namespaces);
+    return n.pending = i, i.catch(() => {
+      n.pending === i && (n.pending = void 0);
+    }), i;
   }
-  async function D(r, n) {
-    const s = I;
-    if (!s || !o) return;
-    const c = /* @__PURE__ */ new Set();
-    for (const a of n) {
-      const u = g.get(`${r}|${a}`);
-      if (u) {
-        for (const f of u)
-          if (!c.has(f)) {
-            c.add(f);
+  async function I(n, i) {
+    const u = T;
+    if (!u || !o) return;
+    const l = /* @__PURE__ */ new Set();
+    for (const f of i) {
+      const d = y.get(`${n}|${f}`);
+      if (d) {
+        for (const p of d)
+          if (!l.has(p)) {
+            l.add(p);
             try {
-              const b = await q(f);
-              for (const w of f.namespaces) {
-                const $ = b[w];
-                R($) && s.addResourceBundle(r, w, $, f.deep, f.overwrite, f.options);
+              const w = await Z(p);
+              for (const b of p.namespaces) {
+                const A = w[b];
+                S(A) && u.addResourceBundle(n, b, A, p.deep, p.overwrite, p.options);
               }
-            } catch (b) {
-              const w = b instanceof Error ? b : new Error(String(b));
-              console.error(`[i18n] Failed to apply overlay for "${r}" namespace "${a}".`, w);
+            } catch (w) {
+              const b = w instanceof Error ? w : new Error(String(w));
+              console.error(`[i18n] Failed to apply overlay for "${n}" namespace "${f}".`, b);
             }
           }
       }
     }
   }
-  function W(r, n, s, c) {
+  function Q(n, i, u, l) {
     if (o) {
-      S = !0;
+      R = !0;
       try {
-        for (const a of s.namespaces) {
-          if (a === n) continue;
-          const u = c[a];
-          !R(u) || R(o.getResourceBundle(r, a)) || o.addResourceBundle(r, a, u, !0, !0);
+        for (const f of u.namespaces) {
+          if (f === i) continue;
+          const d = l[f];
+          !S(d) || S(o.getResourceBundle(n, f)) || o.addResourceBundle(n, f, d, !0, !0);
         }
       } finally {
-        S = !1;
+        R = !1;
       }
     }
   }
-  function L(r, n, s) {
-    const c = i.get(`${r}|${n}`);
-    if (!c) {
-      Y(r, n), s(null, null);
+  function M(n, i, u) {
+    const l = r.get(`${n}|${i}`);
+    if (!l) {
+      X(n, i), u(null, null);
       return;
     }
-    P(c).then(
-      async (a) => {
-        W(r, n, c, a);
-        const u = a[n], f = I;
-        if (f && o && R(u) && !R(o.getResourceBundle(r, n))) {
-          S = !0;
+    K(l).then(
+      async (f) => {
+        Q(n, i, l, f);
+        const d = f[i], p = T;
+        if (p && o && S(d) && !S(o.getResourceBundle(n, i))) {
+          R = !0;
           try {
-            f.addResourceBundle(r, n, u, !0, !0);
+            p.addResourceBundle(n, i, d, !0, !0);
           } finally {
-            S = !1;
+            R = !1;
           }
         }
-        await D(r, c.namespaces), z(r, c.namespaces);
-        const b = o == null ? void 0 : o.getResourceBundle(r, n);
-        s(null, R(b) ? b : R(u) ? u : null);
+        await I(n, l.namespaces), H(n, l.namespaces);
+        const w = o == null ? void 0 : o.getResourceBundle(n, i);
+        u(null, S(w) ? w : S(d) ? d : null);
       },
-      (a) => {
-        const u = a instanceof Error ? a : new Error(String(a));
-        console.error(`[i18n] Failed to load "${r}" namespace "${n}".`, u), s(u, {});
+      (f) => {
+        const d = f instanceof Error ? f : new Error(String(f));
+        console.error(`[i18n] Failed to load "${n}" namespace "${i}".`, d), u(d, {});
       }
     );
   }
-  function H() {
-    y || (y = !0, queueMicrotask(() => {
-      m.clear(), y = !1;
+  function ee() {
+    c || (c = !0, queueMicrotask(() => {
+      a.clear(), c = !1;
     }));
   }
-  function V(r, n, s, c) {
-    r.resolve(!n && R(s)), c(n, s);
+  function te(n, i, u, l) {
+    n.resolve(!i && S(u)), l(i, u);
   }
-  const J = {
+  const re = {
     type: "backend",
     init() {
     },
-    read(r, n, s) {
-      if (H(), r === t) {
-        const a = m.get(n);
-        if (a) {
-          a.promise.then((f) => {
-            f ? s(null, null) : L(r, n, s);
+    read(n, i, u) {
+      if (ee(), n === t) {
+        const f = a.get(i);
+        if (f) {
+          f.promise.then((p) => {
+            p ? u(null, null) : M(n, i, u);
           });
           return;
         }
-        const u = p || (o == null ? void 0 : o.language);
-        if (u && u !== t && R(o == null ? void 0 : o.getResourceBundle(u, n))) {
-          s(null, null);
+        const d = h || (o == null ? void 0 : o.language);
+        if (d && d !== t && S(o == null ? void 0 : o.getResourceBundle(d, i))) {
+          u(null, null);
           return;
         }
       }
-      const c = ie();
-      r !== t && m.set(n, c), L(r, n, (a, u) => V(c, a, u, s));
+      const l = pe();
+      n !== t && a.set(i, l), M(n, i, (f, d) => te(l, f, d, u));
     }
   };
-  function X(r, n, s, c, a, u) {
-    const f = typeof n == "string" ? [n] : [...n];
-    if (f.length === 0) return;
-    const b = f.filter((E) => i.has(`${r}|${E}`)), w = f.filter((E) => !i.has(`${r}|${E}`));
-    let $;
-    if (b.length > 0) {
+  function ne(n, i, u, l, f, d) {
+    const p = typeof i == "string" ? [i] : [...i];
+    if (p.length === 0) return;
+    const w = p.filter((E) => r.has(`${n}|${E}`)), b = p.filter((E) => !r.has(`${n}|${E}`));
+    let A;
+    if (w.length > 0) {
       const E = {
-        namespaces: b,
-        loader: s,
-        deep: c ?? !0,
-        overwrite: a ?? !1,
-        options: u
+        namespaces: w,
+        loader: u,
+        deep: l ?? !0,
+        overwrite: f ?? !1,
+        options: d
       };
-      for (const v of b) {
-        const x = `${r}|${v}`, U = g.get(x);
-        U ? U.push(E) : g.set(x, [E]);
+      for (const _ of w) {
+        const C = `${n}|${_}`, D = y.get(C);
+        D ? D.push(E) : y.set(C, [E]);
       }
-      if (o != null && o.isInitialized && o.language === r) {
-        const v = b.filter((x) => R(o == null ? void 0 : o.getResourceBundle(r, x)));
-        v.length > 0 && ($ = D(r, v));
+      if (o != null && o.isInitialized && o.language === n) {
+        const _ = w.filter((C) => S(o == null ? void 0 : o.getResourceBundle(n, C)));
+        _.length > 0 && (A = I(n, _));
       }
     }
-    if (w.length === 0) return $;
-    const K = { namespaces: w, loader: s };
-    for (const E of w)
-      i.set(`${r}|${E}`, K);
-    if (!(o != null && o.isInitialized) || o.language !== r) return $;
-    const O = o.options.ns, Q = typeof O == "string" ? [O] : O ?? [], T = w.filter((E) => Q.includes(E) ? !R(o == null ? void 0 : o.getResourceBundle(r, E)) : !1);
-    return T.length === 0 || o.reloadResources([r], T), $;
+    if (b.length === 0) return A;
+    const se = { namespaces: b, loader: u };
+    for (const E of b)
+      r.set(`${n}|${E}`, se);
+    if (!(o != null && o.isInitialized) || o.language !== n) return A;
+    const L = o.options.ns, ie = typeof L == "string" ? [L] : L ?? [], B = b.filter((E) => ie.includes(E) ? !S(o == null ? void 0 : o.getResourceBundle(n, E)) : !1);
+    return B.length === 0 || o.reloadResources([n], B), A;
   }
-  function Z(r) {
-    o = r, r.on("languageChanging", (s) => {
-      s && (p = s);
+  function oe(n) {
+    o = n, n.on("languageChanging", (u) => {
+      u && (h = u);
     });
-    const n = r.init.bind(r);
-    r.init = ((...s) => {
-      const c = n(...s);
-      return _(r), c;
+    const i = n.init.bind(n);
+    n.init = ((...u) => {
+      const l = i(...u);
+      return V(n), l;
     });
   }
-  return { backend: J, register: X, bind: Z };
+  return { backend: re, register: ne, bind: oe };
 }
-const C = "en-US", { backend: ce, register: d, bind: ue } = ae({ fallbackLng: C });
-ue(j);
-const A = ["translation", "common", "inbox", "task"];
-d("zh-CN", A, () => import("./i18n-zh-CN-shell.js"));
-d("en-US", A, () => import("./i18n-en-US-shell.js"));
-d("de-DE", A, () => import("./i18n-de-DE-shell.js"));
-d("es-ES", A, () => import("./i18n-es-ES-shell.js"));
-d("fr-FR", A, () => import("./i18n-fr-FR-shell.js"));
-d("ar-AE", A, () => import("./i18n-ar-AE-shell.js"));
-d("sv-SE", A, () => import("./i18n-sv-SE-shell.js"));
-d("zh-CN", "authorization", () => import("./i18n-zh-CN-authorization.js"));
-d("en-US", "authorization", () => import("./i18n-en-US-authorization.js"));
-d("de-DE", "authorization", () => import("./i18n-de-DE-authorization.js"));
-d("es-ES", "authorization", () => import("./i18n-es-ES-authorization.js"));
-d("fr-FR", "authorization", () => import("./i18n-fr-FR-authorization.js"));
-d("ar-AE", "authorization", () => import("./i18n-ar-AE-authorization.js"));
-d("sv-SE", "authorization", () => import("./i18n-sv-SE-authorization.js"));
-d("zh-CN", "system", () => import("./i18n-zh-CN-system.js"));
-d("en-US", "system", () => import("./i18n-en-US-system.js"));
-d("de-DE", "system", () => import("./i18n-de-DE-system.js"));
-d("es-ES", "system", () => import("./i18n-es-ES-system.js"));
-d("fr-FR", "system", () => import("./i18n-fr-FR-system.js"));
-d("ar-AE", "system", () => import("./i18n-ar-AE-system.js"));
-d("sv-SE", "system", () => import("./i18n-sv-SE-system.js"));
-d("zh-CN", "ai", () => import("./i18n-zh-CN-ai.js"));
-d("en-US", "ai", () => import("./i18n-en-US-ai.js"));
-d("de-DE", "ai", () => import("./i18n-de-DE-ai.js"));
-d("es-ES", "ai", () => import("./i18n-es-ES-ai.js"));
-d("fr-FR", "ai", () => import("./i18n-fr-FR-ai.js"));
-d("ar-AE", "ai", () => import("./i18n-ar-AE-ai.js"));
-d("sv-SE", "ai", () => import("./i18n-sv-SE-ai.js"));
-function Be(e, t, i, l, m, y) {
-  return d(e, t, i, l, m, y);
+const P = "en-US", { backend: he, register: m, bind: ge } = me({ fallbackLng: P });
+ge(F);
+const $ = ["translation", "common", "inbox", "task"];
+m("zh-CN", $, () => import("./i18n-zh-CN-shell.js"));
+m("en-US", $, () => import("./i18n-en-US-shell.js"));
+m("de-DE", $, () => import("./i18n-de-DE-shell.js"));
+m("es-ES", $, () => import("./i18n-es-ES-shell.js"));
+m("fr-FR", $, () => import("./i18n-fr-FR-shell.js"));
+m("ar-AE", $, () => import("./i18n-ar-AE-shell.js"));
+m("sv-SE", $, () => import("./i18n-sv-SE-shell.js"));
+m("zh-CN", "authorization", () => import("./i18n-zh-CN-authorization.js"));
+m("en-US", "authorization", () => import("./i18n-en-US-authorization.js"));
+m("de-DE", "authorization", () => import("./i18n-de-DE-authorization.js"));
+m("es-ES", "authorization", () => import("./i18n-es-ES-authorization.js"));
+m("fr-FR", "authorization", () => import("./i18n-fr-FR-authorization.js"));
+m("ar-AE", "authorization", () => import("./i18n-ar-AE-authorization.js"));
+m("sv-SE", "authorization", () => import("./i18n-sv-SE-authorization.js"));
+m("zh-CN", "system", () => import("./i18n-zh-CN-system.js"));
+m("en-US", "system", () => import("./i18n-en-US-system.js"));
+m("de-DE", "system", () => import("./i18n-de-DE-system.js"));
+m("es-ES", "system", () => import("./i18n-es-ES-system.js"));
+m("fr-FR", "system", () => import("./i18n-fr-FR-system.js"));
+m("ar-AE", "system", () => import("./i18n-ar-AE-system.js"));
+m("sv-SE", "system", () => import("./i18n-sv-SE-system.js"));
+m("zh-CN", "ai", () => import("./i18n-zh-CN-ai.js"));
+m("en-US", "ai", () => import("./i18n-en-US-ai.js"));
+m("de-DE", "ai", () => import("./i18n-de-DE-ai.js"));
+m("es-ES", "ai", () => import("./i18n-es-ES-ai.js"));
+m("fr-FR", "ai", () => import("./i18n-fr-FR-ai.js"));
+m("ar-AE", "ai", () => import("./i18n-ar-AE-ai.js"));
+m("sv-SE", "ai", () => import("./i18n-sv-SE-ai.js"));
+function Xe(e, t, r, s, a, c) {
+  return m(e, t, r, s, a, c);
 }
-j.use(te).use(ee).use(ce).init({
+F.use(ue).use(ae).use(he).init({
   ns: ["translation", "common"],
   defaultNS: "translation",
-  fallbackLng: C,
+  fallbackLng: P,
   // Do not also request the language subtag (`zh` for `zh-CN`).
   load: "currentOnly",
   partialBundledLanguages: !0,
@@ -360,8 +360,8 @@ j.use(te).use(ee).use(ce).init({
     useSuspense: !0
   }
 });
-async function fe(e, t) {
-  return B("/api/files", {
+async function ye(e, t) {
+  return N("/api/files", {
     method: "GET",
     params: {
       ...e
@@ -369,60 +369,280 @@ async function fe(e, t) {
     ...t || {}
   });
 }
-async function le(e, t, i) {
-  const l = new FormData();
-  return t && l.append("file", t), Object.keys(e).forEach((m) => {
-    const y = e[m];
-    y != null && (typeof y == "object" && !(y instanceof File) ? y instanceof Array ? y.forEach((o) => l.append(m, o || "")) : l.append(
-      m,
-      new Blob([JSON.stringify(y)], { type: "application/json" })
-    ) : l.append(m, y));
-  }), B("/api/files", {
+async function we(e, t, r) {
+  const s = new FormData();
+  return t && s.append("file", t), Object.keys(e).forEach((a) => {
+    const c = e[a];
+    c != null && (typeof c == "object" && !(c instanceof File) ? c instanceof Array ? c.forEach((o) => s.append(a, o || "")) : s.append(
+      a,
+      new Blob([JSON.stringify(c)], { type: "application/json" })
+    ) : s.append(a, c));
+  }), N("/api/files", {
     method: "POST",
-    data: l,
+    data: s,
     requestType: "form",
-    ...i || {}
+    ...r || {}
   });
 }
-async function de(e, t) {
-  const { fileKey: i, ...l } = e;
-  return B(`/api/files/${i}`, {
+async function Se(e, t) {
+  const { fileKey: r, ...s } = e;
+  return N(`/api/files/${r}`, {
     method: "GET",
-    params: { ...l },
+    params: { ...s },
     ...t || {}
   });
 }
-async function pe(e) {
-  return B("/api/statistics", {
+async function Ee(e) {
+  return N("/api/statistics", {
     method: "GET",
     ...e || {}
   });
 }
-const Oe = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const Ke = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  downloadFile: de,
-  getStatistics: pe,
-  listFiles: fe,
-  uploadFile: le
+  downloadFile: Se,
+  getStatistics: Ee,
+  listFiles: ye,
+  uploadFile: we
 }, Symbol.toStringTag, { value: "Module" }));
-function G(e) {
+function z(e) {
   const t = e.payload;
   return t && typeof t == "object" && !Array.isArray(t) ? t : {};
 }
-function ke(e, t) {
-  return e(`types.${t.type}`, { defaultValue: t.type, ...G(t) });
+function Ze(e, t) {
+  return e(`types.${t.type}`, { defaultValue: t.type, ...z(t) });
 }
-function De(e, t) {
-  return e(`typeDescriptions.${t.type}`, { defaultValue: "", ...G(t) });
+function Qe(e, t) {
+  return e(`typeDescriptions.${t.type}`, { defaultValue: "", ...z(t) });
 }
-function Le(e) {
+function et(e) {
   return !e.read_at;
 }
-const Te = {
+const v = "mcp_oauth_login_return", Re = 600 * 1e3;
+function be() {
+  var e;
+  return typeof window > "u" || !((e = window.location) != null && e.origin) ? null : window.location.origin;
+}
+function Ae() {
+  if (typeof sessionStorage > "u")
+    return null;
+  const e = sessionStorage.getItem(v);
+  if (!e)
+    return null;
+  try {
+    const t = JSON.parse(e);
+    return !t || typeof t.url != "string" || typeof t.ts != "number" ? null : t;
+  } catch {
+    return null;
+  }
+}
+function G(e, t = be()) {
+  if (!t)
+    return !1;
+  try {
+    const r = new URL(e, t);
+    return r.origin !== t || !r.pathname.includes("/mcp/oauth/authorize") ? !1 : !!r.searchParams.get("request_id");
+  } catch {
+    return !1;
+  }
+}
+function tt(e, t = Date.now()) {
+  if (typeof sessionStorage > "u" || !G(e))
+    return;
+  const r = { url: e, ts: t };
+  sessionStorage.setItem(v, JSON.stringify(r));
+}
+function $e(e = Date.now()) {
+  const t = Ae();
+  return t ? e - t.ts > Re || !G(t.url) ? (j(), null) : t.url : null;
+}
+function rt(e = Date.now()) {
+  const t = $e(e);
+  return j(), t;
+}
+function j() {
+  typeof sessionStorage > "u" || sessionStorage.removeItem(v);
+}
+function nt(e) {
+  return !!(e != null && e.mfa_enforced && !(e != null && e.mfa_enabled));
+}
+function ot(e) {
+  return (e == null ? void 0 : e.status) === "password_expired";
+}
+function Oe(e) {
+  var t, r, s;
+  if (e && typeof e == "object") {
+    const a = e;
+    if (a.isAxiosError || a.response) {
+      const o = (t = a.response) == null ? void 0 : t.data;
+      return {
+        code: (o == null ? void 0 : o.code) || String(((r = a.response) == null ? void 0 : r.status) || ""),
+        message: (o == null ? void 0 : o.err) || (o == null ? void 0 : o.error) || a.message || "Unknown error",
+        status: (s = a.response) == null ? void 0 : s.status
+      };
+    }
+    const c = e;
+    if (typeof c.message == "string")
+      return {
+        code: typeof c.code == "string" ? c.code : "",
+        message: c.message
+      };
+  }
+  return e instanceof Error ? { code: "", message: e.message } : { code: "", message: String(e) };
+}
+const Te = "mcpOAuth.selectedTools";
+function st(e, t) {
+  return `${e || ""}@${t || ""}`;
+}
+function q(e, t, r) {
+  return `${Te}:${e}:${t}:${r}`;
+}
+function it(e, t, r) {
+  if (!e || !t || t === "@" || !r)
+    return null;
+  try {
+    const s = localStorage.getItem(q(e, t, r));
+    if (!s)
+      return null;
+    const a = JSON.parse(s);
+    return !Array.isArray(a) || a.some((c) => typeof c != "string") ? null : a;
+  } catch {
+    return null;
+  }
+}
+function at(e, t, r, s) {
+  if (!(!e || !t || t === "@" || !r))
+    try {
+      localStorage.setItem(
+        q(e, t, r),
+        JSON.stringify(s)
+      );
+    } catch {
+    }
+}
+function ut(e, t) {
+  if (!t || t.length === 0)
+    return e;
+  const r = new Set(e), s = t.filter((a) => r.has(a));
+  return s.length > 0 ? s : e;
+}
+function ct(e) {
+  const t = Oe(e), r = t.message.toLowerCase();
+  return t.code === "E4041" || t.status === 404 || t.code === "404" ? "invalid_request" : r.includes("password expired") ? "password_expired" : r.includes("mfa is required") ? "mfa_required" : t.code === "E4011" || t.status === 401 && t.code !== "E4012" ? "unauthenticated" : "other";
+}
+const _e = {
+  username: { width: 148, ellipsis: !0 },
+  timestamp: { width: 178 },
+  operation: { minWidth: 200 },
+  userAgent: { width: 200, ellipsis: !0 },
+  ip: { width: 120, ellipsis: !0 },
+  status: { width: 80 },
+  details: { width: 64 }
+};
+function ft(e) {
+  const t = _e;
+  return (e ? t.username.width : 0) + t.timestamp.width + t.operation.minWidth + t.userAgent.width + t.ip.width + t.status.width + t.details.width;
+}
+function lt(e) {
+  if (e == null)
+    return "{}";
+  try {
+    return JSON.stringify(e, null, 2) ?? "{}";
+  } catch {
+    return "{}";
+  }
+}
+const Ce = /* @__PURE__ */ new Set(["ai:tool:call", "mcp:tool:call"]), Ne = ["服务账户", "工具集", "用户", "角色", "组织", "技能"], Le = ["username", "name", "full_name", "title"], Ue = [
+  "authorization:user:login",
+  "authorization:user:login_mfa",
+  "authorization:user:logout",
+  "authorization:user:change_password",
+  "authorization:user:reset_password",
+  "ai:tool:call",
+  "mcp:tool:call"
+];
+function Y(e, t, r) {
+  if (!e)
+    return t ?? "";
+  const s = e.replace(/:/g, ".");
+  return r(`action.${s}`, {
+    defaultValue: r(`permission.title.${s}`, { defaultValue: t ?? e })
+  });
+}
+function dt(e, t, r = "en-US") {
+  const s = Y(e.action, e.action_name, t);
+  if (e.action && Ce.has(e.action)) {
+    const a = ve(e);
+    return a ? t("auditLog.toolCall", { action: s, title: a, defaultValue: `${s}: ${a}` }) : s;
+  }
+  return Ie(s, xe(e.details), r);
+}
+function pt(e, t) {
+  const r = e == null ? void 0 : e.trim();
+  if (!r)
+    return;
+  const s = t.find((o) => o.value === r || o.label === r);
+  if (s)
+    return s.value;
+  const a = r.toLowerCase(), c = t.filter(
+    (o) => o.value.toLowerCase().includes(a) || o.label.toLowerCase().includes(a)
+  );
+  return c.length === 1 ? c[0].value : r;
+}
+function mt(e, t) {
+  const r = /* @__PURE__ */ new Set(), s = [], a = (c, o) => {
+    !c || r.has(c) || (r.add(c), s.push({
+      value: c,
+      label: Y(c, o, t)
+    }));
+  };
+  for (const c of Ue)
+    a(c);
+  for (const c of e ?? [])
+    for (const o of c.permissions ?? [])
+      a(o.code, o.name);
+  return s;
+}
+function ve(e) {
+  var s;
+  const t = W((s = e.details) == null ? void 0 : s.request), r = U(t, "display_title");
+  return r || U(t, "tool_name");
+}
+function xe(e) {
+  for (const t of [e == null ? void 0 : e.new_data, e == null ? void 0 : e.old_data, e == null ? void 0 : e.request]) {
+    const r = W(t);
+    for (const s of Le) {
+      const a = U(r, s);
+      if (a)
+        return a;
+    }
+  }
+  return "";
+}
+function Ie(e, t, r) {
+  if (!t)
+    return e;
+  if (r.toLowerCase().startsWith("zh")) {
+    for (const s of Ne)
+      if (e.endsWith(s) && e.length > s.length)
+        return `${e.slice(0, -s.length)} ${t} ${s}`;
+    return `${e}：${t}`;
+  }
+  return `${e}: ${t}`;
+}
+function W(e) {
+  if (!(!e || typeof e != "object" || Array.isArray(e)))
+    return e;
+}
+function U(e, t) {
+  const r = e == null ? void 0 : e[t];
+  return typeof r == "string" ? r.trim() : "";
+}
+const ht = {
   DEFAULT_CURRENT: 1,
   DEFAULT_PAGE_SIZE: 10
 };
-function me(e) {
+function Me(e) {
   const t = document.createElement("textarea");
   t.value = e, t.setAttribute("readonly", ""), t.style.position = "fixed", t.style.top = "0", t.style.left = "0", t.style.width = "1px", t.style.height = "1px", t.style.opacity = "0", document.body.appendChild(t), t.focus(), t.select(), t.setSelectionRange(0, e.length);
   try {
@@ -431,7 +651,7 @@ function me(e) {
     document.body.removeChild(t);
   }
 }
-async function Ue(e) {
+async function gt(e) {
   var t;
   if (window.isSecureContext && ((t = navigator.clipboard) != null && t.writeText))
     try {
@@ -439,18 +659,18 @@ async function Ue(e) {
       return;
     } catch {
     }
-  if (!me(e))
+  if (!Me(e))
     throw new Error("Failed to copy text");
 }
-function ye(e) {
+function Be(e) {
   try {
-    const t = re(e);
+    const t = ce(e);
     return t && typeof t == "object" && !Array.isArray(t) ? t : {};
   } catch (t) {
     return console.error(t), {};
   }
 }
-function M(e) {
+function J(e) {
   if (e == null) return "";
   if (typeof e == "string") return e;
   if (typeof e == "number" || typeof e == "boolean" || typeof e == "bigint")
@@ -458,7 +678,7 @@ function M(e) {
   if (e instanceof Date)
     return e.toISOString();
   if (Array.isArray(e))
-    return e.map((t) => M(t)).join(", ");
+    return e.map((t) => J(t)).join(", ");
   if (typeof e == "object")
     try {
       return JSON.stringify(e);
@@ -467,41 +687,59 @@ function M(e) {
     }
   return String(e);
 }
-function F(e) {
-  return M(e).replace(/\|/g, "\\|").replace(/\n/g, " ");
+function k(e) {
+  return J(e).replace(/\|/g, "\\|").replace(/\n/g, " ");
 }
-function Fe(e) {
+function yt(e) {
   if (typeof e != "string" || !e.trim()) return e;
   const t = e.trimStart();
   if (!t.startsWith("---")) return e;
-  const i = t.slice(3), l = i.indexOf(`
+  const r = t.slice(3), s = r.indexOf(`
 ---`);
-  if (l === -1) return e;
-  const m = i.slice(0, l).trim(), y = i.slice(l + 4).trimStart(), o = ye(m), p = Object.keys(o);
-  if (p.length === 0) return e;
-  const h = "| Field | Value |", g = "| --- | --- |", S = p.map((N) => "| " + F(N) + " | " + F(o[N]) + " |").join(`
+  if (s === -1) return e;
+  const a = r.slice(0, s).trim(), c = r.slice(s + 4).trimStart(), o = Be(a), h = Object.keys(o);
+  if (h.length === 0) return e;
+  const g = "| Field | Value |", y = "| --- | --- |", R = h.map((O) => "| " + k(O) + " | " + k(o[O]) + " |").join(`
 `);
-  return h + `
-` + g + `
-` + S + `
+  return g + `
+` + y + `
+` + R + `
 
-` + y;
+` + c;
 }
 export {
-  Te as P,
-  Le as a,
-  De as b,
-  ke as c,
-  Ue as d,
-  Oe as e,
-  we as f,
-  Ne as g,
-  $e as h,
-  ve as i,
-  Se as j,
-  Fe as k,
-  xe as l,
-  Ae as m,
-  Be as r,
-  Ie as t
+  _e as A,
+  st as B,
+  it as C,
+  ut as D,
+  at as E,
+  Ge as F,
+  yt as G,
+  ht as P,
+  et as a,
+  Qe as b,
+  Ze as c,
+  lt as d,
+  mt as e,
+  je as f,
+  We as g,
+  dt as h,
+  He as i,
+  ft as j,
+  gt as k,
+  Ke as l,
+  Je as m,
+  Xe as n,
+  qe as o,
+  $e as p,
+  Ye as q,
+  pt as r,
+  rt as s,
+  Ve as t,
+  nt as u,
+  tt as v,
+  ot as w,
+  j as x,
+  ct as y,
+  Oe as z
 };

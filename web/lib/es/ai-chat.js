@@ -1,23 +1,23 @@
-var Bt = Object.defineProperty;
-var Nt = (r, s, d) => s in r ? Bt(r, s, { enumerable: !0, configurable: !0, writable: !0, value: d }) : r[s] = d;
-var ke = (r, s, d) => Nt(r, typeof s != "symbol" ? s + "" : s, d);
+var zt = Object.defineProperty;
+var Bt = (r, s, d) => s in r ? zt(r, s, { enumerable: !0, configurable: !0, writable: !0, value: d }) : r[s] = d;
+var Se = (r, s, d) => Bt(r, typeof s != "symbol" ? s + "" : s, d);
 import { j as m, l as Et, m as qt, n as Ot } from "./vendor.js";
-import { a as V } from "./index.js";
-import { PlusOutlined as ot, ReloadOutlined as Kt, DeleteOutlined as Vt, HistoryOutlined as Ut, CloseOutlined as Gt } from "@ant-design/icons";
-import { Conversations as Jt, XProvider as Wt, Bubble as Xt, Mermaid as Yt, CodeHighlighter as Qt } from "@ant-design/x";
+import { a as K } from "./index.js";
+import { PlusOutlined as st, ReloadOutlined as Kt, DeleteOutlined as Vt, HistoryOutlined as Ut, CloseOutlined as Wt } from "@ant-design/icons";
+import { Conversations as Xt, XProvider as Gt, Bubble as Jt, Mermaid as Yt, CodeHighlighter as Qt } from "@ant-design/x";
 import { useXConversations as Zt, useXChat as en, XRequest as tn, AbstractChatProvider as nn } from "@ant-design/x-sdk";
-import { XMarkdown as at } from "@ant-design/x-markdown";
-import { useRequest as X } from "ahooks";
-import { App as sn, Button as je, Spin as be, Space as rt, Radio as on, Tooltip as Ee, Dropdown as an, Flex as it } from "antd";
+import { XMarkdown as ot } from "@ant-design/x-markdown";
+import { useRequest as J } from "ahooks";
+import { App as sn, Button as Ie, Spin as ye, Space as at, Radio as on, Tooltip as Be, Dropdown as an, Flex as rt } from "antd";
 import { createStyles as rn, useThemeMode as ln } from "antd-style";
-import cn, { useEffect as k, useMemo as U, useState as ge, useRef as T, useCallback as j } from "react";
-import { useTranslation as lt } from "react-i18next";
-import qe from "dayjs";
+import cn, { useEffect as I, useMemo as V, useState as he, useRef as R, useCallback as k } from "react";
+import { useTranslation as it } from "react-i18next";
+import Ee from "dayjs";
 import { d as dn, b as un, n as fn } from "./contexts.js";
-import ct from "classnames";
-import { s as Oe, t as mn, u as dt, v as pn, w as gn, C as hn, x as bn, E as yn, y as ut, z as ft, B as _n, F as xn, G as vn } from "./components.js";
-import { o as Cn, a as Sn } from "./highlighter.js";
-const bt = rn(({ token: r, css: s }) => ({
+import lt from "classnames";
+import { G as qe, K as mn, N as ct, Q as gn, V as pn, X as hn, Y as bn, Z as yn, _ as dt, $ as ut, a0 as _n, a1 as xn, a2 as vn } from "./components.js";
+import { o as Cn, a as wn } from "./highlighter.js";
+const ht = rn(({ token: r, css: s }) => ({
   layoutSelector: s`
       flex: none;
     `,
@@ -35,8 +35,11 @@ const bt = rn(({ token: r, css: s }) => ({
     `,
   classicLayout: s`
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       height: 70vh;
       display: flex;
+      overflow: hidden;
       background: ${r.colorBgContainer};
       font-family: AlibabaPuHuiTi, ${r.fontFamily}, sans-serif;
     `,
@@ -92,7 +95,10 @@ const bt = rn(({ token: r, css: s }) => ({
     `,
   chat: s`
       height: 100%;
-      width: 100%;
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+      overflow: hidden;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
@@ -113,6 +119,7 @@ const bt = rn(({ token: r, css: s }) => ({
     `,
   chatList: s`
       flex: 1;
+      min-width: 0;
       overflow: auto;
       .ant-spin-nested-loading{
         height: 100%;
@@ -121,6 +128,29 @@ const bt = rn(({ token: r, css: s }) => ({
         }
       }
       .ant-bubble-list{
+        .ant-bubble {
+          max-width: 100%;
+        }
+        .ant-bubble-body,
+        .ant-bubble-content {
+          max-width: 100%;
+          min-width: 0;
+        }
+        .ant-bubble-content {
+          overflow-x: auto;
+        }
+        .ant-bubble-content .x-markdown,
+        .ant-bubble-content .ant-codeHighlighter,
+        .ant-bubble-content .ant-mermaid,
+        .ant-bubble-content pre {
+          max-width: 100%;
+          min-width: 0;
+        }
+        .ant-bubble-content .ant-codeHighlighter-code,
+        .ant-bubble-content pre,
+        .ant-bubble-content .ant-codeHighlighter pre {
+          overflow-x: auto;
+        }
         .ant-bubble.ant-bubble-start{
           padding-inline-end: 10%;
         }
@@ -208,7 +238,7 @@ const bt = rn(({ token: r, css: s }) => ({
       color: ${r.colorText};
     `
 }));
-function wn(r) {
+function Sn(r) {
   if (r == null || typeof r != "object")
     return;
   const s = r;
@@ -247,7 +277,7 @@ function wn(r) {
     selected_option_id: typeof s.selected_option_id == "string" ? s.selected_option_id : ""
   };
 }
-function mt(r) {
+function ft(r) {
   const s = r;
   if (s == null || typeof s != "object")
     return;
@@ -256,43 +286,43 @@ function mt(r) {
     return;
   const o = [];
   for (const i of d) {
-    const c = wn(i);
+    const c = Sn(i);
     c && o.push(c);
   }
   return o.length > 0 ? o : void 0;
 }
-function yt(r) {
+function bt(r) {
   return !!(r != null && r.some((s) => s.status === "pending"));
 }
-function Ae(r) {
+function Re(r) {
   return (r ?? []).filter((s) => s.status === "pending");
 }
 function In(r, s) {
   var i;
-  if (!yt(s))
+  if (!bt(s))
     return;
   const d = new Set(s.map((c) => c.tool_call_id)), o = [];
   for (const c of r ?? []) {
-    const p = (i = c == null ? void 0 : c.function) == null ? void 0 : i.name;
-    !(c != null && c.id) || !p || !p.startsWith("ui_") || p === "ui_choose" || d.has(c.id) || o.push({
+    const g = (i = c == null ? void 0 : c.function) == null ? void 0 : i.name;
+    !(c != null && c.id) || !g || !g.startsWith("ui_") || g === "ui_choose" || d.has(c.id) || o.push({
       id: c.id,
-      name: p,
+      name: g,
       arguments: typeof c.function.arguments == "string" ? c.function.arguments : "",
       hitlFromHistory: !0
     });
   }
   return o.length > 0 ? o : void 0;
 }
-function _t(r) {
+function yt(r) {
   return !!r && (r === "ui_choose" || r.startsWith("ui_"));
 }
-function xt(r) {
+function _t(r) {
   return !!r && r.kind === "approval" && r.status === "decided" && r.selected_option_id === "approve";
 }
-function pt(r, s) {
+function mt(r, s) {
   const d = new Set(s), o = [];
   for (const i of r ?? [])
-    !d.has(i.tool_call_id) || !xt(i) || !i.tool_name || o.push({
+    !d.has(i.tool_call_id) || !_t(i) || !i.tool_name || o.push({
       id: i.tool_call_id,
       name: i.tool_name,
       arguments: i.arguments || "",
@@ -302,18 +332,18 @@ function pt(r, s) {
 }
 function kn(r, s) {
   var i, c;
-  const d = new Map((s ?? []).map((p) => [p.tool_call_id, p])), o = [];
-  for (const p of r ?? []) {
-    const v = (i = p == null ? void 0 : p.function) == null ? void 0 : i.name;
-    if (!(p != null && p.id) || !v || _t(v))
+  const d = new Map((s ?? []).map((g) => [g.tool_call_id, g])), o = [];
+  for (const g of r ?? []) {
+    const S = (i = g == null ? void 0 : g.function) == null ? void 0 : i.name;
+    if (!(g != null && g.id) || !S || yt(S))
       continue;
-    const Y = d.get(p.id);
-    Y && !xt(Y) || o.push({
-      id: p.id,
-      name: v,
-      arguments: typeof ((c = p.function) == null ? void 0 : c.arguments) == "string" ? p.function.arguments : "",
+    const U = d.get(g.id);
+    U && !_t(U) || o.push({
+      id: g.id,
+      name: S,
+      arguments: typeof ((c = g.function) == null ? void 0 : c.arguments) == "string" ? g.function.arguments : "",
       status: "completed",
-      title: p.title || void 0
+      title: g.title || void 0
     });
   }
   return o;
@@ -323,20 +353,20 @@ function jn(r) {
   const s = [];
   for (const i of r ?? []) {
     const c = (d = i == null ? void 0 : i.function) == null ? void 0 : d.name;
-    if (!(i != null && i.id) || !c || _t(c))
+    if (!(i != null && i.id) || !c || yt(c))
       continue;
-    const p = i.status === "pending" || i.status === "running" || i.status === "failed" || i.status === "completed" ? i.status : "running";
+    const g = i.status === "pending" || i.status === "running" || i.status === "failed" || i.status === "completed" ? i.status : "running";
     s.push({
       id: i.id,
       name: c,
       arguments: typeof ((o = i.function) == null ? void 0 : o.arguments) == "string" ? i.function.arguments : "",
-      status: p,
+      status: g,
       title: i.title || void 0
     });
   }
   return s;
 }
-function Te(r, s) {
+function je(r, s) {
   const d = [...r ?? []];
   for (const o of s) {
     const i = d.findIndex((c) => c.id === o.id);
@@ -366,8 +396,8 @@ function gt(r) {
     for (const s of r.attachments)
       s.previewUrl && URL.revokeObjectURL(s.previewUrl);
 }
-let he = !1;
-const vt = {
+let be = !1;
+const xt = {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onChunk: (r) => {
   }
@@ -383,11 +413,11 @@ function An(r, s, d) {
     };
   });
 }
-class Ct extends Error {
+class vt extends Error {
   constructor(d, o, i) {
     super(d);
-    ke(this, "buffer");
-    ke(this, "code");
+    Se(this, "buffer");
+    Se(this, "code");
     this.buffer = o, this.code = i;
   }
 }
@@ -403,7 +433,7 @@ function Ln(r) {
 class Fn extends nn {
   constructor() {
     super(...arguments);
-    ke(this, "conversationKey", "");
+    Se(this, "conversationKey", "");
   }
   transformParams(d, o) {
     if (typeof d != "object")
@@ -429,10 +459,10 @@ class Fn extends nn {
         role: "assistant",
         status: c
       };
-    c === "updating" && vt.onChunk(this.conversationKey);
-    let p;
+    c === "updating" && xt.onChunk(this.conversationKey);
+    let g;
     try {
-      p = JSON.parse(i.data);
+      g = JSON.parse(i.data);
     } catch {
       return {
         ...o,
@@ -441,67 +471,67 @@ class Fn extends nn {
         status: c
       };
     }
-    const v = p.message_id === (o == null ? void 0 : o.messageId) ? `${(o == null ? void 0 : o.content) || ""}${p.content || ""}` : p.content || "";
-    switch (p.event_type) {
+    const S = g.message_id === (o == null ? void 0 : o.messageId) ? `${(o == null ? void 0 : o.content) || ""}${g.content || ""}` : g.content || "";
+    switch (g.event_type) {
       case "tool_call":
         return {
           ...o,
-          content: v,
+          content: S,
           role: "assistant",
-          messageId: p.message_id,
-          toolCalls: he ? Te(o == null ? void 0 : o.toolCalls, jn(p.tool_calls)) : o == null ? void 0 : o.toolCalls,
+          messageId: g.message_id,
+          toolCalls: be ? je(o == null ? void 0 : o.toolCalls, jn(g.tool_calls)) : o == null ? void 0 : o.toolCalls,
           status: c
         };
       case "content":
         return {
           ...o,
-          content: v,
+          content: S,
           role: "assistant",
-          messageId: p.message_id,
+          messageId: g.message_id,
           status: c
         };
       case "error":
         return {
           ...o,
-          content: v,
+          content: S,
           role: "assistant",
-          error: p.content,
-          messageId: p.message_id,
+          error: g.content,
+          messageId: g.message_id,
           status: c
         };
       case "client_tool_pending":
         return {
           ...o,
-          content: v || "",
+          content: S || "",
           role: "assistant",
-          pendingClientToolCalls: p.client_tool_calls,
-          messageId: p.message_id,
+          pendingClientToolCalls: g.client_tool_calls,
+          messageId: g.message_id,
           status: c
         };
       case "hitl_pending":
         return {
           ...o,
-          content: v || "",
+          content: S || "",
           role: "assistant",
-          pendingClientToolCalls: p.client_tool_calls,
-          hitlCards: p.hitl_cards,
-          toolCalls: Rn(o == null ? void 0 : o.toolCalls, p.hitl_cards),
-          messageId: p.message_id,
+          pendingClientToolCalls: g.client_tool_calls,
+          hitlCards: g.hitl_cards,
+          toolCalls: Rn(o == null ? void 0 : o.toolCalls, g.hitl_cards),
+          messageId: g.message_id,
           status: c
         };
       default:
         return {
           ...o,
-          content: v || (o == null ? void 0 : o.content) || "",
+          content: S || (o == null ? void 0 : o.content) || "",
           role: "assistant",
-          messageId: p.message_id || (o == null ? void 0 : o.messageId),
+          messageId: g.message_id || (o == null ? void 0 : o.messageId),
           status: c
         };
     }
   }
 }
-const ht = /* @__PURE__ */ new Map(), Dn = (r) => {
-  let s = ht.get(r);
+const pt = /* @__PURE__ */ new Map(), Hn = (r) => {
+  let s = pt.get(r);
   return s || (s = new Fn({
     request: tn(
       `/api/ai/chat/sessions/${r}`,
@@ -509,13 +539,13 @@ const ht = /* @__PURE__ */ new Map(), Dn = (r) => {
         manual: !0,
         middlewares: {
           onRequest: async (d, o) => {
-            const i = localStorage.getItem("orgID"), { sessionId: c } = o.params ?? {}, p = {
+            const i = localStorage.getItem("orgID"), { sessionId: c } = o.params ?? {}, g = {
               ...o.headers,
               "Accept-Language": localStorage.getItem("i18nextLng") || "en-US",
               Authorization: `Bearer ${localStorage.getItem("token")}`,
               ...i ? { "X-Scope-OrgID": i } : {}
             };
-            return [c ? `/api/ai/chat/sessions/${c}` : d, { ...o, headers: p }];
+            return [c ? `/api/ai/chat/sessions/${c}` : d, { ...o, headers: g }];
           },
           onResponse: async (d) => {
             if (d.ok)
@@ -526,15 +556,15 @@ const ht = /* @__PURE__ */ new Map(), Dn = (r) => {
               typeof c.err == "string" && c.err && (o = c.err), typeof c.code == "string" && (i = c.code);
             } catch {
             }
-            throw i === "E4001" ? new Ct(o, [], i) : new Error(o);
+            throw i === "E4001" ? new vt(o, [], i) : new Error(o);
           }
         }
       }
     )
-  }), ht.set(r, s)), s.conversationKey = r, s;
-}, Hn = (r) => {
-  var p;
-  const { className: s, children: d } = r, o = ((p = s == null ? void 0 : s.match(/language-(\w+)/)) == null ? void 0 : p[1]) || "", { isDarkMode: i } = ln(), c = i ? Cn : Sn;
+  }), pt.set(r, s)), s.conversationKey = r, s;
+}, Dn = (r) => {
+  var g;
+  const { className: s, children: d } = r, o = ((g = s == null ? void 0 : s.match(/language-(\w+)/)) == null ? void 0 : g[1]) || "", { isDarkMode: i } = ln(), c = i ? Cn : wn;
   return typeof d != "string" ? null : o === "mermaid" ? /* @__PURE__ */ m.jsx(Yt, { children: d }) : /* @__PURE__ */ m.jsx(Qt, { highlightProps: {
     style: {
       ...c,
@@ -546,7 +576,7 @@ const ht = /* @__PURE__ */ new Map(), Dn = (r) => {
     }
   }, lang: o, children: d });
 }, Pn = cn.createContext({});
-function Re(r) {
+function ke(r) {
   if (!r || r.length === 0)
     return [];
   const s = /* @__PURE__ */ new Set(), d = [];
@@ -560,90 +590,89 @@ const Mn = ({
   bubble: r = {},
   messages: s,
   loading: d,
-  layout: o = "classic",
-  onSendMessage: i,
-  hitlSubmitting: c,
-  onHITLSelect: p,
-  showToolCalls: v = !1
+  onSendMessage: o,
+  hitlSubmitting: i,
+  onHITLSelect: c,
+  showToolCalls: g = !1
 }) => {
-  const { styles: Y } = bt(), [ye, C] = ge({}), Q = U(() => {
-    const g = { code: Hn, img: yn };
-    if (!r.components) return g;
-    const w = { ...g };
-    for (const S in r.components) {
-      const I = r.components[S];
-      if (typeof I == "string") {
-        w[S] = I;
+  const { styles: S } = ht(), [U, Te] = he({}), w = V(() => {
+    const y = { code: Dn, img: yn };
+    if (!r.components) return y;
+    const v = { ...y };
+    for (const F in r.components) {
+      const C = r.components[F];
+      if (typeof C == "string") {
+        v[F] = C;
         continue;
       }
-      w[S] = (O) => /* @__PURE__ */ m.jsx(
-        I,
+      v[F] = (M) => /* @__PURE__ */ m.jsx(
+        C,
         {
-          ...O,
-          onSendMessage: i
+          ...M,
+          onSendMessage: o
         }
       );
     }
-    return w;
-  }, [i, r.components]), {
-    contentRender: ne = (g, w, S, I) => w.role === "user" && ft(I == null ? void 0 : I.parts) ? /* @__PURE__ */ m.jsx(_n, { parts: I.parts, components: Q }) : g ? /* @__PURE__ */ m.jsx(
-      at,
+    return v;
+  }, [o, r.components]), {
+    contentRender: se = (y, v, F, C) => v.role === "user" && ut(C == null ? void 0 : C.parts) ? /* @__PURE__ */ m.jsx(_n, { parts: C.parts, components: w }) : y ? /* @__PURE__ */ m.jsx(
+      ot,
       {
         paragraphTag: "div",
-        content: g,
-        components: Q,
-        dompurifyConfig: ut,
-        ...w.role === "user" ? { config: { breaks: !0 } } : {}
+        content: y,
+        components: w,
+        dompurifyConfig: dt,
+        ...v.role === "user" ? { config: { breaks: !0 } } : {}
       }
     ) : null,
-    footerRender: M = ({ message: g }) => {
-      if (g.error)
-        return /* @__PURE__ */ m.jsx("div", { children: /* @__PURE__ */ m.jsx(at, { content: g.error, components: Q, dompurifyConfig: ut }) });
+    footerRender: W = ({ message: y }) => {
+      if (y.error)
+        return /* @__PURE__ */ m.jsx("div", { children: /* @__PURE__ */ m.jsx(ot, { content: y.error, components: w, dompurifyConfig: dt }) });
     }
-  } = r, _e = U(() => (s || []).map((g) => {
-    const w = Ae(g.message.hitlCards);
+  } = r, Y = V(() => (s || []).map((y) => {
+    const v = Re(y.message.hitlCards);
     return {
-      ...g.message,
-      key: g.id,
+      ...y.message,
+      key: y.id,
       // Stretch the bubble so live SSE cards match history width. Hide an empty content shell.
-      ...w.length ? {
+      ...v.length ? {
         variant: "borderless",
         styles: {
-          ...g.message.content ? {} : { content: { display: "none" } },
+          ...y.message.content ? {} : { content: { display: "none" } },
           body: { width: "100%", maxWidth: "100%" },
           footer: { width: "100%" }
         }
       } : {},
-      contentRender: (S, I) => ne(S, { ...I, role: g.message.role }, i, g.message),
-      footer: (S, I) => {
-        const O = M == null ? void 0 : M(g, I, i), G = v && g.message.role === "assistant" ? g.message.toolCalls ?? [] : [], se = g.message.content || "", h = g.status === "loading" || g.status === "updating", J = se || G.length > 0 ? /* @__PURE__ */ m.jsx(
+      contentRender: (F, C) => se(F, { ...C, role: y.message.role }, o, y.message),
+      footer: (F, C) => {
+        const M = W == null ? void 0 : W(y, C, o), Q = g && y.message.role === "assistant" ? y.message.toolCalls ?? [] : [], Z = y.message.content || "", oe = y.status === "loading" || y.status === "updating", p = Z || Q.length > 0 ? /* @__PURE__ */ m.jsx(
           xn,
           {
-            text: se,
-            tools: G,
-            live: h,
-            align: g.message.role === "user" ? "end" : "start"
+            text: Z,
+            tools: Q,
+            live: oe,
+            align: y.message.role === "user" ? "end" : "start"
           },
-          h ? "live" : "settled"
+          oe ? "live" : "settled"
         ) : null;
-        if (!w.length)
-          return !J && !O ? void 0 : /* @__PURE__ */ m.jsxs(it, { vertical: !0, gap: 8, style: { width: G.length > 0 ? "100%" : void 0 }, children: [
-            J,
-            O
+        if (!v.length)
+          return !p && !M ? void 0 : /* @__PURE__ */ m.jsxs(rt, { vertical: !0, gap: 8, style: { width: Q.length > 0 ? "100%" : void 0 }, children: [
+            p,
+            M
           ] });
-        const xe = (c == null ? void 0 : c.messageId) === g.id;
-        return /* @__PURE__ */ m.jsxs(it, { className: "hitl-card-stack", vertical: !0, gap: 8, style: { width: "100%" }, children: [
-          J,
-          O || null,
-          w.map(($) => {
-            const Z = `${g.id}:${$.tool_call_id}`, z = ye[Z] || $.selected_option_id;
+        const ee = (i == null ? void 0 : i.messageId) === y.id;
+        return /* @__PURE__ */ m.jsxs(rt, { className: "hitl-card-stack", vertical: !0, gap: 8, style: { width: "100%" }, children: [
+          p,
+          M || null,
+          v.map(($) => {
+            const _e = `${y.id}:${$.tool_call_id}`, X = U[_e] || $.selected_option_id;
             return /* @__PURE__ */ m.jsx(
               vn,
               {
-                card: z && z !== $.selected_option_id ? { ...$, selected_option_id: z } : $,
-                submitting: xe,
-                onSelect: xe ? void 0 : (ve) => {
-                  C((Le) => ({ ...Le, [Z]: ve })), p == null || p(g.id, $.tool_call_id, ve);
+                card: X && X !== $.selected_option_id ? { ...$, selected_option_id: X } : $,
+                submitting: ee,
+                onSelect: ee ? void 0 : (q) => {
+                  Te((Ae) => ({ ...Ae, [_e]: q })), c == null || c(y.id, $.tool_call_id, q);
                 }
               },
               $.tool_call_id
@@ -652,22 +681,22 @@ const Mn = ({
         ] });
       }
     };
-  }).filter((g) => {
-    var w;
-    return g.content || ft(g.parts) || Ae(g.hitlCards).length || v && (((w = g.toolCalls) == null ? void 0 : w.length) ?? 0) > 0;
-  }), [s, ne, M, i, c, p, ye, v]);
-  return /* @__PURE__ */ m.jsx("div", { className: Y.chatList, children: /* @__PURE__ */ m.jsx(be, { spinning: d, children: /* @__PURE__ */ m.jsx(
-    Xt.List,
+  }).filter((y) => {
+    var v;
+    return y.content || ut(y.parts) || Re(y.hitlCards).length || g && (((v = y.toolCalls) == null ? void 0 : v.length) ?? 0) > 0;
+  }), [s, se, W, o, i, c, U, g]);
+  return /* @__PURE__ */ m.jsx("div", { className: S.chatList, children: /* @__PURE__ */ m.jsx(ye, { spinning: d, children: /* @__PURE__ */ m.jsx(
+    Jt.List,
     {
-      items: _e,
+      items: Y,
       style: {
         height: "100%",
-        paddingInline: o === "classic" ? "16px" : o === "float-sidebar" ? "0px" : "16px"
+        paddingInline: "16px"
       },
       roles: {
         assistant: {
           placement: "start",
-          loadingRender: () => /* @__PURE__ */ m.jsx(be, { size: "small" })
+          loadingRender: () => /* @__PURE__ */ m.jsx(ye, { size: "small" })
         },
         user: {
           placement: "end"
@@ -676,7 +705,7 @@ const Mn = ({
       role: {
         assistant: {
           placement: "start",
-          loadingRender: () => /* @__PURE__ */ m.jsx(be, { size: "small" })
+          loadingRender: () => /* @__PURE__ */ m.jsx(ye, { size: "small" })
         },
         user: {
           placement: "end"
@@ -690,114 +719,114 @@ const Mn = ({
   clientTools: d,
   defaultSkillDomains: o
 }) => {
-  var tt, nt, st;
+  var et, tt, nt;
   const {
     layout: i,
     setVisible: c,
-    setLayout: p,
-    onCallAI: v,
-    activeConversationKey: Y,
-    setActiveConversationKey: ye,
-    conversations: C,
-    fetchConversationsLoading: Q,
-    getEphemeralSystemPrompts: ne,
-    getClientTools: M,
-    registerGlobalAI: _e
-  } = dn(), { t: g } = lt("ai"), { t: w } = lt("common"), { styles: S } = bt(), { siteConfig: I } = un(), O = (I == null ? void 0 : I.show_tool_calls) ?? !1;
-  he = O;
-  const G = (e) => ({
+    setLayout: g,
+    onCallAI: S,
+    activeConversationKey: U,
+    setActiveConversationKey: Te,
+    conversations: w,
+    fetchConversationsLoading: se,
+    getEphemeralSystemPrompts: W,
+    getClientTools: Y,
+    registerGlobalAI: y
+  } = dn(), { t: v } = it("ai"), { t: F } = it("common"), { styles: C } = ht(), { siteConfig: M } = un(), Q = (M == null ? void 0 : M.show_tool_calls) ?? !1;
+  be = Q;
+  const Z = (e) => ({
     key: e.id,
     label: e.title,
-    group: qe(e.start_time).isSame(qe(), "day") ? g("chat.today") : qe(e.start_time).format("YYYY-MM-DD")
+    group: Ee(e.start_time).isSame(Ee(), "day") ? v("chat.today") : Ee(e.start_time).format("YYYY-MM-DD")
   }), {
-    conversations: se,
-    activeConversationKey: h,
-    setActiveConversationKey: J,
-    addConversation: xe,
-    setConversations: $,
-    getConversation: Z,
-    setConversation: z,
-    removeConversation: ve,
-    getMessages: Le
+    conversations: oe,
+    activeConversationKey: p,
+    setActiveConversationKey: ee,
+    addConversation: $,
+    setConversations: _e,
+    getConversation: X,
+    setConversation: q,
+    removeConversation: Ae,
+    getMessages: Ct
   } = Zt({
-    defaultActiveConversationKey: Y,
-    defaultConversations: (C == null ? void 0 : C.map((e) => G(e))) || []
+    defaultActiveConversationKey: U,
+    defaultConversations: (w == null ? void 0 : w.map((e) => Z(e))) || []
   });
-  k(() => {
-    ye(h);
-  }, [h]);
-  const { message: ee } = sn.useApp(), Fe = (o == null ? void 0 : o.join("\0")) ?? "", oe = U(
-    () => Re(Fe ? Fe.split("\0") : []),
+  I(() => {
+    Te(p);
+  }, [p]);
+  const { message: te } = sn.useApp(), Le = (o == null ? void 0 : o.join("\0")) ?? "", ae = V(
+    () => ke(Le ? Le.split("\0") : []),
+    [Le]
+  ), Fe = (s == null ? void 0 : s.join("\0")) ?? "", He = V(
+    () => ke(Fe ? Fe.split("\0") : []),
     [Fe]
-  ), De = (s == null ? void 0 : s.join("\0")) ?? "", He = U(
-    () => Re(De ? De.split("\0") : []),
-    [De]
   );
-  k(() => {
+  I(() => {
     if (!(He.length === 0 && !(d != null && d.length)))
-      return _e({
+      return y({
         ephemeralSystemPrompts: He,
         tools: d
       });
-  }, [He, d, _e]);
-  const [ae, te] = ge(() => ({
-    nodes: Oe([{ type: "text", id: mn(), text: "" }], oe),
+  }, [He, d, y]);
+  const [re, ne] = he(() => ({
+    nodes: qe([{ type: "text", id: mn(), text: "" }], ae),
     attachments: []
   }));
-  k(() => {
-    te((e) => {
-      const t = Oe(e.nodes, oe);
+  I(() => {
+    ne((e) => {
+      const t = qe(e.nodes, ae);
       return t === e.nodes ? e : { ...e, nodes: t };
     });
-  }, [oe]);
-  const re = U(() => {
+  }, [ae]);
+  const ie = V(() => {
     const e = [];
-    for (const t of ae.nodes) {
+    for (const t of re.nodes) {
       if (t.type !== "skill") continue;
-      const n = dt(t.id);
+      const n = ct(t.id);
       n && e.push({ type: n.type, value: n.value });
     }
     return e;
-  }, [ae.nodes]), { data: Ke } = X(() => V.system.listSkillDomains()), { data: W } = X(
-    () => V.system.listSkills({ current: 1, page_size: 500 })
-  ), St = U(
-    () => ((W == null ? void 0 : W.data) ?? []).map((e) => ({ id: e.id, name: e.name })),
-    [W]
-  ), wt = U(() => {
+  }, [re.nodes]), { data: Oe } = J(() => K.system.listSkillDomains()), { data: G } = J(
+    () => K.system.listSkills({ current: 1, page_size: 500 })
+  ), wt = V(
+    () => ((G == null ? void 0 : G.data) ?? []).map((e) => ({ id: e.id, name: e.name })),
+    [G]
+  ), St = V(() => {
     const e = /* @__PURE__ */ new Set();
-    for (const t of Ke ?? [])
+    for (const t of Oe ?? [])
       t && e.add(t);
-    for (const t of oe) e.add(t);
-    for (const t of re)
+    for (const t of ae) e.add(t);
+    for (const t of ie)
       t.type === "domain" && t.value && e.add(t.value);
     return [...e];
-  }, [Ke, oe, re]), [Ve, Ue] = ge({});
-  k(() => {
-    C != null && C.length && Ue((e) => {
+  }, [Oe, ae, ie]), [Ke, Ve] = he({});
+  I(() => {
+    w != null && w.length && Ve((e) => {
       let t = !1;
       const n = { ...e };
-      for (const a of C)
+      for (const a of w)
         !a.id || !a.model_id || n[a.id] === a.model_id || (n[a.id] = a.model_id, t = !0);
       return t ? n : e;
     });
-  }, [C]);
-  const Ce = U(() => {
+  }, [w]);
+  const xe = V(() => {
     var e;
-    return h ? Ve[h] ?? ((e = C == null ? void 0 : C.find((t) => t.id === h)) == null ? void 0 : e.model_id) ?? "" : "";
-  }, [h, Ve, C]), { data: ie } = X(
-    () => V.ai.getAiModel({ id: Ce }),
-    { ready: Ce !== "", refreshDeps: [Ce] }
-  ), It = ie && ie.id === Ce ? {
-    image_in: ((tt = ie.capabilities) == null ? void 0 : tt.image_in) === !0,
-    audio_in: ((nt = ie.capabilities) == null ? void 0 : nt.audio_in) === !0,
-    document_in: ((st = ie.capabilities) == null ? void 0 : st.document_in) === !0
-  } : { image_in: !1, audio_in: !1, document_in: !1 }, [le, Ge] = ge(), D = T(null), { onRequest: B, messages: b, isRequesting: ce, abort: kt, onReload: jt, setMessages: de, setMessage: N } = en({
-    provider: Dn(h),
+    return p ? Ke[p] ?? ((e = w == null ? void 0 : w.find((t) => t.id === p)) == null ? void 0 : e.model_id) ?? "" : "";
+  }, [p, Ke, w]), { data: le } = J(
+    () => K.ai.getAiModel({ id: xe }),
+    { ready: xe !== "", refreshDeps: [xe] }
+  ), It = le && le.id === xe ? {
+    image_in: ((et = le.capabilities) == null ? void 0 : et.image_in) === !0,
+    audio_in: ((tt = le.capabilities) == null ? void 0 : tt.audio_in) === !0,
+    document_in: ((nt = le.capabilities) == null ? void 0 : nt.document_in) === !0
+  } : { image_in: !1, audio_in: !1, document_in: !1 }, [ce, Ue] = he(), H = R(null), { onRequest: N, messages: h, isRequesting: de, abort: kt, onReload: jt, setMessages: ue, setMessage: z } = en({
+    provider: Hn(p),
     // every conversation has its own provider
-    conversationKey: h,
+    conversationKey: p,
     defaultMessages: [],
     requestPlaceholder: () => ({
-      content: w("loading"),
+      content: F("loading"),
       role: "assistant"
     }),
     requestFallback: (e, { error: t }) => {
@@ -806,8 +835,8 @@ const Mn = ({
           content: "",
           role: "assistant"
         };
-      if (t instanceof Ct) {
-        const n = D.current;
+      if (t instanceof vt) {
+        const n = H.current;
         return n && t.code === "E4001" && (n.earlyError = t.message), {
           content: t.buffer.join(""),
           role: "assistant",
@@ -820,32 +849,32 @@ const Mn = ({
         role: "assistant"
       };
     }
-  }), E = j(() => {
+  }), B = k(() => {
     const e = {
-      domains: re.filter((a) => a.type === "domain").map((a) => a.value),
-      skill_ids: re.filter((a) => a.type === "skill").map((a) => a.value)
-    }, t = Re(ne());
+      domains: ie.filter((a) => a.type === "domain").map((a) => a.value),
+      skill_ids: ie.filter((a) => a.type === "skill").map((a) => a.value)
+    }, t = ke(W());
     t.length > 0 && (e.ephemeral_system_prompts = t);
-    const n = M();
+    const n = Y();
     return n.length > 0 && (e.client_tools = n.map((a) => ({
       name: a.name,
       description: a.description,
       parameters: a.parameters
     }))), e;
-  }, [re, ne, M]), Rt = T(/* @__PURE__ */ new Map()), Pe = T(/* @__PURE__ */ new Map()), ue = T(h);
-  ue.current = h;
-  const A = T(!1), K = T(!1), Me = T(0), R = T(null), F = T(null), Je = T(() => {
-  }), fe = T(null), [q, H] = ge(null);
-  vt.onChunk = (e) => {
-    const t = F.current;
+  }, [ie, W, Y]), Rt = R(/* @__PURE__ */ new Map()), De = R(/* @__PURE__ */ new Map()), fe = R(p);
+  fe.current = p;
+  const T = R(!1), O = R(!1), Pe = R(0), j = R(null), L = R(null), We = R(() => {
+  }), me = R(null), [E, D] = he(null);
+  xt.onChunk = (e) => {
+    const t = L.current;
     t && t.conversationId === e && (t.streamStarted = !0);
-    const n = fe.current;
+    const n = me.current;
     n && n.conversationId === e && (n.streamStarted = !0);
-    const a = D.current;
+    const a = H.current;
     a && a.conversationId === e && (a.streamStarted = !0);
   };
-  const Se = j(async (e) => {
-    const t = [], n = M();
+  const ve = k(async (e) => {
+    const t = [], n = Y();
     for (const a of e) {
       if (a.name === "ui_choose")
         continue;
@@ -872,69 +901,69 @@ const Mn = ({
       }
     }
     return t;
-  }, [M]), we = j((e, t) => {
-    const n = Pe.current.get(e);
+  }, [Y]), Ce = k((e, t) => {
+    const n = De.current.get(e);
     if (n && n.calls === t)
       return n.promise;
-    const a = Se(t);
-    return Pe.current.set(e, { calls: t, promise: a }), a;
-  }, [Se]), Ie = j((e) => {
-    e && Pe.current.delete(e);
-  }, []), We = j(async (e) => {
+    const a = ve(t);
+    return De.current.set(e, { calls: t, promise: a }), a;
+  }, [ve]), we = k((e) => {
+    e && De.current.delete(e);
+  }, []), Xe = k(async (e) => {
     if (e.filter((a) => a.name !== "ui_choose").length === 0)
       return;
-    const n = await Se(e);
-    B({
+    const n = await ve(e);
+    N({
       content: "",
       client_tool_results: n,
-      ...E()
+      ...B()
     });
-  }, [Se, B, E]), $e = j(() => {
-    const e = R.current;
-    !e || e.streamRequested || e.posted || (Me.current += 1, R.current = null, A.current = !1, K.current = !1, F.current = null, H(null), e.revert());
-  }, []), Xe = j(async (e, t, n, a) => {
-    if (A.current)
+  }, [ve, N, B]), Me = k(() => {
+    const e = j.current;
+    !e || e.streamRequested || e.posted || (Pe.current += 1, j.current = null, T.current = !1, O.current = !1, L.current = null, D(null), e.revert());
+  }, []), Ge = k(async (e, t, n, a) => {
+    if (T.current)
       return;
-    const u = ++Me.current, l = ue.current;
+    const u = ++Pe.current, l = fe.current;
     if (!l) {
-      H(null);
+      D(null);
       return;
     }
-    const f = n.map((x) => x.tool_call_id), y = () => An(N, e, f), _ = { generation: u, streamRequested: !1, posted: !1, revert: y };
-    R.current = _, A.current = !0;
+    const f = n.map((x) => x.tool_call_id), b = () => An(z, e, f), _ = { generation: u, streamRequested: !1, posted: !1, revert: b };
+    j.current = _, T.current = !0;
     try {
       let x = [];
-      if (t != null && t.length && (x = await we(l, t)), Me.current !== u || ue.current !== l) {
-        R.current === _ && (R.current = null, A.current = !1, K.current = !1, F.current = null, H(null), y());
+      if (t != null && t.length && (x = await Ce(l, t)), Pe.current !== u || fe.current !== l) {
+        j.current === _ && (j.current = null, T.current = !1, O.current = !1, L.current = null, D(null), b());
         return;
       }
-      F.current = {
+      L.current = {
         conversationId: l,
         messageId: e,
         decisionIDs: f,
         streamStarted: !1,
         reconciling: !1,
         submit: a
-      }, _.posted = !0, B({
+      }, _.posted = !0, N({
         content: "",
         ...x.length > 0 ? { client_tool_results: x } : {},
         hitl_decisions: n,
-        ...E()
+        ...B()
       });
     } catch {
-      const x = F.current;
-      if (_.posted && x && R.current === _) {
-        x.reconciling || (x.reconciling = !0, Je.current(x));
+      const x = L.current;
+      if (_.posted && x && j.current === _) {
+        x.reconciling || (x.reconciling = !0, We.current(x));
         return;
       }
-      F.current = null, R.current === _ && (R.current = null), A.current = !1, K.current = !1, H(null), y();
+      L.current = null, j.current === _ && (j.current = null), T.current = !1, O.current = !1, D(null), b();
     }
-  }, [we, B, E, N]), me = j(() => {
-    const e = ue.current, t = de;
+  }, [Ce, N, B, z]), ge = k(() => {
+    const e = fe.current, t = ue;
     let n = [], a;
     if (t((u) => {
-      var y;
-      n = [], a = (y = u[u.length - 1]) == null ? void 0 : y.id;
+      var b;
+      n = [], a = (b = u[u.length - 1]) == null ? void 0 : b.id;
       let l = !1;
       const f = u.map((_) => {
         const x = _.message.hitlCards;
@@ -949,36 +978,36 @@ const Mn = ({
       return l ? f : u;
     }), e && n.length > 0) {
       const u = n;
-      fe.current = {
+      me.current = {
         conversationId: e,
         afterMessageId: a,
         streamStarted: !1,
         restore: () => {
           t((l) => l.map((f) => {
-            const y = u.find((_) => _.id === f.id);
-            return y ? {
+            const b = u.find((_) => _.id === f.id);
+            return b ? {
               ...f,
-              message: { ...f.message, hitlCards: y.cards }
+              message: { ...f.message, hitlCards: b.cards }
             } : f;
           }));
         }
       };
     }
-    H(null);
-  }, [de]), Tt = j((e, t, n) => {
-    if (q || A.current)
+    D(null);
+  }, [ue]), Tt = k((e, t, n) => {
+    if (E || T.current)
       return;
     let a;
-    if (!N(e, (f) => {
-      const y = f.message.hitlCards, _ = y == null ? void 0 : y.find((L) => L.tool_call_id === t);
-      if (!y || !_ || _.status !== "pending")
+    if (!z(e, (f) => {
+      const b = f.message.hitlCards, _ = b == null ? void 0 : b.find((A) => A.tool_call_id === t);
+      if (!b || !_ || _.status !== "pending")
         return {};
-      const x = y.map((L) => L.tool_call_id === t ? { ...L, selected_option_id: n } : L), P = x.filter((L) => L.status === "pending");
-      return P.length > 0 && P.every((L) => L.selected_option_id) && (a = {
+      const x = b.map((A) => A.tool_call_id === t ? { ...A, selected_option_id: n } : A), P = x.filter((A) => A.status === "pending");
+      return P.length > 0 && P.every((A) => A.selected_option_id) && (a = {
         calls: f.message.pendingClientToolCalls,
-        decisions: P.map((L) => ({
-          tool_call_id: L.tool_call_id,
-          option_id: L.selected_option_id
+        decisions: P.map((A) => ({
+          tool_call_id: A.tool_call_id,
+          option_id: A.selected_option_id
         }))
       }), {
         message: { ...f.message, hitlCards: x }
@@ -986,148 +1015,148 @@ const Mn = ({
     }) || !a)
       return;
     const l = { messageId: e, toolCallId: t, optionId: n };
-    H(l), Xe(e, a.calls, a.decisions, l);
-  }, [q, N, Xe]);
-  k(() => {
-    const e = R.current;
-    e && !e.streamRequested && $e();
-    const t = F.current;
-    if (t && h === t.conversationId && !t.streamStarted) {
-      A.current = !0, H(t.submit);
+    D(l), Ge(e, a.calls, a.decisions, l);
+  }, [E, z, Ge]);
+  I(() => {
+    const e = j.current;
+    e && !e.streamRequested && Me();
+    const t = L.current;
+    if (t && p === t.conversationId && !t.streamStarted) {
+      T.current = !0, D(t.submit);
       return;
     }
-    (!t || t.conversationId !== h) && (A.current = !1), H(null);
-  }, [h, $e]), k(() => {
-    const e = R.current;
-    if (ce) {
-      e && (e.streamRequested = !0), (e || A.current) && (K.current = !0);
+    (!t || t.conversationId !== p) && (T.current = !1), D(null);
+  }, [p, Me]), I(() => {
+    const e = j.current;
+    if (de) {
+      e && (e.streamRequested = !0), (e || T.current) && (O.current = !0);
       return;
     }
-    K.current && (K.current = !1, A.current = !1);
-  }, [ce]);
-  const Ye = j((e) => {
-    e.streamStarted = !0, N(e.messageId, (t) => {
+    O.current && (O.current = !1, T.current = !1);
+  }, [de]);
+  const Je = k((e) => {
+    e.streamStarted = !0, z(e.messageId, (t) => {
       var u;
-      const n = (u = t.message.hitlCards) == null ? void 0 : u.map((l) => e.decisionIDs.includes(l.tool_call_id) && l.status === "pending" ? { ...l, status: "decided" } : l), a = he ? pt(n, e.decisionIDs) : [];
+      const n = (u = t.message.hitlCards) == null ? void 0 : u.map((l) => e.decisionIDs.includes(l.tool_call_id) && l.status === "pending" ? { ...l, status: "decided" } : l), a = be ? mt(n, e.decisionIDs) : [];
       return {
         message: {
           ...t.message,
           hitlCards: n,
-          ...a.length ? { toolCalls: Te(t.message.toolCalls, a) } : {}
+          ...a.length ? { toolCalls: je(t.message.toolCalls, a) } : {}
         }
       };
-    }), Ie(e.conversationId), F.current = null, R.current = null, A.current = !1, K.current = !1, H(null);
-  }, [Ie, N]), Qe = j(() => {
-    F.current = null, R.current = null, A.current = !1, K.current = !1, H(null);
-  }, []), ze = j(async (e) => {
+    }), we(e.conversationId), L.current = null, j.current = null, T.current = !1, O.current = !1, D(null);
+  }, [we, z]), Ye = k(() => {
+    L.current = null, j.current = null, T.current = !1, O.current = !1, D(null);
+  }, []), $e = k(async (e) => {
     let t = null;
     try {
-      const n = await V.ai.getChatSession({ sessionId: e.conversationId });
+      const n = await K.ai.getChatSession({ sessionId: e.conversationId });
       t = /* @__PURE__ */ new Map();
       for (const a of n.messages ?? [])
-        for (const u of mt(a.metadata) ?? [])
+        for (const u of ft(a.metadata) ?? [])
           t.set(u.tool_call_id, u);
     } catch {
       t = null;
     }
-    if (ue.current !== e.conversationId || F.current !== e) {
+    if (fe.current !== e.conversationId || L.current !== e) {
       e.reconciling = !1;
       return;
     }
-    N(e.messageId, (n) => {
+    z(e.messageId, (n) => {
       var l;
       const a = (l = n.message.hitlCards) == null ? void 0 : l.map((f) => {
         if (!e.decisionIDs.includes(f.tool_call_id) || f.status === "abandoned")
           return f;
-        const y = t == null ? void 0 : t.get(f.tool_call_id);
-        return (y == null ? void 0 : y.status) === "pending" ? { ...y, status: "pending", selected_option_id: "" } : y || { ...f, status: "decided" };
-      }), u = he ? pt(a, e.decisionIDs) : [];
+        const b = t == null ? void 0 : t.get(f.tool_call_id);
+        return (b == null ? void 0 : b.status) === "pending" ? { ...b, status: "pending", selected_option_id: "" } : b || { ...f, status: "decided" };
+      }), u = be ? mt(a, e.decisionIDs) : [];
       return {
         message: {
           ...n.message,
           hitlCards: a,
-          ...u.length ? { toolCalls: Te(n.message.toolCalls, u) } : {}
+          ...u.length ? { toolCalls: je(n.message.toolCalls, u) } : {}
         }
       };
-    }), Qe();
-  }, [Qe, N]);
-  Je.current = (e) => {
-    ze(e);
-  }, k(() => {
-    const e = F.current;
-    if (!e || !(b != null && b.length) || h !== e.conversationId)
+    }), Ye();
+  }, [Ye, z]);
+  We.current = (e) => {
+    $e(e);
+  }, I(() => {
+    const e = L.current;
+    if (!e || !(h != null && h.length) || p !== e.conversationId)
       return;
-    const t = b.findIndex((a) => a.id === e.messageId);
+    const t = h.findIndex((a) => a.id === e.messageId);
     if (t < 0)
       return;
-    const n = [...b.slice(t + 1)].reverse().find((a) => a.message.role === "assistant");
+    const n = [...h.slice(t + 1)].reverse().find((a) => a.message.role === "assistant");
     if (n) {
       if (n.status === "updating" || e.streamStarted || n.status === "success") {
-        Ye(e);
+        Je(e);
         return;
       }
-      n.status === "loading" || n.status === "local" || e.reconciling || (e.reconciling = !0, ze(e));
+      n.status === "loading" || n.status === "local" || e.reconciling || (e.reconciling = !0, $e(e));
     }
-  }, [b, h, Ye, ze]), k(() => {
-    const e = fe.current;
-    if (!e || !(b != null && b.length) || h !== e.conversationId || e.afterMessageId !== void 0 && !b.some((a) => a.id === e.afterMessageId))
+  }, [h, p, Je, $e]), I(() => {
+    const e = me.current;
+    if (!e || !(h != null && h.length) || p !== e.conversationId || e.afterMessageId !== void 0 && !h.some((a) => a.id === e.afterMessageId))
       return;
-    const t = e.afterMessageId === void 0 ? -1 : b.findIndex((a) => a.id === e.afterMessageId), n = [...b.slice(t + 1)].reverse().find((a) => a.message.role === "assistant");
+    const t = e.afterMessageId === void 0 ? -1 : h.findIndex((a) => a.id === e.afterMessageId), n = [...h.slice(t + 1)].reverse().find((a) => a.message.role === "assistant");
     if (n && !((n.status === "loading" || n.status === "local") && !e.streamStarted)) {
       if (n.status === "updating" || n.status === "success" || e.streamStarted) {
-        fe.current = null, Ie(e.conversationId);
+        me.current = null, we(e.conversationId);
         return;
       }
-      fe.current = null, e.restore();
+      me.current = null, e.restore();
     }
-  }, [b, h, Ie]), k(() => {
-    const e = D.current;
-    if (!e || e.waitSession || !(b != null && b.length) || e.conversationId && h !== e.conversationId)
+  }, [h, p, we]), I(() => {
+    const e = H.current;
+    if (!e || e.waitSession || !(h != null && h.length) || e.conversationId && p !== e.conversationId)
       return;
-    const t = e.afterLocalMessageId === void 0 ? -1 : b.findIndex((f) => f.id === e.afterLocalMessageId), n = b.slice(t + 1), a = [...n].reverse().find((f) => f.message.role === "user" && f.status === "local"), u = [...n].reverse().find((f) => f.message.role === "assistant");
+    const t = e.afterLocalMessageId === void 0 ? -1 : h.findIndex((f) => f.id === e.afterLocalMessageId), n = h.slice(t + 1), a = [...n].reverse().find((f) => f.message.role === "user" && f.status === "local"), u = [...n].reverse().find((f) => f.message.role === "assistant");
     if (!u || (u.status === "loading" || u.status === "local") && !e.streamStarted)
       return;
     if (u.status === "updating" || u.status === "success" || e.streamStarted) {
-      gt(e.draft), D.current = null;
+      gt(e.draft), H.current = null;
       return;
     }
     if (u.status !== "error" && !e.earlyError)
       return;
     const l = e.earlyError || (typeof u.message.error == "string" ? u.message.error : "") || u.message.content;
-    l && ee.error(l), te(e.draft), de((f) => {
-      const y = /* @__PURE__ */ new Set();
-      return a && y.add(a.id), y.add(u.id), f.filter((_) => !y.has(_.id));
-    }), D.current = null;
-  }, [b, h, ee, de]), k(() => {
+    l && te.error(l), ne(e.draft), ue((f) => {
+      const b = /* @__PURE__ */ new Set();
+      return a && b.add(a.id), b.add(u.id), f.filter((_) => !b.has(_.id));
+    }), H.current = null;
+  }, [h, p, te, ue]), I(() => {
     var a;
-    if (ce || !(b != null && b.length) || !h)
+    if (de || !(h != null && h.length) || !p)
       return;
-    const e = b[b.length - 1], t = (a = e == null ? void 0 : e.message) == null ? void 0 : a.pendingClientToolCalls;
+    const e = h[h.length - 1], t = (a = e == null ? void 0 : e.message) == null ? void 0 : a.pendingClientToolCalls;
     if (!(t != null && t.length))
       return;
     const n = Rt.current;
-    if (n.get(h) !== t) {
-      if (n.set(h, t), yt(e.message.hitlCards)) {
-        t.every((u) => u.hitlFromHistory) || we(h, t);
+    if (n.get(p) !== t) {
+      if (n.set(p, t), bt(e.message.hitlCards)) {
+        t.every((u) => u.hitlFromHistory) || Ce(p, t);
         return;
       }
-      We(t);
+      Xe(t);
     }
-  }, [ce, b, h, we, We]);
-  const { run: At, loading: Lt } = X(async (e) => await V.ai.getChatSession({ sessionId: e }), {
+  }, [de, h, p, Ce, Xe]);
+  const { run: At, loading: Lt } = J(async (e) => await K.ai.getChatSession({ sessionId: e }), {
     manual: !0,
     onError: () => {
-      ee.error(g("chat.fetchConversationFailed", { defaultValue: "Failed to fetch conversation" }));
+      te.error(v("chat.fetchConversationFailed", { defaultValue: "Failed to fetch conversation" }));
     },
     onSuccess: (e) => {
       var u;
-      if (b && b.length > 0 && (b[b.length - 1].status === "loading" || b.length > e.messages.length))
+      if (h && h.length > 0 && (h[h.length - 1].status === "loading" || h.length > e.messages.length))
         return;
       const t = [];
       let n = { id: "", message: { content: "", role: "assistant" }, status: "success" };
       const a = () => {
-        var y;
-        const l = Ae(n.message.hitlCards), f = n.message.toolCalls ?? [];
+        var b;
+        const l = Re(n.message.hitlCards), f = n.message.toolCalls ?? [];
         n.message.content.length === 0 && !l.length && f.length === 0 || t.push({
           id: n.id,
           message: {
@@ -1135,7 +1164,7 @@ const Mn = ({
             role: n.message.role,
             ...f.length ? { toolCalls: f } : {},
             ...l.length ? { hitlCards: l } : {},
-            ...l.length && ((y = n.message.pendingClientToolCalls) != null && y.length) ? { pendingClientToolCalls: n.message.pendingClientToolCalls } : {}
+            ...l.length && ((b = n.message.pendingClientToolCalls) != null && b.length) ? { pendingClientToolCalls: n.message.pendingClientToolCalls } : {}
           },
           status: n.status
         });
@@ -1145,8 +1174,8 @@ const Mn = ({
           case "assistant":
             n.status = l.status === "completed" && n.status === "success" ? "success" : "error", n.message.role = "assistant", n.id !== l.id && l.content && (n.message.content = l.content), n.id = l.id;
             {
-              const f = mt(l.metadata), y = he ? kn(l.tool_calls, f) : [];
-              if (y.length && (n.message.toolCalls = Te(n.message.toolCalls, y)), f != null && f.length) {
+              const f = ft(l.metadata), b = be ? kn(l.tool_calls, f) : [];
+              if (b.length && (n.message.toolCalls = je(n.message.toolCalls, b)), f != null && f.length) {
                 n.message.hitlCards = [...n.message.hitlCards ?? [], ...f];
                 const _ = In(l.tool_calls, f);
                 _ != null && _.length && (n.message.pendingClientToolCalls = [
@@ -1157,9 +1186,9 @@ const Mn = ({
             }
             break;
           case "user":
-            (n.message.content.length > 0 || Ae(n.message.hitlCards).length || (((u = n.message.toolCalls) == null ? void 0 : u.length) ?? 0) > 0) && (a(), n = { id: "", message: { content: "", role: "assistant" }, status: "success" });
+            (n.message.content.length > 0 || Re(n.message.hitlCards).length || (((u = n.message.toolCalls) == null ? void 0 : u.length) ?? 0) > 0) && (a(), n = { id: "", message: { content: "", role: "assistant" }, status: "success" });
             {
-              const f = pn(l.metadata);
+              const f = gn(l.metadata);
               t.push({
                 id: l.id,
                 message: {
@@ -1172,24 +1201,24 @@ const Mn = ({
             }
             break;
         }
-      a(), de(t);
+      a(), ue(t);
     }
-  }), { run: pe, loading: Be } = X(async (e, t, n = !1, a, u, l) => ({ session: await V.ai.createChatSession({
-    title: g("chat.defaultConversationTitle"),
+  }), { run: pe, loading: Ne } = J(async (e, t, n = !1, a, u, l) => ({ session: await K.ai.createChatSession({
+    title: v("chat.defaultConversationTitle"),
     model_id: "",
     messages: t || [],
     anonymous: n
   }), message: e, domains: a, skill_ids: u, parts: l }), {
     manual: !0,
     onError: () => {
-      ee.error(g("chat.createConversationFailed", { defaultValue: "Failed to create conversation" }));
-      const e = D.current;
-      e != null && e.waitSession && (te(e.draft), D.current = null);
+      te.error(v("chat.createConversationFailed", { defaultValue: "Failed to create conversation" }));
+      const e = H.current;
+      e != null && e.waitSession && (ne(e.draft), H.current = null);
     },
     onSuccess: ({ session: e, message: t, domains: n, skill_ids: a, parts: u }) => {
-      e.id && e.model_id && Ue((f) => f[e.id] === e.model_id ? f : { ...f, [e.id]: e.model_id }), xe(G(e), "prepend"), J(e.id);
-      const l = D.current;
-      l != null && l.waitSession && (l.conversationId = e.id, l.waitSession = !1), (t !== void 0 || u && u.length > 0) && Ge({
+      e.id && e.model_id && Ve((f) => f[e.id] === e.model_id ? f : { ...f, [e.id]: e.model_id }), $(Z(e), "prepend"), ee(e.id);
+      const l = H.current;
+      l != null && l.waitSession && (l.conversationId = e.id, l.waitSession = !1), (t !== void 0 || u && u.length > 0) && Ue({
         message: t ?? "",
         sessionId: e.id,
         domains: n,
@@ -1197,13 +1226,13 @@ const Mn = ({
         parts: u
       });
     }
-  }), Ze = j((e, t) => {
-    if (q)
+  }), Qe = k((e, t) => {
+    if (E)
       return;
     const n = t == null ? void 0 : t.parts, a = n == null ? void 0 : n.some((f) => f.type === "image" || f.type === "audio" || f.type === "file");
     if (!e && !a && (!n || n.length === 0))
       return;
-    const u = E(), l = {
+    const u = B(), l = {
       content: e,
       ephemeral_system_prompts: u.ephemeral_system_prompts,
       client_tools: u.client_tools,
@@ -1211,46 +1240,46 @@ const Mn = ({
       skill_ids: (t == null ? void 0 : t.skillIds) ?? u.skill_ids,
       ...n && n.length > 0 ? { parts: n } : {}
     };
-    if (!h) {
+    if (!p) {
       pe(e, void 0, !1, l.domains, l.skill_ids, n);
       return;
     }
-    me(), B(l);
-  }, [q, E, h, me, B, pe]), Ft = (e) => {
-    !e || q || Ze(e);
+    ge(), N(l);
+  }, [E, B, p, ge, N, pe]), Ft = (e) => {
+    !e || E || Qe(e);
   };
-  k(() => {
-    $((C == null ? void 0 : C.map((e) => G(e))) || []);
-  }, [C]);
-  const { run: Dt } = X(async (e) => await V.ai.deleteChatSession({ sessionId: e }), {
+  I(() => {
+    _e((w == null ? void 0 : w.map((e) => Z(e))) || []);
+  }, [w]);
+  const { run: Ht } = J(async (e) => await K.ai.deleteChatSession({ sessionId: e }), {
     manual: !0,
     onError(e, [t]) {
-      ee.error(g("chat.deleteConversationFailed", { defaultValue: "Failed to delete conversation" }));
-      const n = Z(t);
-      n && z(t, { ...n, loading: !1 });
+      te.error(v("chat.deleteConversationFailed", { defaultValue: "Failed to delete conversation" }));
+      const n = X(t);
+      n && q(t, { ...n, loading: !1 });
     },
     onSuccess(e, [t]) {
-      ve(t);
+      Ae(t);
     }
-  }), { run: Ht } = X(async (e) => V.ai.generateChatSessionTitle({ sessionId: e }, { title: "" }), {
+  }), { run: Dt } = J(async (e) => K.ai.generateChatSessionTitle({ sessionId: e }, { title: "" }), {
     manual: !0,
     onSuccess: ({ title: e }, [t]) => {
-      const n = Z(t);
-      n && z(t, { ...n, title: e, loading: !1 });
+      const n = X(t);
+      n && q(t, { ...n, title: e, loading: !1 });
     },
     onError: (e, [t]) => {
-      ee.error(g("chat.titleGenerationFailed", { defaultValue: "Failed to generate title: {{error}}", error: e.message || e }));
-      const n = Z(t);
-      n && z(t, { ...n, loading: !1 });
+      te.error(v("chat.titleGenerationFailed", { defaultValue: "Failed to generate title: {{error}}", error: e.message || e }));
+      const n = X(t);
+      n && q(t, { ...n, loading: !1 });
     }
   });
-  k(() => {
-    if (h && (le == null ? void 0 : le.sessionId) === h) {
-      const { message: e, domains: t, skill_ids: n, parts: a } = le;
+  I(() => {
+    if (p && (ce == null ? void 0 : ce.sessionId) === p) {
+      const { message: e, domains: t, skill_ids: n, parts: a } = ce;
       setTimeout(() => {
-        me();
-        const u = E();
-        B({
+        ge();
+        const u = B();
+        N({
           content: e,
           ephemeral_system_prompts: u.ephemeral_system_prompts,
           client_tools: u.client_tools,
@@ -1258,142 +1287,142 @@ const Mn = ({
           ...n !== void 0 ? { skill_ids: n } : { skill_ids: u.skill_ids },
           ...a && a.length > 0 ? { parts: a } : {}
         });
-      }, 1e3), Ge(void 0);
+      }, 1e3), Ue(void 0);
     }
-  }, [h, le, E, me, B]), k(() => {
-    if (h) {
-      const e = Le(h);
+  }, [p, ce, B, ge, N]), I(() => {
+    if (p) {
+      const e = Ct(p);
       if (e && e.length > 0)
         return;
-      At(h);
+      At(p);
     }
-  }, [h]);
-  const et = T(() => {
+  }, [p]);
+  const Ze = R(() => {
   });
-  et.current = (e, t) => {
-    const n = fn(t), a = n.domains !== void 0 ? Re(n.domains) : void 0;
-    if (a !== void 0 && te((u) => {
-      const l = Oe(u.nodes, a);
+  Ze.current = (e, t) => {
+    const n = fn(t), a = n.domains !== void 0 ? ke(n.domains) : void 0;
+    if (a !== void 0 && ne((u) => {
+      const l = qe(u.nodes, a);
       return l === u.nodes ? u : { ...u, nodes: l };
-    }), n.newSession === !1 && h) {
-      if (q)
+    }), n.newSession === !1 && p) {
+      if (E)
         return;
-      me(), B({
+      ge(), N({
         content: e,
-        ...E(),
+        ...B(),
         ...a !== void 0 ? { domains: a } : {}
       });
       return;
     }
     pe(e, n.messages, n.anonymous ?? !0, a);
-  }, k(() => {
-    v && v((e, t) => {
-      et.current(e, t);
+  }, I(() => {
+    S && S((e, t) => {
+      Ze.current(e, t);
     });
-  }, [v]);
-  const Pt = /* @__PURE__ */ m.jsxs("div", { className: S.sider, children: [
+  }, [S]);
+  const Pt = /* @__PURE__ */ m.jsxs("div", { className: C.sider, children: [
     /* @__PURE__ */ m.jsx(
-      je,
+      Ie,
       {
         onClick: () => {
           pe();
         },
         type: "link",
-        className: S.addBtn,
-        icon: /* @__PURE__ */ m.jsx(ot, {}),
-        loading: Be,
-        children: g("chat.newConversation", { defaultValue: "New Conversation" })
+        className: C.addBtn,
+        icon: /* @__PURE__ */ m.jsx(st, {}),
+        loading: Ne,
+        children: v("chat.newConversation", { defaultValue: "New Conversation" })
       }
     ),
-    /* @__PURE__ */ m.jsx(be, { spinning: Q, wrapperClassName: S.conversationsSpin, children: /* @__PURE__ */ m.jsx(
-      Jt,
+    /* @__PURE__ */ m.jsx(ye, { spinning: se, wrapperClassName: C.conversationsSpin, children: /* @__PURE__ */ m.jsx(
+      Xt,
       {
-        items: se,
-        activeKey: h,
+        items: oe,
+        activeKey: p,
         onActiveChange: async (e) => {
-          e && J(e);
+          e && ee(e);
         },
-        className: S.conversations,
+        className: C.conversations,
         groupable: !0,
         styles: { item: { padding: "0 8px" } },
         menu: (e) => ({
           items: [
             {
-              label: g("chat.regenerateTitle"),
+              label: v("chat.regenerateTitle"),
               key: "regenerateTitle",
               icon: /* @__PURE__ */ m.jsx(Kt, {}),
               onClick: () => {
-                z(e.key, { ...e, loading: !0 }), Ht(e.key);
+                q(e.key, { ...e, loading: !0 }), Dt(e.key);
               }
             },
             {
-              label: w("delete"),
+              label: F("delete"),
               key: "delete",
               icon: /* @__PURE__ */ m.jsx(Vt, {}),
               danger: !0,
               onClick: () => {
-                z(e.key, { ...e, loading: !0 }), Dt(e.key);
+                q(e.key, { ...e, loading: !0 }), Ht(e.key);
               }
             }
           ]
         })
       }
     ) })
-  ] }), Ne = T(ae);
-  Ne.current = ae;
-  const Mt = j(() => {
-    te((e) => ({ nodes: gn(e.nodes), attachments: [] }));
+  ] }), ze = R(re);
+  ze.current = re;
+  const Mt = k(() => {
+    ne((e) => ({ nodes: pn(e.nodes), attachments: [] }));
   }, []), $t = (e) => {
     var a, u;
-    const t = bn(Ne.current.nodes, () => "", (l) => {
-      var y, _;
-      const f = dt(l);
+    const t = bn(ze.current.nodes, () => "", (l) => {
+      var b, _;
+      const f = ct(l);
       if (!f) return "";
       for (const x of e.parts)
         if (x.type === "skill" && x.skill_type === f.type && x.id === f.value)
           return x.name;
-      return f.type === "domain" ? f.value : ((_ = (y = W == null ? void 0 : W.data) == null ? void 0 : y.find((x) => x.id === f.value)) == null ? void 0 : _.name) ?? f.value;
+      return f.type === "domain" ? f.value : ((_ = (b = G == null ? void 0 : G.data) == null ? void 0 : b.find((x) => x.id === f.value)) == null ? void 0 : _.name) ?? f.value;
     }).trim(), n = e.parts.some((l) => l.type === "image" || l.type === "audio" || l.type === "file");
-    !t && !n || q || (gt((a = D.current) == null ? void 0 : a.draft), D.current = {
-      conversationId: h || "",
-      draft: Tn(Ne.current),
-      afterLocalMessageId: (u = b == null ? void 0 : b[b.length - 1]) == null ? void 0 : u.id,
+    !t && !n || E || (gt((a = H.current) == null ? void 0 : a.draft), H.current = {
+      conversationId: p || "",
+      draft: Tn(ze.current),
+      afterLocalMessageId: (u = h == null ? void 0 : h[h.length - 1]) == null ? void 0 : u.id,
       streamStarted: !1,
-      waitSession: !h
-    }, Mt(), Ze(t, {
+      waitSession: !p
+    }, Mt(), Qe(t, {
       parts: e.parts,
       skillIds: e.skillIds,
       domains: e.domains
     }));
-  }, zt = /* @__PURE__ */ m.jsx(m.Fragment, { children: /* @__PURE__ */ m.jsx(rt, { direction: "vertical", style: { width: "100%", maxWidth: 700, margin: "0 auto" }, children: /* @__PURE__ */ m.jsx(
+  }, Nt = /* @__PURE__ */ m.jsx(m.Fragment, { children: /* @__PURE__ */ m.jsx(at, { direction: "vertical", style: { width: "100%", maxWidth: 700, margin: "0 auto" }, children: /* @__PURE__ */ m.jsx(
     hn,
     {
-      className: ct(S.sender, "chat-sender"),
+      className: lt(C.sender, "chat-sender"),
       capabilities: It,
-      skills: St,
-      domains: wt,
-      value: ae,
-      onChange: te,
+      skills: wt,
+      domains: St,
+      value: re,
+      onChange: ne,
       onSend: $t,
-      loading: ce || q !== null,
+      loading: de || E !== null,
       onCancel: () => {
-        const e = R.current;
+        const e = j.current;
         if (e && !e.streamRequested) {
-          $e();
+          Me();
           return;
         }
         kt();
       }
     }
   ) }) });
-  return /* @__PURE__ */ m.jsx(Wt, { children: /* @__PURE__ */ m.jsxs(Pn.Provider, { value: { onReload: jt, setMessage: N }, children: [
+  return /* @__PURE__ */ m.jsx(Gt, { children: /* @__PURE__ */ m.jsxs(Pn.Provider, { value: { onReload: jt, setMessage: z }, children: [
     /* @__PURE__ */ m.jsxs(
       "div",
       {
-        className: ct(
-          S.layoutSelector,
+        className: lt(
+          C.layoutSelector,
           "ai-chat-layout-selector",
-          i === "float-sidebar" && S.layoutSelectorDraggable
+          i === "float-sidebar" && C.layoutSelectorDraggable
         ),
         style: { height: "50px", width: "100%", position: "relative" },
         children: [
@@ -1408,33 +1437,33 @@ const Mn = ({
               },
               options: [
                 {
-                  label: /* @__PURE__ */ m.jsx(Ee, { title: g("chat.layoutModal", { defaultValue: "Modal" }), children: /* @__PURE__ */ m.jsx("span", { children: /* @__PURE__ */ m.jsx(Et, {}) }) }),
+                  label: /* @__PURE__ */ m.jsx(Be, { title: v("chat.layoutModal", { defaultValue: "Modal" }), children: /* @__PURE__ */ m.jsx("span", { children: /* @__PURE__ */ m.jsx(Et, {}) }) }),
                   value: "classic"
                 },
                 {
-                  label: /* @__PURE__ */ m.jsx(Ee, { title: g("chat.layoutSidebar", { defaultValue: "Sidebar" }), children: /* @__PURE__ */ m.jsx("span", { children: /* @__PURE__ */ m.jsx(qt, {}) }) }),
+                  label: /* @__PURE__ */ m.jsx(Be, { title: v("chat.layoutSidebar", { defaultValue: "Sidebar" }), children: /* @__PURE__ */ m.jsx("span", { children: /* @__PURE__ */ m.jsx(qt, {}) }) }),
                   value: "sidebar"
                 },
                 {
-                  label: /* @__PURE__ */ m.jsx(Ee, { title: g("chat.layoutFloat", { defaultValue: "Float" }), children: /* @__PURE__ */ m.jsx("span", { children: /* @__PURE__ */ m.jsx(Ot, {}) }) }),
+                  label: /* @__PURE__ */ m.jsx(Be, { title: v("chat.layoutFloat", { defaultValue: "Float" }), children: /* @__PURE__ */ m.jsx("span", { children: /* @__PURE__ */ m.jsx(Ot, {}) }) }),
                   value: "float-sidebar"
                 }
               ],
               optionType: "button",
-              onChange: (e) => p(e.target.value),
+              onChange: (e) => g(e.target.value),
               value: i
             }
           ),
-          /* @__PURE__ */ m.jsxs(rt, { style: { float: "right", marginTop: 10 }, children: [
+          /* @__PURE__ */ m.jsxs(at, { style: { float: "right", marginTop: 10 }, children: [
             /* @__PURE__ */ m.jsx(
-              je,
+              Ie,
               {
                 type: "primary",
                 onClick: () => {
                   pe();
                 },
-                loading: Be,
-                icon: /* @__PURE__ */ m.jsx(ot, {}),
+                loading: Ne,
+                icon: /* @__PURE__ */ m.jsx(st, {}),
                 style: { display: i === "classic" ? "none" : "block" }
               }
             ),
@@ -1442,42 +1471,44 @@ const Mn = ({
               an,
               {
                 menu: {
-                  items: se.map((e) => ({
+                  items: oe.map((e) => ({
                     label: e.label,
                     key: e.key
                   })),
                   onClick: ({ key: e }) => {
-                    J(e);
+                    ee(e);
                   }
                 },
                 placement: "bottomRight",
-                children: /* @__PURE__ */ m.jsx(je, { icon: Q ? /* @__PURE__ */ m.jsx(be, { size: "small" }) : /* @__PURE__ */ m.jsx(Ut, {}), style: { display: i === "classic" ? "none" : "block" } })
+                children: /* @__PURE__ */ m.jsx(Ie, { icon: se ? /* @__PURE__ */ m.jsx(ye, { size: "small" }) : /* @__PURE__ */ m.jsx(Ut, {}), style: { display: i === "classic" ? "none" : "block" } })
               }
             ),
-            /* @__PURE__ */ m.jsx(je, { type: "text", onClick: () => c(!1), children: /* @__PURE__ */ m.jsx(Gt, {}) })
+            /* @__PURE__ */ m.jsx(Ie, { type: "text", onClick: () => c(!1), children: /* @__PURE__ */ m.jsx(Wt, {}) })
           ] })
         ]
       }
     ),
-    /* @__PURE__ */ m.jsxs("div", { className: i === "classic" ? S.classicLayout : S.siderLayout, style: {
-      minWidth: i === "classic" ? "500px" : "400px"
+    /* @__PURE__ */ m.jsxs("div", { className: i === "classic" ? C.classicLayout : C.siderLayout, style: {
+      minWidth: 0,
+      width: "100%",
+      maxWidth: "100%"
     }, children: [
       i === "classic" ? Pt : null,
-      /* @__PURE__ */ m.jsxs("div", { className: S.chat, children: [
+      /* @__PURE__ */ m.jsxs("div", { className: C.chat, children: [
         /* @__PURE__ */ m.jsx(
           Mn,
           {
             bubble: r,
-            messages: b,
-            loading: Lt || Be,
+            messages: h,
+            loading: Lt || Ne,
             layout: i,
             onSendMessage: Ft,
-            hitlSubmitting: q,
+            hitlSubmitting: E,
             onHITLSelect: Tt,
-            showToolCalls: O
+            showToolCalls: Q
           }
         ),
-        zt
+        Nt
       ] })
     ] })
   ] }) });

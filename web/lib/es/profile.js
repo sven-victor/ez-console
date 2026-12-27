@@ -2,12 +2,12 @@ import { j as e } from "./vendor.js";
 import { useState as h, useEffect as b } from "react";
 import { App as g, Card as x, Tabs as y } from "antd";
 import { useTranslation as l } from "react-i18next";
-import { n as P, m as j, o as A, p as V, U as w } from "./components.js";
+import { v as P, t as j, u as w, w as A, U as V } from "./components.js";
 import { c as L } from "./contexts.js";
 import { a as S } from "./index.js";
-import { useNavigate as k, useLocation as F } from "react-router-dom";
+import { useNavigate as k, useLocation as v } from "react-router-dom";
 const $ = () => {
-  const { message: n } = g.useApp(), { t: s } = l("authorization"), { t: c } = l("common"), { user: a, updateUser: f } = L(), [u, r] = h(!1), d = k(), i = F(), p = i.hash.replace("#", "") || "basic", o = async () => {
+  const { message: n } = g.useApp(), { t: s } = l("authorization"), { t: c } = l("common"), { user: a, updateUser: f } = L(), [u, r] = h(!1), d = k(), i = v(), p = i.hash.replace("#", "") || "basic", o = async () => {
     try {
       r(!0);
       const t = await S.authorization.getCurrentUser();
@@ -36,17 +36,17 @@ const $ = () => {
     {
       key: "mfa",
       label: s("profile.mfa", { defaultValue: "Multi-Factor Authentication" }),
-      children: /* @__PURE__ */ e.jsx(A, { user: a, onSuccess: o })
+      children: /* @__PURE__ */ e.jsx(w, { user: a, onSuccess: o })
     },
     {
       key: "sessions",
       label: s("profile.sessions", { defaultValue: "Sessions" }),
-      children: /* @__PURE__ */ e.jsx(V, {})
+      children: /* @__PURE__ */ e.jsx(A, {})
     },
     {
       key: "auditLogs",
       label: s("profile.auditLogs", { defaultValue: "Audit Logs" }),
-      children: /* @__PURE__ */ e.jsx(w, {})
+      children: /* @__PURE__ */ e.jsx(V, {})
     }
   ];
   return /* @__PURE__ */ e.jsx(
@@ -57,7 +57,7 @@ const $ = () => {
       children: /* @__PURE__ */ e.jsx(
         y,
         {
-          defaultActiveKey: p,
+          activeKey: p,
           onChange: (t) => {
             d(`${i.pathname}#${t}`);
           },

@@ -84,6 +84,7 @@ const e = {
       authorization: "授权管理"
     },
     tasks: "任务",
+    taskSchedules: "定时任务",
     inbox: "站内信",
     system: {
       system: "系统管理",
@@ -133,6 +134,29 @@ const e = {
     notFound: "抱歉，您访问的页面不存在。",
     forbidden: "抱歉，您没有权限访问此页面。",
     backHome: "返回首页"
+  },
+  mcpOAuth: {
+    title: "授权应用",
+    subtitle: "{{client}} 请求访问您账户的 MCP 工具。",
+    client: "应用",
+    scope: "请求的权限范围",
+    redirectUri: "回调地址",
+    organization: "组织",
+    organizationPlaceholder: "请选择组织",
+    organizationRequired: "请选择组织后继续。",
+    approve: "批准",
+    deny: "拒绝",
+    consentFailed: "提交授权失败：{{error}}",
+    errorTitle: "授权请求无效",
+    invalidRequest: "授权请求无效。",
+    mfaTitle: "设置多因素认证",
+    mfaRequired: "请完成多因素认证注册后再继续授权此应用。",
+    passwordTitle: "修改密码",
+    passwordRequired: "请先修改密码，然后再继续授权此应用。",
+    tools: "工具",
+    toolsLoading: "正在加载工具...",
+    toolsEmpty: "当前组织没有可用工具。",
+    toolsRequired: "请至少选择一个工具。"
   },
   common: {
     save: "保存",
@@ -184,6 +208,7 @@ const e = {
   more: "更多",
   home: "首页",
   profile: "个人资料",
+  changePassword: "修改密码",
   logout: "退出登录",
   expandAll: "展开全部",
   collapseAll: "收起全部",
@@ -213,6 +238,8 @@ const e = {
   preview: "预览",
   light: "浅色模式",
   dark: "深色模式",
+  theme: "主题",
+  languageLabel: "语言",
   pagination: {
     total: "第 {{start}}-{{end}} 条，共 {{total}} 条"
   },

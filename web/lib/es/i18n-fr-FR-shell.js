@@ -85,6 +85,8 @@ const e = {
     },
     settings: "Paramètres",
     dashboard: "Tableau de bord",
+    tasks: "Tâches",
+    taskSchedules: "Tâches planifiées",
     inbox: "Boîte de réception",
     system: {
       settings: "Paramètres système",
@@ -128,6 +130,29 @@ const e = {
     notFound: "Désolé, la page que vous avez visitée n'existe pas.",
     forbidden: "Désolé, vous n'êtes pas autorisé à accéder à cette page.",
     backHome: "Retour à l'accueil"
+  },
+  mcpOAuth: {
+    title: "Autoriser l'application",
+    subtitle: "{{client}} souhaite accéder aux outils MCP de votre compte.",
+    client: "Application",
+    scope: "Portée demandée",
+    redirectUri: "URI de redirection",
+    organization: "Organisation",
+    organizationPlaceholder: "Sélectionnez une organisation",
+    organizationRequired: "Sélectionnez une organisation pour continuer.",
+    approve: "Approuver",
+    deny: "Refuser",
+    consentFailed: "Échec de l'envoi de l'autorisation : {{error}}",
+    errorTitle: "Demande d'autorisation invalide",
+    invalidRequest: "La demande d'autorisation est invalide.",
+    mfaTitle: "Configurer l'authentification multifacteur",
+    mfaRequired: "Terminez l'inscription MFA pour continuer à autoriser cette application.",
+    passwordTitle: "Modifier votre mot de passe",
+    passwordRequired: "Modifiez votre mot de passe pour continuer à autoriser cette application.",
+    tools: "Outils",
+    toolsLoading: "Chargement des outils...",
+    toolsEmpty: "Aucun outil n'est disponible pour cette organisation.",
+    toolsRequired: "Sélectionnez au moins un outil."
   },
   common: {
     save: "Enregistrer",
@@ -179,6 +204,7 @@ const e = {
   more: "Plus",
   home: "Accueil",
   profile: "Profil",
+  changePassword: "Change Password",
   logout: "Déconnexion",
   expandAll: "Tout développer",
   collapseAll: "Tout réduire",
@@ -201,6 +227,8 @@ const e = {
   preview: "Aperçu",
   light: "Mode Clair",
   dark: "Mode Sombre",
+  theme: "Thème",
+  languageLabel: "Langue",
   pagination: {
     total: "{{start}}-{{end}} sur {{total}} éléments"
   },
@@ -246,7 +274,7 @@ const e = {
     login_failure_lock: "Votre compte a été verrouillé après trop de tentatives de connexion échouées.",
     mfa_disabled: "L'authentification multifacteur a été désactivée sur votre compte."
   }
-}, r = {
+}, i = {
   listTitle: "Liste des tâches",
   detailTitle: "Détail de la tâche",
   typeLabel: "Type",
@@ -320,7 +348,7 @@ const e = {
     password_expiry_notification_task: "Analyser les utilisateurs toutes les heures et envoyer des rappels d'expiration du mot de passe une fois par cycle de mot de passe",
     inbox_cleanup_task: "Supprimer les messages internes expirés et appliquer le plafond par utilisateur"
   }
-}, i = { translation: e, common: t, inbox: s, task: r };
+}, r = { translation: e, common: t, inbox: s, task: i };
 export {
-  i as default
+  r as default
 };

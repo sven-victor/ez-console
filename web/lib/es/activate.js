@@ -6,7 +6,7 @@ import { useSearchParams as q, useNavigate as B } from "react-router-dom";
 import { useTranslation as R } from "react-i18next";
 import { a as F } from "./index.js";
 import { A as _ } from "./client.js";
-import { L as z, a as Y, b as G } from "./components.js";
+import { L as z, e as Y, g as G } from "./components.js";
 import { b as M } from "./contexts.js";
 import { createStyles as O } from "antd-style";
 import n from "classnames";

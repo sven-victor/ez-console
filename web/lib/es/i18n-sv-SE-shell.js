@@ -85,6 +85,8 @@ const e = {
     },
     settings: "Inställningar",
     dashboard: "Instrumentpanel",
+    tasks: "Uppgifter",
+    taskSchedules: "Schemalagda uppgifter",
     inbox: "Inkorg",
     system: {
       settings: "Systeminställningar",
@@ -128,6 +130,29 @@ const e = {
     notFound: "Tyvärr, sidan du besökte finns inte.",
     forbidden: "Tyvärr, du är inte behörig att komma åt den här sidan.",
     backHome: "Tillbaka till startsidan"
+  },
+  mcpOAuth: {
+    title: "Auktorisera applikation",
+    subtitle: "{{client}} vill komma åt MCP-verktyg för ditt konto.",
+    client: "Applikation",
+    scope: "Begärd behörighet",
+    redirectUri: "Omdirigerings-URI",
+    organization: "Organisation",
+    organizationPlaceholder: "Välj en organisation",
+    organizationRequired: "Välj en organisation för att fortsätta.",
+    approve: "Godkänn",
+    deny: "Neka",
+    consentFailed: "Det gick inte att skicka auktoriseringen: {{error}}",
+    errorTitle: "Ogiltig auktoriseringsbegäran",
+    invalidRequest: "Auktoriseringsbegäran är ogiltig.",
+    mfaTitle: "Konfigurera multifaktorautentisering",
+    mfaRequired: "Slutför MFA-registreringen för att fortsätta auktorisera den här applikationen.",
+    passwordTitle: "Byt lösenord",
+    passwordRequired: "Byt lösenord för att fortsätta auktorisera den här applikationen.",
+    tools: "Verktyg",
+    toolsLoading: "Laddar verktyg...",
+    toolsEmpty: "Inga verktyg är tillgängliga för den här organisationen.",
+    toolsRequired: "Välj minst ett verktyg."
   },
   common: {
     save: "Spara",
@@ -179,6 +204,7 @@ const e = {
   more: "Mer",
   home: "Hem",
   profile: "Profil",
+  changePassword: "Change Password",
   logout: "Logga ut",
   expandAll: "Expandera alla",
   collapseAll: "Fäll ihop alla",
@@ -201,6 +227,8 @@ const e = {
   preview: "Förhandsgranska",
   light: "Ljust läge",
   dark: "Mörkt läge",
+  theme: "Tema",
+  languageLabel: "Språk",
   pagination: {
     total: "{{start}}-{{end}} av {{total}} objekt"
   },
@@ -320,7 +348,7 @@ const e = {
     password_expiry_notification_task: "Skanna användare varje timme och skicka påminnelser om lösenordsutgång en gång per lösenordscykel",
     inbox_cleanup_task: "Ta bort utgångna meddelanden i appen och tillämpa taket per användare"
   }
-}, s = { translation: e, common: t, inbox: a, task: n };
+}, r = { translation: e, common: t, inbox: a, task: n };
 export {
-  s as default
+  r as default
 };

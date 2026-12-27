@@ -1,6 +1,6 @@
-import { r as n } from "./client.js";
+import { r } from "./client.js";
 async function s(a, t) {
-  return n("/api/authorization/auth/activate", {
+  return r("/api/authorization/auth/activate", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -10,7 +10,7 @@ async function s(a, t) {
   });
 }
 async function c(a, t) {
-  return n(
+  return r(
     "/api/authorization/auth/login",
     {
       method: "POST",
@@ -23,13 +23,13 @@ async function c(a, t) {
   );
 }
 async function u(a) {
-  return n("/api/authorization/auth/logout", {
+  return r("/api/authorization/auth/logout", {
     method: "POST",
     ...a || {}
   });
 }
 async function p(a, t) {
-  return n("/api/authorization/ldap/users", {
+  return r("/api/authorization/ldap/users", {
     method: "GET",
     params: {
       ...a
@@ -38,7 +38,7 @@ async function p(a, t) {
   });
 }
 async function m(a) {
-  return n(
+  return r(
     "/api/authorization/permissions",
     {
       method: "GET",
@@ -47,13 +47,13 @@ async function m(a) {
   );
 }
 async function d(a) {
-  return n("/api/authorization/profile", {
+  return r("/api/authorization/profile", {
     method: "GET",
     ...a || {}
   });
 }
 async function h(a, t) {
-  return n("/api/authorization/profile", {
+  return r("/api/authorization/profile", {
     method: "PUT",
     headers: {
       "Content-Type": "application/json"
@@ -63,7 +63,7 @@ async function h(a, t) {
   });
 }
 async function y(a, t) {
-  return n(
+  return r(
     "/api/authorization/profile/audit-logs",
     {
       method: "GET",
@@ -79,7 +79,7 @@ async function y(a, t) {
   );
 }
 async function l(a, t) {
-  return n("/api/authorization/profile/email", {
+  return r("/api/authorization/profile/email", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -88,8 +88,8 @@ async function l(a, t) {
     ...t || {}
   });
 }
-async function f(a, t) {
-  return n(
+async function T(a, t) {
+  return r(
     "/api/authorization/profile/email/code",
     {
       method: "POST",
@@ -101,8 +101,8 @@ async function f(a, t) {
     }
   );
 }
-async function T(a, t) {
-  return n(
+async function f(a, t) {
+  return r(
     "/api/authorization/profile/mfa/disable",
     {
       method: "POST",
@@ -115,7 +115,7 @@ async function T(a, t) {
   );
 }
 async function P(a) {
-  return n(
+  return r(
     "/api/authorization/profile/mfa/disable/send-code",
     {
       method: "POST",
@@ -124,7 +124,7 @@ async function P(a) {
   );
 }
 async function z(a, t) {
-  return n(
+  return r(
     "/api/authorization/profile/mfa/enable",
     {
       method: "POST",
@@ -137,7 +137,7 @@ async function z(a, t) {
   );
 }
 async function S(a, t) {
-  return n(
+  return r(
     "/api/authorization/profile/mfa/verify",
     {
       method: "POST",
@@ -150,7 +150,7 @@ async function S(a, t) {
   );
 }
 async function v(a, t) {
-  return n(
+  return r(
     "/api/authorization/profile/password",
     {
       method: "PUT",
@@ -163,7 +163,7 @@ async function v(a, t) {
   );
 }
 async function E(a, t) {
-  return n(
+  return r(
     "/api/authorization/profile/sessions",
     {
       method: "GET",
@@ -179,27 +179,31 @@ async function E(a, t) {
   );
 }
 async function $(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/profile/sessions/${e}`,
     {
       method: "DELETE",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
-async function q(a) {
-  return n(
+async function q(a, t) {
+  return r(
     "/api/authorization/profile/sessions/terminate-others",
     {
       method: "POST",
-      ...a || {}
+      headers: {
+        "Content-Type": "application/json"
+      },
+      data: a,
+      ...t || {}
     }
   );
 }
-async function U(a) {
-  return n(
+async function C(a) {
+  return r(
     "/api/authorization/refresh",
     {
       method: "POST",
@@ -207,8 +211,8 @@ async function U(a) {
     }
   );
 }
-async function g(a, t) {
-  return n("/api/authorization/roles", {
+async function U(a, t) {
+  return r("/api/authorization/roles", {
     method: "GET",
     params: {
       // current has a default value: 1
@@ -220,8 +224,8 @@ async function g(a, t) {
     ...t || {}
   });
 }
-async function C(a, t) {
-  return n("/api/authorization/roles", {
+async function g(a, t) {
+  return r("/api/authorization/roles", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -231,16 +235,16 @@ async function C(a, t) {
   });
 }
 async function j(a, t) {
-  const { id: e, ...r } = a;
-  return n(`/api/authorization/roles/${e}`, {
+  const { id: e, ...n } = a;
+  return r(`/api/authorization/roles/${e}`, {
     method: "GET",
-    params: { ...r },
+    params: { ...n },
     ...t || {}
   });
 }
 async function O(a, t, e) {
-  const { id: r, ...o } = a;
-  return n(`/api/authorization/roles/${r}`, {
+  const { id: n, ...o } = a;
+  return r(`/api/authorization/roles/${n}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json"
@@ -251,20 +255,20 @@ async function O(a, t, e) {
   });
 }
 async function A(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/roles/${e}`,
     {
       method: "DELETE",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
 async function G(a, t, e) {
-  const { id: r, ...o } = a;
-  return n(
-    `/api/authorization/roles/${r}/permissions`,
+  const { id: n, ...o } = a;
+  return r(
+    `/api/authorization/roles/${n}/permissions`,
     {
       method: "PUT",
       headers: {
@@ -277,20 +281,20 @@ async function G(a, t, e) {
   );
 }
 async function R(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/roles/${e}/policy`,
     {
       method: "GET",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
 async function L(a, t, e) {
-  const { id: r, ...o } = a;
-  return n(
-    `/api/authorization/roles/${r}/policy`,
+  const { id: n, ...o } = a;
+  return r(
+    `/api/authorization/roles/${n}/policy`,
     {
       method: "PUT",
       headers: {
@@ -303,7 +307,7 @@ async function L(a, t, e) {
   );
 }
 async function b(a, t) {
-  return n(
+  return r(
     "/api/authorization/service-accounts",
     {
       method: "GET",
@@ -319,7 +323,7 @@ async function b(a, t) {
   );
 }
 async function k(a, t) {
-  return n(
+  return r(
     "/api/authorization/service-accounts",
     {
       method: "POST",
@@ -332,20 +336,20 @@ async function k(a, t) {
   );
 }
 async function _(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/service-accounts/${e}`,
     {
       method: "GET",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
 async function D(a, t, e) {
-  const { id: r, ...o } = a;
-  return n(
-    `/api/authorization/service-accounts/${r}`,
+  const { id: n, ...o } = a;
+  return r(
+    `/api/authorization/service-accounts/${n}`,
     {
       method: "PUT",
       headers: {
@@ -358,31 +362,31 @@ async function D(a, t, e) {
   );
 }
 async function M(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/service-accounts/${e}`,
     {
       method: "DELETE",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
 async function w(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/service-accounts/${e}/access-keys`,
     {
       method: "GET",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
 async function K(a, t, e) {
-  const { id: r, ...o } = a;
-  return n(
-    `/api/authorization/service-accounts/${r}/access-keys`,
+  const { id: n, ...o } = a;
+  return r(
+    `/api/authorization/service-accounts/${n}/access-keys`,
     {
       method: "POST",
       headers: {
@@ -395,9 +399,9 @@ async function K(a, t, e) {
   );
 }
 async function x(a, t, e) {
-  const { id: r, keyId: o, ...i } = a;
-  return n(
-    `/api/authorization/service-accounts/${r}/access-keys/${o}`,
+  const { id: n, keyId: o, ...i } = a;
+  return r(
+    `/api/authorization/service-accounts/${n}/access-keys/${o}`,
     {
       method: "PUT",
       headers: {
@@ -410,9 +414,9 @@ async function x(a, t, e) {
   );
 }
 async function I(a, t) {
-  const { id: e, keyId: r, ...o } = a;
-  return n(
-    `/api/authorization/service-accounts/${e}/access-keys/${r}`,
+  const { id: e, keyId: n, ...o } = a;
+  return r(
+    `/api/authorization/service-accounts/${e}/access-keys/${n}`,
     {
       method: "DELETE",
       params: { ...o },
@@ -421,20 +425,20 @@ async function I(a, t) {
   );
 }
 async function B(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/service-accounts/${e}/policy`,
     {
       method: "GET",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
 async function F(a, t, e) {
-  const { id: r, ...o } = a;
-  return n(
-    `/api/authorization/service-accounts/${r}/policy`,
+  const { id: n, ...o } = a;
+  return r(
+    `/api/authorization/service-accounts/${n}/policy`,
     {
       method: "PUT",
       headers: {
@@ -447,20 +451,20 @@ async function F(a, t, e) {
   );
 }
 async function H(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/service-accounts/${e}/rate-limit`,
     {
       method: "GET",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
 async function J(a, t, e) {
-  const { id: r, ...o } = a;
-  return n(
-    `/api/authorization/service-accounts/${r}/rate-limit`,
+  const { id: n, ...o } = a;
+  return r(
+    `/api/authorization/service-accounts/${n}/rate-limit`,
     {
       method: "PUT",
       headers: {
@@ -473,31 +477,31 @@ async function J(a, t, e) {
   );
 }
 async function N(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/service-accounts/${e}/rate-limit/reset`,
     {
       method: "POST",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
 async function Q(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/service-accounts/${e}/roles`,
     {
       method: "GET",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
 async function V(a, t, e) {
-  const { id: r, ...o } = a;
-  return n(
-    `/api/authorization/service-accounts/${r}/roles`,
+  const { id: n, ...o } = a;
+  return r(
+    `/api/authorization/service-accounts/${n}/roles`,
     {
       method: "POST",
       headers: {
@@ -510,9 +514,9 @@ async function V(a, t, e) {
   );
 }
 async function W(a, t, e) {
-  const { id: r, ...o } = a;
-  return n(
-    `/api/authorization/service-accounts/${r}/status`,
+  const { id: n, ...o } = a;
+  return r(
+    `/api/authorization/service-accounts/${n}/status`,
     {
       method: "PUT",
       headers: {
@@ -525,7 +529,7 @@ async function W(a, t, e) {
   );
 }
 async function X(a, t) {
-  return n("/api/authorization/users", {
+  return r("/api/authorization/users", {
     method: "GET",
     params: {
       // current has a default value: 1
@@ -538,7 +542,7 @@ async function X(a, t) {
   });
 }
 async function Y(a, t) {
-  return n("/api/authorization/users", {
+  return r("/api/authorization/users", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -548,16 +552,16 @@ async function Y(a, t) {
   });
 }
 async function Z(a, t) {
-  const { id: e, ...r } = a;
-  return n(`/api/authorization/users/${e}`, {
+  const { id: e, ...n } = a;
+  return r(`/api/authorization/users/${e}`, {
     method: "GET",
-    params: { ...r },
+    params: { ...n },
     ...t || {}
   });
 }
 async function aa(a, t, e) {
-  const { id: r, ...o } = a;
-  return n(`/api/authorization/users/${r}`, {
+  const { id: n, ...o } = a;
+  return r(`/api/authorization/users/${n}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json"
@@ -568,19 +572,19 @@ async function aa(a, t, e) {
   });
 }
 async function ta(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/users/${e}`,
     {
       method: "DELETE",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
 async function ea(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/users/${e}/audit-logs`,
     {
       method: "GET",
@@ -589,27 +593,27 @@ async function ea(a, t) {
         current: "1",
         // page_size has a default value: 10
         page_size: "10",
-        ...r
+        ...n
       },
       ...t || {}
     }
   );
 }
-async function ra(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+async function na(a, t) {
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/users/${e}/mfa`,
     {
       method: "DELETE",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
-async function na(a, t, e) {
-  const { id: r, ...o } = a;
-  return n(
-    `/api/authorization/users/${r}/password`,
+async function ra(a, t, e) {
+  const { id: n, ...o } = a;
+  return r(
+    `/api/authorization/users/${n}/password`,
     {
       method: "PUT",
       headers: {
@@ -622,20 +626,20 @@ async function na(a, t, e) {
   );
 }
 async function oa(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/users/${e}/rate-limit`,
     {
       method: "GET",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
 async function ia(a, t, e) {
-  const { id: r, ...o } = a;
-  return n(
-    `/api/authorization/users/${r}/rate-limit`,
+  const { id: n, ...o } = a;
+  return r(
+    `/api/authorization/users/${n}/rate-limit`,
     {
       method: "PUT",
       headers: {
@@ -648,42 +652,42 @@ async function ia(a, t, e) {
   );
 }
 async function sa(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/users/${e}/rate-limit/reset`,
     {
       method: "POST",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
 async function ca(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/users/${e}/resend-activation`,
     {
       method: "POST",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
 async function ua(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/users/${e}/restore`,
     {
       method: "POST",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
 async function pa(a, t, e) {
-  const { id: r, ...o } = a;
-  return n(
-    `/api/authorization/users/${r}/roles`,
+  const { id: n, ...o } = a;
+  return r(
+    `/api/authorization/users/${n}/roles`,
     {
       method: "POST",
       headers: {
@@ -696,9 +700,9 @@ async function pa(a, t, e) {
   );
 }
 async function ma(a, t, e) {
-  const { id: r, ...o } = a;
-  return n(
-    `/api/authorization/users/${r}/status`,
+  const { id: n, ...o } = a;
+  return r(
+    `/api/authorization/users/${n}/status`,
     {
       method: "PUT",
       headers: {
@@ -711,18 +715,18 @@ async function ma(a, t, e) {
   );
 }
 async function da(a, t) {
-  const { id: e, ...r } = a;
-  return n(
+  const { id: e, ...n } = a;
+  return r(
     `/api/authorization/users/${e}/unlock`,
     {
       method: "POST",
-      params: { ...r },
+      params: { ...n },
       ...t || {}
     }
   );
 }
 async function ha(a, t) {
-  return n("/api/authorization/users/export", {
+  return r("/api/authorization/users/export", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -734,13 +738,13 @@ async function ha(a, t) {
 const la = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   activateUser: s,
-  adminDisableUserMfa: ra,
+  adminDisableUserMfa: na,
   assignPermissions: G,
   assignRoles: pa,
   assignServiceAccountRoles: V,
   changePassword: v,
   confirmCurrentUserEmailChange: l,
-  createRole: C,
+  createRole: g,
   createServiceAccount: k,
   createServiceAccountAccessKey: K,
   createUser: Y,
@@ -749,7 +753,7 @@ const la = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   deleteServiceAccount: M,
   deleteServiceAccountAccessKey: I,
   deleteUser: ta,
-  disableMfa: T,
+  disableMfa: f,
   enableMfa: z,
   getCurrentUser: d,
   getCurrentUserLogs: y,
@@ -767,17 +771,17 @@ const la = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   getUserRateLimit: oa,
   getUserSessions: E,
   listPermissions: m,
-  listRoles: g,
+  listRoles: U,
   listUsers: X,
   login: c,
   logout: u,
-  refreshToken: U,
+  refreshToken: C,
   resendActivationEmail: ca,
   resetServiceAccountRateLimit: N,
-  resetUserPassword: na,
+  resetUserPassword: ra,
   resetUserRateLimit: sa,
   restoreUser: ua,
-  sendCurrentUserEmailCode: f,
+  sendCurrentUserEmailCode: T,
   sendDisableMfaCode: P,
   setRolePolicy: L,
   setServiceAccountPolicy: F,
@@ -797,6 +801,6 @@ const la = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
 }, Symbol.toStringTag, { value: "Module" }));
 export {
   la as a,
-  g as b,
+  U as b,
   X as l
 };

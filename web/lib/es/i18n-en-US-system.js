@@ -712,6 +712,10 @@ const e = {
           approval_tools: {
             label: "Approval Tools",
             description: "MCP tools that require an approval card before they run"
+          },
+          audit_tools: {
+            label: "Audit Tools",
+            description: "MCP tools that write an audit log when they run. An empty list falls back to approval tools."
           }
         }
       }

@@ -1,35 +1,65 @@
-import { j as i } from "./vendor.js";
-import { XMarkdown as a } from "@ant-design/x-markdown";
-import { Mermaid as d, CodeHighlighter as c } from "@ant-design/x";
+import { j as n } from "./vendor.js";
+import { XMarkdown as c } from "@ant-design/x-markdown";
+import { Mermaid as g, CodeHighlighter as h } from "@ant-design/x";
 /* empty css             */
-import f from "classnames";
-import { useThemeMode as l } from "antd-style";
-const p = (m) => {
-  var t;
-  const { className: r, children: o } = m, e = ((t = r == null ? void 0 : r.match(/language-(\w+)/)) == null ? void 0 : t[1]) || "";
-  return typeof o != "string" ? null : e === "mermaid" ? /* @__PURE__ */ i.jsx(d, { children: o }) : /* @__PURE__ */ i.jsx(c, { lang: e, children: o });
-}, j = ({
-  content: m,
+import m from "classnames";
+import { useThemeMode as d, createStyles as p } from "antd-style";
+import { o as u, a as k } from "./highlighter.js";
+const w = p(({ css: e }) => ({
+  viewer: e`
+    /* The light markdown theme excludes "-highlightCode-code", but CodeHighlighter
+       uses ant-codeHighlighter-code, so fenced blocks pick up pre/code theme rules.
+       Reset those so skill preview matches AI chat bubbles. */
+    &.x-markdown-light .ant-codeHighlighter pre code,
+    &.x-markdown-dark .ant-codeHighlighter pre code {
+      background: transparent !important;
+      color: unset !important;
+      padding: 0;
+      margin: 0;
+    }
+  `
+})), f = (e) => {
+  var i;
+  const { className: r, children: o } = e, t = ((i = r == null ? void 0 : r.match(/language-(\w+)/)) == null ? void 0 : i[1]) || "", { isDarkMode: a } = d(), s = a ? u : k;
+  return typeof o != "string" ? null : t === "mermaid" ? /* @__PURE__ */ n.jsx(g, { children: o }) : /* @__PURE__ */ n.jsx(
+    h,
+    {
+      highlightProps: {
+        style: {
+          ...s,
+          'pre[class*="language-"]': {
+            ...s['pre[class*="language-"]'],
+            margin: 0,
+            borderRadius: 0
+          }
+        }
+      },
+      lang: t,
+      children: o
+    }
+  );
+}, C = ({
+  content: e,
   className: r,
   style: o,
-  paragraphTag: e = "div",
-  rootClassName: t,
-  components: n = { code: p }
+  paragraphTag: t = "div",
+  rootClassName: a,
+  components: s = { code: f }
 }) => {
-  const { isDarkMode: s } = l();
-  return /* @__PURE__ */ i.jsx(
-    a,
+  const { isDarkMode: i } = d(), { styles: l } = w();
+  return /* @__PURE__ */ n.jsx(
+    c,
     {
-      content: m,
-      className: f(r, s ? "x-markdown-dark" : "x-markdown-light"),
+      content: e,
+      className: m(r, l.viewer, i ? "x-markdown-dark" : "x-markdown-light"),
       style: o,
-      components: n,
-      paragraphTag: e,
-      rootClassName: t
+      components: s,
+      paragraphTag: t,
+      rootClassName: a
     }
   );
 };
 export {
-  p as Code,
-  j as default
+  f as Code,
+  C as default
 };

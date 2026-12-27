@@ -1,27 +1,27 @@
 import { j as s } from "./vendor.js";
-import { useRef as k, useState as y, useMemo as O, useEffect as R } from "react";
-import { App as A, Tag as h, Progress as F, Card as v, Space as m, Select as E, Input as P, Button as c } from "antd";
-import { EyeOutlined as L, StopOutlined as $, RedoOutlined as N, DownloadOutlined as z, DeleteOutlined as B, SearchOutlined as x, ReloadOutlined as G, CalendarOutlined as U } from "@ant-design/icons";
+import { useRef as k, useState as y, useMemo as A, useEffect as D } from "react";
+import { App as F, Tag as h, Progress as v, Card as E, Space as m, Select as P, Input as L, Button as c } from "antd";
+import { EyeOutlined as $, StopOutlined as N, RedoOutlined as z, DownloadOutlined as B, DeleteOutlined as G, SearchOutlined as x, ReloadOutlined as U, CalendarOutlined as q } from "@ant-design/icons";
 import { useTranslation as w } from "react-i18next";
 import { a as i } from "./index.js";
-import { c as q, j as M, i as Z } from "./components.js";
-import { P as j } from "./base.js";
-import { useNavigate as H } from "react-router-dom";
-const J = {
+import { i as M, p as Z, o as H } from "./components.js";
+import { f as V, P as j } from "./base.js";
+import { useNavigate as J } from "react-router-dom";
+const K = {
   pending: "default",
   running: "processing",
   success: "success",
   failed: "error",
   cancelled: "default"
-}, le = () => {
-  const { message: n } = A.useApp(), { t: a } = w("task"), { t: o } = w("common"), r = k(null), [u, V] = y(""), [d, g] = y(), f = k(!0), p = H(), T = O(() => {
+}, re = () => {
+  const { message: n } = F.useApp(), { t: a } = w("task"), { t: o } = w("common"), r = k(null), [u, T] = y(""), [d, g] = y(), f = k(!0), p = J(), C = A(() => {
     const e = a("type", { returnObjects: !0 });
     return !e || typeof e != "object" ? [] : Object.entries(e).map(([t, l]) => ({
       value: t,
       label: l
     }));
   }, [a]);
-  R(() => {
+  D(() => {
     var e, t;
     if (f.current) {
       f.current = !1;
@@ -29,31 +29,31 @@ const J = {
     }
     (t = (e = r.current) == null ? void 0 : e.reload) == null || t.call(e);
   }, [d]);
-  const C = async (e) => {
+  const _ = async (e) => {
     var t, l;
     try {
       await i.tasks.cancelTask({ id: e }), n.success(a("cancelSuccess", { defaultValue: "Task cancelled." })), (l = (t = r.current) == null ? void 0 : t.reload) == null || l.call(t);
     } catch {
       n.error(a("cancelFailed", { defaultValue: "Failed to cancel task." }));
     }
-  }, S = async (e) => {
+  }, b = async (e) => {
     var t, l;
     try {
       await i.tasks.retryTask({ id: e }), n.success(a("retrySuccess", { defaultValue: "Task retry requested." })), (l = (t = r.current) == null ? void 0 : t.reload) == null || l.call(t);
     } catch {
       n.error(a("retryFailed", { defaultValue: "Failed to retry task." }));
     }
-  }, _ = async (e) => {
+  }, S = async (e) => {
     var t, l;
     try {
       await i.tasks.deleteTask({ id: e }), n.success(a("deleteSuccess", { defaultValue: "Task deleted." })), (l = (t = r.current) == null ? void 0 : t.reload) == null || l.call(t);
     } catch {
       n.error(a("deleteFailed", { defaultValue: "Failed to delete task." }));
     }
-  }, b = async (e) => {
+  }, I = async (e) => {
     const t = await i.base.downloadFile({ fileKey: e }, { params: { method: "sign" } }), l = `/api/files/${e}?signature=${t.signature}&expires=${t.expires}`;
     window.open(l, "_blank");
-  }, D = [
+  }, O = [
     {
       title: a("scheduleTaskType", { defaultValue: "Task Type" }),
       dataIndex: "type",
@@ -69,14 +69,14 @@ const J = {
       dataIndex: "status",
       key: "status",
       width: 100,
-      render: (e) => /* @__PURE__ */ s.jsx(h, { color: J[e] || "default", children: a(`status.${e}`, { defaultValue: e }) })
+      render: (e) => /* @__PURE__ */ s.jsx(h, { color: K[e] || "default", children: a(`status.${e}`, { defaultValue: e }) })
     },
     {
       title: a("progress", { defaultValue: "Progress" }),
       dataIndex: "progress",
       key: "progress",
       width: 100,
-      render: (e, t) => t.status === "running" || t.status === "success" || t.status === "pending" ? /* @__PURE__ */ s.jsx(F, { percent: e, size: "small" }) : "-"
+      render: (e, t) => t.status === "running" || t.status === "success" || t.status === "pending" ? /* @__PURE__ */ s.jsx(v, { percent: e, size: "small" }) : "-"
     },
     {
       title: a("creatorId", { defaultValue: "Creator" }),
@@ -90,15 +90,15 @@ const J = {
       title: a("notBefore", { defaultValue: "Not Before" }),
       dataIndex: "not_before",
       key: "not_before",
-      width: 170,
-      render: (e) => e ? new Date(e).toLocaleString() : "-"
+      width: 180,
+      render: (e) => e ? V(e) : "-"
     },
     {
       title: a("createdAt", { defaultValue: "Created At" }),
       dataIndex: "created_at",
       key: "created_at",
-      width: 170,
-      render: (e) => e ? new Date(e).toLocaleString() : "-"
+      width: 180,
+      render: (e) => e ? V(e) : "-"
     },
     {
       title: o("actions", { defaultValue: "Actions" }),
@@ -106,12 +106,12 @@ const J = {
       width: 100,
       fixed: "right",
       render: (e, t) => /* @__PURE__ */ s.jsx(
-        q,
+        M,
         {
           actions: [
             {
               key: "view",
-              icon: /* @__PURE__ */ s.jsx(L, {}),
+              icon: /* @__PURE__ */ s.jsx($, {}),
               tooltip: a("view", { defaultValue: "View" }),
               onClick: async () => {
                 p(`/tasks/${t.id}`);
@@ -119,76 +119,76 @@ const J = {
             },
             {
               key: "cancel",
-              icon: /* @__PURE__ */ s.jsx($, {}),
+              icon: /* @__PURE__ */ s.jsx(N, {}),
               tooltip: a("cancel", { defaultValue: "Cancel" }),
               hidden: t.status !== "running" && t.status !== "pending",
               permission: "task:cancel",
               confirm: {
                 title: a("cancelConfirm", { defaultValue: "Cancel this task?" }),
-                onConfirm: () => C(t.id)
+                onConfirm: () => _(t.id)
               }
             },
             {
               key: "retry",
-              icon: /* @__PURE__ */ s.jsx(N, {}),
+              icon: /* @__PURE__ */ s.jsx(z, {}),
               tooltip: a("retry", { defaultValue: "Retry" }),
               hidden: t.status !== "failed" && t.status !== "cancelled",
               permission: "task:retry",
-              onClick: () => S(t.id)
+              onClick: () => b(t.id)
             },
             {
               key: "download",
-              icon: /* @__PURE__ */ s.jsx(z, {}),
+              icon: /* @__PURE__ */ s.jsx(B, {}),
               tooltip: a("download", { defaultValue: "Download" }),
               hidden: !t.artifact_file_key,
-              onClick: () => b(t.artifact_file_key)
+              onClick: () => I(t.artifact_file_key)
             },
             {
               key: "delete",
-              icon: /* @__PURE__ */ s.jsx(B, {}),
+              icon: /* @__PURE__ */ s.jsx(G, {}),
               tooltip: a("delete", { defaultValue: "Delete" }),
               danger: !0,
               permission: "task:delete",
               confirm: {
                 title: a("deleteConfirm", { defaultValue: "Delete this task?" }),
-                onConfirm: () => _(t.id)
+                onConfirm: () => S(t.id)
               }
             }
           ]
         }
       )
     }
-  ], I = (e) => i.tasks.listTasks({
+  ], R = (e) => i.tasks.listTasks({
     current: e.current ?? j.DEFAULT_CURRENT,
     page_size: e.page_size ?? j.DEFAULT_PAGE_SIZE,
     search: u || void 0,
     type: d || void 0
   });
   return /* @__PURE__ */ s.jsx(
-    v,
+    E,
     {
       title: a("listTitle", { defaultValue: "Task List" }),
-      extra: /* @__PURE__ */ s.jsx(Z, { permission: "task:schedule:list", children: /* @__PURE__ */ s.jsx(c, { type: "link", icon: /* @__PURE__ */ s.jsx(U, {}), onClick: () => p("/tasks/schedules"), children: a("scheduledTasks", { defaultValue: "Scheduled Tasks" }) }) }),
+      extra: /* @__PURE__ */ s.jsx(H, { permission: "task:schedule:list", children: /* @__PURE__ */ s.jsx(c, { type: "link", icon: /* @__PURE__ */ s.jsx(q, {}), onClick: () => p("/tasks/schedules"), children: a("scheduledTasks", { defaultValue: "Scheduled Tasks" }) }) }),
       children: /* @__PURE__ */ s.jsxs(m, { direction: "vertical", style: { width: "100%" }, size: "middle", children: [
         /* @__PURE__ */ s.jsxs(m, { wrap: !0, children: [
           /* @__PURE__ */ s.jsx(
-            E,
+            P,
             {
               placeholder: a("typeFilterPlaceholder", { defaultValue: "Filter by type" }),
               value: d,
               onChange: (e) => g(e),
-              options: T,
+              options: C,
               allowClear: !0,
               style: { width: 240 }
             }
           ),
           /* @__PURE__ */ s.jsx(
-            P,
+            L,
             {
               placeholder: a("searchPlaceholder", { defaultValue: "Search by type or ID" }),
               prefix: /* @__PURE__ */ s.jsx(x, {}),
               value: u,
-              onChange: (e) => V(e.target.value),
+              onChange: (e) => T(e.target.value),
               onPressEnter: () => {
                 var e, t;
                 return (t = (e = r.current) == null ? void 0 : e.reload) == null ? void 0 : t.call(e);
@@ -201,17 +201,17 @@ const J = {
             var e, t;
             (t = (e = r.current) == null ? void 0 : e.reload) == null || t.call(e);
           }, children: o("search", { defaultValue: "Search" }) }),
-          /* @__PURE__ */ s.jsx(c, { icon: /* @__PURE__ */ s.jsx(G, {}), onClick: () => {
+          /* @__PURE__ */ s.jsx(c, { icon: /* @__PURE__ */ s.jsx(U, {}), onClick: () => {
             var e, t;
             return (t = (e = r.current) == null ? void 0 : e.reload) == null ? void 0 : t.call(e);
           }, children: o("refresh", { defaultValue: "Refresh" }) })
         ] }),
         /* @__PURE__ */ s.jsx(
-          M,
+          Z,
           {
             actionRef: r,
-            request: I,
-            columns: D,
+            request: R,
+            columns: O,
             rowKey: "id",
             scroll: { x: 900 }
           }
@@ -221,5 +221,5 @@ const J = {
   );
 };
 export {
-  le as default
+  re as default
 };

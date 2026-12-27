@@ -203,7 +203,11 @@ const e = {
     terminateAllSuccess: "Toutes les autres sessions terminées",
     terminateAllFailed: "Échec de la fin des autres sessions",
     currentSession: "Session actuelle",
-    noSessions: "Aucun enregistrement de session"
+    noSessions: "Aucun enregistrement de session",
+    type: "Type",
+    typeConsole: "Console",
+    typeMCP: "MCP",
+    includeMCP: "Mettre également fin aux sessions MCP"
   },
   validation: {
     emailRequired: "Veuillez saisir votre e-mail",
@@ -398,7 +402,8 @@ const e = {
   auditLog: {
     title: "Journaux d'audit",
     timestamp: "Heure",
-    action: "Action",
+    action: "Opération",
+    toolCall: "{{action}} : {{title}}",
     resource: "Ressource",
     resourceId: "ID de la ressource",
     ip: "Adresse IP",
@@ -482,6 +487,16 @@ const e = {
       role: {
         update: "Mettre à jour les rôles"
       }
+    },
+    mcp: {
+      tool: {
+        call: "Appeler un outil MCP"
+      }
+    },
+    ai: {
+      tool: {
+        call: "Appeler un outil IA"
+      }
     }
   },
   actions: {
@@ -489,6 +504,8 @@ const e = {
     logout: "Déconnexion",
     passwordReset: "Réinitialiser le mot de passe",
     mfaChange: "Modifier les paramètres de l'AMF",
+    mcpToolCall: "Appeler un outil MCP",
+    aiToolCall: "Appeler un outil IA",
     create: "Créer",
     update: "Mettre à jour",
     delete: "Supprimer"

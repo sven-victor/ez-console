@@ -85,6 +85,8 @@ const e = {
     },
     settings: "Ajustes",
     dashboard: "Dashboard",
+    tasks: "Tareas",
+    taskSchedules: "Tareas programadas",
     inbox: "Bandeja de entrada",
     system: {
       settings: "Ajustes del sistema",
@@ -128,6 +130,29 @@ const e = {
     notFound: "Lo sentimos, la página que visitaste no existe.",
     forbidden: "Lo sentimos, no estás autorizado para acceder a esta página.",
     backHome: "Volver a inicio"
+  },
+  mcpOAuth: {
+    title: "Autorizar aplicación",
+    subtitle: "{{client}} quiere acceder a las herramientas MCP de su cuenta.",
+    client: "Aplicación",
+    scope: "Ámbito solicitado",
+    redirectUri: "URI de redirección",
+    organization: "Organización",
+    organizationPlaceholder: "Seleccione una organización",
+    organizationRequired: "Seleccione una organización para continuar.",
+    approve: "Aprobar",
+    deny: "Denegar",
+    consentFailed: "No se pudo enviar la autorización: {{error}}",
+    errorTitle: "Solicitud de autorización no válida",
+    invalidRequest: "La solicitud de autorización no es válida.",
+    mfaTitle: "Configurar la autenticación multifactor",
+    mfaRequired: "Complete el registro de MFA para continuar autorizando esta aplicación.",
+    passwordTitle: "Cambie su contraseña",
+    passwordRequired: "Cambie su contraseña para continuar autorizando esta aplicación.",
+    tools: "Herramientas",
+    toolsLoading: "Cargando herramientas...",
+    toolsEmpty: "No hay herramientas disponibles para esta organización.",
+    toolsRequired: "Seleccione al menos una herramienta."
   },
   common: {
     save: "Guardar",
@@ -179,6 +204,7 @@ const e = {
   more: "Más",
   home: "Inicio",
   profile: "Perfil",
+  changePassword: "Change Password",
   logout: "Cerrar sesión",
   expandAll: "Expandir todo",
   collapseAll: "Contraer todo",
@@ -201,6 +227,8 @@ const e = {
   preview: "Vista previa",
   light: "Modo Claro",
   dark: "Modo Oscuro",
+  theme: "Tema",
+  languageLabel: "Idioma",
   pagination: {
     total: "{{start}}-{{end}} de {{total}} elementos"
   },

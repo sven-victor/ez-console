@@ -203,7 +203,11 @@ const e = {
     terminateAllSuccess: "Todas las demás sesiones terminadas",
     terminateAllFailed: "Error al terminar otras sesiones",
     currentSession: "Sesión actual",
-    noSessions: "No hay registros de sesiones"
+    noSessions: "No hay registros de sesiones",
+    type: "Tipo",
+    typeConsole: "Consola",
+    typeMCP: "MCP",
+    includeMCP: "También terminar las sesiones MCP"
   },
   validation: {
     emailRequired: "Por favor, introduce tu correo electrónico",
@@ -398,7 +402,8 @@ const e = {
   auditLog: {
     title: "Registros de auditoría",
     timestamp: "Hora",
-    action: "Acción",
+    action: "Operación",
+    toolCall: "{{action}}: {{title}}",
     resource: "Recurso",
     resourceId: "ID del recurso",
     ip: "Dirección IP",
@@ -482,6 +487,16 @@ const e = {
       role: {
         update: "Actualizar roles"
       }
+    },
+    mcp: {
+      tool: {
+        call: "Llamar herramienta MCP"
+      }
+    },
+    ai: {
+      tool: {
+        call: "Llamar herramienta de IA"
+      }
     }
   },
   actions: {
@@ -489,6 +504,8 @@ const e = {
     logout: "Cerrar sesión",
     passwordReset: "Restablecer contraseña",
     mfaChange: "Cambiar configuración de MFA",
+    mcpToolCall: "Llamar herramienta MCP",
+    aiToolCall: "Llamar herramienta de IA",
     create: "Crear",
     update: "Actualizar",
     delete: "Eliminar"

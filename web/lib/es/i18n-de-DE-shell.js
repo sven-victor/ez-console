@@ -85,6 +85,8 @@ const e = {
     },
     settings: "Einstellung",
     dashboard: "Dashboard",
+    tasks: "Aufgaben",
+    taskSchedules: "Geplante Aufgaben",
     inbox: "Posteingang",
     system: {
       settings: "Systemeinstellungen",
@@ -129,6 +131,29 @@ const e = {
     forbidden: "Entschuldigung, Sie sind nicht berechtigt, auf diese Seite zuzugreifen.",
     backHome: "Zurück zur Startseite"
   },
+  mcpOAuth: {
+    title: "Anwendung autorisieren",
+    subtitle: "{{client}} möchte auf MCP-Tools Ihres Kontos zugreifen.",
+    client: "Anwendung",
+    scope: "Angeforderter Berechtigungsumfang",
+    redirectUri: "Weiterleitungs-URI",
+    organization: "Organisation",
+    organizationPlaceholder: "Organisation auswählen",
+    organizationRequired: "Wählen Sie eine Organisation, um fortzufahren.",
+    approve: "Zulassen",
+    deny: "Ablehnen",
+    consentFailed: "Autorisierung konnte nicht gesendet werden: {{error}}",
+    errorTitle: "Autorisierungsanfrage ungültig",
+    invalidRequest: "Die Autorisierungsanfrage ist ungültig.",
+    mfaTitle: "Mehr-Faktor-Authentifizierung einrichten",
+    mfaRequired: "Schließen Sie die MFA-Einrichtung ab, um diese Anwendung weiter zu autorisieren.",
+    passwordTitle: "Passwort ändern",
+    passwordRequired: "Ändern Sie Ihr Passwort, um diese Anwendung weiter zu autorisieren.",
+    tools: "Tools",
+    toolsLoading: "Tools werden geladen...",
+    toolsEmpty: "Für diese Organisation sind keine Tools verfügbar.",
+    toolsRequired: "Wählen Sie mindestens ein Tool aus."
+  },
   common: {
     save: "Speichern",
     updateSuccess: "Update erfolgreich",
@@ -140,7 +165,7 @@ const e = {
     confirm: "Bestätigen",
     cancel: "Abbrechen"
   }
-}, t = {
+}, n = {
   loading: "Wird geladen...",
   success: "Vorgang erfolgreich",
   error: "Vorgang fehlgeschlagen",
@@ -179,6 +204,7 @@ const e = {
   more: "Mehr",
   home: "Startseite",
   profile: "Profil",
+  changePassword: "Change Password",
   logout: "Abmelden",
   expandAll: "Alle erweitern",
   collapseAll: "Alle ausblenden",
@@ -201,6 +227,8 @@ const e = {
   preview: "Vorschau",
   light: "Heller Modus",
   dark: "Dunkler Modus",
+  theme: "Design",
+  languageLabel: "Sprache",
   pagination: {
     total: "{{start}}-{{end}} von {{total}} Einträgen"
   },
@@ -222,7 +250,7 @@ const e = {
     "fr-FR": "Französisch",
     "zh-CN": "Chinesisch"
   }
-}, n = {
+}, t = {
   title: "Posteingang",
   bell: "Benachrichtigungen",
   empty: "Keine Nachrichten",
@@ -320,7 +348,7 @@ const e = {
     password_expiry_notification_task: "Benutzer stündlich prüfen und Erinnerungen zum Passwortablauf einmal pro Passwortzyklus senden",
     inbox_cleanup_task: "Abgelaufene In-App-Nachrichten löschen und die Obergrenze pro Benutzer durchsetzen"
   }
-}, r = { translation: e, common: t, inbox: n, task: i };
+}, r = { translation: e, common: n, inbox: t, task: i };
 export {
   r as default
 };
