@@ -43,6 +43,7 @@ import * as systemApi from '@/service/api/system';
 import Actions from '@/components/Actions';
 import { Select } from 'antd';
 import { PermissionGuard } from '@/components/PermissionGuard';
+import { formatDate } from '@/utils';
 
 const { TextArea } = Input;
 
@@ -60,17 +61,14 @@ interface OrganizationFormData {
 const OrganizationSettings: React.FC = () => {
   const { message, modal } = App.useApp();
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation('system');
+  const { t } = useTranslation('system');
   const { t: tCommon } = useTranslation('common');
 
   const formatCreatedAt = (value: string | undefined) => {
     if (!value) return '-';
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return '-';
-    return d.toLocaleString(i18n.language, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    });
+    return formatDate(d);
   };
   const [form] = Form.useForm();
   const [isModalVisible, setIsModalVisible] = useState(false);

@@ -26,6 +26,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import usePermission from '@/hooks/usePermission';
 import { PAGINATION } from '@/constants';
+import { formatDate } from '@/utils';
 import RoleDrawer from './RoleDrawer';
 import { useRequest } from 'ahooks';
 
@@ -182,7 +183,7 @@ const RoleList: React.FC = () => {
       title: t('role.createdAt', { defaultValue: 'Created At' }),
       dataIndex: 'created_at',
       key: 'created_at',
-      render: (text: string) => new Date(text).toLocaleString(),
+      render: (text: string) => formatDate(text),
     },
     {
       title: tCommon('actions', { defaultValue: 'Actions' }),

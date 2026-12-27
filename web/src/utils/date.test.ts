@@ -16,7 +16,14 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isPresentTimestamp } from './index.ts';
+import { formatDate, isPresentTimestamp } from './index.ts';
+
+const pad = (value: number) => String(value).padStart(2, '0');
+
+const localDateTime = (value: string) => {
+  const date = new Date(value);
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+};
 
 test('Go zero time is not a present timestamp', () => {
   assert.equal(isPresentTimestamp('0001-01-01T00:00:00Z'), false);
@@ -26,4 +33,20 @@ test('Go zero time is not a present timestamp', () => {
 
 test('a real login time is a present timestamp', () => {
   assert.equal(isPresentTimestamp('2026-12-03T15:00:00Z'), true);
+});
+
+test('formatDate renders UTC timestamps in local time without a UTC suffix', () => {
+  const iso = '2026-12-27T15:41:23Z';
+  assert.equal(formatDate(iso), localDateTime(iso));
+  assert.equal(formatDate(iso).includes('T'), false);
+  assert.equal(formatDate(iso).endsWith('Z'), false);
+});
+
+test('formatDate still accepts an explicit date-only format', () => {
+  const iso = '2026-12-27T15:41:23Z';
+  const date = new Date(iso);
+  assert.equal(
+    formatDate(iso, 'YYYY-MM-DD'),
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`,
+  );
 });

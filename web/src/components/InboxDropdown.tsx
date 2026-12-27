@@ -25,6 +25,7 @@ import api from '@/service/api';
 import { useRequest } from 'ahooks';
 import { useAuth } from '@/hooks/useAuth';
 import { inboxMessageDescription, inboxMessageTitle, isInboxUnread } from '@/utils/inbox';
+import { formatDate } from '@/utils';
 
 const DROPDOWN_PAGE_SIZE = 20;
 
@@ -93,7 +94,7 @@ const InboxDropdown: React.FC<{ className?: string }> = ({ className }) => {
                       {inboxMessageDescription(t, item)}
                     </Typography.Text>
                     <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                      {item.created_at ? new Date(item.created_at).toLocaleString() : ''}
+                      {item.created_at ? formatDate(item.created_at) : ''}
                     </Typography.Text>
                   </Space>
                 }

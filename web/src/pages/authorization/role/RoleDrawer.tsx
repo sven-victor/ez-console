@@ -20,6 +20,7 @@ import { TeamOutlined, LockOutlined, ToolOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useSite } from '@/contexts/SiteContext';
 import api from '@/service/api';
+import { formatDate } from '@/utils';
 import { useRequest } from 'ahooks';
 
 type PermissionSection = {
@@ -211,10 +212,10 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ roleId, open, onClose }) => {
           </Descriptions.Item>
         )}
         <Descriptions.Item label={t('role.createdAt', { defaultValue: 'Created At' })}>
-          {new Date(role.created_at).toLocaleString()}
+          {formatDate(role.created_at)}
         </Descriptions.Item>
         <Descriptions.Item label={t('role.updatedAt', { defaultValue: 'Updated At' })}>
-          {new Date(role.updated_at).toLocaleString()}
+          {formatDate(role.updated_at)}
         </Descriptions.Item>
       </Descriptions>
     ) : null,

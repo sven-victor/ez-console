@@ -25,6 +25,7 @@ import { ColumnsType } from 'antd/es/table';
 import { PermissionGuard } from '@/components/PermissionGuard';
 import Actions from '@/components/Actions';
 import { PAGINATION } from '@/constants';
+import { formatDate } from '@/utils';
 import { useNavigate } from 'react-router-dom';
 
 const statusColors: Record<API.TaskStatus, string> = {
@@ -143,15 +144,15 @@ const TaskList: React.FC = () => {
       title: t('notBefore', { defaultValue: 'Not Before' }),
       dataIndex: 'not_before',
       key: 'not_before',
-      width: 170,
-      render: (v: string) => (v ? new Date(v).toLocaleString() : '-'),
+      width: 180,
+      render: (v: string) => (v ? formatDate(v) : '-'),
     },
     {
       title: t('createdAt', { defaultValue: 'Created At' }),
       dataIndex: 'created_at',
       key: 'created_at',
-      width: 170,
-      render: (text: string) => (text ? new Date(text).toLocaleString() : '-'),
+      width: 180,
+      render: (text: string) => (text ? formatDate(text) : '-'),
     },
     {
       title: tCommon('actions', { defaultValue: 'Actions' }),

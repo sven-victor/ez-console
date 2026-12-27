@@ -53,7 +53,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useRequest } from 'ahooks';
 import { createStyles } from 'antd-style';
 import api from '@/service/api';
-import { tryParseJSON } from '@/utils';
+import { formatDate, tryParseJSON } from '@/utils';
 import {
   DeferredRender,
   JsonBlock,
@@ -1268,7 +1268,7 @@ const AITraceViewer: React.FC = () => {
                         </Text>
                       )}
                       <Text type="secondary" style={{ fontSize: 12 }}>
-                        {new Date(event.created_at).toLocaleString()}
+                        {formatDate(event.created_at)}
                       </Text>
                     </Space>
                   ),

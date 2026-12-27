@@ -19,6 +19,7 @@ import { Card, Spin, Empty, Typography } from 'antd';
 import { useRequest } from 'ahooks';
 import api from '@/service/api';
 import { useTranslation } from 'react-i18next';
+import { formatDate } from '@/utils';
 
 const { Text } = Typography;
 
@@ -76,7 +77,7 @@ const TaskLogViewer: React.FC<TaskLogViewerProps> = ({ taskId, poll }) => {
           {logs.map((entry) => (
             <div key={entry.id} style={{ marginBottom: 4 }}>
               <Text type="secondary" style={{ fontSize: 11 }}>
-                {entry.created_at}
+                {entry.created_at ? formatDate(entry.created_at) : ''}
               </Text>
               {entry.level && (
                 <Text type={levelColors[entry.level] as 'secondary' | 'warning' | 'danger' | undefined} style={{ marginLeft: 8, fontSize: 11 }}>

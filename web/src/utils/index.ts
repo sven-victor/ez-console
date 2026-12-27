@@ -23,8 +23,8 @@ export const isPresentTimestamp = (date?: string | null): boolean => {
   return !Number.isNaN(parsed.getTime()) && parsed.getUTCFullYear() > 1;
 };
 
-// Date formatting
-export const formatDate = (date: Date | string | number, format: string = 'YYYY-MM-DDTHH:mm:ssZ'): string => {
+// Date formatting. Values are rendered in the browser's local timezone.
+export const formatDate = (date: Date | string | number, format: string = 'YYYY-MM-DD HH:mm:ss'): string => {
   const d = date instanceof Date ? date : new Date(date);
   const year = d.getFullYear();
   const month = String(d.getMonth() + 1).padStart(2, '0');

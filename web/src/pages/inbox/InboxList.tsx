@@ -24,6 +24,7 @@ import { TableRef } from '@/components/Table';
 import { ColumnsType } from 'antd/es/table';
 import Actions from '@/components/Actions';
 import { PAGINATION } from '@/constants';
+import { formatDate } from '@/utils';
 import { useSite } from '@/contexts/SiteContext';
 import { inboxMessageDescription, inboxMessageTitle, isInboxUnread } from '@/utils/inbox';
 
@@ -107,7 +108,7 @@ const InboxList: React.FC = () => {
       dataIndex: 'created_at',
       key: 'created_at',
       width: 180,
-      render: (text: string) => (text ? new Date(text).toLocaleString() : '-'),
+      render: (text: string) => (text ? formatDate(text) : '-'),
     },
     {
       title: tCommon('actions', { defaultValue: 'Actions' }),

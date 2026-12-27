@@ -23,6 +23,7 @@ import { CheckCircleTwoTone, LoadingOutlined } from '@ant-design/icons';
 import { PermissionGuard } from '@/components/PermissionGuard';
 import SavedSecretInput from '@/components/SavedSecretInput';
 import { ColumnType } from 'antd/es/table';
+import { formatDate } from '@/utils';
 
 
 interface ImportColumnType<T extends { status: string, ldap_dn: string }> extends Omit<ColumnType<T>, 'render'> {
@@ -398,8 +399,8 @@ const LDAPSettingsForm: React.FC = () => {
               <Descriptions.Item label="Username" span={3}>{testResult.user.username}</Descriptions.Item>
               <Descriptions.Item label="Email" span={3}>{testResult.user.email}</Descriptions.Item>
               <Descriptions.Item label="FullName" span={3}>{testResult.user.full_name}</Descriptions.Item>
-              <Descriptions.Item label="CreatedAt" span={3}>{testResult.user.created_at}</Descriptions.Item>
-              <Descriptions.Item label="UpdatedAt" span={3}>{testResult.user.updated_at}</Descriptions.Item>
+              <Descriptions.Item label="CreatedAt" span={3}>{testResult.user.created_at ? formatDate(testResult.user.created_at) : '-'}</Descriptions.Item>
+              <Descriptions.Item label="UpdatedAt" span={3}>{testResult.user.updated_at ? formatDate(testResult.user.updated_at) : '-'}</Descriptions.Item>
             </Descriptions> : <Steps
               direction="vertical"
               current={testResult.message?.findIndex((msg) => !msg.success)}

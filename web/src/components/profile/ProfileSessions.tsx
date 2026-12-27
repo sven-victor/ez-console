@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import api from '@/service/api';
 import { GlobalOutlined, ClockCircleOutlined, LaptopOutlined, EnvironmentOutlined, ApiOutlined } from '@ant-design/icons';
 import { useRequest } from 'ahooks';
+import { formatDate } from '@/utils';
 
 const { Text } = Typography;
 
@@ -137,7 +138,7 @@ const ProfileSessions: React.FC = () => {
       render: (time: string) => (
         <Space>
           <ClockCircleOutlined />
-          <span>{new Date(time).toLocaleString()}</span>
+          <span>{formatDate(time)}</span>
         </Space>
       ),
     },

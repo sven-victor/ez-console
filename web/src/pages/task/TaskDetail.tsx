@@ -24,6 +24,7 @@ import api from '@/service/api';
 import { PermissionGuard } from '@/components/PermissionGuard';
 import Actions from '@/components/Actions';
 import TaskLogViewer from '@/components/TaskLogViewer';
+import { formatDate } from '@/utils';
 
 const statusColors: Record<API.TaskStatus, string> = {
   pending: 'default',
@@ -141,13 +142,13 @@ const TaskDetail: React.FC = () => {
           </Descriptions.Item>
           <Descriptions.Item label={t('creatorId', { defaultValue: 'Creator' })}>{task.creator || '-'}</Descriptions.Item>
           <Descriptions.Item label={t('createdAt', { defaultValue: 'Created At' })}>
-            {task.created_at ? new Date(task.created_at).toLocaleString() : '-'}
+            {task.created_at ? formatDate(task.created_at) : '-'}
           </Descriptions.Item>
           <Descriptions.Item label={t('startedAt', { defaultValue: 'Started At' })}>
-            {task.started_at ? new Date(task.started_at).toLocaleString() : '-'}
+            {task.started_at ? formatDate(task.started_at) : '-'}
           </Descriptions.Item>
           <Descriptions.Item label={t('finishedAt', { defaultValue: 'Finished At' })}>
-            {task.finished_at ? new Date(task.finished_at).toLocaleString() : '-'}
+            {task.finished_at ? formatDate(task.finished_at) : '-'}
           </Descriptions.Item>
           {task.error && (
             <Descriptions.Item label={t('error', { defaultValue: 'Error' })}>
