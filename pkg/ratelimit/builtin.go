@@ -24,10 +24,11 @@ import (
 )
 
 const (
-	PathLogin   = "/api/authorization/auth/login"
-	PathAIChat  = "/api/ai/chat/sessions/:sessionId"
+	PathLogin    = "/api/authorization/auth/login"
+	PathAIChat   = "/api/ai/chat/sessions/:sessionId"
 	PathInboxSSE = "/api/inbox/stream"
-	PathHealth  = "/api/system/health"
+	PathHealth   = "/api/system/health"
+	PathSearch   = "/api/search"
 )
 
 // SkipPath reports whether the matched route should bypass rate limiting.
@@ -45,6 +46,8 @@ func BuiltinRules() []CompiledRule {
 		mustRule(model.RateLimitSubjectServiceAccount, "", "POST", PathAIChat, 30, "1m", 10, 0, "", true, model.RateLimitSourceBuiltin),
 		mustRule(model.RateLimitSubjectUser, "", "GET", PathInboxSSE, 10, "1m", 10, 0, "", true, model.RateLimitSourceBuiltin),
 		mustRule(model.RateLimitSubjectServiceAccount, "", "GET", PathInboxSSE, 10, "1m", 10, 0, "", true, model.RateLimitSourceBuiltin),
+		mustRule(model.RateLimitSubjectUser, "", "GET", PathSearch, 60, "1m", 20, 0, "", true, model.RateLimitSourceBuiltin),
+		mustRule(model.RateLimitSubjectServiceAccount, "", "GET", PathSearch, 120, "1m", 40, 0, "", true, model.RateLimitSourceBuiltin),
 	}
 }
 

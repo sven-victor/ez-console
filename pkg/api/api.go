@@ -23,6 +23,7 @@ import (
 	fileapi "github.com/sven-victor/ez-console/pkg/api/files"
 	inboxapi "github.com/sven-victor/ez-console/pkg/api/inbox"
 	mcpapi "github.com/sven-victor/ez-console/pkg/api/mcp"
+	searchapi "github.com/sven-victor/ez-console/pkg/api/search"
 	statisticsapi "github.com/sven-victor/ez-console/pkg/api/statistics"
 	systemapi "github.com/sven-victor/ez-console/pkg/api/system"
 	taskapi "github.com/sven-victor/ez-console/pkg/api/task"
@@ -61,6 +62,9 @@ var controllers = []ControllerGenerator{
 	},
 	func(ctx context.Context, svc *service.Service) Controller {
 		return inboxapi.NewController(svc)
+	},
+	func(ctx context.Context, svc *service.Service) Controller {
+		return searchapi.NewController()
 	},
 }
 
