@@ -10,6 +10,10 @@ This is a backend management system. The backend service is written in Golang, u
 3.  System Settings Module: Supports configuring minimum password length, password complexity, MFA (via TOTP or email), password expiration time, and automatic disabling of inactive users.
 4.  All code comments and returned error messages must be in English.
 
+## License Header
+- New source files must start with the project Apache License 2.0 header, using the same format as neighboring files (`// Copyright YEAR Sven Victor` in Go; `/** * Copyright YEAR Sven Victor` block comments in TypeScript/JavaScript).
+- The copyright year in that header must be the current calendar year from today's date. Leave the year already present on existing files unchanged.
+
 ## HTTP Handling
 - Use the Gin framework to handle HTTP requests.
 - Use `ShouldBindJSON` for request validation.
