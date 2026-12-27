@@ -16,7 +16,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildNavHits, type NavRoute } from './navIndex.ts';
+import { buildNavHits, navTitleKeys, type NavRoute } from './navIndex.ts';
 
 const routes: NavRoute[] = [
   {
@@ -49,6 +49,18 @@ test('nav index includes hideInMenu pages and skips params and wildcards', () =>
   assert.equal(profile?.title, 'title:profile');
   assert.equal(profile?.group, 'navigation');
   assert.equal(profile?.provider, 'nav');
+});
+
+test('nav titles prefer breadcrumb translations used by hidden pages', () => {
+  assert.deepEqual(navTitleKeys('userCreate', ['authorization', 'users', 'userCreate']), [
+    'breadcrumbs.authorization_users_userCreate',
+    'menu.authorization.users.userCreate',
+    'menu.userCreate',
+  ]);
+  assert.deepEqual(navTitleKeys('dashboard', ['dashboard']), [
+    'breadcrumbs.dashboard',
+    'menu.dashboard',
+  ]);
 });
 
 test('nav index excludes routes without permission', () => {

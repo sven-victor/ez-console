@@ -23,7 +23,7 @@ import { useSite } from '@/contexts/SiteContext';
 import { type IRoute } from '@/routes';
 import { toSmartTitle } from '@/utils';
 import { globalSearch } from '@/service/api/search';
-import { buildNavHits } from './navIndex';
+import { buildNavHits, navTitleKeys } from './navIndex';
 import { filterLocalHits, mergeSearchHits } from './merge';
 import { filterRecentHits, readRecentHits, writeRecentHit } from './recent';
 import { listSearchItems, searchItemToHit, subscribeSearchItems } from './registry';
@@ -80,9 +80,7 @@ export const SearchProvider: React.FC<{ routes: IRoute[]; children: React.ReactN
       routes,
       hasAnyPermission,
       (name, names) => {
-        const nested = `menu.${names.join('.')}`;
-        const keys = names.length > 1 ? [nested, `menu.${name}`] : [nested];
-        for (const key of keys) {
+        for (const key of navTitleKeys(name, names)) {
           const text = t(key, { defaultValue: '' });
           if (typeof text === 'string' && text && text !== key) {
             return text;

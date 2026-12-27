@@ -27,6 +27,19 @@ export interface NavRoute {
 }
 
 /**
+ * Translation keys for a route title. Breadcrumb keys cover hideInMenu pages
+ * such as userCreate; menu keys cover sidebar items.
+ */
+export function navTitleKeys(name: string, names: string[]): string[] {
+  const path = names.length > 0 ? names : [name];
+  const keys = [`breadcrumbs.${path.join('_')}`, `menu.${path.join('.')}`];
+  if (path.length > 1) {
+    keys.push(`menu.${name}`);
+  }
+  return keys;
+}
+
+/**
  * Flatten private named routes into local navigation hits.
  * Hidden pages stay indexed; parameterized and wildcard paths are skipped.
  */
