@@ -601,6 +601,12 @@ export interface EnableMFAResponse {
   token: string;
 }
 
+export interface Error {
+  code: string;
+  message: string;
+  provider: string;
+}
+
 export interface ErrorResponse {
   code: string;
   err: any;
@@ -840,10 +846,32 @@ export interface getUserSessionsParams {
   page_size?: number;
 }
 
+export interface globalSearchParams {
+  /** Search query */
+  q: string;
+  /** Max hits */
+  limit?: number;
+  /** UI language */
+  lang?: string;
+}
+
 export interface HealthResult {
   message: string;
   reason: string;
   status: string;
+}
+
+export interface Hit {
+  group: string;
+  icon: string;
+  id: string;
+  provider: string;
+  score: number;
+  subtitle: string;
+  tags: string[];
+  title: string;
+  type: string;
+  url: string;
 }
 
 export interface HITLCard {
@@ -1932,6 +1960,13 @@ export interface ResponseModelUser {
   trace_id: string;
 }
 
+export interface ResponseSearchResult {
+  code: string;
+  data: Result;
+  err: string;
+  trace_id: string;
+}
+
 export interface ResponseServiceAIModelPurposeView {
   code: string;
   data: AIModelPurposeView;
@@ -2040,6 +2075,11 @@ export interface ResponseUtilMessageData {
 export interface restoreUserParams {
   /** User ID */
   id: string;
+}
+
+export interface Result {
+  errors: Error[];
+  hits: Hit[];
 }
 
 export interface retryTaskParams {

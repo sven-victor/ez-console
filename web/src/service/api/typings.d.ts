@@ -603,6 +603,12 @@ declare global {
       token: string;
     }
   
+    interface Error {
+      code: string;
+      message: string;
+      provider: string;
+    }
+  
     interface ErrorResponse {
       code: string;
       err: any;
@@ -842,10 +848,32 @@ declare global {
       page_size?: number;
     }
   
+    interface globalSearchParams {
+      /** Search query */
+      q: string;
+      /** Max hits */
+      limit?: number;
+      /** UI language */
+      lang?: string;
+    }
+  
     interface HealthResult {
       message: string;
       reason: string;
       status: string;
+    }
+  
+    interface Hit {
+      group: string;
+      icon: string;
+      id: string;
+      provider: string;
+      score: number;
+      subtitle: string;
+      tags: string[];
+      title: string;
+      type: string;
+      url: string;
     }
   
     interface HITLCard {
@@ -1934,6 +1962,13 @@ declare global {
       trace_id: string;
     }
   
+    interface ResponseSearchResult {
+      code: string;
+      data: Result;
+      err: string;
+      trace_id: string;
+    }
+  
     interface ResponseServiceAIModelPurposeView {
       code: string;
       data: AIModelPurposeView;
@@ -2042,6 +2077,11 @@ declare global {
     interface restoreUserParams {
       /** User ID */
       id: string;
+    }
+  
+    interface Result {
+      errors: Error[];
+      hits: Hit[];
     }
   
     interface retryTaskParams {

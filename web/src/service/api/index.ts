@@ -8,6 +8,7 @@ import * as base from "./base";
 import * as inbox from "./inbox";
 import * as mcp from "./mcp";
 import * as oauth from "./oauth";
+import * as search from "./search";
 import * as system from "./system";
 import * as tasks from "./tasks";
 export default {
@@ -17,6 +18,7 @@ export default {
   inbox,
   mcp,
   oauth,
+  search,
   system,
   tasks,
 };
