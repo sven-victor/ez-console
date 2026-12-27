@@ -52,6 +52,9 @@ import { resolveLayoutPreset } from './layouts/preset';
 import { headerActionKeys, type HeaderActionKey } from './layouts/headerItems';
 import { buildClassicMenuItems, buildTopnavMenuItems, buildWorkspaceMenuItems, filterVisibleMenuRoutes, type VisibleMenuRoute } from './layouts/menu';
 import { type LayoutPreset } from './layouts/types';
+import { SearchProvider } from '@/search/SearchContext';
+import { SearchTrigger } from '@/components/search/SearchTrigger';
+import SearchPalette from '@/components/search/SearchPalette';
 
 export type { LayoutPreset };
 
@@ -83,6 +86,7 @@ export interface LayoutContext {
   tasks: React.ReactNode;
   siteNavigation: React.ReactNode | null;
   menuRoutes: VisibleMenuRoute[];
+  search: React.ReactNode;
 }
 
 export type LayoutRender = (ctx: LayoutContext) => React.ReactNode;
@@ -120,7 +124,7 @@ export interface AppLayoutProps {
   aiChatProps?: AIChatProps;
 }
 
-const AppLayout: React.FC<AppLayoutProps> = ({
+const AppLayoutContent: React.FC<AppLayoutProps> = ({
   element,
   siderWidth = 250,
   routes,
@@ -382,6 +386,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     tasks: tasksItem,
     siteNavigation: navigation.length > 1 ? navigationItem : null,
     menuRoutes,
+    search: <SearchTrigger compact={preset === 'mix'} />,
   }
 
   if (typeof layout === 'function') {
@@ -479,5 +484,12 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     />
   )
 };
+
+const AppLayout: React.FC<AppLayoutProps> = (props) => (
+  <SearchProvider routes={props.routes}>
+    <AppLayoutContent {...props} />
+    <SearchPalette />
+  </SearchProvider>
+);
 
 export default AppLayout;

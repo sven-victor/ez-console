@@ -78,6 +78,13 @@ const useStyle = createStyles(({ token, css }) => {
       margin-right: 20px;
       flex-shrink: 0;
     `,
+    searchWrap: css`
+      display: flex;
+      justify-content: center;
+      min-width: 0;
+      padding: 0 12px;
+      flex-shrink: 0;
+    `,
     layoutLogo: css`
       padding: 0 16px;
       display: flex;
@@ -304,6 +311,7 @@ const MixLayout: React.FC<MixLayoutProps> = ({
           }}
         />
       </div>
+      <div className={styles.searchWrap}>{ctx.search}</div>
       <div className={classNames("header-items", styles.headerItems)} >
         {ctx.headerItems}
       </div>

@@ -40,6 +40,13 @@ const useStyle = createStyles(({ token, css }) => {
     headerItems: css`
       margin-right: 20px;
     `,
+    searchWrap: css`
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      min-width: 0;
+      padding: 0 16px;
+    `,
     menuSider: css`
       height: 100%;
       .ant-layout-sider-children{
@@ -218,6 +225,7 @@ const ClassicLayout: React.FC<ClassicLayoutProps> = ({
         )}
         {breadcrumbNode}
       </Space>
+      <div className={styles.searchWrap}>{ctx.search}</div>
       <div className={classNames("header-items", styles.headerItems)} >
         {ctx.headerItems}
       </div>

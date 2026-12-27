@@ -66,6 +66,13 @@ const useStyle = createStyles(({ token, css }, { collapsedWidth }: { collapsedWi
       height: 46.08px;
       line-height: 46.08px;
     `,
+    searchWrap: css`
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      min-width: 0;
+      padding: 0 16px;
+    `,
     compactHeader: css`
       height: 46.08px !important;
       line-height: 46.08px !important;
@@ -478,6 +485,7 @@ const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({
           />
         )}
       </Space>
+      <div className={styles.searchWrap}>{ctx.search}</div>
       <div className={classNames("header-items", styles.headerItems)} >
         {ctx.headerItems}
       </div>
