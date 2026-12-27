@@ -15,7 +15,10 @@
 package service
 
 import (
+	"context"
+
 	"github.com/gin-gonic/gin"
+	"github.com/sven-victor/ez-console/pkg/middleware"
 	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/toolset"
 )
@@ -62,4 +65,86 @@ func AttachToolAuditMeta(ctx *gin.Context, source, sessionID, mcpSessionID strin
 		return
 	}
 	ctx.Request = ctx.Request.WithContext(toolset.WithToolAuditMeta(ctx.Request.Context(), meta))
+}
+
+// ginContextFrom recovers a Gin context from ctx or a wrapper around it.
+func ginContextFrom(ctx context.Context) *gin.Context {
+	if ctx == nil {
+		return nil
+	}
+	if ginCtx, ok := ctx.(*gin.Context); ok {
+		return ginCtx
+	}
+	if ginCtx, ok := ctx.Value(gin.ContextKey).(*gin.Context); ok {
+		return ginCtx
+	}
+	return nil
+}
+
+// existingToolAuditMeta returns audit metadata already stored on ctx or the Gin request.
+func existingToolAuditMeta(ctx context.Context) (toolset.ToolAuditMeta, bool) {
+	if meta, ok := toolset.ToolAuditMetaFrom(ctx); ok {
+		return meta, true
+	}
+	if ginCtx := ginContextFrom(ctx); ginCtx != nil && ginCtx.Request != nil {
+		return toolset.ToolAuditMetaFrom(ginCtx.Request.Context())
+	}
+	return toolset.ToolAuditMeta{}, false
+}
+
+// toolAuditMetaFromContext builds AI chat audit metadata from a generic context.
+// organizationID and sessionID come from the completion call, not the login session.
+func toolAuditMetaFromContext(ctx context.Context, organizationID, sessionID string) (toolset.ToolAuditMeta, bool) {
+	if ctx == nil {
+		return toolset.ToolAuditMeta{}, false
+	}
+	meta := toolset.ToolAuditMeta{
+		Source:         toolset.ToolAuditSourceAIChat,
+		OrganizationID: organizationID,
+		SessionID:      sessionID,
+	}
+	if ginCtx := ginContextFrom(ctx); ginCtx != nil {
+		meta.IP = ginCtx.ClientIP()
+		if ginCtx.Request != nil {
+			meta.UserAgent = ginCtx.Request.UserAgent()
+		}
+		if meta.OrganizationID == "" {
+			meta.OrganizationID = ginCtx.GetString("organization_id")
+		}
+	}
+	if meta.OrganizationID == "" {
+		if org, _ := ctx.Value("organization_id").(string); org != "" {
+			meta.OrganizationID = org
+		}
+	}
+
+	if user := middleware.GetUserFromContext(ctx); user != nil && user.ResourceID != "" && user.Username != "" {
+		meta.ActorType = toolset.ToolAuditActorUser
+		meta.UserID = user.ResourceID
+		meta.Username = user.Username
+		return meta, true
+	}
+	if saID, _ := ctx.Value("service_account_id").(string); saID != "" {
+		meta.ActorType = toolset.ToolAuditActorServiceAccount
+		meta.UserID = saID
+		meta.Username = saID
+		return meta, true
+	}
+	return meta, false
+}
+
+// withAIChatToolAuditMeta attaches AI chat audit metadata when it is missing.
+// Existing metadata, including StreamChat request metadata, is preserved.
+func withAIChatToolAuditMeta(ctx context.Context, organizationID, sessionID string) context.Context {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if meta, ok := existingToolAuditMeta(ctx); ok {
+		return toolset.WithToolAuditMeta(ctx, meta)
+	}
+	meta, ok := toolAuditMetaFromContext(ctx, organizationID, sessionID)
+	if !ok {
+		return ctx
+	}
+	return toolset.WithToolAuditMeta(ctx, meta)
 }

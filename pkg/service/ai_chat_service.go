@@ -553,6 +553,7 @@ func (s *aiChatService) mergeAIChatClientOptions(ctx context.Context, organizati
 // Pass skillLoader when the chat includes skills; when system skill–tool binding is enabled, organization tools are exposed progressively like streaming completions.
 // HITL mode stays the default auto_reject. Do not pass HITLModeInteractive: this path has no card UI.
 func (s *aiChatService) CreateChatCompletion(ctx context.Context, organizationID, modelID string, messages []ai.ChatMessage, skillLoader *ai.SkillLoader, options ...ai.WithChatOptions) ([]ai.ChatMessage, error) {
+	ctx = withAIChatToolAuditMeta(ctx, organizationID, appliedChatOptions(options).SessionID)
 	var err error
 	var aiModel *model.AIModel
 	// Get the AI model
@@ -603,6 +604,7 @@ func (s *aiChatService) CreateChatCompletion(ctx context.Context, organizationID
 // skillParams is nil for chats without skill metadata; when set, organization tools may load only after get_skill_content (see system_enable_skill_tool_binding).
 // The returned stream saves hitl_cards when Recv yields EventTypeHITLPending.
 func (s *aiChatService) CreateChatCompletionStream(ctx context.Context, organizationID, modelID string, messages []ai.ChatMessage, skillLoader *ai.SkillLoader, options ...ai.WithChatOptions) (ai.ChatStream, error) {
+	ctx = withAIChatToolAuditMeta(ctx, organizationID, appliedChatOptions(options).SessionID)
 	var err error
 	var aiModel *model.AIModel
 	// Get the AI model

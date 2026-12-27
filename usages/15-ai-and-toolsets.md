@@ -883,7 +883,8 @@ func useAIWithToolsets(ctx context.Context, svc *service.Service) error {
     }
 
     // Option A: Use CreateChatCompletion which auto-injects authorized toolsets
-    // Pass nil for skillLoader when skills are not needed
+    // Pass nil for skillLoader when skills are not needed.
+    // For tool-call audit, ctx must contain "user" (model.User) or "service_account_id".
     responses, err := svc.CreateChatCompletion(ctx, organizationID, "", messages, nil,
         ai.WithChatMaxIterations(10),
     )
@@ -1322,6 +1323,8 @@ When `X-Scope-OrgID` is present together with an MCP OAuth token, the header val
 Inbound `/api/mcp` executions write `mcp:tool:call` audit rows when the audit decision accepts the call. For an MCP toolset, a non-empty `audit_tools` list audits only those names. An empty list falls back to `approval_tools`. Other authorized toolsets are audited when they implement `ShouldAudit`, or else when the current approval decision is yes. Role and OAuth allowlist denials do not write a row. Query the rows on System → Audit Log.
 
 AI chat writes `ai:tool:call` rows for the same decision after a server tool actually runs, including tools that run after HITL approval. HITL reject, auto-reject, `get_skill_content`, `ui_*` client tools, and console toolset test calls do not write these rows.
+
+`StreamChat` attaches the authenticated actor, organization, chat session, IP, and User-Agent before the turn runs. Direct `CreateChatCompletion` and `CreateChatCompletionStream` calls do the same when `ctx` already carries `user` (`model.User`) or `service_account_id`. The organization comes from the method argument, and the chat session comes from `WithChatSession`. A login `session_id` is not used as the chat session. Existing request metadata is preserved. `CreateChatCompletionWithoutToolSets` does not attach this metadata. A context that only has `user_id` is not enough, because the audit row also needs a username.
 
 ## Skills System
 
