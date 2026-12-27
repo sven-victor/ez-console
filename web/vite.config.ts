@@ -27,7 +27,7 @@ function toSnakeCase(str: string) {
 }
 
 // translation, common, inbox, and task share one chunk.
-const I18N_SHELL_NS = new Set(['shell', 'translation', 'common', 'inbox', 'task']);
+const I18N_SHELL_NS = new Set(['shell', 'translation', 'common', 'inbox', 'task', 'search']);
 
 function i18nChunkName(id: string): string | undefined {
   if (!id.includes('/src/i18n/') || /\/i18n\/(?:index|backend)\.ts$/.test(id) || id.endsWith('.test.ts')) {

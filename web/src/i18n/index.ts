@@ -33,7 +33,7 @@ const { backend, register, bind } = createI18nResourceBackend({ fallbackLng: FAL
 bind(i18n);
 
 // Header uses these together, and each file is small, so they share one chunk.
-const shellNamespaces = ['translation', 'common', 'inbox', 'task'] as const;
+const shellNamespaces = ['translation', 'common', 'inbox', 'task', 'search'] as const;
 
 register('zh-CN', shellNamespaces, () => import('./zh-CN/shell'));
 register('en-US', shellNamespaces, () => import('./en-US/shell'));
@@ -102,7 +102,7 @@ i18n
   .use(initReactI18next)
   .use(backend)
   .init({
-    ns: ['translation', 'common'],
+    ns: ['translation', 'common', 'search'],
     defaultNS: 'translation',
     fallbackLng: FALLBACK_LNG,
     // Do not also request the language subtag (`zh` for `zh-CN`).

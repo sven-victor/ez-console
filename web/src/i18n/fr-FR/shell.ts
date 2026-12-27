@@ -18,5 +18,6 @@ import translation from './translation';
 import common from './common';
 import inbox from './inbox';
 import task from './task';
+import search from './search';
 
-export default { translation, common, inbox, task };
+export default { translation, common, inbox, task, search };
