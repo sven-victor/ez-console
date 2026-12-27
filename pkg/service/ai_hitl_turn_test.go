@@ -22,6 +22,7 @@ import (
 
 	"github.com/sven-victor/ez-console/pkg/clients/ai"
 	"github.com/sven-victor/ez-console/pkg/model"
+	"github.com/sven-victor/ez-console/pkg/toolset"
 )
 
 func TestHITLApprovedToolContentKeepsOriginalResult(t *testing.T) {
@@ -47,11 +48,12 @@ func TestPrepareTurnApproveCallsExecutorWithStoredArgs(t *testing.T) {
 			Options:   ai.DefaultHITLOptions(ai.HITLCardApproval),
 		}}),
 	}}
-	var gotName, gotArgs string
+	var gotName, gotArgs, gotCallID string
 	incoming, updated, err := PrepareTurn(context.Background(), existing, ChatTurnInput{
 		HITLDecisions: []ai.HITLDecision{{ToolCallID: "c1", OptionID: ai.HITLOptionApprove}},
 	}, func(ctx context.Context, name, arguments string) (string, error) {
 		gotName, gotArgs = name, arguments
+		gotCallID = toolset.ToolCallIDFrom(ctx)
 		return `{"ok":true}`, nil
 	}, nil)
 	if err != nil {
@@ -59,6 +61,9 @@ func TestPrepareTurnApproveCallsExecutorWithStoredArgs(t *testing.T) {
 	}
 	if gotName != "mcp3_delete_user" || gotArgs != `{"id":"u1"}` {
 		t.Fatalf("exec %s %s", gotName, gotArgs)
+	}
+	if gotCallID != "c1" {
+		t.Fatalf("tool_call_id=%q", gotCallID)
 	}
 	if len(incoming) != 1 || incoming[0].Role != model.AIChatMessageRoleTool || incoming[0].ToolCallID != "c1" || incoming[0].Content != hitlApprovedToolContent(`{"ok":true}`) {
 		t.Fatalf("%#v", incoming)

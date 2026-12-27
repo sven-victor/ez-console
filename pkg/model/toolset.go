@@ -38,6 +38,10 @@ const ToolSetConfigKeyDisabledTools = "disabled_tools"
 // before execution. MCP toolsets use this because they cannot be trusted to declare x-hitl.
 const ToolSetConfigKeyApprovalTools = "approval_tools"
 
+// ToolSetConfigKeyAuditTools lists logical MCP tool names that write an audit log
+// when they execute. An empty list falls back to approval_tools.
+const ToolSetConfigKeyAuditTools = "audit_tools"
+
 // PresetSystemActorID is stored as created_by/updated_by for rows synced from code.
 const PresetSystemActorID = "00000000-0000-0000-0000-000000000001"
 

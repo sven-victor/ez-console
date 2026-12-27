@@ -507,6 +507,16 @@ export default {
         update: 'Mettre à jour les rôles',
       },
     },
+    mcp: {
+      tool: {
+        call: 'Appeler un outil MCP',
+      },
+    },
+    ai: {
+      tool: {
+        call: 'Appeler un outil IA',
+      },
+    },
   },
 
   actions: {
@@ -514,6 +524,8 @@ export default {
     logout: 'Déconnexion',
     passwordReset: 'Réinitialiser le mot de passe',
     mfaChange: 'Modifier les paramètres de l\'AMF',
+    mcpToolCall: 'Appeler un outil MCP',
+    aiToolCall: 'Appeler un outil IA',
     create: 'Créer',
     update: 'Mettre à jour',
     delete: 'Supprimer'

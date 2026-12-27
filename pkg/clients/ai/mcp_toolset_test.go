@@ -226,3 +226,71 @@ func TestMCPConfigSchemaApprovalToolsRemoteSelect(t *testing.T) {
 		t.Fatalf("load_on_open=%v", source["load_on_open"])
 	}
 }
+
+func TestMCPConfigSchemaAuditToolsRemoteSelect(t *testing.T) {
+	t.Parallel()
+
+	schema, _, err := (&MCPToolSetFactory{}).GetConfigSchema()
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(schema)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	defs, _ := doc["$defs"].(map[string]any)
+	def, _ := defs["MCPToolSetConfig"].(map[string]any)
+	props, _ := def["properties"].(map[string]any)
+	field, _ := props["audit_tools"].(map[string]any)
+	if field["type"] != "array" {
+		t.Fatalf("audit_tools type=%v", field["type"])
+	}
+	if field["x-ui-widget"] != "remoteSelect" {
+		t.Fatalf("widget=%v", field["x-ui-widget"])
+	}
+	source, _ := field["x-data-source"].(map[string]any)
+	if source["type"] != "api" || source["method"] != "POST" || source["url"] != "/api/system/toolsets/tools/preview" {
+		t.Fatalf("data source=%v", source)
+	}
+	if source["load_on_open"] != true {
+		t.Fatalf("load_on_open=%v", source["load_on_open"])
+	}
+}
+
+func TestMCPToolSetShouldAudit(t *testing.T) {
+	t.Parallel()
+
+	listed, err := (&MCPToolSetFactory{}).CreateToolSet(`{"endpoint":"http://example","protocol":"http","audit_tools":["query",""],"approval_tools":["delete_user"]}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mcp, ok := listed.(*MCPToolSet)
+	if !ok {
+		t.Fatalf("%T", listed)
+	}
+	if !mcp.ShouldAudit(nil, "query", `{}`) {
+		t.Fatal("listed audit tool must be audited")
+	}
+	if mcp.ShouldAudit(nil, "delete_user", `{}`) {
+		t.Fatal("approval-only tool must not be audited when audit_tools is non-empty")
+	}
+
+	fallback, err := (&MCPToolSetFactory{}).CreateToolSet(`{"endpoint":"http://example","protocol":"http","audit_tools":[],"approval_tools":["delete_user"]}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	empty, ok := fallback.(*MCPToolSet)
+	if !ok {
+		t.Fatalf("%T", fallback)
+	}
+	if !empty.ShouldAudit(nil, "delete_user", `{}`) {
+		t.Fatal("empty audit_tools must fall back to approval_tools")
+	}
+	if empty.ShouldAudit(nil, "query", `{}`) {
+		t.Fatal("unlisted fallback tool must not be audited")
+	}
+}

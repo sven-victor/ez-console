@@ -276,6 +276,22 @@ func (m *MCPToolSet) ApprovalToolNames() []string {
 	return names
 }
 
+// ShouldAudit reports whether executing name should write an audit log.
+// A non-empty audit_tools list audits only those names. An empty list falls
+// back to approval_tools because MCP toolsets do not implement ShouldApproval.
+func (m *MCPToolSet) ShouldAudit(_ context.Context, name string, _ string) bool {
+	if m == nil {
+		return false
+	}
+	audit := model.AuditToolNamesFromConfig(m.config)
+	if len(audit) > 0 {
+		_, ok := audit[name]
+		return ok
+	}
+	_, ok := model.ApprovalToolNamesFromConfig(m.config)[name]
+	return ok
+}
+
 // GetName returns the toolset name
 func (m *MCPToolSet) GetName() string {
 	return m.name
@@ -498,6 +514,7 @@ type MCPToolSetConfig struct {
 	Password      string                 `json:"password,omitempty" jsonschema:"title=Password,description=The password for the MCP server,format=password" jsonschema_extras:"x-ui-col-xs=12"`
 	Token         string                 `json:"token,omitempty" jsonschema:"title=Bearer Token,description=The bearer token for the MCP server,format=password" jsonschema_extras:"x-ui-col-xs=24"`
 	ApprovalTools []string               `json:"approval_tools,omitempty" jsonschema:"title=Approval Tools,description=MCP tools that require an approval card before they run"`
+	AuditTools    []string               `json:"audit_tools,omitempty" jsonschema:"title=Audit Tools,description=MCP tools that write an audit log when they run"`
 	Args          map[string]interface{} `json:"args,omitempty" jsonschema:"title=Arguments" jsonschema_extras:"x-ui-field=objectEditor"`
 }
 
@@ -576,23 +593,25 @@ func (f *MCPToolSetFactory) GetConfigSchema() (*jsonschema.Schema, map[string]an
 		schema.Extras = make(map[string]any)
 	}
 	if def, ok := schema.Definitions["MCPToolSetConfig"]; ok {
-		if approvalDef, ok := def.Properties.Get("approval_tools"); ok && approvalDef != nil {
-			if approvalDef.Extras == nil {
-				approvalDef.Extras = map[string]any{}
-			}
-			approvalDef.Extras["x-ui-widget"] = "remoteSelect"
-			approvalDef.Extras["x-data-source"] = map[string]any{
-				"type":         "api",
-				"url":          "/api/system/toolsets/tools/preview",
-				"method":       "POST",
-				"label_key":    "name",
-				"value_key":    "name",
-				"body_key":     "config",
-				"depends_on":   []string{"endpoint", "protocol", "auth_type", "username", "password", "token", "args"},
-				"ready_on":     []string{"endpoint"},
-				"params":       map[string]any{"type": "mcp"},
-				"cache":        false,
-				"load_on_open": true,
+		for _, fieldName := range []string{"approval_tools", "audit_tools"} {
+			if toolsDef, ok := def.Properties.Get(fieldName); ok && toolsDef != nil {
+				if toolsDef.Extras == nil {
+					toolsDef.Extras = map[string]any{}
+				}
+				toolsDef.Extras["x-ui-widget"] = "remoteSelect"
+				toolsDef.Extras["x-data-source"] = map[string]any{
+					"type":         "api",
+					"url":          "/api/system/toolsets/tools/preview",
+					"method":       "POST",
+					"label_key":    "name",
+					"value_key":    "name",
+					"body_key":     "config",
+					"depends_on":   []string{"endpoint", "protocol", "auth_type", "username", "password", "token", "args"},
+					"ready_on":     []string{"endpoint"},
+					"params":       map[string]any{"type": "mcp"},
+					"cache":        false,
+					"load_on_open": true,
+				}
 			}
 		}
 		if argsDef, ok := def.Properties.Get("args"); ok && argsDef != nil {
@@ -741,6 +760,11 @@ func (f *MCPToolSetFactory) GetConfigSchema() (*jsonschema.Schema, map[string]an
 				}, {
 					"ui:col": {
 						"xs":       24,
+						"children": []string{"audit_tools"},
+					},
+				}, {
+					"ui:col": {
+						"xs":       24,
 						"children": []string{"args"},
 					},
 				}},
@@ -763,6 +787,7 @@ func (f *MCPToolSetFactory) CreateToolSet(configJSON string) (toolset.ToolSet, e
 		Token         string                 `json:"token"`
 		Args          map[string]interface{} `json:"args"`
 		ApprovalTools interface{}            `json:"approval_tools"`
+		AuditTools    interface{}            `json:"audit_tools"`
 	}
 
 	if err := json.Unmarshal([]byte(configJSON), &config); err != nil {
@@ -775,6 +800,12 @@ func (f *MCPToolSetFactory) CreateToolSet(configJSON string) (toolset.ToolSet, e
 			args = map[string]interface{}{}
 		}
 		args[model.ToolSetConfigKeyApprovalTools] = config.ApprovalTools
+	}
+	if config.AuditTools != nil {
+		if args == nil {
+			args = map[string]interface{}{}
+		}
+		args[model.ToolSetConfigKeyAuditTools] = config.AuditTools
 	}
 	return NewMCPToolSet(config.Name, config.Description, config.Endpoint, config.Protocol, config.AuthType, config.Username, config.Password, config.Token, args), nil
 }

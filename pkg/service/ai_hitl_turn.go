@@ -21,6 +21,7 @@ import (
 
 	"github.com/sven-victor/ez-console/pkg/clients/ai"
 	"github.com/sven-victor/ez-console/pkg/model"
+	"github.com/sven-victor/ez-console/pkg/toolset"
 )
 
 const (
@@ -217,7 +218,7 @@ func decisionContent(ctx context.Context, existing []model.AIChatMessage, card a
 		if exec == nil {
 			return hitlApprovedToolContent(hitlErrorContent("tool executor is nil"))
 		}
-		out, err := exec(ctx, name, args)
+		out, err := exec(toolset.WithToolCallID(ctx, card.ToolCallID), name, args)
 		if err != nil {
 			return hitlApprovedToolContent(hitlErrorContent(err.Error()))
 		}

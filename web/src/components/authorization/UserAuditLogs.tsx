@@ -209,6 +209,8 @@ const UserAuditLogs: React.FC<UserAuditLogsProps> = ({
                   <Option value="logout">{t('actions.logout')}</Option>
                   <Option value="password_reset">{t('actions.passwordReset')}</Option>
                   <Option value="mfa_change">{t('actions.mfaChange')}</Option>
+                  <Option value="mcp:tool:call">{t('actions.mcpToolCall')}</Option>
+                  <Option value="ai:tool:call">{t('actions.aiToolCall')}</Option>
                 </Select>
               </Form.Item>
             </Col>

@@ -509,6 +509,16 @@ export default {
         update: '更新角色',
       },
     },
+    mcp: {
+      tool: {
+        call: '调用 MCP 工具',
+      },
+    },
+    ai: {
+      tool: {
+        call: '调用 AI 工具',
+      },
+    },
   },
 
   actions: {
@@ -516,6 +526,8 @@ export default {
     logout: '登出',
     passwordReset: '修改密码',
     mfaChange: 'MFA设置变更',
+    mcpToolCall: '调用 MCP 工具',
+    aiToolCall: '调用 AI 工具',
     create: '创建',
     update: '更新',
     delete: '删除'

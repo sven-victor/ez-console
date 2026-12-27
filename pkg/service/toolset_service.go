@@ -519,7 +519,7 @@ func (s *toolSetService) buildAuthorizedToolSetItems(ctx context.Context, organi
 					ResourceID:  toolSet.ResourceID,
 					ToolSetType: string(toolSet.Type),
 					MapKey:      key,
-					ToolSet:     newFilteredToolSet(instance, toolNames),
+					ToolSet:     newFilteredToolSet(NewAuditingToolSet(instance, toolSet.ResourceID), toolNames),
 				})
 			}
 		} else {
@@ -539,7 +539,7 @@ func (s *toolSetService) buildAuthorizedToolSetItems(ctx context.Context, organi
 				ResourceID:  toolSet.ResourceID,
 				ToolSetType: string(toolSet.Type),
 				MapKey:      key,
-				ToolSet:     newFilteredToolSet(instance, toolNames),
+				ToolSet:     newFilteredToolSet(NewAuditingToolSet(instance, toolSet.ResourceID), toolNames),
 			})
 		}
 	}

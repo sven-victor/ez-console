@@ -681,6 +681,10 @@ export default {
             label: 'Godkännandeverktyg',
             description: 'MCP-verktyg som kräver godkännande innan de körs',
           },
+          audit_tools: {
+            label: 'Granskningsverktyg',
+            description: 'MCP-verktyg som skriver en granskningslogg när de körs. En tom lista faller tillbaka till godkännandeverktyg.',
+          },
         },
       },
     },

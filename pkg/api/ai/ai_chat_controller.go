@@ -32,6 +32,7 @@ import (
 	"github.com/sven-victor/ez-console/pkg/middleware"
 	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/service"
+	"github.com/sven-victor/ez-console/pkg/toolset"
 	"github.com/sven-victor/ez-console/pkg/util"
 	"github.com/sven-victor/ez-utils/log"
 )
@@ -487,6 +488,8 @@ func (c *AIChatController) StreamChat(ctx *gin.Context) {
 		util.RespondWithError(ctx, util.NewError("E5001", err))
 		return
 	}
+
+	service.AttachToolAuditMeta(ctx, toolset.ToolAuditSourceAIChat, sessionID, "")
 
 	// History is loaded by SessionStore. PrepareTurn builds this turn and
 	// updates hitl_cards status in memory, including orphan repair.

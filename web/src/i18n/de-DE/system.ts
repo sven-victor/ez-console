@@ -681,6 +681,10 @@ export default {
             label: 'Genehmigungswerkzeuge',
             description: 'MCP-Tools, die vor der Ausführung eine Genehmigung erfordern',
           },
+          audit_tools: {
+            label: 'Audit-Werkzeuge',
+            description: 'MCP-Tools, die bei der Ausführung ein Audit-Protokoll schreiben. Eine leere Liste fällt auf Genehmigungswerkzeuge zurück.',
+          },
         },
       },
     },

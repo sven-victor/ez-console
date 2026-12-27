@@ -749,6 +749,7 @@ Model Context Protocol (MCP) toolset for connecting to MCP-compatible servers.
   - `proxy`: proxy URL for HTTP/SSE (`http`, `https`, `socks5`, `socks5h`)
 - `disabled_tools` (optional): array of logical tool names to hide from the model
 - `approval_tools` (optional): array of logical tool names that require an approval card before they run. Same name shape as `disabled_tools` (before the `{key}_` prefix). See [HITL approval and choice cards](#hitl-approval-and-choice-cards).
+- `audit_tools` (optional): array of logical tool names that write an audit log when they execute. Same name shape as `approval_tools`. When the list is non-empty, only those names are audited. When it is empty, audit falls back to `approval_tools`. See [Console as MCP Server](#console-as-mcp-server).
 
 Form-level auth (`username`/`password` or `token`) is applied after `args.headers`, so it overrides an `Authorization` header from `args` when both are set.
 
@@ -1316,6 +1317,12 @@ Each `/api/mcp` request is bound to exactly one organization:
 
 When `X-Scope-OrgID` is present together with an MCP OAuth token, the header value must equal the token’s organization.
 
+#### Tool-call audit
+
+Inbound `/api/mcp` executions write `mcp:tool:call` audit rows when the audit decision accepts the call. For an MCP toolset, a non-empty `audit_tools` list audits only those names. An empty list falls back to `approval_tools`. Other authorized toolsets are audited when they implement `ShouldAudit`, or else when the current approval decision is yes. Role and OAuth allowlist denials do not write a row. Query the rows on System → Audit Log.
+
+AI chat writes `ai:tool:call` rows for the same decision after a server tool actually runs, including tools that run after HITL approval. HITL reject, auto-reject, `get_skill_content`, `ui_*` client tools, and console toolset test calls do not write these rows.
+
 ## Skills System
 
 Skills are markdown-based instruction packs stored on disk that can be injected into the AI context to provide domain-specific knowledge and behavior.
@@ -1569,6 +1576,8 @@ MCP servers are not trusted to declare `x-hitl` on their schemas. Gate those too
 ```
 
 Names are logical. Empty strings are ignored. An MCP tool omitted from the list runs without an approval card.
+
+MCP toolsets can also list `audit_tools`. A non-empty `audit_tools` list audits only those names, independently of `approval_tools`. An empty or missing `audit_tools` list audits a tool only when it is in `approval_tools`. Successful and failed executions that pass this decision write `mcp:tool:call` rows on System → Audit Log. HITL reject and other calls that never execute do not write these rows.
 
 When the catalog entry has no options, the card uses `approve` / "Execute" (`primary: true`) and `reject` / "Don't execute". Entries built from `approval_tools` use those defaults, and the card title is empty. The tool name is still shown on the card. `BuildHITLCatalog` copies the tool's `ListTools` description onto the card when listing succeeds.
 

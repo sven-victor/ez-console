@@ -40,6 +40,7 @@ type auditLogService struct {
 
 type AuditLogService interface {
 	StartAudit(ctx *gin.Context, resourceID string, handleFunc func(auditLog *model.AuditLog) error, withOptions ...WithStartAuditOptions) error
+	RecordAudit(ctx context.Context, auditLog model.AuditLog) error
 	GetAuditLogsByUser(ctx context.Context, userID string, page, pageSize int) ([]model.AuditLog, int64, error)
 	GetAuditLogs(ctx context.Context, filters AuditLogFilters, page, pageSize int) ([]model.AuditLog, int64, error)
 	GetAuditLogsByResourceID(ctx context.Context, resource, resourceID string, page, pageSize int) ([]model.AuditLog, int64, error)
@@ -165,6 +166,23 @@ func (s *auditLogService) StartAudit(ctx *gin.Context, resourceID string, handle
 	}
 
 	return err
+}
+
+const auditUsernameMaxLen = 50
+
+// RecordAudit persists an audit row without requiring a Gin context.
+// Tool-call wrappers use this path. Insert errors are returned to the caller.
+func (s *auditLogService) RecordAudit(ctx context.Context, auditLog model.AuditLog) error {
+	if auditLog.Timestamp.IsZero() {
+		auditLog.Timestamp = time.Now()
+	}
+	if runes := []rune(auditLog.Username); len(runes) > auditUsernameMaxLen {
+		auditLog.Username = string(runes[:auditUsernameMaxLen])
+	}
+	auditLog.Details.OldData = util.RedactSecrets(auditLog.Details.OldData)
+	auditLog.Details.NewData = util.RedactSecrets(auditLog.Details.NewData)
+	auditLog.Details.Request = util.RedactSecrets(auditLog.Details.Request)
+	return sessionDB(ctx).Create(&auditLog).Error
 }
 
 // GetAuditLogsByUser gets audit logs for a specified user

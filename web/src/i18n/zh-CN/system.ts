@@ -734,6 +734,10 @@ export default {
             label: '审批工具',
             description: '执行前需要审批确认的 MCP 工具',
           },
+          audit_tools: {
+            label: '审计工具',
+            description: '执行时写入审计日志的 MCP 工具。列表为空时回退到审批工具。',
+          },
         },
       }
     },

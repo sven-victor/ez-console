@@ -507,6 +507,16 @@ export default {
         update: 'Actualizar roles',
       },
     },
+    mcp: {
+      tool: {
+        call: 'Llamar herramienta MCP',
+      },
+    },
+    ai: {
+      tool: {
+        call: 'Llamar herramienta de IA',
+      },
+    },
   },
 
   actions: {
@@ -514,6 +524,8 @@ export default {
     logout: 'Cerrar sesión',
     passwordReset: 'Restablecer contraseña',
     mfaChange: 'Cambiar configuración de MFA',
+    mcpToolCall: 'Llamar herramienta MCP',
+    aiToolCall: 'Llamar herramienta de IA',
     create: 'Crear',
     update: 'Actualizar',
     delete: 'Eliminar'

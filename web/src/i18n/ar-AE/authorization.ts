@@ -507,6 +507,16 @@ export default {
         update: 'تحديث الأدوار',
       },
     },
+    mcp: {
+      tool: {
+        call: 'استدعاء أداة MCP',
+      },
+    },
+    ai: {
+      tool: {
+        call: 'استدعاء أداة الذكاء الاصطناعي',
+      },
+    },
   },
 
   actions: {
@@ -514,6 +524,8 @@ export default {
     logout: 'تسجيل الخروج',
     passwordReset: 'إعادة تعيين كلمة المرور',
     mfaChange: 'تغيير إعدادات المصادقة متعددة العوامل',
+    mcpToolCall: 'استدعاء أداة MCP',
+    aiToolCall: 'استدعاء أداة الذكاء الاصطناعي',
     create: 'إنشاء',
     update: 'تحديث',
     delete: 'حذف'

@@ -143,6 +143,9 @@ func (r *toolSetsRegistry) Lookup(name string) (tool.Handler, bool) {
 		}, true
 	}
 	return func(ctx context.Context, call tool.Call) (tool.Result, error) {
+		if call.ID != "" {
+			ctx = toolset.WithToolCallID(ctx, call.ID)
+		}
 		result, err := ts.CallTool(ctx, call.Name, string(call.Input))
 		if errors.Is(err, tool.ErrEndOfChat) {
 			// Sentinel for ez-agent: keep the local text for ToolFinished and

@@ -507,6 +507,16 @@ export default {
         update: 'Rollen aktualisieren',
       },
     },
+    mcp: {
+      tool: {
+        call: 'MCP-Tool aufrufen',
+      },
+    },
+    ai: {
+      tool: {
+        call: 'KI-Tool aufrufen',
+      },
+    },
   },
 
   actions: {
@@ -514,6 +524,8 @@ export default {
     logout: 'Abmelden',
     passwordReset: 'Passwort zurücksetzen',
     mfaChange: 'MFA-Einstellung ändern',
+    mcpToolCall: 'MCP-Tool aufrufen',
+    aiToolCall: 'KI-Tool aufrufen',
     create: 'Erstellen',
     update: 'Aktualisieren',
     delete: 'Löschen'

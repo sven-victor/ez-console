@@ -22,3 +22,22 @@ func TestApprovalToolNamesFromConfig(t *testing.T) {
 		t.Fatalf("%#v", got)
 	}
 }
+
+func TestAuditToolNamesFromConfig(t *testing.T) {
+	got := AuditToolNamesFromConfig(ToolSetConfig{"audit_tools": []interface{}{"query", "", "list"}})
+	if _, ok := got["query"]; !ok {
+		t.Fatalf("missing query: %#v", got)
+	}
+	if _, ok := got["list"]; !ok {
+		t.Fatalf("missing list: %#v", got)
+	}
+	if len(got) != 2 {
+		t.Fatalf("%#v", got)
+	}
+	if len(AuditToolNamesFromConfig(nil)) != 0 {
+		t.Fatal("nil config must be empty")
+	}
+	if len(AuditToolNamesFromConfig(ToolSetConfig{"audit_tools": []interface{}{}})) != 0 {
+		t.Fatal("empty list must be empty")
+	}
+}

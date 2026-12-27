@@ -154,6 +154,7 @@ func NewMCPController(svc *service.Service) *MCPController {
 					Description: tool.Description,
 					InputSchema: tool.InputSchema,
 				}, func(ctx context.Context, request *mcp.CallToolRequest, input json.RawMessage) (*mcp.CallToolResult, any, error) {
+					ctx = mcpToolAuditContext(ctx)
 					result, callErr := callExposedMCPTool(ctx, toolSets, tool.Name, input)
 					if callErr != nil {
 						return nil, nil, callErr
@@ -179,6 +180,30 @@ func NewMCPController(svc *service.Service) *MCPController {
 	}
 }
 
+func mcpToolAuditContext(ctx context.Context) context.Context {
+	if _, ok := toolset.ToolAuditMetaFrom(ctx); ok {
+		return ctx
+	}
+	ginCtx, ok := ctx.Value(mcpGinContextKey{}).(*gin.Context)
+	if !ok || ginCtx == nil {
+		return ctx
+	}
+	meta, ok := service.ToolAuditMetaFromGin(ginCtx, toolset.ToolAuditSourceMCP, "", ginCtx.GetString(mcpOAuthSessionContextKey))
+	if !ok {
+		return ctx
+	}
+	return toolset.WithToolAuditMeta(ctx, meta)
+}
+
+func mcpRequestWithAuditContext(ctx *gin.Context) *http.Request {
+	service.AttachToolAuditMeta(ctx, toolset.ToolAuditSourceMCP, "", ctx.GetString(mcpOAuthSessionContextKey))
+	reqCtx := context.WithValue(ctx.Request.Context(), mcpGinContextKey{}, ctx)
+	if meta, ok := toolset.ToolAuditMetaFrom(ctx.Request.Context()); ok {
+		reqCtx = toolset.WithToolAuditMeta(reqCtx, meta)
+	}
+	return ctx.Request.WithContext(reqCtx)
+}
+
 // RegisterRoutes registers MCP routes
 func (c *MCPController) RegisterRoutes(router *gin.RouterGroup) {
 	mcpGroup := router.Group("/mcp")
@@ -198,7 +223,8 @@ func (c *MCPController) RegisterRoutes(router *gin.RouterGroup) {
 				return
 			}
 			ctx.Set("organization_id", organizationID)
-			req := ctx.Request.WithContext(context.WithValue(ctx.Request.Context(), mcpGinContextKey{}, ctx))
+			service.AttachToolAuditMeta(ctx, toolset.ToolAuditSourceMCP, "", ctx.GetString(mcpOAuthSessionContextKey))
+			req := mcpRequestWithAuditContext(ctx)
 			c.handler.ServeHTTP(ctx.Writer, req)
 		})
 	}

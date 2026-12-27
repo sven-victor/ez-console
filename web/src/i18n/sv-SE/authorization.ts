@@ -507,6 +507,16 @@ export default {
         update: 'Uppdatera roller',
       },
     },
+    mcp: {
+      tool: {
+        call: 'Anropa MCP-verktyg',
+      },
+    },
+    ai: {
+      tool: {
+        call: 'Anropa AI-verktyg',
+      },
+    },
   },
 
   actions: {
@@ -514,6 +524,8 @@ export default {
     logout: 'Logga ut',
     passwordReset: 'Återställning av lösenord',
     mfaChange: 'Ändring av MFA-inställning',
+    mcpToolCall: 'Anropa MCP-verktyg',
+    aiToolCall: 'Anropa AI-verktyg',
     create: 'Skapa',
     update: 'Uppdatera',
     delete: 'Ta bort'

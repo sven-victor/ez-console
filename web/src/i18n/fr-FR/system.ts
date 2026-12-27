@@ -681,6 +681,10 @@ export default {
             label: 'Outils d\'approbation',
             description: 'Outils MCP qui exigent une approbation avant exécution',
           },
+          audit_tools: {
+            label: 'Outils d\'audit',
+            description: 'Outils MCP qui écrivent un journal d\'audit à l\'exécution. Une liste vide reprend les outils d\'approbation.',
+          },
         },
       },
     },

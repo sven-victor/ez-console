@@ -490,6 +490,16 @@ export default {
         update: 'Update roles',
       },
     },
+    mcp: {
+      tool: {
+        call: 'Call MCP tool',
+      },
+    },
+    ai: {
+      tool: {
+        call: 'Call AI tool',
+      },
+    },
   },
 
   actions: {
@@ -497,6 +507,8 @@ export default {
     logout: 'Logout',
     passwordReset: 'Password Reset',
     mfaChange: 'MFA Setting Change',
+    mcpToolCall: 'Call MCP tool',
+    aiToolCall: 'Call AI tool',
     create: 'Create',
     update: 'Update',
     delete: 'Delete'
