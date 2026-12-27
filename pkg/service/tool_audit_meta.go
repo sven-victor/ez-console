@@ -16,6 +16,7 @@ package service
 
 import (
 	"context"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/sven-victor/ez-console/pkg/middleware"
@@ -49,7 +50,7 @@ func ToolAuditMetaFromGin(ctx *gin.Context, source, sessionID, mcpSessionID stri
 	if saID := ctx.GetString("service_account_id"); saID != "" {
 		meta.ActorType = toolset.ToolAuditActorServiceAccount
 		meta.UserID = saID
-		meta.Username = saID
+		meta.Username = serviceAccountAuditUsername(saID, serviceAccountNameFromGin(ctx))
 		return meta, true
 	}
 	return meta, false
@@ -124,13 +125,61 @@ func toolAuditMetaFromContext(ctx context.Context, organizationID, sessionID str
 		meta.Username = user.Username
 		return meta, true
 	}
-	if saID, _ := ctx.Value("service_account_id").(string); saID != "" {
+	if saID := serviceAccountIDFromContext(ctx); saID != "" {
 		meta.ActorType = toolset.ToolAuditActorServiceAccount
 		meta.UserID = saID
-		meta.Username = saID
+		meta.Username = serviceAccountAuditUsername(saID, serviceAccountNameFromContext(ctx))
 		return meta, true
 	}
 	return meta, false
+}
+
+func serviceAccountIDFromContext(ctx context.Context) string {
+	if ginCtx := ginContextFrom(ctx); ginCtx != nil {
+		if saID := ginCtx.GetString("service_account_id"); saID != "" {
+			return saID
+		}
+	}
+	saID, _ := ctx.Value("service_account_id").(string)
+	return saID
+}
+
+func serviceAccountNameFromContext(ctx context.Context) string {
+	if ginCtx := ginContextFrom(ctx); ginCtx != nil {
+		if name := serviceAccountNameFromGin(ginCtx); name != "" {
+			return name
+		}
+	}
+	return serviceAccountName(ctx.Value("service_account"))
+}
+
+func serviceAccountNameFromGin(ctx *gin.Context) string {
+	if ctx == nil {
+		return ""
+	}
+	if value, ok := ctx.Get("service_account"); ok {
+		return serviceAccountName(value)
+	}
+	return ""
+}
+
+func serviceAccountName(value any) string {
+	switch account := value.(type) {
+	case *model.ServiceAccount:
+		if account != nil {
+			return account.Name
+		}
+	case model.ServiceAccount:
+		return account.Name
+	}
+	return ""
+}
+
+func serviceAccountAuditUsername(saID, name string) string {
+	if trimmed := strings.TrimSpace(name); trimmed != "" {
+		return trimmed
+	}
+	return saID
 }
 
 // withAIChatToolAuditMeta attaches AI chat audit metadata when it is missing.

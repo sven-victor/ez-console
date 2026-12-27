@@ -51,6 +51,23 @@ func TestMCPRequestContextAttachesAuditMeta(t *testing.T) {
 	require.Equal(t, "mcp-client", meta.UserAgent)
 }
 
+func TestMCPRequestContextUsesServiceAccountName(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request = httptest.NewRequest(http.MethodPost, "/api/mcp", nil)
+	c.Set("service_account_id", "sa-9")
+	c.Set("service_account", &model.ServiceAccount{Base: model.Base{ResourceID: "sa-9"}, Name: "audit-mcp-sa"})
+	c.Set("organization_id", "org-1")
+
+	req := mcpRequestWithAuditContext(c)
+	meta, ok := toolset.ToolAuditMetaFrom(req.Context())
+	require.True(t, ok)
+	require.Equal(t, toolset.ToolAuditActorServiceAccount, meta.ActorType)
+	require.Equal(t, "sa-9", meta.UserID)
+	require.Equal(t, "audit-mcp-sa", meta.Username)
+}
+
 func TestAllowlistKeepsBindingAwareAroundAuditingToolSet(t *testing.T) {
 	inner := &toolset.UtilsToolSet{}
 	audited := service.NewAuditingToolSet(inner, "ts-1")

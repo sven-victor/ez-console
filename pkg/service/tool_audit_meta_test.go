@@ -61,6 +61,23 @@ func TestToolAuditMetaFromGinServiceAccount(t *testing.T) {
 	require.Equal(t, "grant-3", meta.MCPSessionID)
 }
 
+func TestToolAuditMetaFromGinServiceAccountUsesName(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request = httptest.NewRequest(http.MethodPost, "/api/mcp", nil)
+	c.Set("service_account_id", "sa-9")
+	c.Set("service_account", &model.ServiceAccount{Base: model.Base{ResourceID: "sa-9"}, Name: "audit-mcp-sa"})
+	c.Set("organization_id", "org-1")
+
+	meta, ok := ToolAuditMetaFromGin(c, toolset.ToolAuditSourceMCP, "", "grant-3")
+	require.True(t, ok)
+	require.Equal(t, toolset.ToolAuditActorServiceAccount, meta.ActorType)
+	require.Equal(t, "sa-9", meta.UserID)
+	require.Equal(t, "audit-mcp-sa", meta.Username)
+	require.Equal(t, "grant-3", meta.MCPSessionID)
+}
+
 func TestAttachToolAuditMetaPutsMetaOnRequestContext(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	w := httptest.NewRecorder()
@@ -113,6 +130,27 @@ func TestWithAIChatToolAuditMetaAssemblesServiceAccount(t *testing.T) {
 	require.Equal(t, "sa-9", meta.Username)
 	require.Equal(t, "org-1", meta.OrganizationID)
 	require.Empty(t, meta.SessionID)
+}
+
+func TestWithAIChatToolAuditMetaAssemblesServiceAccountNameFromGin(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	engine := gin.New()
+	engine.ContextWithFallback = true
+	w := httptest.NewRecorder()
+	c := gin.CreateTestContextOnly(w, engine)
+	c.Request = httptest.NewRequest(http.MethodPost, "/api/ai/chat", nil)
+	c.Set("service_account_id", "sa-9")
+	c.Set("service_account", &model.ServiceAccount{Base: model.Base{ResourceID: "sa-9"}, Name: "audit-mcp-sa"})
+	c.Set("organization_id", "org-gin")
+
+	got := withAIChatToolAuditMeta(c, "org-1", "chat-sess")
+	meta, ok := toolset.ToolAuditMetaFrom(got)
+	require.True(t, ok)
+	require.Equal(t, toolset.ToolAuditActorServiceAccount, meta.ActorType)
+	require.Equal(t, "sa-9", meta.UserID)
+	require.Equal(t, "audit-mcp-sa", meta.Username)
+	require.Equal(t, "org-1", meta.OrganizationID)
+	require.Equal(t, "chat-sess", meta.SessionID)
 }
 
 func TestWithAIChatToolAuditMetaSkipsUserIDWithoutUsername(t *testing.T) {

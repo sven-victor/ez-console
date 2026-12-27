@@ -247,6 +247,7 @@ func serviceAuthenticationMiddleware(c *gin.Context, accessKey, secretKey string
 		}
 		return cache.CachedServiceAccount{
 			ResourceID:     sa.ResourceID,
+			Name:           sa.Name,
 			Status:         sa.Status,
 			PolicyDocument: sa.PolicyDocument,
 			RoleIDs:        roleIDs,
@@ -265,6 +266,7 @@ func serviceAuthenticationMiddleware(c *gin.Context, accessKey, secretKey string
 
 	serviceAccount := model.ServiceAccount{}
 	serviceAccount.ResourceID = csa.ResourceID
+	serviceAccount.Name = csa.Name
 	serviceAccount.Status = csa.Status
 	serviceAccount.PolicyDocument = csa.PolicyDocument
 	serviceAccount.Roles = roles

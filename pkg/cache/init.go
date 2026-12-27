@@ -62,7 +62,7 @@ var (
 	// Truth source: t_organization.
 	Organizations *TypedCache[model.Organization]
 
-	// ServiceAccounts caches service account auth data (status, policy,
+	// ServiceAccounts caches service account auth data (name, status, policy,
 	// role IDs) by resource_id. Full Role objects are loaded via Roles cache.
 	// Truth source: t_service_account / service_account_roles.
 	ServiceAccounts *TypedCache[CachedServiceAccount]
