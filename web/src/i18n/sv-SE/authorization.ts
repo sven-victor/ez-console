@@ -421,7 +421,8 @@ export default {
   auditLog: {
     title: 'Granskningsloggar',
     timestamp: 'Tid',
-    action: 'Åtgärd',
+    action: 'Åtgärdsinnehåll',
+    toolCall: '{{action}}: {{title}}',
     resource: 'Resurs',
     resourceId: 'Resurs-ID',
     ip: 'IP-adress',

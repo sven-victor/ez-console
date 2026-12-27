@@ -421,7 +421,8 @@ export default {
   auditLog: {
     title: 'Prüfprotokolle',
     timestamp: 'Zeit',
-    action: 'Aktion',
+    action: 'Vorgang',
+    toolCall: '{{action}}: {{title}}',
     resource: 'Ressource',
     resourceId: 'Ressourcen-ID',
     ip: 'IP-Adresse',

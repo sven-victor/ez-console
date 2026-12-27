@@ -421,7 +421,8 @@ export default {
   auditLog: {
     title: 'Registros de auditoría',
     timestamp: 'Hora',
-    action: 'Acción',
+    action: 'Operación',
+    toolCall: '{{action}}: {{title}}',
     resource: 'Recurso',
     resourceId: 'ID del recurso',
     ip: 'Dirección IP',

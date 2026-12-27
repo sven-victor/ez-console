@@ -404,7 +404,8 @@ export default {
   auditLog: {
     title: 'Audit Logs',
     timestamp: 'Time',
-    action: 'Action',
+    action: 'Operation',
+    toolCall: '{{action}}: {{title}}',
     resource: 'Resource',
     resourceId: 'Resource ID',
     ip: 'IP Address',

@@ -421,7 +421,8 @@ export default {
   auditLog: {
     title: 'سجلات التدقيق',
     timestamp: 'الوقت',
-    action: 'الإجراء',
+    action: 'العملية',
+    toolCall: '{{action}}: {{title}}',
     resource: 'المورد',
     resourceId: 'معرف المورد',
     ip: 'عنوان IP',

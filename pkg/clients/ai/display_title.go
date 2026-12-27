@@ -85,6 +85,11 @@ func (c DisplayTitleCatalog) Render(name, arguments string) string {
 	return renderDisplayTitle(spec.template, spec.description, arguments)
 }
 
+// RenderDisplayTitle renders a tool display title from a template, description, and JSON arguments.
+func RenderDisplayTitle(tmplText, description, arguments string) string {
+	return renderDisplayTitle(tmplText, description, arguments)
+}
+
 func renderDisplayTitle(tmplText, description, arguments string) string {
 	rendered, err := executeDisplayTitle(tmplText, arguments)
 	if err != nil || strings.TrimSpace(rendered) == "" {

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-import React, { useState, useEffect } from 'react';
-import { App, Table, Card, Tag, Space, Form, Input, DatePicker, Button, Row, Col, Select } from 'antd';
+import React, { useState, useEffect, useMemo } from 'react';
+import { App, Table, Card, Tag, Space, Form, Input, DatePicker, Button, Row, Col, Select, AutoComplete } from 'antd';
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table';
 import { EyeOutlined, SearchOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +24,11 @@ import type { Dayjs } from 'dayjs';
 import api from '@/service/api';
 import { formatDate } from '@/utils';
 import { useRequest } from 'ahooks';
+import {
+  buildAuditActionOptions,
+  formatAuditOperation,
+  resolveAuditActionFilter,
+} from '@/utils/auditLogDisplay';
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -74,8 +79,10 @@ const UserAuditLogs: React.FC<UserAuditLogsProps> = ({
   columnsFilter = (columns: ColumnsType<API.AuditLog>) => columns,
 }) => {
   const { message, modal } = App.useApp();
-  const { t } = useTranslation('authorization');
+  const { t, i18n } = useTranslation('authorization');
   const { t: tCommon } = useTranslation('common');
+  const [permissionGroups, setPermissionGroups] = useState<API.PermissionGroup[]>([]);
+  const actionOptions = useMemo(() => buildAuditActionOptions(permissionGroups, t), [permissionGroups, t]);
   const [pagination, setPagination] = useState({
     current: 1,
     pageSize: 10,
@@ -106,6 +113,14 @@ const UserAuditLogs: React.FC<UserAuditLogsProps> = ({
     run(filters, 1, pagination.pageSize);
   }, []);
 
+  useEffect(() => {
+    api.authorization.listPermissions().then((groups) => {
+      setPermissionGroups(groups ?? []);
+    }).catch(() => {
+      setPermissionGroups([]);
+    });
+  }, []);
+
   // Handle table pagination change
   const handleTableChange = (newPagination: TablePaginationConfig) => {
     setPagination({
@@ -113,17 +128,21 @@ const UserAuditLogs: React.FC<UserAuditLogsProps> = ({
       current: newPagination.current || 1,
       pageSize: newPagination.pageSize || 10,
     });
-    run({}, newPagination.current, newPagination.pageSize);
+    run(filters, newPagination.current, newPagination.pageSize);
   };
 
   // Handle filter form submission
   const handleFilterSubmit = (values: AuditLogFilterFormValues) => {
-    setPagination((current) => ({ ...current, current: 1 }));
-    run({
-      ...values,
+    const nextFilters: AuditLogQueryParams = {
+      search: values.search,
+      action: resolveAuditActionFilter(values.action, actionOptions),
+      status: values.status,
       start_time: values.dateRange?.[0]?.toISOString(),
       end_time: values.dateRange?.[1]?.toISOString(),
-    }, 1, pagination.pageSize)
+    };
+    setFilters(nextFilters);
+    setPagination((current) => ({ ...current, current: 1 }));
+    run(nextFilters, 1, pagination.pageSize)
   };
 
   // Reset filter conditions
@@ -146,12 +165,7 @@ const UserAuditLogs: React.FC<UserAuditLogsProps> = ({
       title: t('auditLog.action'),
       dataIndex: 'action',
       key: 'action',
-      render: (action: string, record: API.AuditLog) => {
-        if (action) {
-          return t(`action.${action.replace(/:/g, '.')}`, { defaultValue: t(`permission.title.${action.replace(/:/g, '.')}`, { defaultValue: record.action_name }) });
-        }
-        return record.action_name ?? record.action;
-      },
+      render: (_action: string, record: API.AuditLog) => formatAuditOperation(record, t, i18n.language),
     },
     {
       title: t('auditLog.user_agent'),
@@ -204,14 +218,21 @@ const UserAuditLogs: React.FC<UserAuditLogsProps> = ({
             </Col>
             <Col xxl={4} xl={6} lg={8} sm={12} xs={24} >
               <Form.Item name="action" noStyle>
-                <Select allowClear placeholder={t('auditLog.selectAction')} style={{ width: '100%' }}>
-                  <Option value="login">{t('actions.login')}</Option>
-                  <Option value="logout">{t('actions.logout')}</Option>
-                  <Option value="password_reset">{t('actions.passwordReset')}</Option>
-                  <Option value="mfa_change">{t('actions.mfaChange')}</Option>
-                  <Option value="mcp:tool:call">{t('actions.mcpToolCall')}</Option>
-                  <Option value="ai:tool:call">{t('actions.aiToolCall')}</Option>
-                </Select>
+                <AutoComplete
+                  allowClear
+                  options={actionOptions}
+                  placeholder={t('auditLog.selectAction')}
+                  style={{ width: '100%' }}
+                  filterOption={(input, option) => {
+                    const query = input.trim().toLowerCase();
+                    if (!query) {
+                      return true;
+                    }
+                    const value = String(option?.value ?? '').toLowerCase();
+                    const label = String(option?.label ?? '').toLowerCase();
+                    return value.includes(query) || label.includes(query);
+                  }}
+                />
               </Form.Item>
             </Col>
             <Col xxl={3} xl={6} lg={8} sm={12} xs={24} >

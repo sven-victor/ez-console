@@ -17,11 +17,13 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"time"
 	"unicode/utf8"
 
 	"github.com/go-kit/log/level"
 	"github.com/sashabaranov/go-openai"
+	"github.com/sven-victor/ez-console/pkg/clients/ai"
 	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/toolset"
 	"github.com/sven-victor/ez-console/pkg/util"
@@ -133,6 +135,7 @@ func (a *auditingToolSet) record(ctx context.Context, name, parameters, result s
 		"session_id":          meta.SessionID,
 		"tool_call_id":        toolset.ToolCallIDFrom(ctx),
 		"mcp_session_id":      meta.MCPSessionID,
+		"display_title":       auditDisplayTitle(ctx, a.inner, name, parameters),
 	}
 
 	if logErr := a.audit.RecordAudit(ctx, model.AuditLog{
@@ -149,6 +152,34 @@ func (a *auditingToolSet) record(ctx context.Context, name, parameters, result s
 	}); logErr != nil {
 		level.Error(logger).Log("msg", "Failed to record tool-call audit log", "err", logErr.Error(), "tool", name, "toolset_id", a.resourceID)
 	}
+}
+
+func auditDisplayTitle(ctx context.Context, set toolset.ToolSet, name, arguments string) string {
+	template := ""
+	if titles := toolset.DisplayTitlesFrom(set); titles != nil {
+		template = titles[name]
+	}
+	title := strings.TrimSpace(ai.RenderDisplayTitle(template, toolDescription(ctx, set, name), arguments))
+	if title == "" {
+		return name
+	}
+	return title
+}
+
+func toolDescription(ctx context.Context, set toolset.ToolSet, name string) string {
+	if set == nil {
+		return ""
+	}
+	tools, err := set.ListTools(ctx)
+	if err != nil {
+		return ""
+	}
+	for _, tool := range tools {
+		if tool.Function != nil && tool.Function.Name == name {
+			return tool.Function.Description
+		}
+	}
+	return ""
 }
 
 func auditActionForSource(source string) (string, string, bool) {

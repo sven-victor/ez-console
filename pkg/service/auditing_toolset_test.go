@@ -56,10 +56,26 @@ func (r *recordingToolSet) ListTools(context.Context) ([]openai.Tool, error) {
 
 type listingAuditToolSet struct {
 	recordingToolSet
-	names []string
+	names      []string
+	omitTitles bool
 }
 
 func (l *listingAuditToolSet) ApprovalToolNames() []string { return l.names }
+func (l *listingAuditToolSet) DisplayTitles() map[string]string {
+	if l.omitTitles {
+		return nil
+	}
+	return map[string]string{"query": "Query {{.id}}"}
+}
+func (l *listingAuditToolSet) ListTools(context.Context) ([]openai.Tool, error) {
+	return []openai.Tool{{
+		Type: "function",
+		Function: &openai.FunctionDefinition{
+			Name:        "query",
+			Description: "Query a record",
+		},
+	}}, nil
+}
 
 type checkingAuditToolSet struct {
 	recordingToolSet
@@ -141,6 +157,17 @@ func TestAuditingToolSetWritesSuccessRow(t *testing.T) {
 	require.Equal(t, "1", args["id"])
 	require.Equal(t, `{"ok":true}`, req["result_summary"])
 	require.GreaterOrEqual(t, req["duration_ms"].(float64), float64(0))
+	require.Equal(t, "Query 1", req["display_title"])
+}
+
+func TestAuditingToolSetStoresDisplayTitleFromDescription(t *testing.T) {
+	db := setupAuditDB(t)
+	inner := &listingAuditToolSet{recordingToolSet: recordingToolSet{result: "ok"}, names: []string{"query"}, omitTitles: true}
+	set := NewAuditingToolSet(inner, "ts-1")
+	_, err := set.Call(userAuditCtx(), "query", `{"id":"1"}`)
+	require.NoError(t, err)
+	req := requestMap(t, loadAuditRows(t, db)[0])
+	require.Equal(t, "Query a record", req["display_title"])
 }
 
 func TestAuditingToolSetWritesFailedRow(t *testing.T) {

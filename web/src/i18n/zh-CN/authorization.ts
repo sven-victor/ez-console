@@ -423,7 +423,8 @@ export default {
   auditLog: {
     title: '审计日志',
     timestamp: '时间',
-    action: '操作',
+    action: '操作内容',
+    toolCall: '{{action}}：{{title}}',
     resource: '资源',
     resourceId: '资源ID',
     ip: 'IP地址',
