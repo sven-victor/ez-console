@@ -5769,7 +5769,7 @@ definitions:
 info:
   contact: {}
   title: EZ Console API
-  version: v1.20.1
+  version: v1.21.0
 paths:
   /api/ai/chat/attachments:
     post:
