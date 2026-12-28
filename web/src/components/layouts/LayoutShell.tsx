@@ -51,7 +51,7 @@ const useStyle = createStyles(({ token, css }) => {
       background-color: ${token.colorBgContainer};
     `,
     content: css`
-      margin: 0 16px;
+      margin: 0;
       flex: 1 1 auto;
       min-height: 0;
       overflow: auto;
