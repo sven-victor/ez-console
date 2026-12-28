@@ -436,9 +436,6 @@ func (c *MCPOAuthController) requireConsentUser(ctx *gin.Context) (*model.User, 
 	if user.Status == model.UserStatusDisabled {
 		return nil, util.NewErrorMessage("E4012", "User is disabled")
 	}
-	if user.IsLocked() && user.Status != model.UserStatusPasswordExpired {
-		return nil, util.NewErrorMessage("E4012", "User is disabled")
-	}
 	if user.Status == model.UserStatusPendingActivation || user.Status == model.UserStatusDeleted {
 		return nil, util.NewErrorMessage("E4012", "User is disabled")
 	}

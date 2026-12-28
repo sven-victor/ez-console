@@ -695,7 +695,7 @@ func assertMCPOAuthRefreshUser(ctx context.Context, tx *gorm.DB, userID string) 
 	if err := tx.Where("resource_id = ?", userID).First(&user).Error; err != nil {
 		return ErrMCPOAuthTokenInvalid
 	}
-	if user.Status != model.UserStatusActive || user.IsLocked() {
+	if user.Status != model.UserStatusActive {
 		return ErrMCPOAuthTokenInvalid
 	}
 	expired, err := middleware.MCPUserPasswordExpired(ctx, &user)

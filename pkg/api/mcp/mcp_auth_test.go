@@ -19,10 +19,13 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
+	"github.com/sven-victor/ez-console/pkg/cache"
 	"github.com/sven-victor/ez-console/pkg/middleware"
 	"github.com/sven-victor/ez-console/pkg/model"
 	"github.com/sven-victor/ez-console/pkg/service"
@@ -32,6 +35,15 @@ import (
 func newMCPAuthTestEnv(t *testing.T) *authorizeTestEnv {
 	t.Helper()
 	env := newAuthorizeTestEnv(t)
+	middleware.RegisterSettingService(stubSettingService{
+		bools: map[model.SettingKey]bool{
+			model.SettingSystemEnableMultiOrg: false,
+			model.SettingMFAEnforced:          false,
+		},
+		strings: map[model.SettingKey]string{
+			model.SettingSystemDefaultOrganizationID: authorizeTestOrgID,
+		},
+	})
 	require.NoError(t, env.db.AutoMigrate(&model.ToolSet{}, &model.ServiceAccount{}, &model.ServiceAccountAccessKey{}))
 
 	env.router.GET("/api/authorization/users", middleware.AuthenticationMiddleware(), func(c *gin.Context) {
@@ -196,6 +208,78 @@ func TestMCPAccessTokenRejectedWhenUserDisabled(t *testing.T) {
 
 	w := env.get(t, "/api/mcp", access)
 	require.Equal(t, http.StatusUnauthorized, w.Code, w.Body.String())
+}
+
+func lockAuthorizeTestUser(t *testing.T, env *authorizeTestEnv) {
+	t.Helper()
+	require.NoError(t, env.db.Model(&model.User{}).Where("resource_id = ?", authorizeTestUserID).
+		Update("locked_until", time.Now().Add(time.Hour)).Error)
+	cache.InvalidateUserSessions(context.Background(), env.db, authorizeTestUserID)
+}
+
+func TestConsoleSessionStillWorksWhenUserLocked(t *testing.T) {
+	env := newMCPAuthTestEnv(t)
+	user := env.createUser(t, authorizeTestUserID, "alice", model.UserStatusActive, false, false)
+	token := env.loginJWT(t, user)
+
+	before := env.get(t, "/api/authorization/users", token)
+	require.Equal(t, http.StatusOK, before.Code, before.Body.String())
+
+	lockAuthorizeTestUser(t, env)
+
+	after := env.get(t, "/api/authorization/users", token)
+	require.Equal(t, http.StatusOK, after.Code, after.Body.String())
+	require.NotContains(t, after.Body.String(), "E4012")
+}
+
+func TestMCPAccessTokenStillWorksWhenUserLocked(t *testing.T) {
+	env := newMCPAuthTestEnv(t)
+	access := env.issueMCPAccessToken(t)
+
+	before := env.get(t, "/api/mcp", access)
+	require.NotEqual(t, http.StatusUnauthorized, before.Code, before.Body.String())
+
+	lockAuthorizeTestUser(t, env)
+
+	after := env.get(t, "/api/mcp", access)
+	require.NotEqual(t, http.StatusUnauthorized, after.Code, after.Body.String())
+	require.NotContains(t, after.Body.String(), "E4011")
+}
+
+func TestMCPRefreshStillWorksWhenUserLocked(t *testing.T) {
+	env := newMCPAuthTestEnv(t)
+	clientID, code := env.issueAuthorizationCode(t)
+	ok := env.postForm(t, "/api/mcp/oauth/token", tokenForm(
+		clientID, code, authorizeTestVerifier, authorizeTestRedirectURI, authorizeTestResource,
+	))
+	require.Equal(t, http.StatusOK, ok.Code, ok.Body.String())
+	refresh, _ := decodeOAuthJSON(t, ok)["refresh_token"].(string)
+	require.NotEmpty(t, refresh)
+
+	lockAuthorizeTestUser(t, env)
+
+	refreshForm := url.Values{}
+	refreshForm.Set("grant_type", "refresh_token")
+	refreshForm.Set("refresh_token", refresh)
+	refreshForm.Set("client_id", clientID)
+	refreshForm.Set("resource", authorizeTestResource)
+	refreshed := env.postForm(t, "/api/mcp/oauth/token", refreshForm)
+	require.Equal(t, http.StatusOK, refreshed.Code, refreshed.Body.String())
+	require.NotEmpty(t, decodeOAuthJSON(t, refreshed)["access_token"])
+}
+
+func TestConsentAllowedWhenUserLocked(t *testing.T) {
+	env := newMCPAuthTestEnv(t)
+	user := env.createUser(t, authorizeTestUserID, "alice", model.UserStatusActive, false, false)
+	require.NoError(t, env.db.Model(user).Update("locked_until", time.Now().Add(time.Hour)).Error)
+
+	w := httptest.NewRecorder()
+	ctx, _ := gin.CreateTestContext(w)
+	ctx.Request = httptest.NewRequest(http.MethodGet, "/api/mcp/oauth/request/unused", nil)
+	ctx.Set("user_id", user.ResourceID)
+	got, err := NewMCPOAuthController(nil).requireConsentUser(ctx)
+	require.NoError(t, err)
+	require.Equal(t, user.ResourceID, got.ResourceID)
 }
 
 func TestMCPHeaderTokenOrgMismatchRejected(t *testing.T) {

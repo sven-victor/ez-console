@@ -405,9 +405,6 @@ func jwtMiddleware(c *gin.Context, tokenString string) (err error) {
 	if cs.Status == model.UserStatusDisabled {
 		return util.NewErrorMessage("E4012", "User is disabled")
 	}
-	if time.Now().Before(cs.LockedUntil) && cs.Status != model.UserStatusPasswordExpired {
-		return util.NewErrorMessage("E4012", "User is disabled")
-	}
 
 	// --- Password expiry check ---
 	passwordExpiryDays, err := settingService.GetIntSetting(ctx, model.SettingPasswordExpiryDays, 0)

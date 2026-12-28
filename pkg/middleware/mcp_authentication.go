@@ -152,7 +152,7 @@ func acceptMCPAccessToken(c *gin.Context, rec *model.MCPOAuthToken) error {
 	if err := db.Session(c).Where("resource_id = ?", rec.UserID).First(&user).Error; err != nil {
 		return util.NewErrorMessage("E4011", "Invalid token", err)
 	}
-	if user.Status != model.UserStatusActive || user.IsLocked() {
+	if user.Status != model.UserStatusActive {
 		return util.NewErrorMessage("E4011", "Invalid token")
 	}
 	expired, expiryErr := MCPUserPasswordExpired(c, &user)
