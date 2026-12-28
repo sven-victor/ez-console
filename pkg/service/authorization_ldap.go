@@ -594,38 +594,46 @@ func (s *ldapService) AuthenticateLDAPUser(ctx context.Context, username, passwo
 	}
 	defer loginConn.Close()
 
+	if existingUser.ResourceID != "" {
+		if err := clearExpiredLoginFailureLock(ctx, &existingUser); err != nil {
+			return nil, util.NewErrorMessage("E5001", "System error, please contact the administrator", err)
+		}
+	}
+
 	// Try to bind with user credentials
 	userDN := result.Entries[0].DN
 	if err := loginConn.Bind(userDN, password); err != nil {
-		// Atomic increment of login_attempts — safe across concurrent nodes.
-		_ = db.Session(ctx).Model(&model.User{}).
-			Where("resource_id = ?", existingUser.ResourceID).
-			Update("login_attempts", gorm.Expr("login_attempts + 1"))
-		// Re-read the updated counter.
-		var updated model.User
-		if rerr := db.Session(ctx).Select("resource_id", "login_attempts").
-			Where("resource_id = ?", existingUser.ResourceID).First(&updated).Error; rerr == nil {
-			existingUser.LoginAttempts = updated.LoginAttempts
-		}
+		if existingUser.ResourceID != "" && !existingUser.IsLocked() {
+			// Atomic increment of login_attempts — safe across concurrent nodes.
+			_ = db.Session(ctx).Model(&model.User{}).
+				Where("resource_id = ?", existingUser.ResourceID).
+				Update("login_attempts", gorm.Expr("login_attempts + 1"))
+			// Re-read the updated counter.
+			var updated model.User
+			if rerr := db.Session(ctx).Select("resource_id", "login_attempts").
+				Where("resource_id = ?", existingUser.ResourceID).First(&updated).Error; rerr == nil {
+				existingUser.LoginAttempts = updated.LoginAttempts
+			}
 
-		if securitySettings.LoginFailureLock && securitySettings.LoginFailureAttempts > 0 && existingUser.LoginAttempts >= securitySettings.LoginFailureAttempts {
-			if securitySettings.LoginFailureLockoutMinutes > 0 {
-				existingUser.Lock(time.Duration(securitySettings.LoginFailureLockoutMinutes) * time.Minute)
-			} else {
-				existingUser.LockedUntil = time.Now().AddDate(100, 0, 0)
+			if securitySettings.LoginFailureLock && securitySettings.LoginFailureAttempts > 0 && existingUser.LoginAttempts >= securitySettings.LoginFailureAttempts {
+				if securitySettings.LoginFailureLockoutMinutes > 0 {
+					existingUser.Lock(time.Duration(securitySettings.LoginFailureLockoutMinutes) * time.Minute)
+				} else {
+					existingUser.LockedUntil = time.Now().AddDate(100, 0, 0)
+				}
+				if existingUser.Email != "" {
+					s.baseService.SendEmailFromTemplate(ctx, []string{existingUser.Email}, "User Locked", model.SettingSMTPLoginFailureLockTemplate, map[string]any{
+						"Username": existingUser.Username,
+						"UserID":   existingUser.ResourceID,
+						"Email":    existingUser.Email,
+						"Avatar":   existingUser.Avatar,
+						"FullName": existingUser.FullName,
+					})
+				}
+				tryCreateInboxForUser(ctx, s.baseService, &existingUser, model.InboxMessageLoginFailureLock, nil)
 			}
-			if existingUser.Email != "" {
-				s.baseService.SendEmailFromTemplate(ctx, []string{existingUser.Email}, "User Locked", model.SettingSMTPLoginFailureLockTemplate, map[string]any{
-					"Username": existingUser.Username,
-					"UserID":   existingUser.ResourceID,
-					"Email":    existingUser.Email,
-					"Avatar":   existingUser.Avatar,
-					"FullName": existingUser.FullName,
-				})
-			}
-			tryCreateInboxForUser(ctx, s.baseService, &existingUser, model.InboxMessageLoginFailureLock, nil)
+			userUpdateFields = append(userUpdateFields, "LockedUntil")
 		}
-		userUpdateFields = append(userUpdateFields, "LockedUntil")
 		level.Error(logger).Log("msg", "Failed to bind with user credentials", "err", err.Error())
 		return nil, util.ErrorResponse{
 			HTTPCode: http.StatusUnauthorized,

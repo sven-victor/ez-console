@@ -285,10 +285,49 @@ func (s *userService) RegisterUserRoleChangeHook(hook UserRoleChangeHook) {
 	s.userRoleChangeHooks = append(s.userRoleChangeHooks, hook)
 }
 
+// clearExpiredLoginFailureLock resets the failure counter after a timed lockout ends.
+// Permanent locks stay in place because LockedUntil is still in the future.
+func clearExpiredLoginFailureLock(ctx context.Context, user *model.User) error {
+	if user == nil || user.LockedUntil.IsZero() || user.IsLocked() {
+		return nil
+	}
+	now := time.Now()
+	result := sessionDB(ctx).Model(&model.User{}).
+		Where("resource_id = ? AND locked_until <= ?", user.ResourceID, now).
+		Updates(map[string]any{
+			"login_attempts": 0,
+			"locked_until":   time.Time{},
+		})
+	if result.Error != nil {
+		return fmt.Errorf("failed to clear expired login lock: %w", result.Error)
+	}
+	if result.RowsAffected == 0 {
+		var current model.User
+		if err := sessionDB(ctx).Select("login_attempts", "locked_until").
+			Where("resource_id = ?", user.ResourceID).First(&current).Error; err != nil {
+			return fmt.Errorf("failed to re-read user after expired lock check: %w", err)
+		}
+		user.LoginAttempts = current.LoginAttempts
+		user.LockedUntil = current.LockedUntil
+		return nil
+	}
+	user.LoginAttempts = 0
+	user.LockedUntil = time.Time{}
+	return nil
+}
+
 func (s *userService) UserLoginFailed(ctx context.Context, user *model.User) error {
 	oldUser, err := s.GetUserByID(ctx, user.ResourceID, WithCache(true), WithRoles(false), WithPermissions(false))
 	if err != nil {
 		return fmt.Errorf("failed to get user: %w", err)
+	}
+	if err := clearExpiredLoginFailureLock(ctx, oldUser); err != nil {
+		return err
+	}
+	user.LoginAttempts = oldUser.LoginAttempts
+	user.LockedUntil = oldUser.LockedUntil
+	if oldUser.IsLocked() {
+		return nil
 	}
 	securitySettings, err := s.baseService.GetSecuritySettings(ctx)
 	if err != nil {
@@ -546,6 +585,10 @@ func (s *userService) Login(ctx context.Context, username, password string) (*Lo
 			if errors.Is(err, gorm.ErrRecordNotFound) {
 				return nil, util.NewErrorMessage("E4011", "Invalid username or password", err)
 			}
+			return nil, util.NewErrorMessage("E5001", "System error, please contact the administrator", err)
+		}
+
+		if err := clearExpiredLoginFailureLock(ctx, user); err != nil {
 			return nil, util.NewErrorMessage("E5001", "System error, please contact the administrator", err)
 		}
 
@@ -1684,6 +1727,9 @@ func (s *userService) SendDisableMFACode(ctx context.Context, userID string) (st
 	if user.Email == "" {
 		return "", util.NewErrorMessage("E4001", "email is not set")
 	}
+	if err := clearExpiredLoginFailureLock(ctx, user); err != nil {
+		return "", fmt.Errorf("failed to refresh login lock: %w", err)
+	}
 	if user.IsLocked() {
 		return "", util.NewErrorMessage("E4013", "Account is locked, please try again later")
 	}
@@ -1739,6 +1785,9 @@ func (s *userService) DisableMFA(ctx context.Context, userID string, verificatio
 		return errors.New("MFA is not enabled")
 	}
 
+	if err := clearExpiredLoginFailureLock(ctx, user); err != nil {
+		return fmt.Errorf("failed to refresh login lock: %w", err)
+	}
 	if user.IsLocked() {
 		return util.NewErrorMessage("E4013", "Account is locked, please try again later")
 	}
